@@ -1,10 +1,10 @@
 name: CI
 
-# A pull request from this repo has its branch's own run already, so only a fork's is checked here.
+# Each push to this repo runs here. forks.yml calls it for a pull request from a fork.
 on:
   push:
     branches: ["**"]
-  pull_request:
+  workflow_call:
 
 # A newer push ends the older run of its branch. Each push to main keeps its own.
 concurrency:
@@ -16,7 +16,6 @@ permissions:
 
 jobs:
   check:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
