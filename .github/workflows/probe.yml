@@ -1,0 +1,34 @@
+name: Probe
+on:
+  push:
+    branches: [fix-3-name-the-skipped-github-check]
+permissions: {}
+jobs:
+  control:
+    if: github.event_name == 'pull_request'
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { include: [{ name: Types }, { name: Lint }] } }
+    steps: [{ run: "true" }]
+  fallback:
+    if: github.event_name == 'pull_request'
+    name: ${{ matrix.name || 'Fork checks' }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { include: [{ name: Types }, { name: Lint }] } }
+    steps: [{ run: "true" }]
+  github-context:
+    if: github.event_name == 'pull_request'
+    name: ${{ github.event_name == 'push' && 'Read from github' || matrix.name }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { include: [{ name: Types }, { name: Lint }] } }
+    steps: [{ run: "true" }]
+  unnamed:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy: { matrix: { include: [{ name: Types }, { name: Lint }] } }
+    steps: [{ run: "true" }]
+  fallback-runs:
+    name: ${{ matrix.name || 'Fork checks' }}
+    runs-on: ubuntu-latest
+    strategy: { matrix: { include: [{ name: Probe types }, { name: Probe lint }] } }
+    steps: [{ run: "true" }]
