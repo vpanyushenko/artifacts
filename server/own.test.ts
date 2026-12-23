@@ -60,6 +60,8 @@ test(
 
 		own.stdin.end();
 		await own.exited;
+		// It was stopped, not waited for: the app never got as far as running.
+		expect(await new Response(own.stdout).text()).not.toContain('running at');
 		expect(() => process.kill(build, 0)).toThrow();
 	},
 	aBuild,
