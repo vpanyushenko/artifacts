@@ -1,0 +1,15 @@
+{
+	"setup": "bun install --frozen-lockfile && bun run browsers",
+	"warm": {
+		"install": "bun install --frozen-lockfile",
+		"folders": ["node_modules"]
+	},
+	"checks": [
+		{ "name": "Types", "run": "bun run check", "kind": "typecheck" },
+		{ "name": "Lint", "run": "bun run lint", "kind": "lint" },
+		{ "name": "Unit tests", "run": "bun run test", "kind": "test" },
+		{ "name": "Browser test", "run": "bun run test:browser", "kind": "test" },
+		{ "name": "Screenshots", "run": "bun run shots", "runs_on": { "os": "macos" } }
+	],
+	"try": [{ "name": "App", "run": "bun run dev --port ${PORT}", "ready": "url", "kind": "web" }]
+}
