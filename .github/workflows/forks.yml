@@ -10,6 +10,6 @@ permissions:
 
 jobs:
   fork:
-    if: github.event.pull_request.head.repo.full_name != 'forced/on-to-prove-it'
+    if: github.event.pull_request.head.repo.full_name != github.repository
     name: Fork checks
     uses: ./.github/workflows/ci.yml
