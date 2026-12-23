@@ -63,6 +63,12 @@ test('takes a form sent from its own page', async ({ request, baseURL }) => {
 	expect(answer.status()).toBe(405);
 });
 
+test('refuses a form sent from another site', async ({ request }) => {
+	const headers = { origin: 'http://other.example' };
+	const answer = await request.post('/', { form: { a: 'b' }, headers });
+	expect(answer.status()).toBe(403);
+});
+
 test('a wrong address says so, and leads back', async ({ page }) => {
 	const answer = await page.goto('/nothing-here');
 	expect(answer?.status()).toBe(404);

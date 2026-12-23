@@ -22,22 +22,26 @@ test('stopping frees the port, even with a page still open', async () => {
 	const app = await start('first');
 	await fetch(app.url, { keepalive: true });
 	await running.pop()?.stop();
-	expect(fetch(app.url)).rejects.toThrow();
+	await expect(fetch(app.url)).rejects.toThrow();
 	const again = await start('second', Number(new URL(app.url).port));
 	expect(await (await fetch(again.url)).text()).toBe('second');
 });
 
 test('a port in use is refused, not shared', async () => {
 	const { url } = await start('first');
-	expect(start('second', Number(new URL(url).port))).rejects.toMatchObject({ code: 'EADDRINUSE' });
+	await expect(start('second', Number(new URL(url).port))).rejects.toMatchObject({
+		code: 'EADDRINUSE',
+	});
 });
 
 test('other machines on the network are not let in', async () => {
-	const { port } = new URL((await start('mine')).url);
+	const { hostname, port } = new URL((await start('mine')).url);
+	// The socket's own word, so this holds on a machine with no network too.
+	expect(hostname).toBe('127.0.0.1');
 	const outside = Object.values(networkInterfaces())
 		.flat()
 		.filter((address) => address?.family === 'IPv4' && !address.internal);
 	for (const address of outside) {
-		expect(fetch(`http://${address?.address}:${port}`)).rejects.toThrow();
+		await expect(fetch(`http://${address?.address}:${port}`)).rejects.toThrow();
 	}
 });

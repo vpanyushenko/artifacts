@@ -15,8 +15,9 @@ export async function serve(handler: RequestListener, port = 0): Promise<Running
 		server.once('error', reject);
 		server.listen(port, '127.0.0.1', resolve);
 	});
+	const at = server.address() as AddressInfo;
 	return {
-		url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+		url: `http://${at.address}:${at.port}`,
 		stop: () =>
 			new Promise((resolve, reject) => {
 				server.close((error) => (error ? reject(error) : resolve()));
