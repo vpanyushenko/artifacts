@@ -30,6 +30,8 @@ Bun installs the packages and runs the server, the scripts and the unit tests. V
 
 The browser tests and the screenshots need Chromium once: `bun run browsers`.
 
+GitHub Actions runs all of these, and the screenshots, on every push.
+
 ## Take the screenshots
 
 ```sh
