@@ -1,0 +1,43 @@
+:root {
+	color-scheme: light dark;
+	--background: light-dark(#ffffff, #131314);
+	--text: light-dark(#18181b, #ededef);
+	--muted: light-dark(#5f5f68, #a3a3ad);
+	--line: light-dark(#e4e4e8, #2c2c30);
+	--focus: light-dark(#0b63e5, #7ab0ff);
+
+	font-family: system-ui, sans-serif;
+	font-size: 100%;
+	line-height: 1.5;
+	background: var(--background);
+	color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* biome-ignore-start lint/complexity/noImportantStyles: it has to win over every component's own motion */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+/* biome-ignore-end lint/complexity/noImportantStyles: it has to win over every component's own motion */

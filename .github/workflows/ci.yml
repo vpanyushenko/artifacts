@@ -1,0 +1,52 @@
+name: CI
+
+# A pull request from this repo has its branch's own run already, so only a fork's is checked here.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+# A newer push ends the older run of its branch. Each push to main keeps its own.
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each check in .zivie/project.json, by its name there.
+        include:
+          - { name: Types, run: bun run check }
+          - { name: Lint, run: bun run lint }
+          - { name: Unit tests, run: bun run test }
+          - { name: Browser test, run: bun run test:browser, browser: true }
+          - { name: Screenshots, run: bun run shots, browser: true, keeps: shots }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - if: matrix.browser
+        run: bun run browsers
+      - run: ${{ matrix.run }}
+      - if: matrix.keeps
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.keeps }}
+          path: ${{ matrix.keeps }}
+          if-no-files-found: error

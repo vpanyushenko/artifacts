@@ -1,0 +1,30 @@
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { screens } from './screens.ts';
+
+const folder = process.env.SHOTS_DIR ?? 'shots';
+const widths = {
+	desktop: { viewport: { width: 1280, height: 800 } },
+	phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+};
+
+for (const [screen, path] of Object.entries(screens)) {
+	for (const [width, size] of Object.entries(widths)) {
+		for (const colorScheme of ['light', 'dark'] as const) {
+			const picture = join(folder, `${screen}-${width}-${colorScheme}.png`);
+			test.describe(() => {
+				test.use({
+					...size,
+					colorScheme,
+					deviceScaleFactor: 2,
+					contextOptions: { reducedMotion: 'reduce' },
+				});
+				test(picture, async ({ page }) => {
+					const answer = await page.goto(path);
+					expect(answer?.status(), `what ${path} answers`).toBe(200);
+					await page.screenshot({ path: picture, fullPage: true, animations: 'disabled' });
+				});
+			});
+		}
+	}
+}
