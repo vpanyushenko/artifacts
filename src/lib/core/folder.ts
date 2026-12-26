@@ -1,14 +1,16 @@
 // A prototype is a folder: versions/1.html, versions/2.html and so on, each a whole page, and
 // comments.json beside them. Agents write in it, so everything here is read through `own`.
 import type { Stats } from 'node:fs';
-import { lstat, readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { readComment } from './comment.ts';
+import type { Comment } from './types.ts';
 
 export type Folder = {
 	id: string;
 	title: string;
 	versions: { number: number; saved: number }[];
-	comments: unknown[];
+	comments: Comment[];
 };
 
 const versionFile = /^([1-9]\d{0,8})\.html$/;
@@ -36,9 +38,27 @@ async function own(root: string, ...path: string[]): Promise<Stats | undefined> 
 	return about;
 }
 
-async function readOwn(root: string, ...path: string[]): Promise<string | undefined> {
+export async function readOwn(root: string, ...path: string[]): Promise<string | undefined> {
 	if (!(await own(root, ...path))?.isFile()) return;
 	return unlessGone(readFile(join(root, ...path), 'utf8'), undefined);
+}
+
+/**
+ * Writes a file in a prototype's folder, whole or not at all. Nothing, when that folder isn't there
+ * or is a link. A link at the file's own place is replaced, never followed.
+ */
+export async function writeOwn(root: string, path: string[], data: string | Uint8Array) {
+	const folder = path.slice(0, -1);
+	if (!(await own(root, ...folder.slice(0, 1)))?.isDirectory()) return false;
+	const file = join(root, ...path);
+	if (folder.length > 1 && !(await own(root, ...folder))) {
+		await mkdir(dirname(file)).catch(() => undefined);
+	}
+	if (!(await own(root, ...folder))?.isDirectory()) return false;
+	const part = `${file}.${process.pid}.part`;
+	await writeFile(part, data, { flag: 'w' });
+	await rename(part, file);
+	return true;
 }
 
 /** A version's HTML, or nothing when it's gone. */
@@ -55,14 +75,28 @@ function titleOf(html: string): string | undefined {
 		.trim();
 }
 
-async function readComments(root: string, id: string): Promise<unknown[]> {
-	const text = (await readOwn(root, id, 'comments.json')) ?? '[]';
+export const commentsFile = 'comments.json';
+
+/** Everything comments.json lists, deleted ones and what isn't a comment too. Undefined when it isn't a list. */
+export async function readCommentsFile(root: string, id: string): Promise<unknown[] | undefined> {
+	const text = (await readOwn(root, id, commentsFile)) ?? '[]';
 	try {
 		const comments: unknown = JSON.parse(text);
 		if (Array.isArray(comments)) return comments;
 	} catch {}
-	console.warn(`${join(root, id, 'comments.json')} isn't a JSON list, so its comments don't show.`);
-	return [];
+	console.warn(`${join(root, id, commentsFile)} isn't a JSON list, so its comments don't show.`);
+}
+
+/** A deleted comment stays in the file, for Undo, with when it was deleted. */
+export const isDeleted = (comment: unknown) =>
+	typeof comment === 'object' && comment !== null && 'deleted' in comment;
+
+async function readComments(root: string, id: string): Promise<Comment[]> {
+	const comments = (await readCommentsFile(root, id)) ?? [];
+	return comments
+		.filter((comment) => !isDeleted(comment))
+		.map(readComment)
+		.filter((comment) => comment !== undefined);
 }
 
 async function readFolder(root: string, id: string): Promise<Folder | undefined> {

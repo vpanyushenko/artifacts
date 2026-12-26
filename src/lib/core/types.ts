@@ -6,7 +6,7 @@ export type Prototype = {
 	title: string;
 	/** Oldest first, and never empty. */
 	versions: Version[];
-	comments: unknown[];
+	comments: Comment[];
 };
 
 export type Version = {
@@ -16,3 +16,47 @@ export type Version = {
 	/** When it was saved, in milliseconds. */
 	saved: number;
 };
+
+/** In CSS pixels, or in fractions of another. */
+export type Rect = { x: number; y: number; width: number; height: number };
+
+export type Point = [x: number, y: number];
+
+/** A piece of a page someone would point at: a button, a row, a card. */
+export type Part = {
+	/** What a person would call it: `Button “Check out”`. */
+	name: string;
+	/** Where it was in its page, as a CSS selector. */
+	selector: string;
+	/** Its element's name, as `button`. */
+	tag: string;
+	/** What it said. */
+	text: string;
+	/** The name of the row or card it's in, when that's one of several alike. */
+	within?: string;
+};
+
+/** A box or a drawing, in fractions of what the comment is on. */
+export type Shape = { box: Rect } | { lines: Point[][] };
+
+export type Comment = {
+	id: string;
+	words: string;
+	/** When it was written and last edited, as ISO dates. */
+	made: string;
+	edited?: string;
+	/** The version it was made on, and the screen that showed it. */
+	version: number;
+	size: { name: string; width: number; height: number };
+	/** Never empty. */
+	on: Part[];
+	/** None is the whole of what it's on. */
+	shape?: Shape;
+	/** Where it was on the page at that size, in CSS pixels from the page's top left. */
+	place: Rect;
+	/** A PNG of the area, by its path in the prototype's folder. */
+	picture?: string;
+};
+
+/** What's sent to make one. */
+export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture'>;

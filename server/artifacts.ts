@@ -1,15 +1,32 @@
 // What stands in front of the app's pages, the same for a built app and for `bun run dev`.
 import { join, resolve } from 'node:path';
-import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
+import type { Draw } from '../src/lib/core/drawing.ts';
+import {
+	type Middleware,
+	serveComments,
+	serveDrawings,
+	serveFeed,
+	servePages,
+} from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
 import { checkHost, makeKeys } from './guard.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
-export async function openArtifacts(data: string, key?: string) {
-	const prototypes = await openPrototypes(join(data, 'prototypes'), samples);
+export async function openArtifacts(
+	data: string,
+	{ key, draw }: { key?: string; draw?: Draw } = {},
+) {
+	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, draw);
 	const keys = makeKeys(key);
-	const steps = [checkHost, servePages(prototypes), keys.check, serveFeed(prototypes)];
+	const steps = [
+		checkHost,
+		servePages(prototypes),
+		serveDrawings(prototypes),
+		keys.check,
+		serveFeed(prototypes),
+		serveComments(prototypes),
+	];
 	const inFront: Middleware = (request, response, next) => {
 		const take = (at: number): void => {
 			const step = steps[at];

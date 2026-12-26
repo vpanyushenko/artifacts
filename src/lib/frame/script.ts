@@ -1,0 +1,29 @@
+// The script added to each prototype's page as it's served. It goes in as the text of these
+// functions, so there's nothing to build: Bun and Vite have both taken their types out by now.
+import { runFrame } from './frame.ts';
+import { makeParts } from './parts.ts';
+import { type Marked, putPage, type TakenPage, takePage } from './picture.ts';
+
+const frameScript = `(${runFrame})((${makeParts})(), ${takePage});`;
+
+/** Text inside a script element can't hold what would end it. */
+const inScript = (text: string) => text.replace(/<(?=[!/])/g, '\\x3C');
+
+/** After the doctype, where a script runs before any of the page's own. */
+export function addScript(html: string, script: string, nonce?: string) {
+	const [start = ''] = html.match(/^(?:\s|<!--[\s\S]*?-->)*<!doctype[^>]*>/i) ?? [];
+	const tag = nonce ? `<script nonce="${nonce}">` : '<script>';
+	return `${start}${tag}${inScript(script)}</script>${html.slice(start.length)}`;
+}
+
+export const addFrameScript = (html: string) => addScript(html, frameScript);
+
+/** A page that stands as `page` was taken, for its picture, and runs only what `nonce` lets it. */
+export function pageToDraw(
+	{ html, quirks, states, sheets }: TakenPage,
+	mark: Marked,
+	nonce: string,
+) {
+	const given = [states, sheets, mark].map((one) => JSON.stringify(one)).join(', ');
+	return addScript(`${quirks ? '' : '<!doctype html>'}${html}`, `(${putPage})(${given});`, nonce);
+}

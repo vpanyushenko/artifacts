@@ -1,6 +1,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
+import type { DrawAnswer, DrawAsk } from '../server/drawer.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
@@ -12,12 +13,16 @@ export type Server = {
 	stop: () => void;
 };
 
-/** Starts the server on Bun, on a free port. */
-export function startServer(data: string): Server {
+/** Starts the server on Bun, on a free port. `draw` takes the pictures it asks for, as base64 PNGs. */
+export function startServer(
+	data: string,
+	draw: (origin: string, page: DrawAsk['page']) => Promise<string>,
+): Server {
 	const child: ChildProcess = spawn('bun', ['server/start.ts', '--until-input-ends'], {
 		cwd: root,
 		env: { ...process.env, PORT: '0', ARTIFACTS_DATA: data, NODE_ENV: 'production' },
-		stdio: ['pipe', 'pipe', 'inherit'],
+		stdio: ['pipe', 'pipe', 'inherit', 'ipc'],
+		serialization: 'json',
 	});
 	const ended = new Promise<void>((done) => child.once('close', () => done()));
 	const link = new Promise<string>((found, failed) => {
@@ -34,6 +39,16 @@ export function startServer(data: string): Server {
 			const url = line.match(/running at (\S+)/)?.[1];
 			if (url) found(url);
 		});
+	});
+	child.on('message', async (message) => {
+		const { draw: asked, page } = message as DrawAsk;
+		const answer: DrawAnswer = { draw: asked };
+		try {
+			answer.png = await draw(new URL(await link).origin, page);
+		} catch (error) {
+			answer.error = (error as Error).message;
+		}
+		if (child.connected) child.send(answer);
 	});
 	return { link, ended, stop: () => child.kill() };
 }
