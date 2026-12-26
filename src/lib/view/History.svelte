@@ -50,9 +50,11 @@
 
 	let menu = $state<ReturnType<typeof Menu>>();
 	export const focus = () => menu?.focus();
+	/** Whose history it is, as one value: it changes only when that does, and not with each word of the feed. */
+	const whose = $derived(`${prototype.id} ${letter}`);
 	// Removed in another window as this is open, it would be another version's, to remove by mistake.
 	$effect(() => {
-		void letter;
+		void whose;
 		untrack(() => menu?.close());
 	});
 
