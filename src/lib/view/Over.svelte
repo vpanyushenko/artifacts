@@ -19,15 +19,19 @@
 	const { bounds, sheetTop, icon, onclose, children }: Props = $props();
 
 	const widest = 448;
+	/** Its words need this much. */
+	const least = 240;
 	const gap = 8;
 	/**
 	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
-	 * It's so with the list closed too, so neither moves as the other comes.
+	 * It's so with the list closed too, so neither moves as the other comes. Beside a chat there can be
+	 * no room for both: the list then comes over it.
 	 */
 	const place = $derived.by(() => {
 		if (!bounds) return;
 		const list = listPlace();
-		const end = bounds.width - list.edge - list.width - gap;
+		const beside = bounds.width - list.edge - list.width - gap;
+		const end = beside - gap < least ? bounds.width - gap : beside;
 		const width = Math.min(widest, end - gap);
 		return { left: bounds.x + Math.min((bounds.width - width) / 2, end - width), width };
 	});
