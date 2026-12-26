@@ -107,7 +107,7 @@ attempt('words in the chat hold what’s on the same version alone', async (page
 }, { kind: 'three' });
 attempt('stopped: they come back, stay, and go with the next', async (page, app) => {
 	await comment(page, 'Make this darker, very slowly'); await went(app, 1); await sleep(800); await button(page, 'Stop').click(); await page.getByText('Your comments are back on the prototype.').waitFor(); await until('it says so', async () => /not sent/.test(await says(page, 1))); await none(app, 14_000, 'after a stop', 1);
-	await pin(page, 1).click(); check((await page.getByText('You stopped it. It sends with your next one.').count()) === 1, await page.locator('.markup').innerText()); await shot(page, 'stopped'); await page.keyboard.press('Escape');
+	await pin(page, 1).click(); check((await page.getByText('You stopped it. It will be sent with your next one.').count()) === 1, await page.locator('.markup').innerText()); await shot(page, 'stopped'); await page.keyboard.press('Escape');
 	await comment(page, 'Make this wider', '#change'); await went(app, 2); check(words(app, 1).length === 2, words(app, 1).join());
 });
 attempt('changed once it has them: with the next message', async (page, app) => {
@@ -139,7 +139,7 @@ attempt('signed out: it says why, and goes by itself once signed in', async (pag
 	rmSync(`${app.log}.signedout`); await went(app, 1, 26_000);
 });
 attempt('a limit whose end is known: it goes by itself then, and no sooner', async (page, app) => {
-	const ends = Date.now() + 32_000; writeFileSync(`${app.log}.limit`, String(Math.ceil(ends / 1000))); await comment(page, 'Show the total here'); await went(app, 1); await until('it’s back', async () => /not sent/.test(await says(page, 1))); await pin(page, 1).click(); check(/It sends at \d+:\d\d/.test(await page.locator('.markup').innerText()), await page.locator('.markup').innerText()); await shot(page, 'limit'); await page.keyboard.press('Escape');
+	const ends = Date.now() + 32_000; writeFileSync(`${app.log}.limit`, String(Math.ceil(ends / 1000))); await comment(page, 'Show the total here'); await went(app, 1); await until('it’s back', async () => /not sent/.test(await says(page, 1))); await pin(page, 1).click(); check(/It will be sent at \d+:\d\d/.test(await page.locator('.markup').innerText()), await page.locator('.markup').innerText()); await shot(page, 'limit'); await page.keyboard.press('Escape');
 	await until('its end', () => Date.now() > ends, 40_000); check(heard(app).length === 1, `${heard(app).length} before its end`); rmSync(`${app.log}.limit`); await went(app, 2, 32_000); await isDone(app, 1);
 });
 attempt('a message that fails isn’t tried again, until someone does', async (page, app) => {

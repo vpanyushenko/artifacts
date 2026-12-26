@@ -23,6 +23,8 @@ jobs:
           - { name: "The wait, Safari", keeps: wait-webkit, group: wait, browser: webkit }
           - { name: "First time, keys, touch, Safari", keeps: first-webkit, group: first, browser: webkit }
           - { name: "No internet", keeps: offline, script: offline, root: true }
+          - { name: "The row", keeps: row, script: row }
+          - { name: "The row, Safari", keeps: row-webkit, script: row, browser: webkit }
           - { name: "Pictures", keeps: look, script: look }
           - { name: "Pictures before", keeps: look-before, script: look, side: before, sha: fd1d5ce1 }
     defaults:
