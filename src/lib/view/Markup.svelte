@@ -990,6 +990,10 @@
 				onpointercancel={cancel}
 				onpointerleave={() => !press && forget()}
 				onmousedown={(event) => event.preventDefault()}
+				ontouchend={(event) => {
+					// No click follows a tap then: it would land on what the tap has just opened under it.
+					if (event.cancelable) event.preventDefault();
+				}}
 				onwheel={wheel}
 				onkeydown={step}
 			></div>
