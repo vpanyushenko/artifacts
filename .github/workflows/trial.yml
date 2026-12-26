@@ -16,14 +16,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "Pictures, toolbar", keeps: look, fonts: true, group: "one,three", run: node trial/look.ts }
+          - { name: "Pictures, more", keeps: look-many, fonts: true, group: "many,twelve", run: node trial/look.ts }
+          - { name: "Pictures, menus", keeps: look-more, fonts: true, group: "history,rest,older", run: node trial/look.ts }
+          - { name: "Pictures, notices", keeps: look-notices, fonts: true, group: "worked,left-as-it-was", run: node trial/look.ts }
           - { name: Measured, keeps: measure, on: macos-latest, run: node trial/measure.ts }
           - { name: "Measured, Linux", keeps: measure-linux, run: node trial/measure.ts }
           - { name: "Measured, Safari, one and three", keeps: measure-safari-1, on: macos-latest, browser: webkit, states: "one,three", run: node trial/measure.ts }
           - { name: "Measured, Safari, twelve and hundred", keeps: measure-safari-2, on: macos-latest, browser: webkit, states: "twelve,hundred", run: node trial/measure.ts }
           - { name: "Measured, Safari, many and working", keeps: measure-safari-3, on: macos-latest, browser: webkit, states: "many,working", run: node trial/measure.ts }
+          - { name: Steps, keeps: steps, run: "ONLY='^(?!every )' node trial/steps.ts" }
           - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: "ONLY='^(?!every )' node trial/steps.ts" }
           - { name: "Narrow widths", keeps: narrow, fonts: true, run: "ONLY='^every narrow' node trial/steps.ts" }
           - { name: "Divider", keeps: divider, fonts: true, run: "ONLY='^every place' node trial/steps.ts" }
+          - { name: "Widths", keeps: widths, fonts: true, run: "ONLY='^every width' node trial/steps.ts" }
+          - { name: "Tries of #14 and #15, touch", keeps: touch, group: touch, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, using", keeps: using, group: using, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, several", keeps: several, group: several, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, phone", keeps: phone, group: phone, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, making", keeps: making, group: making, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, again", keeps: again, group: again, run: node trial/tries.ts }
     defaults:
       run:
         shell: bash
