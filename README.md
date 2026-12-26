@@ -18,7 +18,7 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own. With the app closed, a browser still switches between those it has loaded.
 
-What you ask for goes to the version that's open, and so do its comments. The others stay as they are.
+What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone, a notice over the prototype says what came of it.
 
 The **v2** beside the letters is the open version's history, newest first, with what you asked for each. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
 
@@ -133,7 +133,7 @@ A version's newest step shows every comment on it, and says so when what one was
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the step you have open, with the other versions beside it to read. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
+An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
 
 A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key. Phones have one of their own, [when you ask for it](#on-your-phone).
 
@@ -149,6 +149,8 @@ WebRTC, which calls and screen sharing use, isn't under the rules that keep a pa
 | `bun run lint`  | lint and format; `bun run format` fixes them. Also that the UI kit is as it was copied |
 
 GitHub Actions runs both, and the screenshots, on every push. The tests are switched off while this is a prototype.
+
+`bun run app` opens the prototypes you keep, whichever checkout it runs from. To try a branch that isn't finished, give it a folder of its own, so nothing it writes ends up among yours: `ARTIFACTS_DATA=.data bun run app`.
 
 `ARTIFACTS_HEADLESS=1 bun run app` runs the app with no window on the screen.
 

@@ -1,4 +1,5 @@
 import { atName, listOf, stepName } from '../core/step.ts';
+import type { At } from '../core/types.ts';
 import type { Start } from '../core/work.ts';
 import { recall, tellComments, tellGone } from './sent.ts';
 import type { AgentId, Made, Turn } from './types.ts';
@@ -18,11 +19,12 @@ function unheard(turns: Turn[], agent: AgentId, remembers: boolean): Turn[] {
 }
 
 /** What stands for the answer where a turn was cut short, whatever was said on the way. */
-function cut({ state, made = [] }: Turn): string | undefined {
+function cut({ state, made = [], left = [] }: Turn): string | undefined {
 	const how = { stopped: 'They stopped this', failed: "This wasn't finished" }[String(state)];
 	if (!how) return;
 	const kept = made.length ? `only ${listOf(made.map(atName))}` : 'nothing of it';
-	return `(${how}, so ${kept} was kept.)`;
+	const still = made.length && left.length ? ` It wasn't done to ${listOf(left)}.` : '';
+	return `(${how}, so ${kept} was kept.${still})`;
 }
 
 function missed(turn: Turn) {
@@ -36,6 +38,10 @@ function missed(turn: Turn) {
 		.filter(Boolean)
 		.join('\n');
 }
+
+/** That they asked the same before, and what came of it until it was cut short. */
+const askedBefore = (had: At[]) =>
+	`(They asked this before, and it was cut short once ${listOf(had.map(atName))} came of it. That's done, and stays as it is: do only what's left, and leave index.html alone when it isn't among that.)`;
 
 /** Which step index.html is, what other versions there are, and the files of new ones. */
 function pageNow({ on, newest, others, next }: Start) {
@@ -51,7 +57,7 @@ function pageNow({ on, newest, others, next }: Start) {
 		(one) =>
 			`version ${one.version} at ${stepName(one.step)}${one.is ? ` (${one.is})` : ''} as others/${one.version}.html`,
 	);
-	return `(${[page, beside.length && `Beside it, to read and not to change: ${beside.join(', ')}.`, more].filter(Boolean).join(' ')})`;
+	return `(${[page, beside.length && `Beside it, each a copy to read and not to write in: ${beside.join(', ')}.`, more].filter(Boolean).join(' ')})`;
 }
 
 /**
@@ -66,12 +72,13 @@ export function brief(
 	pictured: string[],
 ): string {
 	const earlier = unheard(turns.slice(0, turns.indexOf(turn)), turn.agent, remembers);
-	const { gone = [] } = turn;
+	const { gone = [], had = [] } = turn;
 	const before = earlier.map(missed).join('\n\n').slice(-most);
 	return [
 		before &&
 			`What was said here before, some of which you may not have heard:\n\n${before}\n\nNow:`,
 		turn.ask,
+		had.length > 0 && askedBefore(had),
 		pageNow(start),
 		gone.length > 0 && tellGone(gone),
 		turn.comments?.length && tellComments(turn.comments, pictured),
@@ -80,17 +87,34 @@ export function brief(
 		.join('\n\n');
 }
 
+/** What starts each message that has an agent go on to the next of several. */
+function goOn(made: Made[]) {
+	const ready = listOf(made.map(({ version }) => version));
+	return [
+		'This is from the app, not the person.',
+		ready &&
+			`They have ${ready} now: leave ${made.length > 1 ? 'those pages' : 'that page'} alone.`,
+	];
+}
+
+/** What an agent that changes several versions is sent for each one after the first. */
+export const nextChange = (letter: string, file: string, made: Made[]) =>
+	[
+		...goOn(made),
+		`Now change version ${letter}: ${file} is its page, as they see it. Do there what they asked for in their message, in ${letter}'s own way. Its layout, its look and all else in it stay, and nothing of another version's page is copied over it. Where that's done already, or there's nothing in ${letter} to do it to, leave ${file} as it is.`,
+		`Then end your turn, saying in one or two short, plain sentences what you changed in ${letter}, or why you left it. They read that.`,
+	]
+		.filter(Boolean)
+		.join(' ');
+
 /** What an agent that makes several is sent once one of them is ready: the next it said it makes. */
 export function nextVersion(
 	{ letter, is }: { letter: string; is?: string },
 	file: string,
 	made: Made[],
 ) {
-	const ready = listOf(made.map(({ version }) => version));
 	return [
-		'This is from the app, not the person.',
-		ready &&
-			`They have ${ready} now: leave ${made.length > 1 ? 'those pages' : 'that page'} alone.`,
+		...goOn(made),
 		`Now make version ${letter}${is ? `, “${is}”` : ''}: one whole page, in ${file}. Take what they asked for from their message, and a direction the others don't have.`,
 		`Then end your turn, saying in one or two short, plain sentences what ${letter} is. They read that.`,
 	]

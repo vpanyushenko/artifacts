@@ -21,6 +21,8 @@ export type Prototype = {
 	comments: Comment[];
 	/** Why nothing came of the last message, or its version wasn't checked to the end, until the next. */
 	trouble?: Trouble;
+	/** What became of the versions the last message was to change, when it named any but the open one. */
+	became?: Became;
 };
 
 export type Trouble = {
@@ -29,6 +31,18 @@ export type Trouble = {
 	command?: string;
 	/** The step that came all the same: it's its check that was cut short. */
 	at?: At;
+};
+
+/** What became of the versions a message was to change. */
+export type Became = {
+	/** The step each that was changed has now, and each new one, in the order they were made. */
+	made: At[];
+	/** Those its agent left as they were, at the step they have, with why, as it said that. */
+	same: (At & { says?: string })[];
+	/** Those that were removed before their turn. */
+	removed: string[];
+	/** Those it didn't come to, as when it was stopped. */
+	left: string[];
 };
 
 /** One of several takes on the same thing, to compare. */

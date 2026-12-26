@@ -5,7 +5,7 @@
 	import type { Comment, Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
-	import { ready } from '#lib/view/ready.ts';
+	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
 	import SentComments from './SentComments.svelte';
@@ -43,19 +43,27 @@
 	const isBack = $derived(
 		turn.ask || turn.made ? '' : 'Your comments are back on the prototype, to send again.',
 	);
-	/** What stays of one that was cut short. */
+	/** What stays of one that was cut short, and which versions it never came to. */
 	const stays = $derived.by(() => {
-		const { made = [] } = turn;
+		const { made = [], left = [] } = turn;
 		if (!made.length) return '';
 		const all = named ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
-		return `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
+		const those = `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
+		return left.length ? `${those} ${notChanged(left)}` : those;
 	});
 
-	/** What was said, in parts: the last piece before a page was ready tells of that page. */
+	/** A step that was made, or that a version it was to change still has. */
+	type Came = Made & { isSame?: boolean };
+	/**
+	 * What was said, in parts: the last piece before a page was ready, or a version was left as it was,
+	 * tells of that.
+	 */
 	const parts = $derived.by(() => {
-		const all: { made: Made[]; earlier: string[]; last?: string }[] = [];
+		const all: { made: Came[]; earlier: string[]; last?: string }[] = [];
+		const same = (turn.same ?? []).map((one) => ({ ...one, isSame: true }));
+		const came: Came[] = [...(turn.made ?? []), ...same].sort((a, b) => a.said - b.said);
 		let from = 0;
-		for (const one of turn.made ?? []) {
+		for (const one of came) {
 			const before = all.at(-1);
 			// Several that were ready at once are told of together.
 			if (before && one.said === from) before.made.push(one);
@@ -105,7 +113,7 @@
 				<div class="flex flex-wrap gap-1.5">
 					{#each made as one (atName(one))}
 						<Button
-							label={ready(one, turn.on, named)}
+							label={one.isSame ? still(one) : ready(one, turn.on, named)}
 							theme="outline"
 							off={isThere(one.version) ? undefined : `${one.version} was removed`}
 							onclick={() => onversion({ version: one.version, step: one.step })}
@@ -123,6 +131,9 @@
 			{/each}
 		{/if}
 	{/each}
+	{#if turn.removed?.length}
+		<Aside>{goneBefore(turn.removed)}</Aside>
+	{/if}
 	{#if turn.state === 'done' && !turn.said.length && !turn.made?.length}
 		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}

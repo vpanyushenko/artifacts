@@ -1,24 +1,24 @@
-// What comes of one message: the next step of the version it's on, new versions beside it, or both. Its
-// agent makes them one at a time, and each is looked over and saved as it's ready. So whatever ends the
-// message after that, those stay.
-import type { Finished } from '../core/draft.ts';
+// What comes of one message: the next step of the version it's on, or of each one it names, and new
+// versions beside them. Its agent makes them one at a time, and each is looked over and saved as it's
+// ready. So whatever ends the message after that, those stay.
+import type { Finished, Planned } from '../core/draft.ts';
 import { firstLetter } from '../core/letters.ts';
 import type { Prototypes } from '../core/prototypes.ts';
 import { mostAtOnce, type Start } from '../core/work.ts';
 import type { Look } from '../guide/check.ts';
 import type { AgentEvent } from './agent.ts';
-import { nextVersion } from './brief.ts';
+import { nextChange, nextVersion } from './brief.ts';
 import { lookOver } from './look-over.ts';
 import { saidOf } from './turns.ts';
-import type { Problem, Turn } from './types.ts';
+import type { Made, Problem, Turn } from './types.ts';
 
 type End = AgentEvent & { type: 'end' };
 
 /** What's said to its agent: `quiet` when what it answers is to the app, not to the person. */
 export type Words = { text: string; pictures?: Uint8Array[]; quiet?: boolean };
 
-/** A page that's finished, and the version it's of. */
-export type Ready = Finished & { version?: string; is?: string };
+/** A page that's finished, and the version it's of: what a new one is, or the step `from` which one changed. */
+export type Ready = Finished & { version?: string; is?: string; from?: number };
 
 type Setting = {
 	prototypes: Prototypes;
@@ -32,9 +32,11 @@ type Setting = {
 	/** Sends its agent the person's message. */
 	begin: () => Promise<End>;
 	ask: (words: Words) => Promise<End>;
-	/** Keeps what's finished where it outlives the app, or with nothing that there's none any more. */
+	/** Keeps what's finished where it outlives the app, until it's `made`. */
 	keep: (ready?: Ready) => Promise<void>;
-	/** The message itself is answered. What's still to be made of it is new versions. */
+	/** Keeps a step that was made. */
+	made: (step: Made) => Promise<void>;
+	/** The message itself is answered. What's still to be made of it is other versions. */
 	answered: () => Promise<unknown>;
 	/** Whether the app has closed, so nothing more is saved. */
 	isOver: () => boolean;
@@ -42,28 +44,48 @@ type Setting = {
 
 /** Gives how it ended. */
 export async function make(setting: Setting): Promise<End> {
-	const { prototypes, id, turn, start, look, signal, begin, ask, keep, answered, isOver } = setting;
+	const { prototypes, id, turn, start, look, signal, begin, ask, keep, made, answered, isOver } =
+		setting;
 	/** The version whose page is index.html. */
 	const own = start.on?.version ?? firstLetter;
-	const before = (await prototypes.draft(id).read())?.page;
-	/** The files it finished, by letter, and the versions it was asked for: each one once. */
-	const finished = new Set<string>();
-	const asked = new Set<string>();
-	/** How many more new versions this message can make. */
-	const room = () => mostAtOnce - [...finished].filter((one) => one !== own).length;
+	const draftOf = (letter: string) => prototypes.draft(id, letter === own ? undefined : letter);
+	const pageOf = async (letter: string) => (await draftOf(letter).read())?.page;
+	const fileOf = (letter: string) => (letter === own ? 'index.html' : `${letter}.html`);
 
-	/** Looks over and saves the page of `letter`, whose file is index.html when it's its own. */
+	/** The version it's changing, which is its own at first: its page before that, and its step. */
+	let changing: { letter: string; was?: string; from?: number } | undefined = {
+		letter: own,
+		was: await pageOf(own),
+	};
+	/** The versions it's done with, whatever came of them, and those it was asked for: each one once. */
+	const over = new Set<string>();
+	const asked = new Set<string>();
+	/** How many pieces were said before it was last asked. */
+	let heard = 0;
+	/** How many more new versions this message can make. */
+	let room = mostAtOnce;
+
+	/** Those of the plan it's still to change, for when it's cut short. */
+	function keepLeft(plan: Planned[]) {
+		const left = plan.filter(({ letter, changes }) => changes && !over.has(letter));
+		if (left.length) turn.left = left.map(({ letter }) => letter);
+		else delete turn.left;
+	}
+
+	/** Looks over and saves the page of `letter`: a new version, or the next step of the one it's changing. */
 	async function finish(letter: string, planned: string[], is?: string) {
-		finished.add(letter);
-		const file = letter === own ? undefined : letter;
-		const version = file ? prototypes.letterFor(id, file, planned) : own;
-		const draft = prototypes.draft(id, file);
+		const isNew = letter !== changing?.letter && letter !== own;
+		over.add(letter);
+		if (isNew) room -= 1;
+		const version = isNew ? prototypes.letterFor(id, letter, planned) : letter;
+		const from = isNew ? undefined : changing?.from;
+		const draft = draftOf(letter);
 		const page = await draft.read();
 		if (!page || !version) return;
-		const hold = (now: Finished) => keep({ ...now, version, is });
+		const hold = (now: Finished) => keep({ ...now, version, is, from });
 		let unchecked: Problem | undefined;
 		if (look) {
-			const about = { look, draft, finished: page, file: `${file ?? 'index'}.html`, signal };
+			const about = { look, draft, finished: page, file: fileOf(letter), signal };
 			unchecked = await lookOver({
 				...about,
 				keep: hold,
@@ -74,25 +96,65 @@ export async function make(setting: Setting): Promise<End> {
 		// It's kept as finished, and saved when the app opens again.
 		if (isOver()) return;
 		const at = await prototypes.save(id, version, last.page, { is, asked: saidOf(turn) });
-		turn.made ??= [];
-		turn.made.push({ ...at, said: turn.said.length, ...(unchecked && { unchecked }) });
-		await keep();
+		const said = turn.said.length;
+		await made({ ...at, said, ...(from && { from }), ...(unchecked && { unchecked }) });
 	}
 
-	/** The pages it finished since the last time, its own first. */
-	async function finishAll(plan: { letter: string; is?: string }[]) {
-		const now = (await prototypes.draft(id).read())?.page;
-		const isChanged = now !== undefined && now !== before && !finished.has(own);
-		const drafted = (await prototypes.drafted(id)).filter((one) => one !== own);
-		const fresh = drafted.filter((one) => !finished.has(one)).slice(0, room());
-		const ready = [...(isChanged ? [own] : []), ...fresh];
-		const all = plan.map(({ letter }) => letter);
-		const left = all.filter((one) => !finished.has(one));
-		const of = finished.size + new Set([...ready, ...left]).size;
+	/** It was asked to change that one by itself, and didn't: what it said since is why. */
+	function leave(letter: string) {
+		over.add(letter);
+		const at = prototypes.newest(id, letter);
+		const said = turn.said.length;
+		const says = said > heard ? turn.said.at(-1) : undefined;
+		if (at) turn.same = [...(turn.same ?? []), { ...at, said, ...(says && { says }) }];
+	}
+
+	/** The pages it finished since the last time, the one it was changing first. */
+	async function finishAll(plan: Planned[]) {
+		const ready: string[] = [];
+		if (changing && !over.has(changing.letter)) {
+			const { letter, was } = changing;
+			const page = await pageOf(letter);
+			if (page !== undefined && page !== was) ready.push(letter);
+			else if (asked.has(letter)) leave(letter);
+		}
+		const changes = plan.filter((one) => one.changes).map(({ letter }) => letter);
+		const drafted = (await prototypes.drafted(id)).filter(
+			(one) => one !== own && !over.has(one) && !changes.includes(one),
+		);
+		ready.push(...drafted.slice(0, room));
+		keepLeft(plan);
+		const planned = plan.map(({ letter }) => letter);
+		const of = new Set([...over, ...ready, ...planned]).size;
 		for (const letter of ready) {
 			if (isOver()) return;
-			if (of > 1) turn.making = { version: letter, at: finished.size + 1, of };
-			await finish(letter, all, plan.find((one) => one.letter === letter)?.is);
+			const one = plan.find((other) => other.letter === letter);
+			const isThere = prototypes.newest(id, letter) !== undefined;
+			if (of > 1) turn.making = { version: letter, at: over.size + 1, of, changes: isThere };
+			await finish(letter, planned, isThere ? undefined : one?.is);
+		}
+	}
+
+	/** The next of the plan it's still to make. One to change that was removed by now is passed over. */
+	async function upNext(plan: Planned[]): Promise<Planned | undefined> {
+		for (const one of plan) {
+			const { letter, changes } = one;
+			if (over.has(letter) || asked.has(letter)) continue;
+			if (!changes) {
+				if (!room) continue;
+				changing = letter === own ? { letter } : undefined;
+				return one;
+			}
+			const at = await prototypes.change(id, letter);
+			if (at) {
+				// What its own page was changed from is the step the message is on.
+				const from = letter === own ? undefined : at.step;
+				changing = { letter, was: await pageOf(letter), from };
+				return one;
+			}
+			over.add(letter);
+			turn.removed = [...(turn.removed ?? []), letter];
+			keepLeft(plan);
 		}
 	}
 
@@ -102,20 +164,24 @@ export async function make(setting: Setting): Promise<End> {
 		const plan = await prototypes.plan(id);
 		await finishAll(plan);
 		if (isOver()) break;
-		if (!isAnswered) await answered();
-		isAnswered = true;
-		const left = plan.filter(({ letter }) => !finished.has(letter) && !asked.has(letter));
-		const [next] = left;
-		if (!next || !room()) break;
-		asked.add(next.letter);
-		turn.making = {
-			version: next.letter,
-			at: finished.size + 1,
-			of: finished.size + left.length,
-		};
+		const next = await upNext(plan);
+		// When all it did is say which versions it changes, that's no answer yet.
+		if (!isAnswered && (turn.made || !next)) {
+			await answered();
+			isAnswered = true;
+		}
+		if (!next) break;
+		const { letter, is, changes } = next;
+		asked.add(letter);
+		heard = turn.said.length;
+		const of = new Set([...over, ...plan.map((one) => one.letter)]).size;
+		turn.making = { version: letter, at: over.size + 1, of, changes };
 		await keep();
-		const file = next.letter === own ? 'index.html' : `${next.letter}.html`;
-		end = await ask({ text: nextVersion(next, file, turn.made ?? []) });
+		const file = fileOf(letter);
+		const ready = turn.made ?? [];
+		end = await ask({
+			text: changes ? nextChange(letter, file, ready) : nextVersion({ letter, is }, file, ready),
+		});
 	}
 	return end;
 }

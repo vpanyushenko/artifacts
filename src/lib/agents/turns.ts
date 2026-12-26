@@ -1,8 +1,8 @@
 // A conversation's turns: how they're kept, their order, and what each step was asked for with.
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
-import type { At } from '../core/types.ts';
-import type { Problem, Turn } from './types.ts';
+import type { At, Became } from '../core/types.ts';
+import type { Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
 type Kept = Turn & { from?: number; version?: number; unchecked?: Problem };
@@ -42,14 +42,36 @@ const isSame = (one?: At, other?: At) =>
 	one?.version === other?.version && one?.step === other?.step;
 
 /**
- * What was asked while `turn` was at work, of the step it began from, is of the one it made of that
- * version: an "and also".
+ * Keeps a step that `turn` made. What was asked meanwhile, of the step that one was changed from, is of
+ * the new one: an "and also".
  */
-export function moveOn(turns: Turn[], { on, made = [] }: Turn) {
-	const next = made.findLast(({ version }) => version === (on?.version ?? firstLetter));
-	if (!next) return;
-	const { version, step } = next;
-	for (const one of turns) if (!one.began && isSame(one.on, on)) one.on = { version, step };
+export function addMade(turns: Turn[], turn: Turn, made: Made) {
+	const { version, step, from } = made;
+	turn.made = [...(turn.made ?? []), made];
+	const left = turn.left?.filter((letter) => letter !== version);
+	if (left?.length) turn.left = left;
+	else delete turn.left;
+	// Nothing was asked yet of a version that's new.
+	if (!from && version !== (turn.on?.version ?? firstLetter)) return;
+	const was = from ? { version, step: from } : turn.on;
+	for (const one of turns) if (!one.began && isSame(one.on, was)) one.on = { version, step };
+}
+
+/**
+ * What became of the versions a turn was to change, for where there's no chat to say it. Nothing when
+ * it named none but the one it's on.
+ */
+export function becameOf(turn: Turn): Became | undefined {
+	const { made = [], same = [], removed = [], left = [] } = turn;
+	const isOther = made.some(({ from }) => from) || same.length || removed.length || left.length;
+	if (!isOther) return;
+	const at = ({ version, step }: At) => ({ version, step });
+	return {
+		made: made.map(at),
+		same: same.map((one) => ({ ...at(one), says: one.says })),
+		removed,
+		left,
+	};
 }
 
 /** The most of what was asked that the history says, in characters. */

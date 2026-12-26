@@ -202,8 +202,12 @@
 		});
 	});
 
-	// Why nothing came of a message, until it's closed here or the next is sent.
-	const told = $derived(prototype.trouble ? `${id} ${JSON.stringify(prototype.trouble)}` : '');
+	// What came of a message that changed several versions, or why nothing did, until it's closed here or
+	// the next is sent.
+	const told = $derived.by(() => {
+		const { trouble, became } = prototype;
+		return trouble || became ? `${id} ${JSON.stringify([trouble, became])}` : '';
+	});
 	let seen = $state('');
 	$effect(() => {
 		if (!told) seen = '';
@@ -325,10 +329,12 @@
 						/>
 					</div>
 				{/if}
-				{#if alone && prototype.trouble && told !== seen}
+				{#if alone && told && told !== seen}
 					<Trouble
 						trouble={prototype.trouble}
-						{several}
+						became={prototype.became}
+						{versions}
+						{onversion}
 						onclose={() => {
 							seen = told;
 						}}

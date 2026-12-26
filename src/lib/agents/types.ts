@@ -17,16 +17,26 @@ export type AgentNow = { id: AgentId; name: string; problem?: Problem };
 
 export type Doing = 'thinking' | 'reading' | 'writing' | 'working' | 'retrying';
 
-/** A step a turn made: the next one of the version it's on, or a new version's first. */
+/** A step a turn made: the next one of the version it's on or of another it names, or a new one's first. */
 export type Made = At & {
 	/** How many pieces were said by then, the last of which tells of it. */
 	said: number;
+	/** The step it was changed from, when it's another version than the one the turn is on. */
+	from?: number;
 	/** What cut the check of its page short. It's then the last page its agent finished. */
 	unchecked?: Problem;
 };
 
-/** The new version being made, and which that is of those its agent said it makes. */
-export type Making = { version: string; at: number; of: number };
+/** A version left as it was, at the step it has. */
+export type Same = At & {
+	/** How many pieces were said by then. */
+	said: number;
+	/** The last of them, when it tells why. */
+	says?: string;
+};
+
+/** The version being made, and which that is of those its agent said it makes. `changes`: it isn't new. */
+export type Making = { version: string; at: number; of: number; changes?: boolean };
 
 /** One thing the person asked, and all that came of it. */
 export type Turn = {
@@ -61,6 +71,14 @@ export type Turn = {
 	made?: Made[];
 	/** Which one it's making, when they are several. */
 	making?: Making;
+	/** Versions its agent was to change and left as they were. */
+	same?: Same[];
+	/** Those it was to change that were removed before their turn. */
+	removed?: string[];
+	/** Those it's still to change, or when it was cut short, never came to. */
+	left?: string[];
+	/** What came of the same words before, when that was cut short: they have those already. */
+	had?: At[];
 	problem?: Problem;
 };
 
