@@ -2,7 +2,7 @@
 // while. The wait is here, on the server: one for every window, so it goes on whatever becomes of the
 // one it began in, and a comment goes once.
 import { isNew } from '../core/comment.ts';
-import { type Doing, type Going, type GoingNow, goesAfter } from '../core/going.ts';
+import { type Doing, type Going, type GoingNow, goesAfter, leftAfter } from '../core/going.ts';
 import type { Prototypes } from '../core/prototypes.ts';
 import type { Comment } from '../core/types.ts';
 import type { Chats, Ended } from './chats.ts';
@@ -10,8 +10,6 @@ import { keeps, offline } from './keeps.ts';
 import { names } from './names.ts';
 import type { AgentId, Problem } from './types.ts';
 
-/** How long what's begun and then left alone, as a half-written box, holds the others back, in milliseconds. */
-const leftAfter = 60_000;
 /** How often it's looked whether what kept them is over. */
 const looksEvery = 10_000;
 /** Nothing ran for this long: the Mac slept. */
