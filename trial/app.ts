@@ -100,6 +100,8 @@ export async function open(app: Running, path: string, options: BrowserContextOp
 	await page.goto(app.link, { timeout: 25_000 });
 	if (path !== '/') await page.goto(path);
 	await settled(page);
+	// Said once, ahead of the first comments that send themselves.
+	const told = page.getByRole('button', { name: 'OK', exact: true }); await told.waitFor({ timeout: 1200 }).then(() => told.click()).catch(() => undefined);
 	return page;
 }
 export const settled = (page: Page) => page.waitForFunction(() => !document.querySelector('[aria-busy="true"]') && document.readyState === 'complete', undefined, { timeout: 25_000 });
