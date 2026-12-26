@@ -206,7 +206,7 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		if (to) tell({ outside: true });
 	});
 	// A form that nothing in the page answers would leave the browser's own error in the frame.
-	addEventListener('submit', (event) => {
+	window.addEventListener('submit', (event) => {
 		const { target, submitter } = event;
 		if (event.defaultPrevented || !(target instanceof Element)) return;
 		const said = (name: string) =>
