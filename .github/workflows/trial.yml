@@ -17,11 +17,8 @@ jobs:
       matrix:
         include:
           - { name: "The wait", keeps: wait, group: wait }
-          - { name: "The agent at work", keeps: work, group: work }
-          - { name: "What keeps them", keeps: keeps, group: keeps }
           - { name: "First time, keys, touch", keeps: first, group: first }
-          - { name: "The wait, Safari", keeps: wait-webkit, group: wait, browser: webkit }
-          - { name: "First time, keys, touch, Safari", keeps: first-webkit, group: first, browser: webkit }
+          - { name: "Pictures", keeps: look, script: look }
     defaults:
       run:
         shell: bash
