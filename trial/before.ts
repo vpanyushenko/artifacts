@@ -1,0 +1,25 @@
+// A prototype made by today's app, as main has it, and opened in this one.
+import { button, choice, files, inside, kept, middle, open, quit, run, settled, widths } from './app.ts';
+let wrong = 0; const say = (is: unknown, what: string) => { if (!is) wrong++; console.log(`${is ? 'ok   ' : 'WRONG'} ${what}`); };
+const was = await run('fresh', { code: '../before' });
+let page = await open(was, '/', widths.desktop ?? {}); await page.waitForTimeout(1000); process.on('uncaughtException', async (error) => { console.log(error.message); await page.screenshot({ path: 'trial-out/failed.png' }); process.exit(1); });
+const message = () => page.getByRole('textbox', { name: /^Message to/ }); const field = () => page.getByRole('textbox', { name: 'Your comment' });
+const comment = async (words: string, selector: string, sends = true) => { const box = await page.frameLocator('iframe').last().locator(selector).first().boundingBox(); if (!box) throw new Error(selector); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2); await field().fill(words); if (sends) { await page.keyboard.press('Enter'); await page.waitForTimeout(400); } };
+await comment('Show the total on this button', '#pay'); await button(page, /^Send 1/).click(); await button(page, 'Version 2 is ready').waitFor(); await page.waitForTimeout(500); await page.keyboard.press('Escape');
+await message().fill('Make the prices bigger'); await page.keyboard.press('Enter'); await button(page, 'Version 3 is ready').waitFor();
+await comment('Say how many are in the bag', '#count'); await comment('Half written', '#change', false); await page.waitForTimeout(700);
+const pages = files(was); const comments = kept(was, 'comments.json'); const chat = kept(was, 'chat.json');
+console.log(`      made by main: ${Object.keys(pages).join(', ')}; ${comments.length} comments, with version ${JSON.stringify(comments.map((one: { version: unknown }) => one.version))}; ${chat.turns.length} messages`);
+await page.context().close(); await was.stop();
+const app = await run('fresh', { data: was.data, isFilled: true }); page = await open(app, '/', widths.wide ?? {}); await page.waitForTimeout(500);
+say((await page.locator('iframe').first().getAttribute('title')) === 'Riverside Coffee, version A, v3', `it opens as ${await page.locator('iframe').first().getAttribute('title')}`);
+say((await page.locator('fieldset[aria-label="Version"]').count()) === 0, 'with no switch');
+say((await button(page, /^History/).innerText()).trim() === 'v3', 'its history is at v3'); await button(page, /^History/).click();
+const steps = (await page.getByRole('menuitemradio').allInnerTexts()).map((one) => one.replace(/\s+/g, ' ')); say(steps.length === 3 && steps[0]?.includes('Make the prices bigger') && steps[1]?.includes('Show the total on this button'), `its steps: ${steps.join(' | ')}`); await page.keyboard.press('Escape');
+say((await button(page, /^All comments/).innerText()).trim() === '3', `comments: ${(await button(page, /^All comments/).innerText()).trim()}, the half written one among them`);
+const said = await page.getByRole('region', { name: 'Chat with your agent' }).innerText(); say(['v2 is ready', 'v3 is ready', '1 comment on v1'].every((one) => said.includes(one)), `the chat: ${said.replace(/\s+/g, ' ').slice(0, 300)}`);
+await page.getByRole('region', { name: 'Chat with your agent' }).getByRole('button', { name: /Show the total/ }).click(); await page.getByRole('region', { name: 'Comment', exact: true }).waitFor(); say(true, 'its comment opens from the chat, on v1'); await page.keyboard.press('Escape');
+await message().fill('Another version with a map'); await page.keyboard.press('Enter'); await page.getByRole('tab', { name: /^Version B/ }).waitFor(); await page.waitForTimeout(800);
+const now = files(app); say(Object.entries(pages).every(([name, text]) => now[name] === text) && 'B/1' in now, `its pages are as they were, and B is beside them: ${Object.keys(now).join(', ')}`);
+say((await inside(page).locator('body').getAttribute('data-version')) === 'B', 'B opens once it is ready'); void choice; void middle; void settled;
+await app.stop(); console.log(wrong ? `\n${wrong} went wrong` : '\nAll as it should be'); process.exitCode = wrong ? 1 : 0; await quit();

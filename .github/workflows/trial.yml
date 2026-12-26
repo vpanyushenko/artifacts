@@ -1,0 +1,71 @@
+name: Trial
+on:
+  push:
+    branches: [trial-17]
+concurrency:
+  group: trial-17
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  trial:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on || 'ubuntu-latest' }}
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Chips", keeps: chips, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: (?!below)' node trial/steps.ts" }
+          - { name: "Chips, below 640", keeps: below, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: below' node trial/steps.ts" }
+          - { name: "Steps", keeps: steps, run: "ONLY='^(?!every |chips)' node trial/steps.ts" }
+          - { name: "Widths", keeps: widths, fonts: true, run: "ONLY='^every width' node trial/steps.ts" }
+          - { name: "Divider", keeps: divider, fonts: true, run: "ONLY='^every place' node trial/steps.ts" }
+          - { name: "Widths on a Mac", keeps: widths-mac, on: macos-latest, run: "ONLY='^every width' node trial/steps.ts" }
+          - { name: "Divider on a Mac", keeps: divider-mac, on: macos-latest, run: "ONLY='^every place' node trial/steps.ts" }
+          - { name: "Pictures", keeps: look, fonts: true, group: "one,three", run: node trial/look.ts }
+          - { name: "Pictures, many", keeps: look-many, fonts: true, group: "many,twelve", run: node trial/look.ts }
+          - { name: "Pictures, menus", keeps: look-menus, fonts: true, group: "history,history-one,rest,older", run: node trial/look.ts }
+          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "one,three", run: node trial/look.ts }
+          - { name: "Pictures before, many", keeps: look-many-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "many,twelve", run: node trial/look.ts }
+          - { name: "Pictures before, menus", keeps: look-menus-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "history,history-one,rest,older", run: node trial/look.ts }
+          - { name: "Tries, using", keeps: using, group: using, run: node trial/tries.ts }
+          - { name: "Tries, several", keeps: several, group: several, run: node trial/tries.ts }
+          - { name: "Tries, touch", keeps: touch, group: touch, run: node trial/tries.ts }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: mkdir -p trial-out && bun install --frozen-lockfile
+      - run: |
+          (if [ "${{ matrix.browser }}" = webkit ]; then node_modules/.bin/playwright install --with-deps webkit; else bun run browsers; fi > /dev/null) & browsers=$!
+          if [ "${{ matrix.side }}" != before ]; then bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }; fi
+          wait $browsers
+      - if: matrix.fonts
+        run: trial/fonts.sh
+      - if: matrix.sha
+        run: |
+          git fetch -q --depth 1 origin ${{ matrix.sha }}
+          git worktree add -q ../before FETCH_HEAD
+          cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
+      - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+        timeout-minutes: 8
+        env:
+          STATES: ${{ matrix.states }}
+          AT: ${{ matrix.at }}
+          GROUP: ${{ matrix.group }}
+          BROWSER: ${{ matrix.browser }}
+          SIDE: ${{ matrix.side }}
+      - if: always()
+        run: trial/keep.sh ${{ matrix.keeps }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
