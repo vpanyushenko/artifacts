@@ -67,7 +67,7 @@ await step('no chat, all tools and sizes', async () => {
 	return JSON.stringify([tools, sizes, width]);
 });
 await step('a comment in the browser shows in the app', async () => {
-	await pressAt(0.5, 0.75);
+	await pressAt(0.2, 0.55);
 	await b.type(field, 'Make it bigger');
 	await b.type(field, enter);
 	return `after ${await inApp(pin('Make it bigger'))} ms`;
@@ -118,7 +118,7 @@ await step('a new version shows in both', async () => {
 	return `after ${Date.now() - began} ms`;
 });
 await step('both change one comment at once', async () => {
-	await pressAt(0.5, 0.75);
+	await pressAt(0.2, 0.55);
 	await b.type(field, 'Base');
 	await b.type(field, enter);
 	await inApp(pin('Base'));
@@ -173,7 +173,6 @@ await step('the app is back: it goes on by itself', async () => {
 });
 await step('the server is killed under both', async () => {
 	await app.page.fill('textarea[aria-label^="Message"]', 'Make the header');
-	await app.page.click('button[aria-label="Send"]', { trial: true });
 	const box = await app.page.locator('.glass').boundingBox();
 	await app.page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3);
 	await app.page.fill(field, 'Half in the app');

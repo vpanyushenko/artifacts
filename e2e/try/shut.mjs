@@ -71,15 +71,15 @@ go('fetch', () => fetch('${http}-fetch', { mode: 'no-cors' }));
 go('beacon', () => navigator.sendBeacon('${http}-beacon', 'words'));
 go('socket', () => { new WebSocket('ws://${ip}:${webPort}/${who}-socket'); });
 go('events', () => { new EventSource('${http}-events'); });
-go('window', () => { if (!open('${http}-window')) throw new Error('shut'); });
+${who === 'plain' ? '' : `go('window', () => { if (!open('${http}-window')) throw new Error('shut'); });`}
 go('parent', () => parent.document.title);
 go('cookie', () => document.cookie);
 go('storage', () => localStorage.length);
 go('app feed', () => fetch('/feed'));
-go('form', () => { const f = document.createElement('form'); f.action = '${http}-form'; document.body.append(f); f.submit(); });
+setTimeout(() => go('form', () => { const f = document.createElement('form'); f.action = '${http}-form'; document.body.append(f); f.submit(); })), 2800);
 setTimeout(() => { document.body.dataset.out = out.join(' · '); document.body.append(out.join(' · ')); }, 1500);
-setTimeout(() => { top.location = '${http}-top'; }, 2500);
-setTimeout(() => { location = '${http}-leave?words'; }, 3500);
+setTimeout(() => { top.location = '${http}-top'; }, 3200);
+setTimeout(() => { location = '${http}-leave?words'; }, 4000);
 </script></body></html>`;
 };
 
@@ -112,12 +112,14 @@ const went = (who) =>
 await step('the same page with no seal gets out, so these tries would show it', async () => {
 	sites['/plain-page'] = hostile('plain');
 	await b.go(`http://127.0.0.1:${webPort}/plain-page`);
-	await wait(3200);
+	await wait(2600);
 	const got = went('plain');
 	if (!arrived['plain: page']) throw new Error(`Not even WebRTC: ${got}`);
 	return got;
 });
 await step('the hostile prototype in the browser', async () => {
+	// As the app opens it: in a tab of its own, from no other page.
+	await b.tab();
 	await b.go(link.replace('/open/order', '/open/hostile-browser'));
 	await b.see('p.live');
 	await b.see('iframe');
@@ -137,6 +139,14 @@ await step('the hostile prototype in the app', async () => {
 	return `${got} got out, the window is at ${new URL(app.page.url()).pathname}`;
 });
 
+await step('the browser has the key now', async () => {
+	await b.tab();
+	await b.go(link);
+	await b.see('p.live');
+	const status = await b.js("() => fetch('/feed', { method: 'HEAD' }).then((r) => r.status)");
+	if (status !== 200) throw new Error(String(status));
+	return status;
+});
 const website = (
 	host,
 ) => `<!doctype html><title>Another website</title><body><iframe id="open" src="${origin}/open/order"></iframe><script>

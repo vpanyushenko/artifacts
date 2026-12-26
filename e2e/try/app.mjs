@@ -12,6 +12,7 @@ export async function openApp(data) {
 	const said = [];
 	app.process().stdout.on('data', (part) => said.push(String(part)));
 	const page = await app.firstWindow();
+	page.setDefaultTimeout(8000);
 	await page.waitForSelector('iframe', { timeout: 60_000 });
 	return {
 		app,
