@@ -16,8 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: ONLY='by the keyboard' node trial/steps.ts }
-          - { name: "Measured, Safari", keeps: measure-safari, on: macos-latest, browser: webkit, run: node trial/measure.ts }
+          - { name: "Measured, Safari, one and three", keeps: measure-safari-1, on: macos-latest, browser: webkit, states: "one,three", run: node trial/measure.ts }
+          - { name: "Measured, Safari, twelve and hundred", keeps: measure-safari-2, on: macos-latest, browser: webkit, states: "twelve,hundred", run: node trial/measure.ts }
+          - { name: "Measured, Safari, many and working", keeps: measure-safari-3, on: macos-latest, browser: webkit, states: "many,working", run: node trial/measure.ts }
     defaults:
       run:
         shell: bash
@@ -33,20 +34,20 @@ jobs:
           bun-version-file: package.json
       - run: mkdir -p trial-out && bun install --frozen-lockfile
       - run: |
-          (bun run browsers > /dev/null) &
+          (if [ "${{ matrix.browser }}" = webkit ]; then node_modules/.bin/playwright install webkit; else bun run browsers; fi > /dev/null) & browsers=$!
           if [ "${{ matrix.side }}" != before ]; then bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }; fi
-          wait
+          wait $browsers
       - if: matrix.fonts
         run: trial/fonts.sh
-      - if: matrix.browser
-        run: node_modules/.bin/playwright install webkit > /dev/null
       - if: matrix.sha
         run: |
           git fetch -q --depth 1 origin ${{ matrix.sha }}
           git worktree add -q ../before FETCH_HEAD
           cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
       - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+        timeout-minutes: 5
         env:
+          STATES: ${{ matrix.states }}
           GROUP: ${{ matrix.group }}
           BROWSER: ${{ matrix.browser }}
           SIDE: ${{ matrix.side }}

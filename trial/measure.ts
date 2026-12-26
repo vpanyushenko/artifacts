@@ -6,10 +6,12 @@ import { join } from 'node:path';
 
 mkdirSync(join(out, 'failed'), { recursive: true });
 const isBefore = process.env.SIDE === 'before'; const code = isBefore ? '../before' : '.';
-const states = {
+const every = {
 	one: { kind: 'one' }, three: { kind: 'three', steps: { A: 2, B: 3 } }, twelve: { kind: 'three', steps: { A: 12, B: 12, C: 11 } },
 	hundred: { kind: 'three', steps: { A: 2, B: 100 } }, many: { kind: 'many', steps: { A: 2, B: 12, D: 4 } }, working: { kind: 'three', works: true },
 } as const;
+const only = process.env.STATES?.split(',').filter(Boolean) ?? [];
+const states = Object.fromEntries(Object.entries(every).filter(([name]) => !only.length || only.includes(name))) as typeof every;
 const mouse = (width: number, height = 800) => ({ viewport: { width, height } });
 const touch = (width: number, height = 1000) => ({ viewport: { width, height }, hasTouch: true, isMobile: true });
 const places: Record<string, [string, object, number]> = {
@@ -47,7 +49,7 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 		const says = (row: typeof tools) => (heights(row).length === 1 ? `${heights(row)[0]} px (${row?.controls.length})` : row?.controls.map((one) => `${one.is} ${one.height}`).join(', '));
 		const looks = (row: typeof tools) => `corners ${[...new Set(row?.controls.filter((one) => one.role !== 'status').map((one) => one.radius))].join('/')}, words ${[...new Set(row?.controls.map((one) => one.font).filter(Boolean))].join('/')}`;
 		const sides = seen.tabs.map((one) => one.side);
-		lines.push(`${name.padEnd(28)} tools ${says(tools)}, ${looks(tools)}; title ${says(title)}${seen.tabs.length ? `; ${seen.tabs.map((one) => `${one.text}${one.dot && '•'}`).join('|')} at ${[...new Set(seen.tabs.map((one) => one.width))].join('/')} px, ${Math.min(...sides)} to spare a side` : ''}; segments ${seen.switches.join(', ')}; ends ${Math.max(...(tools?.controls.map((one) => one.right) ?? []))} of ${seen.all}`);
+		lines.push(`${name.padEnd(28)} tools ${says(tools)}, ${looks(tools)}; title ${says(title)}${seen.tabs.length ? `; ${seen.tabs.map((one) => `${one.text}${one.dot && '•'}`).join('|')} at ${[...new Set(seen.tabs.map((one) => one.width))].join('/')} px, ${Math.min(...sides)} to spare a side` : ''}; segments ${seen.switches.join(', ')}; ends ${Math.max(...(tools?.controls.map((one) => one.right) ?? []))} of ${seen.all}`); console.log(lines.at(-1));
 		const bad = [
 			heights(tools).some((height) => Math.abs(height - tall) > 0.1) && `tools are ${says(tools)}`, heights(title).some((height) => Math.abs(height - (tall === 44 ? 44 : 24)) > 0.1) && `the title's row is ${says(title)}`,
 			seen.isOut && 'a segment is out of its switch', seen.switches.some((one) => one.includes('/')) && `a switch has ${seen.switches.join(', ')}`, new Set(seen.tabs.map((one) => one.width)).size > 1 && `segments ${seen.tabs.map((one) => one.width)}`, seen.tabs.length && Math.min(...sides) < 1.5 && `a label has ${Math.min(...sides)} px at its side`,
@@ -57,4 +59,4 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 	} catch (error) { wrong.push(`${name}: ${(error as Error).message.split('\n')[0]}`); }
 	await page.context().close();
 })), 6);
-console.log(lines.sort().join('\n')); console.log(wrong.length ? `\nWent wrong:\n${wrong.join('\n')}` : '\nAll as it should be'); process.exitCode = wrong.length && !isBefore ? 1 : 0; await quit();
+console.log(`${lines.length} measured`); console.log(wrong.length ? `\nWent wrong:\n${wrong.join('\n')}` : '\nAll as it should be'); process.exitCode = wrong.length && !isBefore ? 1 : 0; await quit();
