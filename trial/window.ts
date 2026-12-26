@@ -12,7 +12,7 @@ const field = page.getByRole('textbox', { name: 'Your comment' }); const picture
 const wave = (x: number, y: number) => Array.from({ length: 16 }, (_, at) => ({ x: x - 45 + at * 6, y: y + Math.sin(at) * 12 }));
 const draw = async (x: number, y: number) => { const [first, ...rest] = wave(x, y); if (!first) return; await page.keyboard.down('Alt'); await page.mouse.move(first.x, first.y); await page.mouse.down(); for (const one of rest) await page.mouse.move(one.x, one.y); await page.mouse.up(); await page.keyboard.up('Alt'); };
 const change = await middle(page, '#change'); const pay = await middle(page, '#pay');
-await draw(change.x, change.y); await field.waitFor(); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+await page.waitForTimeout(1500); await page.screenshot({ path: join(out, 'before.png') }); await draw(change.x, change.y); await page.waitForTimeout(800); await page.screenshot({ path: join(out, 'after.png') }); await field.waitFor({ timeout: 5000 }); await page.waitForTimeout(300); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
 await page.mouse.click(pay.x, pay.y); await field.waitFor(); await draw(pay.x - 130, pay.y - 80); await page.waitForTimeout(300); await field.fill('Move it up here'); await page.keyboard.press('Enter');
 for (let at = 0; at < 100 && pictures().length < 2; at++) await page.waitForTimeout(100);
 say(pictures().length === 2, `two pictures were taken: ${pictures().join(', ')}`); await cp(join(data, 'prototypes/order/pictures'), join(out, 'pictures'), { recursive: true }).catch(() => undefined);
