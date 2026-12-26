@@ -33,7 +33,10 @@
 {#if zoom.isIn}
 	<!-- In the stage's corner, so nothing in the row over it moves. A comment being written stays open. -->
 	<div
-		class={['absolute bottom-2.5 z-1', zoom.side === 'left' ? 'left-2.5' : 'right-2.5']}
+		class={[
+			'absolute bottom-2.5 z-1 rounded-md bg-background-100 shadow-lg',
+			zoom.side === 'left' ? 'left-2.5' : 'right-2.5',
+		]}
 		data-keeps-open
 		bind:this={box}
 	>
@@ -42,7 +45,7 @@
 			label="{zoom.percent}%"
 			ariaLabel="Zoomed to {zoom.percent} percent. Show all of it"
 			tip="Show all of it (0)"
-			class="h-8 gap-1.5 px-2.5 shadow-lg tabular-nums"
+			class="h-8 gap-1.5 px-2.5 tabular-nums"
 			onmousedown={(event) => event.preventDefault()}
 			onclick={() => zoom.leave()}
 		>

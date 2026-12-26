@@ -40,7 +40,8 @@
 		const above = near.y - height - gap;
 		if (below + height <= end && below >= bounds.y + edge) return below;
 		if (above >= bounds.y + edge && above + height <= end) return above;
-		return Math.max(bounds.y + edge, end - height);
+		// With no room on either side it's in it, and at the edge that one out of sight is behind.
+		return Math.max(bounds.y + edge, Math.min(below, end - height));
 	});
 </script>
 
