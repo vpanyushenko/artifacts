@@ -1,4 +1,4 @@
-import type { Agent, AgentEvent } from './agent.ts';
+import { type Agent, type AgentEvent, inBase64 } from './agent.ts';
 import { askTool, findTool, type Line, runTool, type Tool } from './tool.ts';
 import type { Doing, Problem } from './types.ts';
 
@@ -33,7 +33,9 @@ const missing: Problem = {
 const signedOut: Problem = {
 	says: "Claude Code isn't signed in.",
 	command: 'claude auth login',
+	lasts: 'signed out',
 };
+const silent: Problem = { says: "Claude Code didn't answer.", command: 'claude update' };
 const old: Problem = { says: 'Claude Code is too old to work here.', command: 'claude update' };
 
 const does: Record<string, Doing> = { Write: 'writing', Edit: 'writing' };
@@ -45,7 +47,10 @@ const isLost = (says: unknown) => /No conversation found/i.test(String(says));
 function problemIn(result: Line, error: unknown): Problem {
 	if (error === 'authentication_failed' || error === 'oauth_org_not_allowed') return signedOut;
 	const says = result.result || result.errors?.[0];
-	return { says: typeof says === 'string' ? says : 'Claude Code ended before it finished.' };
+	return {
+		says: typeof says === 'string' ? says : 'Claude Code ended before it finished.',
+		...((error === 'rate_limit' || error === 'billing_error') && { lasts: 'limit' }),
+	};
 }
 
 export const claude: Agent = {
@@ -55,15 +60,17 @@ export const claude: Agent = {
 		const path = findTool('claude');
 		if (!path) return missing;
 		// Only whether it's signed in is read of this. As whom isn't the app's to know.
-		const { ok } = await askTool(path, ['auth', 'status', '--json'], without);
-		return ok ? undefined : signedOut;
+		const { ok, answer } = await askTool(path, ['auth', 'status', '--json'], without);
+		if (ok) return;
+		// Signed out, it says so. Too old, too slow or crashed, it says nothing of the kind.
+		return answer?.loggedIn === false ? signedOut : silent;
 	},
 
 	start({ folder, guide, session, tell }) {
 		let tool: Tool | undefined;
 		let stopping = false;
 
-		function send(text: string) {
+		function send(text: string, pictures: Uint8Array[] = []) {
 			const path = findTool('claude');
 			if (!path) return tell({ type: 'end', how: 'failed', problem: missing });
 			stopping = false;
@@ -89,7 +96,8 @@ export const claude: Agent = {
 				}
 			}
 
-			const args = ['-p', '--output-format', 'stream-json', '--verbose'];
+			const args = ['-p', '--input-format', 'stream-json'];
+			args.push('--output-format', 'stream-json', '--verbose');
 			args.push('--include-partial-messages', ...limits, '--append-system-prompt', guide);
 			if (session) args.push('--resume', session);
 			tool = runTool({
@@ -123,7 +131,12 @@ export const claude: Agent = {
 				},
 			});
 			// Through its input: what it's asked would show in the Mac's list of processes otherwise.
-			tool.end(text);
+			const images = pictures.map((picture) => ({
+				type: 'image',
+				source: { type: 'base64', media_type: 'image/png', data: inBase64(picture) },
+			}));
+			const content = [{ type: 'text', text }, ...images];
+			tool.end(`${JSON.stringify({ type: 'user', message: { role: 'user', content } })}\n`);
 		}
 
 		return {
