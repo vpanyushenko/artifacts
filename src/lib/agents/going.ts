@@ -168,24 +168,27 @@ export async function openGoings(
 		if (!stands.some(({ going }) => going.is !== 'new')) return;
 		const next = Math.min(1000, ...stands.map((one) => one.next || 1000));
 		timer = setTimeout(() => {
-			wake();
-			for (const id of waits.keys()) look(id);
+			look(...waits.keys());
 		}, next);
 	}
 
-	/** Sees how a prototype's stand, sends them when it's time, and tells of what changed. */
-	function look(id: string) {
+	/** Sees how those of these prototypes stand, sends what it's time for, and tells of what changed. */
+	function look(...ids: string[]) {
 		if (over || !isSeen) return;
 		wake();
-		const wait = waitOf(id);
-		if (wait.stuck && performance.now() - wait.stuck.looked > looksEvery) lookAgain(id, wait);
-		const now = stand(id, wait);
-		if (now?.due.length && !wait.isGoing) go(id, wait);
-		const { going } = now ?? {};
-		const at = going?.in && Math.round((performance.now() + going.in) / 50);
-		const told = going ? JSON.stringify({ ...going, in: at }) : '';
-		if (told !== wait.told) {
+		let isNews = false;
+		for (const id of ids) {
+			const wait = waitOf(id);
+			if (wait.stuck && performance.now() - wait.stuck.looked > looksEvery) lookAgain(id, wait);
+			const now = stand(id, wait);
+			if (now?.due.length && !wait.isGoing) go(id, wait);
+			const { going } = now ?? {};
+			const at = going?.in && Math.round((performance.now() + going.in) / 50);
+			const told = going ? JSON.stringify({ ...going, in: at }) : '';
+			isNews ||= told !== wait.told;
 			wait.told = told;
+		}
+		if (isNews) {
 			const all = nowAll();
 			for (const follower of followers) follower(all);
 		}
@@ -280,10 +283,10 @@ export async function openGoings(
 				wait.stuck = undefined;
 			}
 		}
-		look(id);
 	}
 	const hearAll = () => {
 		for (const id of prototypes.ids()) hear(id);
+		look(...prototypes.ids());
 	};
 	const leaves = [prototypes.follow(hearAll), prototypes.unsent.follow(hearAll, true)];
 
@@ -291,7 +294,7 @@ export async function openGoings(
 	function tell() {
 		if (!remembers.told) startOver();
 		remembers.told = true;
-		for (const id of waits.keys()) look(id);
+		look(...waits.keys());
 	}
 
 	return {
@@ -318,12 +321,11 @@ export async function openGoings(
 		/** The agent picked in the chat, which gets them from now on. */
 		pick(agent: AgentId) {
 			picked = agent;
-			for (const [id, wait] of waits) {
+			for (const wait of waits.values()) {
 				if (wait.stuck?.ends && wait.stuck.agent !== agent) {
 					wait.stuck = undefined;
 					wait.at = performance.now();
 				}
-				look(id);
 			}
 		},
 		/** Calls `follower` with how they all stand, as JSON, now and after each change, until the function it gives back is called. */
@@ -331,10 +333,8 @@ export async function openGoings(
 			followers.add(follower);
 			if (!isSeen) startOver();
 			isSeen = true;
-			for (const [id, wait] of waits) {
-				look(id);
-				lookAgain(id, wait);
-			}
+			look(...waits.keys());
+			for (const [id, wait] of waits) lookAgain(id, wait);
 			follower(nowAll());
 			return () => followers.delete(follower);
 		},
