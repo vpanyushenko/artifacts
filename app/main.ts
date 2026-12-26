@@ -75,8 +75,7 @@ async function start() {
 	app.on('second-instance', () => {
 		if (headless) return;
 		if (window.isMinimized()) window.restore();
-		// Hidden with ⌘H, the app itself has to come back before its window can.
-		if (mac) app.show();
+		// Unlike focus, this brings back an app hidden with ⌘H too.
 		window.show();
 	});
 	session.defaultSession.setPermissionRequestHandler((_, __, answer) => answer(false));
