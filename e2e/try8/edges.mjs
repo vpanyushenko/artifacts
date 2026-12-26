@@ -52,7 +52,7 @@ await step('stopped, its comments are to send again, and what waited too', async
 	await comment(page, 'li:nth-child(1)', 'This one waits');
 	await send(page);
 	await page.waitForSelector('text=Waits its turn');
-	await page.click('text=Stop');
+	await page.click('role=button[name="Stop"]');
 	await waits('Bigger title');
 	await waits('This one waits');
 	await page.waitForSelector('text=Send 2 comments');
@@ -79,7 +79,7 @@ await step('waiting, one is changed, one deleted, then it is taken back', async 
 		'the deleted one owes nothing',
 		!find('This one waits').heard && !find('This one waits').sent,
 	);
-	await page.click('text=Stop');
+	await page.click('role=button[name="Stop"]');
 	await page.waitForSelector('text=Send 1 comment');
 });
 await step('the app is killed in the middle: they are to send again', async () => {

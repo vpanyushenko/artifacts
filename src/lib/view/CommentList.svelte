@@ -61,7 +61,11 @@
 	const done = $derived(comments.filter((one) => one.answer?.done));
 	const undone = $derived(comments.filter((one) => one.answer && !one.answer.done).length);
 	const says = $derived(
-		[done.length && `${done.length} done`, undone && `${undone} not`].filter(Boolean).join(', '),
+		done.length
+			? `${done.length} done${undone ? `, ${undone} not` : ''}`
+			: undone
+				? `${undone} not done`
+				: '',
 	);
 
 	let list: HTMLElement;
@@ -109,7 +113,7 @@
 					<div class="one">
 						<button
 							type="button"
-							class="show"
+							class={['show', { tight: comment.answer }]}
 							disabled={place === 'gone'}
 							title={place === 'gone' ? undefined : 'Show it on the prototype'}
 							onclick={() => onshow(comment)}
@@ -302,6 +306,11 @@
 	@media (pointer: coarse) {
 		section {
 			width: 340px;
+		}
+
+		/* Its one line of words stays beside its number, however tall it is to a finger. */
+		.tight {
+			margin-block: -11px;
 		}
 
 		.show,

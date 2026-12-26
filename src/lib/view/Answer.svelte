@@ -72,6 +72,7 @@
 	@media (pointer: coarse) {
 		button {
 			min-width: 60px;
+			text-align: start;
 			min-height: 44px;
 		}
 	}
