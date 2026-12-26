@@ -79,11 +79,11 @@ attempt('one edited before it goes, goes as it is then', async (page, app) => {
 	await comment(page, 'Show the total here'); await sleep(3000); await pin(page, 1).click(); await button(page, /^Show the total here/).click(); await field(page).fill('Show the total in green'); await page.keyboard.press('Enter'); await until('the box closed', async () => (await field(page).count()) === 0); const saved = Date.now();
 	await went(app, 1); within(Date.now() - saved, 9400, 12_500, 'it'); check(words(app, 0).join() === 'Show the total in green', words(app, 0).join());
 });
-attempt('a box left half-written holds them a minute, stays, and the page stays under it', async (page, app) => {
+attempt('a box left half-written holds them and the page a minute, and stays as it is', async (page, app) => {
 	await comment(page, 'Show the total here'); await press(page, '#change'); await field(page).fill('Half of a thou'); const typed = Date.now(); await none(app, 50_000, 'in the first 50 s');
-	await went(app, 1, 25_000); within(Date.now() - typed, 58_000, 66_000, 'they'); check(words(app, 0).join() === 'Show the total here', words(app, 0).join()); await isDone(app, 1); await sleep(1500);
-	check((await shows(page)) === 'A, v3', `it shows ${await shows(page)} under the box`); check((await field(page).inputValue()) === 'Half of a thou', 'the draft changed'); await shot(page, 'page-stays');
-	await field(page).fill('Half of a thought, whole now'); await page.keyboard.press('Enter'); await until('v4 shows then', async () => (await shows(page)) === 'A, v4', 5000);
+	await went(app, 1, 25_000); within(Date.now() - typed, 58_000, 66_000, 'they'); check(words(app, 0).join() === 'Show the total here', words(app, 0).join()); await isDone(app, 1); await until('v4 shows under it', async () => (await shows(page)) === 'A, v4', 5000); await sleep(400);
+	check((await field(page).inputValue()) === 'Half of a thou', 'the draft changed'); await shot(page, 'page-stays');
+	await field(page).fill('Half of a thought, whole now'); await page.keyboard.press('Enter'); await until('the box closed', async () => (await field(page).count()) === 0);
 	await went(app, 2); check(from(app, 1) === 'A at v4', `the next is from ${from(app, 1)}`); check(words(app, 1).join() === 'Half of a thought, whole now', words(app, 1).join());
 });
 
@@ -148,7 +148,7 @@ attempt('a message that fails isn’t tried again, until someone does', async (p
 
 group = 'first';
 attempt('the first time: nothing goes before the note is closed, and it’s said once', async (page, app) => {
-	await comment(page, 'Show the total here'); const note = page.getByRole('status').filter({ hasText: 'Comments send themselves' }); await note.waitFor(); await shot(page, 'first-time'); await none(app, 14_000, 'before OK'); await note.getByRole('button', { name: 'OK' }).click(); const ok = Date.now(); await note.waitFor({ state: 'hidden' }); await went(app, 1); within(Date.now() - ok, 9400, 12_800, 'it'); await isDone(app, 1);
+	await comment(page, 'Show the total here'); const note = page.getByRole('status').filter({ hasText: 'Comments send themselves' }); await note.waitFor(); check(/waits for your ok/.test(await says(page, 1)), await says(page, 1)); await shot(page, 'first-time'); const other = await page.context().newPage(); await other.goto('/open/order'); await settled(other); await other.bringToFront(); await other.getByText('Comments send themselves').waitFor(); await page.bringToFront(); await none(app, 14_000, 'before OK'); await note.getByRole('button', { name: 'OK' }).click(); const ok = Date.now(); await note.waitFor({ state: 'hidden' }); await other.bringToFront(); await until('it’s gone from the other window', async () => (await other.getByText('Comments send themselves').count()) === 0, 4000); await page.bringToFront(); await went(app, 1); within(Date.now() - ok, 9400, 12_800, 'it'); await isDone(app, 1);
 	await sleep(1500); await page.keyboard.press('Escape'); await comment(page, 'Make this wider', '#change'); await sleep(1000); check((await note.count()) === 0, 'it’s said again'); await went(app, 2);
 }, { told: false });
 attempt('by keyboard alone', async (page, app) => {
