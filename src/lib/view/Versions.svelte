@@ -44,6 +44,7 @@
 		onversion,
 	}: Props = $props();
 
+	const spare = $derived(each - widest);
 	const letters = $derived(versions.map((one) => one.letter));
 	/** The last one opened that has no place of its own. It has the last place, so it's as near as the others. */
 	let guest: string | undefined;
@@ -123,6 +124,7 @@
 		legend="Version"
 		{options}
 		{each}
+		{spare}
 		off={others}
 		bind:value={() => letter, (picked) => onversion({ version: picked })}
 	/>
@@ -146,7 +148,11 @@
 				<Marker
 					color="primary"
 					size="xs"
-					class="pointer-events-none absolute top-2 {tight ? 'right-1' : 'right-5'}"
+					class={[
+						'pointer-events-none absolute',
+						spare < 20 ? 'top-1.5' : 'top-2',
+						tight ? 'right-1' : 'right-5',
+					].join(' ')}
 				/>
 			{/if}
 		</div>
