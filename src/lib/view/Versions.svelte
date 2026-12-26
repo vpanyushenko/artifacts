@@ -89,8 +89,12 @@
 				onpick={(picked) => onversion({ version: picked })}
 			/>
 			{#if isDotted}
-				<!-- As on a letter. -->
-				<Marker color="primary" size="xs" class="pointer-events-none absolute top-1 right-1" />
+				<!-- As on a letter, and clear of the arrow. -->
+				<Marker
+					color="primary"
+					size="xs"
+					class="pointer-events-none absolute top-1 {tight ? 'right-1' : 'right-0'}"
+				/>
 			{/if}
 		</div>
 	{/if}
