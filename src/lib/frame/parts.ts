@@ -108,7 +108,9 @@ export function makeParts() {
 			const inline = getComputedStyle(element).display === 'inline';
 			return !inline || !(element.parentElement && hasOwnWords(element.parentElement));
 		}
-		return isBoxed(element) || (element.childElementCount > 0 && isOneOfMany(element));
+		// Two bare divs side by side are layout; two of a class are cards, or rows.
+		const named = element.childElementCount > 0 && element.getAttribute('class');
+		return isBoxed(element) || Boolean(named && isOneOfMany(element));
 	};
 
 	/** The part `element` is of. A control is one whole, but for a card that's all one link. */

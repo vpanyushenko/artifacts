@@ -1,0 +1,46 @@
+name: Try
+
+# Temporary: tries marking up by hand, in browsers and in the app, and goes before review.
+on:
+  push:
+    branches: [feat-4-mark-up-a-prototype]
+
+concurrency:
+  group: try-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    name: Try ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chromium, os: ubuntu-latest, script: browser }
+          - { name: webkit, os: ubuntu-latest, script: browser }
+          - { name: firefox, os: ubuntu-latest, script: browser }
+          - { name: app, os: macos-latest, script: app }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - if: matrix.script == 'app'
+        run: node node_modules/electron/install.js
+      - if: matrix.script == 'browser'
+        run: node_modules/.bin/playwright install --with-deps --only-shell ${{ matrix.name }}
+      - run: node_modules/.bin/vite build --logLevel warn
+      - run: |
+          for file in .github/try/*.txt; do cp "$file" "$RUNNER_TEMP/$(basename "$file" .txt)"; done
+          node "$RUNNER_TEMP/${{ matrix.script }}.mjs" ${{ matrix.name }}

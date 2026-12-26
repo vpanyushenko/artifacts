@@ -50,7 +50,7 @@
 	aria-label="Comments"
 	tabindex="-1"
 	bind:this={list}
-	style:right="{-(bounds.x + bounds.width) + 8}px"
+	style:right="{bounds.x + 8}px"
 	style:top="{bounds.y + 6}px"
 	style:max-width="{bounds.width - 16}px"
 	style:max-height="{bounds.height - 14}px"

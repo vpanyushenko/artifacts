@@ -1,0 +1,79 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { data, here, nap, need, part, say, send, until, view } from './hand.mjs';
+
+const { _electron } = need('@playwright/test');
+const kept = data();
+const open = async (more = {}) => {
+	const env = { ...process.env, ARTIFACTS_HEADLESS: '1', ARTIFACTS_DATA: kept.folder, ...more };
+	delete env.PORT;
+	if (!env.ARTIFACTS_HEADLESS) delete env.ARTIFACTS_HEADLESS;
+	const app = await _electron.launch({ args: ['.'], cwd: here, env, colorScheme: null, timeout: 40_000 });
+	app.process().stderr.on('data', (d) => { const text = String(d); if (/comment|draw|picture|Error/i.test(text)) say('!! the app says', text.trim().slice(0, 300)); });
+	const page = await app.firstWindow();
+	page.setDefaultTimeout(8000);
+	await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
+	return { app, page, see: view(page) };
+};
+const picture = async (name) => {
+	const comment = await until(() => { const last = kept.comments().at(-1); return last.picture && last; }, 15_000);
+	if (!comment) return say(`${name}: picture`, 'NONE');
+	const file = kept.pictures().find((one) => one.includes(comment.id));
+	const png = readFileSync(file);
+	say(`${name}: picture`, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}, ${Math.round(png.length / 1024)} KB, at ${comment.size.name} ${comment.size.width}x${comment.size.height}, ${JSON.stringify(comment.place)}`);
+	const jpg = `${file}.jpg`.replace('pictures', 'versions');
+	execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '70', file, '--out', jpg], { stdio: 'ignore' });
+	send(`app-${name}`, readFileSync(jpg));
+};
+let { app, page, see } = await open();
+const press = async (key) => { await page.keyboard.press(key); await nap(200); };
+const size = async (name) => { await page.getByRole('radio', { name }).check({ force: true }); await nap(500); };
+const middle = async (selector) => { const b = await page.frames().at(-1).locator(selector).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const click = async (selector) => { await page.mouse.click(...(await middle(selector))); await nap(400); };
+const windows = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+
+await part('a comment on the page as it was left', async () => {
+	await see.ready(); await press('v');
+	await click('li:nth-child(3) button:last-child'); await click('li:nth-child(4) button:last-child');
+	await press('c'); await click('#total'); say('on', await see.name()); await page.keyboard.type('Make this bigger'); await press('Enter');
+	await picture('used');
+});
+await part('a drawing', async () => {
+	await press('d'); await see.mouse(Array.from({ length: 30 }, (_, i) => [165 + 30 * Math.cos(i / 4.4), 95 + 26 * Math.sin(i / 4.4)]));
+	await page.keyboard.type('Closer in'); await press('Enter'); await picture('drawing');
+});
+await part('tablet and desktop, scrolled', async () => {
+	await press('c');
+	for (const name of ['Tablet', 'Desktop']) { await size(name); await click('#pay'); await page.keyboard.type(`At ${name}`); await press('Enter'); await picture(name); }
+	await size('Phone'); kept.next(2); await see.ready(2);
+	await page.mouse.move(...(await see.at(150, 300))); await page.mouse.wheel(0, 300); await nap(500);
+	await click('li:nth-child(9) h2'); say('on', await see.name()); await page.keyboard.type('While scrolled'); await press('Enter'); await picture('scrolled');
+	say('windows left', String(await windows())); await nap(300);
+});
+await part('the server killed under it', async () => {
+	const bun = () => execFileSync('pgrep', ['-P', String(app.process().pid)]).toString().trim().split('\n').find((c) => execFileSync('ps', ['-o', 'command=', '-p', c]).toString().includes('server/start.ts'));
+	const was = page.url(); process.kill(Number(bun()), 'SIGKILL');
+	await until(() => page.url() !== was, 10_000); await see.ready(2); say('comments after it started again', (await see.pins()).length + ' pins');
+	await click('li:nth-child(2) h2'); await page.keyboard.type('After that'); await press('Enter'); await picture('restarted');
+});
+await part('quit while a picture is taken, and open again', async () => {
+	await click('li:nth-child(3) h2'); await page.keyboard.type('Just before quitting'); await page.keyboard.press('Enter'); await nap(60);
+	const { pid } = app.process(); const from = performance.now(); await Promise.race([app.close().catch(() => {}), nap(8000)]);
+	const alive = () => { try { process.kill(pid, 0); return true; } catch { return false; } };
+	await until(() => !alive(), 8000); say('gone after', `${Math.round(performance.now() - from)} ms, still running: ${alive()}`);
+	({ app, page, see } = await open({ ARTIFACTS_HEADLESS: '' })); await see.ready(2);
+	await page.locator('.list').click(); await nap(200); say('list', await see.says()); await press('Escape');
+});
+await part('Command-Z for real, through the menu', async () => {
+	await app.evaluate(({ app, BrowserWindow }) => { app.focus({ steal: true }); BrowserWindow.getAllWindows()[0].show(); }); await nap(800);
+	const before = (await see.pins()).length;
+	await see.pin(1).click(); await page.getByRole('button', { name: 'Edit or delete' }).click(); await page.getByRole('menuitem', { name: 'Delete' }).click(); await nap(6800);
+	say('deleted, Undo gone', [(await see.pins()).length - before, await see.says()]);
+	execFileSync('osascript', ['-e', 'tell application "System Events" to keystroke "z" using command down'], { timeout: 8000 }); await nap(600);
+	say('Command-Z', [(await see.pins()).length - before, await see.says()]);
+	await press('Escape');
+	execFileSync('osascript', ['-e', 'tell application "System Events" to keystroke "d"'], { timeout: 8000 }); await nap(300); say('D', await page.locator('.tools input:checked').first().inputValue());
+	send('app-window', await page.screenshot({ type: 'jpeg', quality: 70 }));
+});
+await Promise.race([app.close().catch(() => {}), nap(4000)]);
+process.exit();
