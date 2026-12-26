@@ -36,14 +36,7 @@ function openWindow() {
 	window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 	// A prototype's own policy can't stop WebRTC, which could carry words out.
 	window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
-	if (!headless) {
-		window.once('ready-to-show', () => {
-			window.show();
-			// Else the window itself holds the keyboard, and each time it's hidden and comes back macOS
-			// hands it to the page's first control, which lights up as if someone had tabbed to it.
-			window.webContents.focus();
-		});
-	}
+	if (!headless) window.once('ready-to-show', () => window.show());
 	return window;
 }
 

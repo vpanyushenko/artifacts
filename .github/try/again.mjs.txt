@@ -1,0 +1,71 @@
+// Starts the app a second time over a hidden or minimized window, with four ways of bringing the
+// first one back, and says whether it came and what holds the focus after.
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const here = process.cwd();
+const need = createRequire(join(here, 'package.json'));
+const { _electron } = need('@playwright/test');
+const say = (what, how) => console.log(`${what.padEnd(40)} ${how}`);
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (test, ms = 5000) => {
+	const from = performance.now();
+	while (performance.now() - from < ms) {
+		if (await Promise.resolve().then(test).catch(() => false)) return Math.round(performance.now() - from);
+		await nap(20);
+	}
+	return undefined;
+};
+const sh = (file, ...args) => execFileSync(file, args, { timeout: 8000, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+const now = readFileSync(join(here, 'app/main.ts'), 'utf8');
+const mine = '\t\tif (mac) app.show();\n\t\twindow.show();\n';
+if (!now.includes(mine)) throw new Error('the lines are not there');
+const ways = {
+	'as committed: app.show, window.show': mine,
+	'window.show': '\t\twindow.show();\n',
+	'app.focus': '\t\tapp.focus({ steal: true });\n',
+	'app.focus, window.show': '\t\tapp.focus({ steal: true });\n\t\twindow.show();\n',
+};
+let n = 0;
+for (const [name, lines] of Object.entries(ways)) {
+	console.log(`\n== ${name}`);
+	const main = `app/way-${++n}.ts`;
+	writeFileSync(join(here, main), now.replace(mine, lines));
+	const env = { ...process.env, ARTIFACTS_DATA: join(mkdtempSync(join(tmpdir(), 'again-')), 'data') };
+	delete env.PORT;
+	delete env.ARTIFACTS_HEADLESS;
+	try {
+		const app = await _electron.launch({ args: [main], cwd: here, env, colorScheme: null, timeout: 40_000 });
+		const page = await app.firstWindow();
+		page.setDefaultTimeout(6000);
+		const ready = () => until(async () => (await page.title()).includes('version 1') && (await page.locator('iframe').count()) === 1);
+		await ready(); await nap(300);
+		const state = () => app.evaluate(({ app, BrowserWindow }) => { const w = BrowserWindow.getAllWindows()[0]; return { hidden: app.isHidden(), visible: w.isVisible(), minimized: w.isMinimized(), focused: w.isFocused() }; });
+		const again = async (what, away, gone) => {
+			await app.evaluate(away); await until(async () => gone(await state())); await nap(400);
+			const second = spawn(need('electron'), [main], { cwd: here, env });
+			await new Promise((r) => { second.on('exit', r); setTimeout(() => { second.kill(); r(); }, 8000); });
+			await until(async () => { const s = await state(); return s.visible && s.focused; }, 1500); await nap(500);
+			const s = await state();
+			const holds = await page.evaluate(() => { const a = document.activeElement; return `focus on ${a.tagName}${a.value ? ` ${a.value}` : ''}, divider ${getComputedStyle(document.querySelector('hr'), '::after').opacity === '1' ? 'LIT' : 'dark'}`; });
+			say(what, `${s.visible && !s.hidden && !s.minimized ? 'back' : 'NOT BACK'}${s.focused ? ', in front' : ', NOT IN FRONT'}, ${holds}`);
+			await page.evaluate(() => document.activeElement.blur?.());
+		};
+		const hide = ({ app }) => app.hide(), hidden = (s) => s.hidden;
+		await again('hidden', hide, hidden);
+		await again('hidden once more', hide, hidden);
+		await page.locator('input[type=radio]').first().focus();
+		await again('hidden, a size had the focus', hide, hidden);
+		await again('minimized', ({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].minimize(), (s) => s.minimized);
+		const bun = sh('pgrep', '-P', String(app.process().pid)).trim().split('\n').find((c) => sh('ps', '-o', 'command=', '-p', c).includes('server/start.ts'));
+		const was = page.url();
+		process.kill(Number(bun), 'SIGKILL'); await nap(800); sh('osascript', '-e', 'tell application "System Events" to key code 36');
+		await until(() => page.url() !== was); await ready(); await nap(300);
+		await again('hidden, after the server started again', hide, hidden);
+		await Promise.race([app.close().catch(() => {}), nap(3000)]);
+	} catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 4).join(' / ')); }
+}
+process.exit();
