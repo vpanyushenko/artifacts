@@ -175,3 +175,8 @@ export const pins = (page) =>
 export const closeList = async (page) => {
 	if (await page.$('#comments')) await page.click('button[aria-controls="comments"]');
 };
+/** Nothing is asked or waits, as the chat's file has it. */
+export const isQuiet = () => {
+	const { turns = [] } = JSON.parse(read('chat.json') || '{}');
+	return turns.length > 0 && turns.every(({ state }) => state !== 'working' && state !== 'waiting');
+};

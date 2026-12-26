@@ -207,10 +207,11 @@
 			const { name, rect } = hover;
 			shown.push({ id: 'hover', rect: scaled(rect, scale), paths: [], name, live: true });
 		}
-		if (open?.kind === 'past') {
-			const { comment } = open;
-			const placed = placeOf(comment.id, comment.shape);
-			if (placed) shown.push({ id: comment.id, ...placed, look: lookOf(comment) });
+		const past = open?.kind === 'past' ? open.comment : undefined;
+		// As it's reopened, it's one of the others again.
+		if (past && !list.some(({ id }) => id === past.id)) {
+			const placed = placeOf(past.id, past.shape);
+			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
 		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
 		if (press?.line) {

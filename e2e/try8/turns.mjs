@@ -6,6 +6,7 @@ import {
 	closeList,
 	comment,
 	end,
+	isQuiet,
 	kept,
 	mode,
 	must,
@@ -26,11 +27,7 @@ const b = await openBrowser(await a.link());
 const find = (words) => kept().find((one) => one.words === words);
 const pinOf = (where, words) => where.click(`.markup > button[aria-label$=": ${words}"]`);
 const rest = (count) =>
-	until(
-		`${count} asked, and done`,
-		async () => asks().length === count && !(await page.$('text=Claude Code is on it')),
-		12_000,
-	);
+	until(`${count} asked, and done`, () => asks().length === count && isQuiet(), 12_000);
 const told = () => asks().at(-1).text;
 
 await step('changed and deleted while the agent is at it', async () => {

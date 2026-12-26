@@ -110,7 +110,7 @@ await step('close what is done, undo, and close again', async () => {
 	await page.click('text=Close 2 done');
 	await until(
 		'gone in the browser too',
-		async () => (await pins(b)).filter((one) => /done/.test(one)).length === 1,
+		async () => !(await pins(b)).some((one) => one.startsWith('done')),
 	);
 	return (await pins(page)).join(' · ');
 });
