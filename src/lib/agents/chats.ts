@@ -280,7 +280,6 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		// Said on the prototype too, for who's where there's no chat.
 		const cut = turn.made?.findLast((one) => one.unchecked);
 		const { version, step, unchecked } = cut ?? {};
-
 		const trouble = turn.comments && !isAnswered ? turn.problem : undefined;
 		const at = version && step ? { version, step } : undefined;
 		await prototypes.rest(id, unchecked ? { ...unchecked, at } : trouble);

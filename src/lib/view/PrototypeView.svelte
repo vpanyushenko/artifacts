@@ -104,8 +104,8 @@
 	/**
 	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
 	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
-	 * and goes. In one row there's room for three versions at least. `spare` is what's left for the words
-	 * of the other tools.
+	 * and goes. One row is for when it holds every version, or five and the menu. `spare` is what's left for
+	 * the words of the other tools.
 	 */
 	const room = $derived.by(() => {
 		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
@@ -118,7 +118,7 @@
 		if (narrow.current) return { letters: fit(width - 220, 44), two: false, spare: 0 };
 		const beside = width - others;
 		const isOne = several
-			? versions.length <= holds(beside) || holds(beside - menu) >= 3
+			? versions.length <= holds(beside) || holds(beside - menu) >= 5
 			: beside >= 0;
 		const letters = Math.min(9, fit(isOne ? beside : width - under));
 		const its = several ? letters * one + 16 + (letters < versions.length ? menu : 0) : 0;
