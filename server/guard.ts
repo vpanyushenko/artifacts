@@ -19,15 +19,13 @@ export const checkHost: Middleware = (request, response, next) => {
 };
 
 /**
- * Lets a request that changes something through only from this server's own page. Another server's
- * page on this Mac counts as the same site to a browser, which sends our cookie along with its own
- * requests; and a prototype's page, sealed, comes from `null`.
+ * Lets only this server's own pages change anything. A page on another port of this Mac would come
+ * with the cookie, but can't say it's from here.
  */
 export const checkOrigin: Middleware = (request, response, next) => {
-	const { method, headers } = request;
-	const reads = method === 'GET' || method === 'HEAD';
-	if (reads || headers.origin === `http://${headers.host}`) next();
-	else refuse(response, 'Only the page itself can ask for this.');
+	const { method = '', headers } = request;
+	if (/^(GET|HEAD)$/.test(method) || headers.origin === `http://${headers.host}`) next();
+	else refuse(response, 'Only a page of this address can change anything.');
 };
 
 /** A browser shares 127.0.0.1's cookies between ports, so each port's has a name of its own. */

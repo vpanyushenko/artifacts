@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { addFrameScript } from '../frame/script.ts';
 import type { Prototypes } from './prototypes.ts';
 
 /** Answers the request, or hands it on with `next`. */
@@ -12,18 +13,29 @@ export type Middleware = (
 // it can't reach the app's page or cookies even in a tab by itself. `default-src 'none'` keeps it
 // off the network: what it shows is in its own HTML. WebRTC is the one way out no policy shuts in
 // Chromium, so whoever shows the page shuts it, as the app's window does (app/main.ts).
-const seal = [
-	'sandbox allow-scripts',
-	"default-src 'none'",
-	"script-src 'unsafe-inline'",
-	"style-src 'unsafe-inline'",
-	'img-src data: blob:',
-	'media-src data: blob:',
-	'font-src data:',
-	"base-uri 'none'",
-	"form-action 'none'",
-	"frame-ancestors 'self'",
-].join('; ');
+export const seal = (scripts: string, shownBy: string) =>
+	[
+		'sandbox allow-scripts',
+		"default-src 'none'",
+		`script-src ${scripts}`,
+		"style-src 'unsafe-inline'",
+		'img-src data: blob:',
+		'media-src data: blob:',
+		'font-src data:',
+		"base-uri 'none'",
+		"form-action 'none'",
+		`frame-ancestors ${shownBy}`,
+	].join('; ');
+
+/** What a prototype's page is sent with. */
+export const sealed = (policy: string) => ({
+	'content-type': 'text/html; charset=utf-8',
+	'content-security-policy': policy,
+	'cache-control': 'no-store',
+	'referrer-policy': 'no-referrer',
+	'x-content-type-options': 'nosniff',
+	'x-dns-prefetch-control': 'off',
+});
 
 /** The prototypes' own pages. Each address holds its prototype's key, so these need no other. */
 export const servePages =
@@ -32,15 +44,9 @@ export const servePages =
 		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+|draft)(?:\?|$)/) ?? [];
 		if (!key) return next();
 		const html = await prototypes.page(key, version === 'draft' ? version : Number(version));
-		response.writeHead(html === undefined ? 404 : 200, {
-			'content-type': 'text/html; charset=utf-8',
-			'content-security-policy': seal,
-			'cache-control': 'no-store',
-			'referrer-policy': 'no-referrer',
-			'x-content-type-options': 'nosniff',
-			'x-dns-prefetch-control': 'off',
-		});
-		response.end(html ?? 'This version is gone.');
+		const policy = seal("'unsafe-inline'", "'self'");
+		response.writeHead(html === undefined ? 404 : 200, sealed(policy));
+		response.end(html === undefined ? 'This version is gone.' : addFrameScript(html));
 	};
 
 /** The live feed: every prototype, now and after each change. A reader that lost it is up to date once it's back. */

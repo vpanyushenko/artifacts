@@ -300,8 +300,8 @@
 		padding: 0;
 		border: 0;
 		border-radius: 50%;
-		background: var(--accent);
-		color: var(--on-accent);
+		background: var(--mark);
+		color: #fff;
 	}
 
 	.box button:disabled {

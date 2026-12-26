@@ -57,7 +57,7 @@
 		width: 7px;
 		height: 7px;
 		border-radius: 50%;
-		background: var(--accent);
+		background: var(--mark);
 		animation: breathe 1.6s ease-in-out infinite;
 	}
 

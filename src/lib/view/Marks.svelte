@@ -1,0 +1,111 @@
+<script lang="ts" module>
+	import type { Rect } from '../core/types.ts';
+
+	export type Mark = {
+		id: string;
+		rect: Rect;
+		/** A drawing's lines, which are marked in place of a box. */
+		paths: string[];
+		/** What's pointed at or commented on now, by its name; kept comments have only their number. */
+		name?: string;
+		live?: boolean;
+	};
+</script>
+
+<script lang="ts">
+	const { marks }: { marks: Mark[] } = $props();
+</script>
+
+<div class="marks" aria-hidden="true">
+	{#each marks as { id, rect, paths, name, live } (id)}
+		{#if paths.length}
+			<svg aria-hidden="true">
+				{#each paths as path, index (index)}
+					<path d={path} />
+				{/each}
+			</svg>
+		{:else}
+			<span
+				class={['box', { live }]}
+				style:left="{rect.x - 2}px"
+				style:top="{rect.y - 2}px"
+				style:width="{rect.width + 4}px"
+				style:height="{rect.height + 4}px"
+			></span>
+		{/if}
+		{#if name}
+			<div
+				class="name"
+				style:top="{rect.y < 26 ? Math.max(4, rect.y + rect.height + 5) : rect.y - 25}px"
+			>
+				<i style:flex-basis="{Math.max(0, rect.x - 2)}px"></i>
+				<em>{name}</em>
+			</div>
+		{/if}
+	{/each}
+</div>
+
+<style>
+	.marks {
+		position: absolute;
+		inset: 0;
+		overflow: clip;
+		overflow-clip-margin: 4px;
+	}
+
+	.box {
+		position: absolute;
+		border: 1.5px solid var(--mark);
+		border-radius: 6px;
+	}
+
+	.live {
+		border-width: 2px;
+		background: color-mix(in srgb, var(--mark) 10%, transparent);
+	}
+
+	svg {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	path {
+		fill: none;
+		stroke: var(--mark);
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 3;
+	}
+
+	/* It starts where its part does, or as far before that as it takes to fit. */
+	.name {
+		position: absolute;
+		/* Over the numbers. */
+		z-index: 2;
+		display: flex;
+		width: 100%;
+	}
+
+	i {
+		flex: 0 1 0;
+	}
+
+	em {
+		flex: none;
+		max-width: min(260px, 100%);
+		padding: 4px 6px;
+		overflow: hidden;
+		border-radius: 4px;
+		background: var(--mark);
+		color: #fff;
+		font-size: 0.6875rem;
+		font-style: normal;
+		font-weight: 600;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

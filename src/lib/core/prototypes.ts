@@ -2,7 +2,9 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { keepComments } from './comments.ts';
 import { makeFolder, openDraft, saveDraft } from './draft.ts';
+import { type Draw, keepDrawings } from './drawing.ts';
 import { type Folder, readDraft, readFolders, readVersion } from './folder.ts';
 import type { Prototype } from './types.ts';
 
@@ -11,8 +13,11 @@ const settles = 60;
 
 export type Prototypes = Awaited<ReturnType<typeof openPrototypes>>;
 
-/** Reads the prototypes in `root` and follows their changes. A `root` not there yet starts as a copy of `samples`. */
-export async function openPrototypes(root: string, samples: string) {
+/**
+ * Reads the prototypes in `root` and follows their changes. A `root` not there yet starts as a copy
+ * of `samples`. `draw` takes the comments' pictures; without it they have none.
+ */
+export async function openPrototypes(root: string, samples: string, draw?: Draw) {
 	await begin(root, samples);
 
 	// Each prototype's pages have a key of their own. A page can read its own address, so the key it
@@ -50,17 +55,15 @@ export async function openPrototypes(root: string, samples: string) {
 	});
 
 	const followers = new Set<(prototypes: string) => void>();
-	let folders: Folder[] = [];
-	const read = async () => {
-		folders = await readFolders(root);
-		return JSON.stringify(folders.map(shown));
-	};
-	let now = await read();
+	const read = async () => (await readFolders(root)).map(shown);
+	let list = await read();
+	let now = JSON.stringify(list);
 	let reading = Promise.resolve();
 	const refresh = () => {
 		reading = reading.then(async () => {
 			try {
-				const next = await read();
+				list = await read();
+				const next = JSON.stringify(list);
 				if (next === now) return;
 				now = next;
 				for (const follower of followers) follower(now);
@@ -70,7 +73,7 @@ export async function openPrototypes(root: string, samples: string) {
 		});
 		return reading;
 	};
-	const newest = (id: string) => folders.find((one) => one.id === id)?.versions.at(-1)?.number;
+	const newest = (id: string) => list.find((one) => one.id === id)?.versions.at(-1)?.number;
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const watcher = watch(root, { recursive: true }, () => {
@@ -79,7 +82,15 @@ export async function openPrototypes(root: string, samples: string) {
 	});
 	watcher.on('error', (error) => console.error('Stopped following the prototypes:', error));
 
+	const drawings = keepDrawings(draw);
+
 	return {
+		/** Changes comments. Each change is in the feed by the time it's done. */
+		comments: keepComments(root, refresh, drawings.draw),
+		/** A prototype's comments as the feed last said them. */
+		commentsOf: (id: string) => list.find((one) => one.id === id)?.comments,
+		/** A page to take a picture of, by its key. */
+		drawing: drawings.page,
 		/** Calls `follower` with every prototype, as JSON, now and after each change, until the function it gives back is called. */
 		follow(follower: (prototypes: string) => void) {
 			followers.add(follower);
@@ -96,7 +107,7 @@ export async function openPrototypes(root: string, samples: string) {
 			return page.catch(() => undefined);
 		},
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
-		folder: (id: string) => (folders.some((one) => one.id === id) ? join(root, id) : undefined),
+		folder: (id: string) => (list.some((one) => one.id === id) ? join(root, id) : undefined),
 		/** The number of a prototype's newest version, or nothing before its first. */
 		newest,
 		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */
@@ -114,7 +125,7 @@ export async function openPrototypes(root: string, samples: string) {
 			await refresh();
 			const last = newest(id);
 			const from = asked ?? last;
-			const { versions = [] } = folders.find((one) => one.id === id) ?? {};
+			const { versions = [] } = list.find((one) => one.id === id) ?? {};
 			if (from && !versions.some(({ number }) => number === from)) {
 				throw new Error(`Version ${from} is gone.`);
 			}

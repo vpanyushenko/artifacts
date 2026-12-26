@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { dataFolder } from './data.ts';
+import { drawer } from './drawer.ts';
 import { serveBuild } from './serve.ts';
 
 // The desktop app holds this process's input open. However the app ends, killed outright too, the
@@ -16,7 +17,8 @@ for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) {
 const port = Number(process.env.PORT ?? 3000);
 
 try {
-	const { url } = await serveBuild(resolve(import.meta.dir, '../build'), dataFolder(), port);
+	const build = resolve(import.meta.dir, '../build');
+	const { url } = await serveBuild(build, dataFolder(), port, drawer());
 	console.log(`artifacts is running at ${url}`);
 } catch (error) {
 	if ((error as NodeJS.ErrnoException).code !== 'EADDRINUSE') throw error;

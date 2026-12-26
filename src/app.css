@@ -7,8 +7,8 @@
 	--surface: light-dark(#f4f4f6, #212124);
 	--line-strong: light-dark(#d3d3d9, #45454c);
 	--focus: light-dark(#0b63e5, #7ab0ff);
-	--accent: #2563eb;
-	--on-accent: #ffffff;
+	--mark: #2563eb;
+	--bad: light-dark(#b42318, #ff8f85);
 
 	font-family: system-ui, sans-serif;
 	font-size: 100%;

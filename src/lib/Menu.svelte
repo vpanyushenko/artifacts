@@ -49,6 +49,8 @@
 		End: (_, last) => last,
 	};
 	function press(event: KeyboardEvent) {
+		// It closes this alone, not what's being written under it.
+		if (event.key === 'Escape') event.stopPropagation();
 		if (event.key === 'Tab') return list.hidePopover();
 		const step = steps[event.key];
 		if (!step) return;
@@ -241,7 +243,7 @@
 		height: 6px;
 		margin-right: 5px;
 		border-radius: 50%;
-		background: var(--accent);
+		background: var(--mark);
 		content: "";
 		vertical-align: 1px;
 	}
