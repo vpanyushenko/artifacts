@@ -6,6 +6,10 @@ It's an early prototype: a desktop app with a chat on the left and the prototype
 
 Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
 
+A prototype fills the space it has, at its real size, and is laid out again as you move the divider or the window. **Phone**, **Tablet** and **Desktop** show it as big as one of those, shrunk to fit.
+
+Pinch on the trackpad to zoom in on what's under the pointer, up to four times, or turn a mouse's wheel with Command held. Two fingers then move around it, and at its edge the page scrolls. The corner says how far in you are, as **150%**: press it to go back. By keyboard, **+** and **-** zoom and **0** goes back. You can comment while zoomed in, and another version opens at the same place. A prototype that has a pinch of its own, as a map does, gets it with **Use**.
+
 **Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. Once it's done, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
 
 Change or delete one it already has, and it's told in its next message.
@@ -16,7 +20,7 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 "Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
 
-The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own. On a phone, "+2" holds those that don't fit. With the app closed, a browser still switches between those it has loaded.
+The letters over the prototype switch between them in place: the same size, as far in and down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own. On a phone, "+2" holds those that don't fit. With the app closed, a browser still switches between those it has loaded.
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
@@ -79,7 +83,7 @@ It has the agent make six samples (a phone app, a dashboard, a presentation, a f
 
 ## In your browser
 
-The button at the end of the tools opens the prototype in your default browser: the same prototype, tools and sizes at full width, without the chat. What you do there shows in the app at once, and the other way around.
+The button at the end of the tools opens the prototype in your default browser: the same prototype, tools and sizes, without the chat, so it fills the whole window. What you do there shows in the app at once, and the other way around.
 
 It says **Live with the app** while it is. Close the app, and the page says so and keeps what you write. It goes on by itself once the app is open again, on the same address, which is kept with its keys in `server.json`.
 
