@@ -9,14 +9,15 @@ permissions:
   contents: read
 jobs:
   try:
-    name: Try ${{ matrix.browser }} ${{ matrix.part }}
+    name: Try ${{ matrix.browser }} ${{ matrix.part }} ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
         browser: [chrome, firefox]
-        part: [round, press]
+        part: [press]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,5 +37,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: try-${{ matrix.browser }}-${{ matrix.part }}
+          name: try-${{ matrix.browser }}-${{ matrix.shard }}
           path: try-shots

@@ -2,8 +2,10 @@
 // Temporary: presses a prototype that has a comment as soon as it shows: in a tab that comes from
 // another prototype, in a fresh one, and right after the app opened again. For each press that opened
 // no box it says what the press was on, what opened, and whether the frame was loaded again.
+
+import { spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { folderOf, openApp } from './app.mjs';
 import { openBrowser, wait } from './driver.mjs';
@@ -34,7 +36,7 @@ const ready = `() => {
 		const look = () => {
 			const now = {
 				box: Boolean(document.querySelector('textarea')),
-				popover: document.querySelector('.markup [role=dialog], .markup .popover')?.innerText.slice(0, 40) ?? '',
+				popover: document.querySelector('.markup > section')?.innerText.slice(0, 40) ?? '',
 				said: document.querySelector('.stage > p')?.textContent ?? '',
 				frame: [...document.querySelectorAll('iframe')].map((f) => (f.n ??= (window.n = (window.n ?? 0) + 1)) + (f.classList.contains('waiting') ? 'w' : '')).join(),
 				pins: document.querySelectorAll('.markup > button').length,
@@ -71,6 +73,12 @@ await b.type(field, '\uE007');
 await b.gone(field);
 await wait(1500);
 
+const busy = Array.from({ length: cpus().length * 2 }, () =>
+	spawn(process.execPath, ['-e', 'for (;;);'], { stdio: 'ignore' }),
+);
+process.on('exit', () => {
+	for (const one of busy) one.kill('SIGKILL');
+});
 const count = {};
 async function turn(kind, of) {
 	count[kind] ??= [0, 0];
@@ -99,7 +107,7 @@ for (let of = 1; of <= 25; of++) {
 	await turn('from another', of);
 }
 for (let of = 1; of <= 15; of++) await fresh('fresh tab', of);
-for (let of = 1; of <= 8; of++) {
+for (let of = 1; of <= 4; of++) {
 	await app.quit();
 	await b.see('p.closed');
 	app = await openApp(data);
