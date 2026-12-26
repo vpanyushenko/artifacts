@@ -142,7 +142,7 @@
 			<!-- Ahead of its arrow, as the kit draws it. -->
 			{@render face()}
 			<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
-				<IconChevronDown class="h-3 w-3" />
+				<IconChevronDown class="h-3 w-3 text-gray-900" />
 			</span>
 		{/if}
 	</Button>

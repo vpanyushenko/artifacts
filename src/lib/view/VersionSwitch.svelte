@@ -122,12 +122,17 @@
 			{#snippet face()}
 				<!-- As wide whichever is open, with room for what's new, so nothing beside it moves. -->
 				<span class="flex" style:min-width="{widest}px">
-					<Stepped {letter} step={open?.step} />
+					{#key letter}
+						<Stepped {letter} step={open?.step} />
+					{/key}
 				</span>
 				<span class="ml-1.5 flex min-w-12 justify-end">
-					{#if isNew.length}
-						<Chip label="{isNew.length} new" color="blue" class={chipClass} />
-					{/if}
+					<!-- Here before there's any, as the letter's own is, so it pops for the first too. -->
+					<Chip
+						label={isNew.length ? `${isNew.length} new` : undefined}
+						color="blue"
+						class="{chipClass} {isNew.length ? '' : 'hidden'}"
+					/>
 				</span>
 			{/snippet}
 		</Menu>

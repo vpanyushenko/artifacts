@@ -253,9 +253,9 @@
 </script>
 
 {#snippet which()}
-	{#if several}
-		<!-- Which one has the last place is of this prototype alone. -->
-		{#key id}
+	<!-- Which one has the last place is of this prototype alone, and another one's step isn't a new one. -->
+	{#key id}
+		{#if several}
 			{const its = $derived({
 				versions,
 				letter,
@@ -271,20 +271,20 @@
 			{:else}
 				<VersionSwitch {...its} isList={room.isList} bind:widest />
 			{/if}
-		{/key}
-	{/if}
-	{#if !narrow.current}
-		<History
-			{prototype}
-			{letter}
-			{older}
-			off={later}
-			named={room.past}
-			outlined
-			{onversion}
-			bind:this={past}
-		/>
-	{/if}
+		{/if}
+		{#if !narrow.current}
+			<History
+				{prototype}
+				{letter}
+				{older}
+				off={later}
+				named={room.past}
+				outlined
+				{onversion}
+				bind:this={past}
+			/>
+		{/if}
+	{/key}
 {/snippet}
 
 {#snippet row()}
