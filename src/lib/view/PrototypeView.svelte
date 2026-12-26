@@ -35,9 +35,7 @@
 				aria-label="All comments ({count})"
 				aria-controls="comments"
 				aria-expanded={listed}
-				onclick={() => {
-					listed = !listed;
-				}}
+				onclick={() => markup?.toggleList()}
 			>
 				<Icon name="comment" />{count}
 			</button>

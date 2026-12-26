@@ -61,7 +61,6 @@
 	/** One thing at a time is open, on the prototype or in the list. */
 	let open = $state.raw<Open>();
 	let words = $state('');
-	let busy = $state(false);
 	let trouble = $state('');
 
 	let root: HTMLElement | undefined;
@@ -145,23 +144,51 @@
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
-	/** Where the keyboard goes back to, rather than to nowhere: the list, the prototype, or a number. */
-	const behind = () =>
-		(listed && root?.querySelector<HTMLElement>('#comments')) ||
-		(glass ?? root?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]'));
+	/** What opens and closes the list, above the prototype. */
+	const listButton = '[aria-controls="comments"]';
+
+	/**
+	 * Moves the keyboard off what's about to close, rather than to nowhere: to the list, the
+	 * prototype, the comment's number, or with Use what's above the prototype.
+	 */
+	function stepBack() {
+		if (!root?.contains(document.activeElement)) return;
+		const to =
+			(listed && root.querySelector<HTMLElement>('#comments')) ||
+			glass ||
+			root.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
+			root
+				.closest('section')
+				?.querySelector<HTMLElement>(list.length ? listButton : 'input:checked');
+		to?.focus({ preventScroll: true });
+	}
 
 	function close() {
-		if (root?.contains(document.activeElement)) behind()?.focus({ preventScroll: true });
+		stepBack();
 		open = undefined;
+		near = undefined;
 		words = '';
 		trouble = '';
 	}
 
+	function closeList() {
+		listed = false;
+		stepBack();
+	}
+
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
 
-	async function keep() {
-		if (busy || !words.trim()) return;
-		busy = true;
+	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
+	let keeping = $state.raw<Promise<void>>();
+	function keep(): Promise<void> {
+		keeping ??= send().finally(() => {
+			keeping = undefined;
+		});
+		return keeping;
+	}
+
+	async function send() {
+		if (!words.trim()) return;
 		trouble = '';
 		const was = open;
 		let done = true;
@@ -175,20 +202,38 @@
 		} else if (was?.kind === 'edit' && words.trim() !== was.comment.words) {
 			done = await comments.edit(was.comment.id, words.trim());
 		}
-		busy = false;
+		// Cancelled meanwhile, or something else is open by now.
+		if (open !== was) return;
 		if (done) close();
 		else trouble = notKept;
 	}
+
+	/** Whether another prototype took its place, whose list isn't this one's to open or close. */
+	let replaced = false;
 
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
 	async function settle(): Promise<boolean> {
 		if ((open?.kind === 'new' || open?.kind === 'edit') && words.trim()) await keep();
 		else close();
-		return !open;
+		return !open && !replaced;
 	}
 
-	// Another prototype can take its place while a comment is written.
-	onDestroy(() => writes && keep());
+	/** Closes what's open and the list. Both stay when what was written wasn't kept, to try again. */
+	async function leave() {
+		if ((await settle()) && listed) closeList();
+	}
+
+	/** Opens or closes the list, once what was written is kept. */
+	export async function toggleList() {
+		const to = !listed;
+		if (await settle()) listed = to;
+	}
+
+	// A comment can be half written as another prototype takes its place.
+	onDestroy(() => {
+		if (writes) keep();
+		replaced = true;
+	});
 
 	let popover = $state<HTMLElement>();
 	// A note takes the keyboard, wherever it's opened from. A field and Undo take it themselves.
@@ -212,9 +257,13 @@
 	let removing = $state<string>();
 	async function remove(comment: Comment) {
 		const at = list.findIndex(({ id }) => id === comment.id);
+		const was = open;
+		const inList = listed;
 		removing = comment.id;
 		const done = await comments.remove(comment.id);
 		removing = undefined;
+		// Where it was deleted is closed by now, so Undo has no place: the shortcut still works.
+		if (open !== was || listed !== inList) return;
 		if (!done) {
 			trouble = 'Not deleted. Check that artifacts is open, then try again.';
 			return;
@@ -229,10 +278,10 @@
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
 			return;
 		}
-		close();
+		if (!(await settle())) return;
 		const comment = comments.list.find((one) => one.id === back);
 		// One whose part is gone shows in the list alone.
-		if (comment && !listed && !(await show(comment))) listed = true;
+		if (comment && !listed && !(await show(comment)) && !open) listed = true;
 	}
 
 	/** Opens a comment on the prototype, scrolled to. Whether it could: some have no place there now. */
@@ -278,7 +327,9 @@
 	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
 
 	/** Another line drawn while a drawing's comment is open is part of that drawing. */
-	const adding = $derived(tool === 'draw' && drafted?.shape && 'lines' in drafted.shape);
+	const adding = $derived(
+		tool === 'draw' && !keeping && drafted?.shape && 'lines' in drafted.shape,
+	);
 
 	function finish({ from, line }: NonNullable<typeof press>) {
 		const tapped = { spot: { x: from.x / scale, y: from.y / scale } };
@@ -337,8 +388,7 @@
 		if (listed || (open && !adding)) {
 			// The second half of a double click, whose first has just opened it.
 			if (open?.kind === 'new' && !words && performance.now() - begun < 400) return;
-			listed = false;
-			settle();
+			leave();
 			return;
 		}
 		if (!adding) glass?.focus({ preventScroll: true });
@@ -418,9 +468,6 @@
 		}
 	}
 
-	/** What opens and closes the list, above the prototype. */
-	const listButton = '[aria-controls="comments"]';
-
 	/** Whether the view had a use for the key. */
 	function shortcut(key: string, undo: boolean) {
 		const picked = toolFor(key);
@@ -442,10 +489,7 @@
 	/** What the page says unasked. */
 	export function heard({ key, pressed, scrolls }: Told) {
 		if (scrolls && pointer) look();
-		if (pressed && (open || listed)) {
-			listed = false;
-			settle();
-		}
+		if (pressed && (open || listed)) leave();
 		if (key) shortcut(key, key === 'z');
 	}
 
@@ -464,11 +508,8 @@
 		});
 	});
 	$effect(() => {
-		if (listed) untrack(() => open && settle());
-	});
-	$effect(() => {
 		// With none left to list, and none to bring back or about to be.
-		if (listed && !list.length && open?.kind !== 'deleted' && !removing) listed = false;
+		if (listed && !list.length && !open && !removing) untrack(closeList);
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
@@ -494,22 +535,24 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		if (!target.closest(listButton)) listed = false;
-		settle();
+		// The list's own button does it when it's clicked.
+		if (!target.closest(listButton)) leave();
 	}}
 />
 
 {#snippet writing()}
 	<Write
 		bind:words
-		{busy}
 		{trouble}
 		fresh={open?.kind === 'new'}
 		onsave={keep}
 		oncancel={() => {
 			const was = commented;
+			const at = near;
 			close();
-			if (was && !listed) open = { kind: 'read', comment: was };
+			if (!was || listed) return;
+			near = at;
+			open = { kind: 'read', comment: was };
 		}}
 	/>
 {/snippet}

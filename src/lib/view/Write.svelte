@@ -6,13 +6,12 @@
 		words: string;
 		/** A new comment is sent; one that's there is saved. */
 		fresh: boolean;
-		busy: boolean;
 		/** Why it wasn't kept. */
 		trouble?: string;
 		onsave: () => void;
 		oncancel: () => void;
 	};
-	let { words = $bindable(), fresh, busy, trouble, onsave, oncancel }: Props = $props();
+	let { words = $bindable(), fresh, trouble, onsave, oncancel }: Props = $props();
 
 	const hint = 'What should change?';
 	let field: HTMLTextAreaElement;
@@ -55,7 +54,7 @@
 		icon={fresh ? 'send' : 'save'}
 		label={fresh ? 'Add comment (Enter)' : 'Save (Enter)'}
 		main
-		disabled={!words.trim() || busy}
+		disabled={!words.trim()}
 		onclick={onsave}
 	/>
 </div>
