@@ -161,9 +161,12 @@ const inClosedTab = async (does) => {
 	await b.tab();
 	await b.go(`${origin}/open/order`);
 	await b.see('p.live');
-	await does();
-	await b.ask('DELETE', '/window');
-	await b.to(first);
+	try {
+		await does();
+	} finally {
+		await b.ask('DELETE', '/window');
+		await b.to(first);
+	}
 	const left = await kept();
 	await wait(700);
 	return left;
@@ -204,6 +207,7 @@ await step(
 );
 await step('1.2 half a change in a closed tab, saved in the app, stays saved', async () => {
 	const left = await inClosedTab(async () => {
+		await b.see(pin('After it was back'));
 		await b.click(pin('After it was back'));
 		await b.click('.words[title="Edit"]');
 		await b.see(field);
@@ -216,6 +220,7 @@ await step('1.2 half a change in a closed tab, saved in the app, stays saved', a
 	await app.page.waitForSelector(pin('After it was back twice'));
 	await wait(700);
 	const now = await freshTab();
+	await b.see(pin('After it was back twice'));
 	await b.click(pin('After it was back twice'));
 	await b.see('.words[title="Edit"]', 'After it was back twice');
 	const begun = await b.has('button.begun');
@@ -244,13 +249,14 @@ await step(
 	'1.4 and 1.5 a cut in one window and more in the other, with its part gone',
 	async () => {
 		await b.go(`${origin}/open/order`);
-		await pressAt(0.2, 0.7);
+		await pressAt(0.2, 0.3);
 		await b.type(field, 'Make it green and larger');
 		await b.type(field, enter);
 		const about = pin('Make it green and larger');
 		await app.page.click(about);
 		await app.page.click('.words[title="Edit"]');
 		await app.page.fill(field, 'Make it green');
+		await b.see(about);
 		await b.click(about);
 		await b.click('.words[title="Edit"]');
 		await b.see(field);

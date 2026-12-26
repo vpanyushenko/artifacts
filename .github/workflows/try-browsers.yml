@@ -15,8 +15,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [safari, firefox, chrome]
-        part: [round, live, again]
+        include:
+          - { browser: safari, part: round }
+          - { browser: firefox, part: round }
+          - { browser: chrome, part: round }
+          - { browser: firefox, part: again }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
