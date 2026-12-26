@@ -259,6 +259,7 @@
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
 	const closed = 'The app is closed. Your words are kept until it is back.';
+	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
@@ -728,7 +729,7 @@
 			undo={undoing}
 			{unsent}
 			ongoon={goOn}
-			off={comments.closed ? closed : undefined}
+			off={noDelete}
 			trouble={writes ? undefined : trouble}
 			onshow={show}
 			onedit={async (comment) => (await settle()) && edit(comment)}
@@ -748,11 +749,7 @@
 				<header>
 					<strong>You</strong>
 					<small title={aboutOf(now)}>{aboutOf(now)}</small>
-					<CommentMenu
-						off={comments.closed ? closed : undefined}
-						onedit={() => edit(now)}
-						ondelete={() => remove(now)}
-					/>
+					<CommentMenu off={noDelete} onedit={() => edit(now)} ondelete={() => remove(now)} />
 				</header>
 				<button type="button" class="words" title="Edit" dir="auto" onclick={() => edit(now)}>
 					{now.words}
@@ -873,6 +870,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.begun {
+			min-height: 44px;
+		}
+
 		.words {
 			font-size: 1rem;
 		}
