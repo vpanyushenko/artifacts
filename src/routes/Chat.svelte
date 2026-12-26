@@ -47,7 +47,7 @@
 	const news = $derived.by(() => {
 		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
 		if (latest.problem) return latest.problem.says;
-		return `${latest.version ? ready(latest) : ''} ${latest.said.at(-1) ?? ''}`;
+		return `${latest.version ? `${ready(latest)}.` : ''} ${latest.said.at(-1) ?? ''}`;
 	});
 
 	/**

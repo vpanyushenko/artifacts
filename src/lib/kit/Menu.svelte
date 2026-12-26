@@ -58,7 +58,7 @@
 	export const focus = () => document.getElementById(`${id}-opens`)?.focus();
 	const open = $derived(app.dropdownId === id);
 	const lists = $derived(
-		(Array.isArray(items[0]) ? items : [items]).filter((list) => list.length) as Item[][],
+		((Array.isArray(items[0]) ? items : [items]) as Item[][]).filter((list) => list.length),
 	);
 
 	$effect(() => {
@@ -88,13 +88,12 @@
 		role="presentation"
 		verticalAlign={up ? 'top' : 'bottom'}
 		horizontalAlign={up ? 'left' : 'auto'}
-		class="w-max max-w-[min(340px,calc(100vw-16px))]!"
 	>
 		{#each lists as list, index (index)}
 			{#if index}
 				<Divider class="my-2 shrink-0" />
 			{/if}
-			<Menu class="gap-0.5" aria-label={name}>
+			<Menu class="max-w-80 gap-0.5" aria-label={name}>
 				{#each list as item (item.id)}
 					<MenuItem
 						label={item.label}
@@ -103,7 +102,7 @@
 						badge={item.working || undefined}
 						badgeColor="blue"
 						isPicked={item.checked}
-						class="pointer-coarse:min-h-11"
+						class="pointer-coarse:py-3"
 						onclick={() => onpick(item.id)}
 					/>
 				{/each}

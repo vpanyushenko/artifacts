@@ -6,7 +6,7 @@
 	const { trouble, onclose }: { trouble: Trouble; onclose: () => void } = $props();
 </script>
 
-<div class="absolute inset-x-2 top-1.5 z-4 mx-auto w-fit max-w-lg shadow-lg">
+<div class="absolute inset-x-2 top-1.5 z-4 mx-auto max-w-lg rounded-md bg-background-100 shadow-lg">
 	<Banner color="amber" class="rounded-md p-2 pl-3" onclick={onclose}>
 		<p class="wrap-anywhere text-gray-1000">
 			<strong class="font-semibold">Nothing came of that.</strong>

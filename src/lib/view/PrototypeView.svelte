@@ -210,6 +210,7 @@
 	.tools {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
+		column-gap: 0.5rem;
 		align-items: center;
 		min-height: 3rem;
 		padding: 0.25rem 0.5rem;

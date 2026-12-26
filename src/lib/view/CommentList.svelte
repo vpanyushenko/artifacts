@@ -216,15 +216,23 @@
 		cursor: default;
 	}
 
+	/* The first line stands in the middle of what a finger can hit, its number and its menu beside it. */
 	@media (pointer: coarse) {
-		.show {
-			min-height: 2.75rem;
+		.row {
+			padding-block: 0;
 		}
 
-		/* Its one line of words stays beside its number, however tall it is to a finger. */
-		.tight,
-		.row:has(.tight) > :global(.tg-dropdown-wrapper) {
-			margin-block: -0.6875rem;
+		.row > :global(span:first-child) {
+			margin-top: 0.75rem;
+		}
+
+		.show {
+			min-height: 2.75rem;
+			padding-block: 0.75rem;
+		}
+
+		.tight {
+			margin-bottom: -0.625rem;
 		}
 	}
 </style>

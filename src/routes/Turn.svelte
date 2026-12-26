@@ -3,7 +3,7 @@
 
 	/** What a turn that made a version says of it: which one it came from, unless that's the one before. */
 	export const ready = ({ version, from }: Turn) =>
-		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}.`;
+		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}`;
 </script>
 
 <script lang="ts">

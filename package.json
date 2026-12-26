@@ -18,7 +18,7 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"start": "vite build && bun server/start.ts",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"check": "svelte-kit sync && bun scripts/check.ts",
 		"lint": "bun --bun biome check --error-on-warnings && bun scripts/kit/check.ts",
 		"format": "bun --bun biome check --write",
 		"test": "bun test",

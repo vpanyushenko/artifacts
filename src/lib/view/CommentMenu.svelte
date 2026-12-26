@@ -39,13 +39,13 @@
 	/>
 	<DropdownPopover role="presentation" horizontalAlign="right" width="10rem" class="min-w-0">
 		<Menu class="gap-0.5" aria-label={label}>
-			<MenuItem label="Edit" icon={Pencil} class="pointer-coarse:min-h-11" onclick={onedit} />
+			<MenuItem label="Edit" icon={Pencil} class="pointer-coarse:py-3" onclick={onedit} />
 			<Tooltip label={off ?? ''} placement="left" class="w-full leading-normal">
 				<MenuItem
 					label="Delete"
 					icon={Trash2}
 					isDisabled={Boolean(off)}
-					class="text-red-900 pointer-coarse:min-h-11 [&_svg]:text-red-900"
+					class="text-red-900 pointer-coarse:py-3 [&_svg]:text-red-900"
 					onclick={ondelete}
 				/>
 			</Tooltip>
