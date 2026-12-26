@@ -182,6 +182,8 @@
 						class={[
 							'pointer-coarse:py-3',
 							item.removes && 'text-red-900 [&_svg]:text-red-900',
+							// The captions line up, with a dot after them or not.
+							!item.dot && list.some((one) => one.dot) && 'pr-9.5',
 							// With no label ahead of it, it starts where the line under it does.
 							item.chip && !item.label && '[&_[data-menu-item-chip]]:ml-0',
 						]
