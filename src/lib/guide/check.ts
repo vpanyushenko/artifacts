@@ -41,7 +41,9 @@ export type Picture = { size: Size; png: Uint8Array };
 export type Checked = { findings: Finding[]; pictures: Picture[] };
 
 const names = Object.keys(sizes) as Size[];
-const most = { screens: 20, pictures: 6 };
+const screens = 20;
+/** How many of them an agent is shown, at each size. They stay in its conversation from then on. */
+export const few = 4;
 
 /** How far down the frame's script moves the page's own lines. */
 const added = addFrameScript('').split('\n').length - 1;
@@ -65,13 +67,14 @@ function foundIn({ found, errors, left, stuck }: Seen): Found[] {
 	return [...found, ...gone, ...thrown, ...(stuck ? [still] : [])];
 }
 
-function lookAtAll(look: Look, path: string) {
+function lookAtAll(look: Look, path: string, pictures: number) {
 	return Promise.all(
 		names.map((size) => {
 			const { width, height } = sizes[size];
 			const touch = size !== 'desktop';
 			const scale = size === 'phone' ? 2 : 1;
-			return look({ path, width, height, scale, touch, script: scriptFor(width, touch), most });
+			const script = scriptFor(width, touch);
+			return look({ path, width, height, scale, touch, script, most: { screens, pictures } });
 		}),
 	);
 }
@@ -82,12 +85,12 @@ let last: Promise<unknown> = Promise.resolve();
  * Looks over the page at `path`, at every size. What's wrong at several is one finding. One page at a
  * time: each takes a browser window for every size.
  */
-export async function check(look: Look, path: string): Promise<Checked> {
-	const looking = last.then(() => lookAtAll(look, path));
+export async function check(look: Look, path: string, pictures = few): Promise<Checked> {
+	const looking = last.then(() => lookAtAll(look, path, pictures));
 	last = looking.catch(() => undefined);
 	const seen = await looking;
 	const findings = new Map<string, Finding>();
-	const pictures: Picture[] = [];
+	const taken: Picture[] = [];
 	for (const [at, size] of names.entries()) {
 		const one = seen[at];
 		if (!one) continue;
@@ -98,8 +101,8 @@ export async function check(look: Look, path: string): Promise<Checked> {
 			if (!finding.sizes.includes(size)) finding.sizes.push(size);
 		}
 		for (const picture of one.pictures) {
-			pictures.push({ size, png: Buffer.from(picture, 'base64') });
+			taken.push({ size, png: Buffer.from(picture, 'base64') });
 		}
 	}
-	return { findings: [...findings.values()], pictures };
+	return { findings: [...findings.values()], pictures: taken };
 }

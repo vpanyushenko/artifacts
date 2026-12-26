@@ -37,6 +37,8 @@ function openWindow() {
 	// A prototype's own policy can't stop WebRTC, which could carry words out.
 	window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 	if (!headless) window.once('ready-to-show', () => window.show());
+	// A hidden one can still be looking a page over, and would keep the app open.
+	window.once('closed', () => app.quit());
 	return window;
 }
 

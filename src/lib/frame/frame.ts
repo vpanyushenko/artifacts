@@ -205,6 +205,18 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		// An empty one, as a placeholder, leads nowhere.
 		if (to) tell({ outside: true });
 	});
+	// A form that nothing in the page answers would leave the browser's own error in the frame.
+	addEventListener('submit', (event) => {
+		const { target, submitter } = event;
+		if (event.defaultPrevented || !(target instanceof Element)) return;
+		const said = (name: string) =>
+			submitter?.getAttribute(`form${name}`) ?? target.getAttribute(name) ?? '';
+		// One that shuts its dialog goes nowhere.
+		if (/^dialog$/i.test(said('method'))) return;
+		event.preventDefault();
+		const to = said('action').trim();
+		if (to && !/^(#|javascript:)/i.test(to)) tell({ outside: true });
+	});
 	window.addEventListener('keydown', (event) => {
 		const { key, target, defaultPrevented, repeat, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (defaultPrevented || repeat || altKey || shiftKey) return;

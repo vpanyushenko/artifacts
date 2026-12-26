@@ -1,6 +1,6 @@
 // What the check found, in the words an agent reads.
 import { sizes } from '../view/sizes.ts';
-import type { Checked, Finding, Picture } from './check.ts';
+import { type Checked, type Finding, few, type Picture } from './check.ts';
 import type { Kind } from './page.ts';
 
 /** Each kind of thing found, in the order they're put right. */
@@ -51,7 +51,7 @@ export function report({ findings, pictures }: Checked): string {
 	return [
 		"This is from the app, not the person. It opened your page at each size, and the version isn't shown to them yet.",
 		pictures.length &&
-			`Your page as each size draws it, a screenful at a time, in these pictures:\n${pictured(pictures).join('\n')}`,
+			`Your page as each size draws it, a screenful at a time and ${few} at most, in these pictures:\n${pictured(pictures).join('\n')}`,
 		found.length
 			? `Found broken, each with where it is in the page:\n\n${found.join('\n\n')}`
 			: 'Nothing was found broken.',

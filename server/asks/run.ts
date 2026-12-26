@@ -95,7 +95,7 @@ async function makeAll(agent: AgentId, picked: Sample[], look: Look) {
 		const page = list.find((one) => one.id === id)?.versions.at(-1)?.page;
 		if (turn.problem?.lasts) lasting ??= turn.problem;
 		if (page) {
-			result.checked = await check(look, page);
+			result.checked = await check(look, page, 8);
 			const { length } = result.checked.findings;
 			const left = length === 1 ? '1 thing is still broken' : `${length} things are still broken`;
 			tell(result, `ready in ${result.took}. ${length ? `${left}.` : 'Nothing found broken.'}`);
