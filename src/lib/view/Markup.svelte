@@ -266,20 +266,38 @@
 	// What's written on stays in sight, over the sheet and the keyboard.
 	$effect(() => {
 		const from = root?.getBoundingClientRect().top ?? 0;
-		const { top } = sight.now;
-		if (!narrow.current || !open || !near || sheetTop === undefined) {
+		const { top, bottom, isTyping } = sight.now;
+		const over = narrow.current ? sheetTop : isTyping ? bottom : undefined;
+		if (!open || !near || over === undefined) {
 			shift = 0;
 			return;
 		}
 		const room = 12;
 		const first = Math.max(0, top - from) + room;
-		const last = sheetTop - from - room;
+		const last = over - from - room;
 		const { y } = near;
 		const end = y + near.height;
 		// The start of what's too tall for all of it.
 		if (end > last) shift = Math.round(Math.min(0, Math.max(last - end, first - y)));
 		else shift = Math.round(Math.max(0, first - y));
 	});
+
+	/** What of `bounds` a tablet's keyboard leaves in sight. */
+	let seen = $state.raw<Rect>();
+	$effect(() => {
+		const { left, top, right, bottom, isTyping } = sight.now;
+		const from = root?.getBoundingClientRect();
+		if (!from || !isTyping) {
+			seen = undefined;
+			return;
+		}
+		const x = Math.max(bounds.x, left - from.left);
+		const y = Math.max(bounds.y, top - from.top);
+		const width = Math.min(bounds.x + bounds.width, right - from.left) - x;
+		const height = Math.min(bounds.y + bounds.height, bottom - from.top) - y;
+		seen = { x, y, width, height };
+	});
+	const within = $derived(seen ?? bounds);
 
 	/** Whether a key was pressed last, not a mouse or a finger. */
 	let keyed = false;
@@ -915,7 +933,7 @@
 		comments={list}
 		{places}
 		{version}
-		bounds={narrow.current ? undefined : bounds}
+		bounds={narrow.current ? undefined : { ...bounds, y: within.y, height: within.height }}
 		editing={open?.kind === 'edit' ? open.comment.id : undefined}
 		editor={writing}
 		deleted={open?.kind === 'deleted' ? open.at : undefined}
@@ -1043,7 +1061,8 @@
 		<Popover
 			label={commented ? 'Comment' : 'New comment'}
 			near={nearby}
-			{bounds}
+			bounds={{ ...within, y: within.y - shift }}
+			{shift}
 			writing={writes}
 			isPlaced={open.kind !== 'begun'}
 			bind:element={popover}

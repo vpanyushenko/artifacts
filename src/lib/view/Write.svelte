@@ -3,6 +3,7 @@
 	import { tick } from 'svelte';
 	import { TextareaInput } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
+	import { sight } from './sight.svelte.ts';
 
 	type Props = {
 		words: string;
@@ -32,6 +33,21 @@
 		// it was opened from gives the keyboard back to its button as it closes.
 		take();
 		tick().then(take);
+	});
+
+	// What scrolls around it, a sheet or the list, has less room once a keyboard is up.
+	$effect(() => {
+		const { isTyping, height } = sight.now;
+		if (!isTyping || !height) return;
+		tick().then(() => {
+			const holds = field?.closest('[data-scrolls]');
+			if (!field || !holds) return;
+			const room = 12;
+			const { top, bottom } = holds.getBoundingClientRect();
+			const at = field.getBoundingClientRect();
+			if (at.bottom > bottom - room) holds.scrollTop += at.bottom - bottom + room;
+			else if (at.top < top + room) holds.scrollTop -= top + room - at.top;
+		});
 	});
 
 	function press(event: KeyboardEvent) {

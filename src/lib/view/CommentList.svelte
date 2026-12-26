@@ -104,6 +104,7 @@
 			: '-mx-2 -my-1',
 	]}
 	tabindex="-1"
+	data-scrolls={bounds && ''}
 	bind:this={list}
 	style:right={bounds && `${bounds.x + 8}px`}
 	style:top={bounds && `${bounds.y + 6}px`}

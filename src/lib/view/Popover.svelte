@@ -7,6 +7,8 @@
 		/** What it's about, and where there's room for it, on the same ground. */
 		near: Rect;
 		bounds: Rect;
+		/** How far down that ground is moved, in pixels. It moves along. */
+		shift?: number;
 		writing?: boolean;
 		/** Not yet, while what it's about is still being looked for: it's there, unseen. */
 		isPlaced?: boolean;
@@ -18,6 +20,7 @@
 		label,
 		near,
 		bounds,
+		shift = 0,
 		writing = false,
 		isPlaced = true,
 		element = $bindable(),
@@ -55,9 +58,17 @@
 	bind:this={element}
 	style:left="{left}px"
 	style:top="{top}px"
+	style:translate={shift ? `0 ${shift}px` : undefined}
 	style:max-width="{bounds.width - 2 * edge}px"
 	bind:offsetWidth={width}
 	bind:offsetHeight={height}
 >
 	{@render children()}
 </section>
+
+<style>
+	/* As its page does, in Stage.svelte. */
+	section {
+		transition: translate var(--motion-duration-base) var(--motion-ease-out);
+	}
+</style>
