@@ -6,6 +6,7 @@
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
+	import { cutShort } from '#lib/core/step.ts';
 	import type { Comment } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import Menu from '#lib/kit/Menu.svelte';
