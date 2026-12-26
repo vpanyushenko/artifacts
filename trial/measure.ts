@@ -26,17 +26,17 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 	const app = 'works' in one ? await filled(one.kind, {}, { code, change: slow }) : servers.get(state); if (!app) return; const name = `${state}, ${place}`;
 	const page = await open(app, path, { ...widths.desktop, ...size });
 	try {
-		if (one.kind !== 'one') { await letter(page, 'B').click(); }
-		if ('works' in one) { await button(page, /^Send/).click(); await page.getByText(/On it|is on it/).first().waitFor(); }
+		if (one.kind !== 'one' && (await letter(page, 'B').count())) { await letter(page, 'B').click(); }
+		if ('works' in one) { await button(page, /^Send \d/).click(); await page.getByText(/On it|is on it/).first().waitFor(); }
 		await page.waitForTimeout(500);
 		const seen = await page.evaluate(() => {
 			const round = (value: number) => Math.round(value * 10) / 10;
 			const rows = [document.querySelector('.tools'), document.querySelector('header')].map((row) => {
 				const all = [...(row?.querySelectorAll('button, a, [role="tablist"], [role="status"]') ?? [])].filter((node) => !node.matches('[role="tab"], [data-tg-popover-surface] *') && node.getBoundingClientRect().width > 0);
-				return { controls: all.map((node) => { const { height, right, width } = node.getBoundingClientRect(); const { borderRadius, fontSize } = getComputedStyle(node.querySelector('[role="tab"]') && node.getAttribute('role') !== 'tablist' ? node : node); const words = [...node.querySelectorAll('span')].filter((part) => !part.children.length && part.textContent?.trim() && part.getBoundingClientRect().width > 0).map((part) => getComputedStyle(part).fontSize); return { is: (node.getAttribute('aria-label') ?? node.textContent ?? node.closest('fieldset')?.getAttribute('aria-label') ?? '').trim().slice(0, 24) || (node.closest('fieldset')?.getAttribute('aria-label') ?? '?'), role: node.getAttribute('role') ?? node.tagName, height: round(height), width: round(width), right: round(right), radius: borderRadius, font: [...new Set(words.length ? words : [fontSize])].join('/') }; }), over: row ? row.scrollWidth - row.clientWidth : 0 };
+				return { controls: all.map((node) => { const { height, right, width } = node.getBoundingClientRect(); const { borderRadius, fontSize } = getComputedStyle(node.querySelector('[role="tab"]') && node.getAttribute('role') !== 'tablist' ? node : node); const words = [...node.querySelectorAll('span')].filter((part) => !part.children.length && part.textContent?.trim() && part.getBoundingClientRect().width > 0).map((part) => getComputedStyle(part).fontSize); return { is: (node.getAttribute('aria-label') ?? node.textContent ?? node.closest('fieldset')?.getAttribute('aria-label') ?? '').trim().slice(0, 24) || (node.closest('fieldset')?.getAttribute('aria-label') ?? '?'), role: node.getAttribute('role') ?? node.tagName, height: round(height), width: round(width), right: round(right), radius: borderRadius, font: [...new Set(words.length ? words : [''])].join('/') }; }), over: row ? row.scrollWidth - row.clientWidth : 0 };
 			});
 			const tabs = [...document.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
-				const at = tab.getBoundingClientRect(); const label = tab.querySelector('span')?.getBoundingClientRect(); const parts = [...(tab.querySelector('span')?.querySelectorAll('span') ?? [])].map((part) => { const range = document.createRange(); range.selectNodeContents(part); return range.getBoundingClientRect(); });
+				const at = tab.getBoundingClientRect(); const label = tab.querySelector('span.flex')?.getBoundingClientRect(); const parts = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => { const range = document.createRange(); range.selectNodeContents(part); return range.getBoundingClientRect(); });
 				const dot = tab.querySelector('[aria-hidden="true"].absolute.top-1')?.getBoundingClientRect();
 				const isHit = Boolean(dot && parts.some((part) => dot.left < part.right && dot.right > part.left && dot.top < part.top + 5 && dot.bottom > part.top + 5));
 				return { text: tab.textContent?.trim().replace(/\s+/g, ' '), width: round(at.width), side: label ? round(Math.min(label.left - at.left, at.right - label.right)) : 0, dot: dot ? `${round(at.right - dot.right)}` : '', isHit };
@@ -45,7 +45,7 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 		});
 		const [tools, title] = seen.rows; const heights = (row: typeof tools) => [...new Set(row?.controls.map((one) => one.height))];
 		const says = (row: typeof tools) => (heights(row).length === 1 ? `${heights(row)[0]} px (${row?.controls.length})` : row?.controls.map((one) => `${one.is} ${one.height}`).join(', '));
-		const looks = (row: typeof tools) => `corners ${[...new Set(row?.controls.filter((one) => one.role !== 'status').map((one) => one.radius))].join('/')}, words ${[...new Set(row?.controls.map((one) => one.font))].join('/')}`;
+		const looks = (row: typeof tools) => `corners ${[...new Set(row?.controls.filter((one) => one.role !== 'status').map((one) => one.radius))].join('/')}, words ${[...new Set(row?.controls.map((one) => one.font).filter(Boolean))].join('/')}`;
 		const sides = seen.tabs.map((one) => one.side);
 		lines.push(`${name.padEnd(28)} tools ${says(tools)}, ${looks(tools)}; title ${says(title)}${seen.tabs.length ? `; ${seen.tabs.map((one) => `${one.text}${one.dot && '•'}`).join('|')} at ${[...new Set(seen.tabs.map((one) => one.width))].join('/')} px, ${Math.min(...sides)} to spare a side` : ''}; ends ${Math.max(...(tools?.controls.map((one) => one.right) ?? []))} of ${seen.all}`);
 		const bad = [

@@ -16,14 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Pictures, toolbar", keeps: look, on: macos-latest, group: "one,three,many,twelve", run: node trial/look.ts }
-          - { name: "Pictures, menus", keeps: look-more, on: macos-latest, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
-          - { name: "Pictures before, toolbar", keeps: look-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "one,three,many,twelve", run: node trial/look.ts }
-          - { name: "Pictures before, menus", keeps: look-more-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
+          - { name: "Pictures, toolbar", keeps: look, fonts: true, group: "one,three,many,twelve", run: node trial/look.ts }
+          - { name: "Pictures, menus", keeps: look-more, fonts: true, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
+          - { name: "Pictures before, toolbar", keeps: look-before, fonts: true, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "one,three,many,twelve", run: node trial/look.ts }
+          - { name: "Pictures before, menus", keeps: look-more-before, fonts: true, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
           - { name: Measured, keeps: measure, on: macos-latest, run: node trial/measure.ts }
           - { name: "Measured, Safari", keeps: measure-safari, on: macos-latest, browser: webkit, run: node trial/measure.ts }
           - { name: "Measured, Linux", keeps: measure-linux, run: node trial/measure.ts }
-          - { name: Measured before, keeps: measure-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, run: node trial/measure.ts }
+          - { name: Measured before, keeps: measure-before, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, run: node trial/measure.ts }
           - { name: Steps, keeps: steps, run: node trial/steps.ts }
           - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: node trial/steps.ts }
           - { name: "Tries of #14 and #15, touch", keeps: touch, group: touch, run: node trial/tries.ts }
@@ -50,6 +50,8 @@ jobs:
           (bun run browsers > /dev/null) &
           if [ "${{ matrix.side }}" != before ]; then bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }; fi
           wait
+      - if: matrix.fonts
+        run: trial/fonts.sh
       - if: matrix.browser
         run: node_modules/.bin/playwright install webkit > /dev/null
       - if: matrix.sha

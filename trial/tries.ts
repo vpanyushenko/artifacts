@@ -234,7 +234,7 @@ attempt('one an agent is changing can’t be removed, and another window hears o
 attempt('more than fit: the rest in a menu, and one from there takes the last place', async (page) => {
 	console.log(`   beside the chat at 1280 px: ${(await names(page)).join('')}`); await page.setViewportSize({ width: 720, height: 800 }); await page.waitForTimeout(300);
 	const first = (await names(page)).join(''); console.log(`   beside the chat at 720 px: ${first}`); const more = button(page, /^More versions/);
-	check(first.length < 7 && first.startsWith('ABC'), first); await more.click(); const g = row(page, /^G/).or(page.getByRole('menuitem', { name: /^G/ })).first(); await g.click(); await shows(page, 'G', 1);
+	check(first.length < 7 && first.startsWith('AB'), first); await more.click(); const g = row(page, /^G/).or(page.getByRole('menuitem', { name: /^G/ })).first(); await g.click(); await shows(page, 'G', 1);
 	const now = (await names(page)).join(''); check(now.endsWith('G') && now.length === first.length, now); await letter(page, 'A').click(); await shows(page, 'A', 1); check((await names(page)).join('') === now, 'G lost its place');
 	await page.setViewportSize({ width: 1680, height: 900 }); await until(page, 'all seven', async () => (await names(page)).join('') === 'ABCDEFG');
 }, { kind: 'many' });

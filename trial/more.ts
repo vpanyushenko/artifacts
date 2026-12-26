@@ -45,7 +45,7 @@ export async function filled(kind: Kind, steps: Record<string, number> = {}, { c
 }
 
 /** What this browser saw last of each version, before its page opens. */
-export const saw = (page: Page, steps: Record<string, number>) => page.addInitScript((text) => { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); localStorage.setItem('artifacts-seen:order', text); } }, JSON.stringify(steps));
+export const saw = (page: Page, steps: Record<string, number>) => page.addInitScript((text) => { if (window === top && !sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); localStorage.setItem('artifacts-seen:order', text); } }, JSON.stringify(steps));
 
 /** What stands beside a letter, its color and weight. */
 export const tail = (page: Page, one: string) => letter(page, one).evaluate((node) => {
