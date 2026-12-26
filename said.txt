@@ -1,0 +1,15 @@
+ok    1.1 comments alone, a limit at C twice: Ask again does C alone, from A, and the comment is answered once (5578 ms)
+ok    1.1 the rest of it waits, is held as what’s ahead is stopped, outlives a restart, and is then sent (6230 ms)
+ok    1.1 comments alone that nothing came of are still the person’s to send again (1390 ms)
+ok    1.3 C open, with nothing in it to change: asked once, its reason said once, the rest go on (2098 ms)
+(node:3201) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    1.4 an answer written once the last of them is done is read (2553 ms)
+ok    1.4 an answer put right at C replaces the one it had (2522 ms)
+ok    1.5 A left as it was, then a limit at C: both are said, and Ask again does C alone (2750 ms)
+ok    1.5 B changed and A left as it was, then a limit at C: Ask again does C alone (2709 ms)
+ok    1.1 comments alone, stopped at C: Ask again does C, and its agent forgets its plan (14055 ms)
+ok    1.7 a version there isn’t is never made (1444 ms)
+ok    1.1 comments alone, killed at C: Ask again does C once it opens again (14250 ms)
+
+All as it should be
