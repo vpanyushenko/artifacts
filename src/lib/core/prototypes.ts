@@ -46,14 +46,15 @@ export async function openPrototypes(
 		ids.set(key, id);
 		return key;
 	};
-	/** Those an agent is at work on, and the version each started from. */
-	const working = new Map<string, number | undefined>();
+	/** Those an agent is at work on, the version each started from, and the agent's name. */
+	const working = new Map<string, { from?: number; by?: string }>();
 	/** Why nothing came of the last message to an agent, by prototype, until the next. */
 	const troubles = new Map<string, Trouble>();
 	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
 		title,
 		working: working.has(id),
+		by: working.get(id)?.by,
 		trouble: troubles.get(id),
 		changed,
 		comments,
@@ -165,15 +166,15 @@ export async function openPrototypes(
 		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */
 		async create(ask: string) {
 			const id = await makeFolder(root, ask);
-			working.set(id, undefined);
+			working.set(id, {});
 			await refresh();
 			return id;
 		},
 		/**
-		 * Opens a prototype's draft for an agent to work in, starting from version `asked`, or from the
+		 * Opens a prototype's draft for the agent `by` to work in, from version `asked`, or from the
 		 * newest without one. Gives the draft's folder, the version it starts from and the newest.
 		 */
-		async work(id: string, asked?: number) {
+		async work(id: string, by: string, asked?: number) {
 			await refresh();
 			const last = newest(id);
 			const from = asked ?? last;
@@ -182,7 +183,7 @@ export async function openPrototypes(
 				throw new Error(`Version ${from} is gone.`);
 			}
 			const folder = await openDraft(root, id, from);
-			working.set(id, from);
+			working.set(id, { from, by });
 			troubles.delete(id);
 			await refresh();
 			return { folder, from, newest: last };
@@ -204,7 +205,7 @@ export async function openPrototypes(
 					await settle?.();
 					return;
 				}
-				const version = await saveDraft(root, id, newest(id), working.get(id));
+				const version = await saveDraft(root, id, newest(id), working.get(id)?.from);
 				await settle?.(version, await readAnswers(root, id));
 				return version;
 			} finally {

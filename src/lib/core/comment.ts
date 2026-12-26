@@ -125,3 +125,6 @@ export function readComment(value: unknown): Comment | undefined {
 		...(answer && { answer }),
 	};
 }
+
+/** Whether it's still the person's to send. */
+export const isNew = ({ sent, answer }: Pick<Comment, 'sent' | 'answer'>) => !sent && !answer;

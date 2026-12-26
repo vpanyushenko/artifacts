@@ -2,14 +2,12 @@
 // and stays in it whatever comes of it. The agent's word on it is its answer; the person closes it, or
 // reopens it to send again. Beside what the feed says, the file keeps `heard`, the words the agent has
 // of it, so a later change or a delete can be told as one.
-import { readComment, readWords } from './comment.ts';
+import { isNew, readComment, readWords } from './comment.ts';
 import { isDeleted, isGone } from './folder.ts';
 import type { Answer, Comment, GoneComment, SentComment } from './types.ts';
 
 type Kept = Record<string, unknown>;
 type Change = (id: string, edit: (comments: unknown[]) => boolean) => Promise<boolean>;
-
-export const isNew = ({ sent, answer }: Pick<Comment, 'sent' | 'answer'>) => !sent && !answer;
 
 const heardOf = (kept: Kept) => readWords(kept.heard);
 

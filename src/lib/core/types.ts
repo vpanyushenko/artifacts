@@ -10,6 +10,8 @@ export type Prototype = {
 	draft?: Version;
 	/** Whether an agent is at work on it. */
 	working: boolean;
+	/** That agent's name. */
+	by?: string;
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];

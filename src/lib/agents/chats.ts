@@ -188,7 +188,7 @@ export function openChats(prototypes: Prototypes) {
 				changed(chat);
 				return work(chat);
 			}
-			const { folder, ...start } = await prototypes.work(chat.id, turn.from);
+			const { folder, ...start } = await prototypes.work(chat.id, names[turn.agent], turn.from);
 			turn.from = start.from;
 			const ids = comments.map(({ id }) => id);
 			const pictures = await prototypes.pictures(chat.id, ids);

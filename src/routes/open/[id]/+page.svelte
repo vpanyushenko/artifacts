@@ -80,6 +80,8 @@
 				prototype={shown}
 				version={version.shown}
 				{feed}
+				onversion={version.show}
+				alone
 				bind:size
 				end={narrow.current ? undefined : sign}
 			/>

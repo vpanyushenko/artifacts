@@ -1,11 +1,14 @@
 <script lang="ts">
 	import type { Rect } from '../core/types.ts';
 	import Icon from './Icon.svelte';
+	import type { Look } from './look.ts';
 
 	type Pin = {
 		id: string;
 		/** None for one still being written. */
 		number?: number;
+		/** How it looks once it's sent. */
+		look?: Look;
 		/** What it is, for a screen reader. */
 		says: string;
 		/** Where what it's on is. */
@@ -40,10 +43,10 @@
 	});
 </script>
 
-{#each placed as { id, number, says, x, y, onopen } (id)}
+{#each placed as { id, number, look, says, x, y, onopen } (id)}
 	<button
 		type="button"
-		class={{ unsent: !number }}
+		class={[look, { unsent: !number }]}
 		aria-label={says}
 		title={number ? undefined : 'Go on writing'}
 		aria-expanded={id === open}
@@ -51,7 +54,11 @@
 		style:top="{y}px"
 		onclick={onopen}
 	>
-		{#if number}
+		{#if look === 'done'}
+			<Icon name="save" />
+		{:else if look === 'undone'}
+			!
+		{:else if number}
 			{number}
 		{:else}
 			<Icon name="draw" />
@@ -62,6 +69,8 @@
 <style>
 	button {
 		--size: 22px;
+		display: grid;
+		place-items: center;
 		position: absolute;
 		z-index: 1;
 		pointer-events: auto;
@@ -80,15 +89,28 @@
 		cursor: pointer;
 	}
 
+	.done {
+		--mark: var(--done);
+	}
+
+	.undone {
+		--mark: var(--undone);
+	}
+
+	.sent {
+		--mark: #71717a;
+		background: #fff;
+		box-shadow: 0 0 0 1.5px var(--mark);
+		color: #52525b;
+	}
+
 	.unsent {
-		display: grid;
-		place-items: center;
 		background: #fff;
 		box-shadow: 0 0 0 1.5px var(--mark);
 		color: var(--mark);
 	}
 
-	.unsent > :global(svg) {
+	button > :global(svg) {
 		width: 12px;
 		height: 12px;
 	}

@@ -7,7 +7,10 @@
 </script>
 
 <script lang="ts">
+	import { stepName } from '#lib/core/step.ts';
+	import type { Comment } from '#lib/core/types.ts';
 	import Problem from './Problem.svelte';
+	import SentComments from './SentComments.svelte';
 
 	type Props = {
 		turn: Turn;
@@ -16,18 +19,39 @@
 		onagain: () => void;
 		ontakeback: () => void;
 		onversion: (number: number) => void;
+		onshow: (comment: Comment) => void;
 	};
-	const { turn, on, onagain, ontakeback, onversion }: Props = $props();
+	const { turn, on, onagain, ontakeback, onversion, onshow }: Props = $props();
 
 	const { version } = $derived(turn);
 	const which = $derived(on ? `, for version ${on}` : '');
+	const count = $derived(turn.comments?.length ?? 0);
+	const title = $derived(
+		`${count === 1 ? '1 comment' : `${count} comments`}${turn.from ? ` on ${stepName(turn.from)}` : ''}`,
+	);
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
 	// The last of what it said tells what changed, so it goes with the version.
 	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
 </script>
 
+{#snippet more()}
+	{#if turn.ask}
+		<button type="button" onclick={onagain}>Ask again</button>
+	{:else}
+		Your comments are back on the prototype, to send again.
+	{/if}
+{/snippet}
+
 <article>
-	<p class={['you', { unsent }]}>{turn.ask}</p>
+	{#if turn.ask}
+		<p class={['you', { unsent }]}>{turn.ask}</p>
+	{/if}
+	{#if turn.comments}
+		<SentComments comments={turn.comments} {title} {unsent} {onshow} />
+	{/if}
+	{#each turn.gone ?? [] as one (one.id)}
+		<p class="aside end">Told that you deleted “{one.words}”</p>
+	{/each}
 	{#each earlier as text, at (at)}
 		<p>{text}</p>
 	{/each}
@@ -40,14 +64,15 @@
 		<p class="aside">Nothing changed.</p>
 	{:else if turn.state === 'stopped'}
 		<p class="aside">
-			You stopped this. <button type="button" onclick={onagain}>Ask again</button>
+			You stopped this.
+			{@render more()}
 		</p>
 	{:else if turn.state === 'failed'}
 		<p class="aside">
 			{#if turn.problem}
 				<Problem problem={turn.problem} />
 			{/if}
-			<button type="button" onclick={onagain}>Ask again</button>
+			{@render more()}
 		</p>
 	{:else if turn.state === 'waiting'}
 		<p class="aside end">

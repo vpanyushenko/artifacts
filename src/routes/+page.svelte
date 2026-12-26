@@ -1,9 +1,11 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import type { Comment } from '#lib/core/types.ts';
 	import Notice from '#lib/Notice.svelte';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
+	import { isSize } from '#lib/view/sizes.ts';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
@@ -52,6 +54,14 @@
 		if (id === null) chat.focus();
 	}
 
+	/** A comment picked in the chat, to show where it was: on the version and at the size it was made at. */
+	let pointed = $state.raw<{ comment: Comment }>();
+	function point(comment: Comment) {
+		version.show(comment.version);
+		if (isSize(comment.size.name)) size = comment.size.name;
+		pointed = { comment };
+	}
+
 	/** Where a browser shows what's open here. */
 	const elsewhere = $derived(shown && addressOf(shown.id, version.older));
 </script>
@@ -95,11 +105,20 @@
 						show(id);
 					}}
 					onversion={version.show}
+					onshow={point}
 				/>
 			{/snippet}
 			{#snippet right()}
 				{#if shown && version.shown}
-					<PrototypeView prototype={shown} version={version.shown} {feed} bind:size>
+					<PrototypeView
+						prototype={shown}
+						version={version.shown}
+						{feed}
+						bind:size
+						onversion={version.show}
+						{agent}
+						{pointed}
+					>
 						{#snippet end()}
 							{#if elsewhere}
 								<OpenElsewhere href={elsewhere} label="Open in your browser" />
