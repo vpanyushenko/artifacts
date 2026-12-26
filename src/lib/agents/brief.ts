@@ -43,7 +43,7 @@ function missed(turn: Turn) {
 function askedBefore({ ask, left = [] }: Turn, had: At[]) {
 	const before = ask ? 'asked this before' : 'sent the comments below before';
 	const still = left.length ? `, which is the change to ${listOf(left)}` : '';
-	return `(They ${before}, and it was cut short once it was done with ${listOf(had.map(atName))}. Leave ${had.length > 1 ? 'those' : 'that'} as it is now, and do only what's left${still}. index.html stays as it is when it isn't among that.)`;
+	return `(They ${before}, and it was cut short once it was done with ${listOf(had.map(atName))}. Leave ${had.length > 1 ? 'those as they are' : 'that as it is'} now, and do only what's left${still}. index.html stays as it is when it isn't among that.)`;
 }
 
 /** Which step index.html is, what other versions there are, and the files of new ones. */
