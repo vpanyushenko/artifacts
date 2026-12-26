@@ -54,20 +54,25 @@
 		older = number === version.newest?.number ? undefined : number;
 	};
 
-	let chat: ReturnType<typeof Chat>;
-	onMount(() => keepFocus(() => chat.focus()));
+	let chat = $state<ReturnType<typeof Chat>>();
+	onMount(() => keepFocus(() => chat?.focus()));
 	function show(id: string | null) {
 		open = id;
-		older = undefined;
-		if (id === null) chat.focus();
+		pickVersion();
+		if (id === null) chat?.focus();
 	}
 
 	/** A comment picked in the chat, to show where it was: on the version and at the size it was made at. */
-	let pointed = $state.raw<{ comment: Comment }>();
+	let pointed = $state.raw<{ of?: string; comment: Comment }>();
 	function point(comment: Comment) {
 		showVersion(comment.version);
 		if (isSize(comment.size.name)) size = comment.size.name;
-		pointed = { comment };
+		pointed = { of: shown?.id, comment };
+	}
+	/** Another version or prototype was opened since, so what was picked is over. */
+	function pickVersion(number?: number) {
+		pointed = undefined;
+		showVersion(number);
 	}
 
 	/** Where a browser shows what's open here. */
@@ -87,7 +92,7 @@
 				older={version.older}
 				onopen={show}
 				onnew={() => show(null)}
-				onversion={showVersion}
+				onversion={pickVersion}
 			/>
 		{:else}
 			artifacts
@@ -112,7 +117,7 @@
 						made = id;
 						show(id);
 					}}
-					onversion={showVersion}
+					onversion={pickVersion}
 					onshow={point}
 				/>
 			{/snippet}
@@ -123,9 +128,9 @@
 						version={version.shown}
 						{feed}
 						bind:size
-						onversion={showVersion}
-						{agent}
-						{pointed}
+						onversion={pickVersion}
+						agent={chat?.asks()}
+						pointed={pointed?.of === shown.id ? pointed : undefined}
 					>
 						{#snippet end()}
 							{#if elsewhere}

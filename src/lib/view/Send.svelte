@@ -120,9 +120,14 @@
 		display: none;
 	}
 
-	@container (max-width: 700px) {
-		span,
+	@container (max-width: 820px) {
 		small {
+			display: none;
+		}
+	}
+
+	@container (max-width: 700px) {
+		span {
 			display: none;
 		}
 

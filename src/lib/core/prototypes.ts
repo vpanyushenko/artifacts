@@ -55,6 +55,7 @@ export async function openPrototypes(
 		title,
 		working: working.has(id),
 		by: working.get(id)?.by,
+		from: working.get(id)?.from,
 		trouble: troubles.get(id),
 		changed,
 		comments,

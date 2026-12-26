@@ -2,7 +2,7 @@
 	import type { SentComment } from '#lib/core/types.ts';
 	import { aboutOf } from '#lib/view/about.ts';
 	import Bubble from '#lib/view/Bubble.svelte';
-	import { lookOf, saysOf } from '#lib/view/look.ts';
+	import { lookOf, says } from '#lib/view/look.ts';
 
 	type Props = {
 		comments: SentComment[];
@@ -19,15 +19,12 @@
 	<h2>{title}</h2>
 	<ol>
 		{#each comments as comment, index (comment.id)}
+			{const look = $derived(lookOf(comment) ?? 'sent')}
 			<li>
-				<button
-					type="button"
-					title="Show where it was"
-					aria-label="Comment {index + 1}, {saysOf(comment)}: {comment.words}"
-					onclick={() => onshow(comment)}
-				>
-					<Bubble number={index + 1} look={lookOf(comment) ?? 'sent'} />
+				<button type="button" title="Show where it was" onclick={() => onshow(comment)}>
+					<Bubble number={index + 1} {look} />
 					<span>
+						<span class="said">Comment {index + 1}, {unsent ? 'not sent' : says[look]}:</span>
 						<span class={['words', { answered: comment.answer }]} dir="auto">{comment.words}</span>
 						{#if comment.answer}
 							<span dir="auto">{comment.answer.says}</span>
@@ -74,6 +71,7 @@
 	}
 
 	button {
+		position: relative;
 		display: flex;
 		align-items: start;
 		gap: 8px;
@@ -100,7 +98,16 @@
 		min-width: 0;
 	}
 
-	button > span > span {
+	/* The same as its number, for who can't see that. */
+	.said {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	button > span > span:not(.said) {
 		display: block;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;

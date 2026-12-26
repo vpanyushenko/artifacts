@@ -35,13 +35,7 @@
 	const { id, fresh, from, newest, unsent, picked, onpick, onasked, onversion, onshow }: Props =
 		$props();
 
-	const chat = new Chat(
-		() => id,
-		(turn) => {
-			// Still on the older version this was made from: on to what came of it.
-			if (turn.from && turn.from === from) onversion();
-		},
-	);
+	const chat = new Chat(() => id);
 	const agents = new Agents();
 
 	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
@@ -70,6 +64,8 @@
 	const agent = $derived(
 		picked ?? (problemOf('claude') && !problemOf('codex') ? 'codex' : 'claude'),
 	);
+	/** Who a message goes to now, as it says under the box. */
+	export const asks = () => agent;
 	const problem = $derived(problemOf(agent));
 	const items = $derived(
 		Object.entries(names).map(([one, label]) => ({

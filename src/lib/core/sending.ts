@@ -1,7 +1,9 @@
 // What becomes of a comment once it's sent. It goes to the agent in a message, by that message's id,
 // and stays in it whatever comes of it. The agent's word on it is its answer; the person closes it, or
-// reopens it to send again. Beside what the feed says, the file keeps `heard`, the words the agent has
-// of it, so a later change or a delete can be told as one.
+// reopens it to send again. Beside what the feed says, the file keeps two things of it, so a later
+// change or a delete can be told as one: `heard`, the words the agent had of it in a message that was
+// done, and `told`, what the message it's at tells it. That one counts once the message is done, and
+// for nothing if it's stopped, fails or the app closes.
 import { isNew, readComment, readWords } from './comment.ts';
 import { isDeleted, isGone } from './folder.ts';
 import type { Answer, Comment, GoneComment, SentComment } from './types.ts';
@@ -11,12 +13,9 @@ type Change = (id: string, edit: (comments: unknown[]) => boolean) => Promise<bo
 
 const heardOf = (kept: Kept) => readWords(kept.heard);
 
-/** The agent hasn't got it, for all it knows. */
-function forget(kept: Kept) {
-	delete kept.sent;
-	delete kept.answer;
-	delete kept.heard;
-}
+/** What the message the agent is at tells it: the comment's words, or that it's `gone`. */
+type Told = { in: string } & ({ words: string } | { gone: true });
+const toldOf = (kept: Kept): { in?: unknown; words?: unknown; gone?: unknown } => Object(kept.told);
 
 /** Changed or wanted again, so it's the person's to send. */
 export function takeOut(kept: Kept) {
@@ -24,14 +23,8 @@ export function takeOut(kept: Kept) {
 	delete kept.answer;
 }
 
-/** Nothing came of the message it was in. */
-function putBack(kept: Kept, { sent }: Comment) {
-	if (sent?.begun) {
-		if (sent.was) kept.heard = sent.was;
-		else delete kept.heard;
-	}
-	delete kept.sent;
-}
+/** Whether the agent has it, or may have by the end of its message, and wasn't told that it's gone. */
+export const isWithAgent = (kept: Kept) => Boolean(kept.heard || kept.told);
 
 export function keepSent(change: Change) {
 	/** Goes through those that can be read. Gives whether the change was kept. */
@@ -43,6 +36,15 @@ export function keepSent(change: Change) {
 				if (comment && does(one as Kept, comment)) isChanged = true;
 			}
 			return isChanged;
+		});
+	/** Nothing came of the messages `isOver` picks: what they told is as if it wasn't. */
+	const giveBack = (id: string, isOver: (message: unknown) => boolean) =>
+		each(id, (kept, { sent, answer }) => {
+			const isTold = 'told' in kept && isOver(toldOf(kept).in);
+			const isSent = Boolean(sent) && !answer && isOver(sent?.in);
+			if (isTold) delete kept.told;
+			if (isSent) delete kept.sent;
+			return isTold || isSent;
 		});
 
 	return {
@@ -71,14 +73,14 @@ export function keepSent(change: Change) {
 					if (!heard) return false;
 					const { id, on, version } = comment;
 					gone.push({ id, words: heard, on, version, ...(!answer && { undo: true }) });
-					forget(kept);
+					kept.told = { in: message, gone: true } satisfies Told;
 					return true;
 				}
 				const isChanged = Boolean(heard) && heard !== comment.words;
 				const isIn = sent?.in === message || (isChanged && isNew({ sent, answer }));
 				if (!isIn || isGone(kept)) return false;
-				kept.sent = { in: message, begun: true, ...(heard && { was: heard }) };
-				kept.heard = comment.words;
+				kept.sent = { in: message, begun: true };
+				kept.told = { in: message, words: comment.words } satisfies Told;
 				comments.push({
 					...comment,
 					...(heard && (isChanged ? { was: heard } : { again: true })),
@@ -88,25 +90,27 @@ export function keepSent(change: Change) {
 			return { comments, gone };
 		},
 		/** Nothing came of that message, so its comments are the person's to send again. */
-		release: (id: string, message: string) =>
-			each(id, (kept, comment) => {
-				if (comment.sent?.in !== message || comment.answer) return false;
-				putBack(kept, comment);
-				return true;
-			}),
+		release: (id: string, message: string) => giveBack(id, (one) => one === message),
 		/** The same for every message but those in `done`, as when the app closed in the middle of one. */
-		releaseBut: (id: string, done: string[]) =>
-			each(id, (kept, comment) => {
-				if (!comment.sent || comment.answer || done.includes(comment.sent.in)) return false;
-				putBack(kept, comment);
-				return true;
-			}),
-		/** Keeps what the agent said of those in the message `message`. One it said nothing of stays as sent. */
+		releaseBut: (id: string, done: string[]) => giveBack(id, (one) => !done.includes(String(one))),
+		/**
+		 * That message is done: the agent has what it told. Keeps what it said of those still in it. One
+		 * it said nothing of stays as sent.
+		 */
 		settle: (id: string, message: string, answers: Map<string, Answer>) =>
-			each(id, (kept, comment) => {
-				const answer = answers.get(comment.id);
-				if (!answer || comment.sent?.in !== message || isDeleted(kept)) return false;
-				kept.answer = answer;
+			each(id, (kept, { id: comment, sent, answer: before }) => {
+				const told = toldOf(kept);
+				if (told.in !== message) return false;
+				delete kept.told;
+				if (told.gone) {
+					delete kept.heard;
+					// Brought back since, it's one the agent doesn't have.
+					if (sent?.begun || before) takeOut(kept);
+					return true;
+				}
+				kept.heard = told.words;
+				const answer = answers.get(comment);
+				if (answer && sent?.in === message && !isDeleted(kept)) kept.answer = answer;
 				return true;
 			}),
 	};

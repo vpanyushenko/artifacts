@@ -95,9 +95,8 @@ export function readNewComment(value: unknown): NewComment | undefined {
 function readSent(value: unknown): Comment['sent'] {
 	if (!isFields(value)) return;
 	const message = readText(value.in, 100);
-	const was = readWords(value.was);
 	if (!message) return;
-	return { in: message, ...(value.begun === true && { begun: true }), ...(was && { was }) };
+	return { in: message, ...(value.begun === true && { begun: true }) };
 }
 
 /** Nothing when it says nothing, or not whether it's done. */

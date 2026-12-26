@@ -1,9 +1,9 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Marked, TakenPage } from '../frame/picture.ts';
-import { readComment, readWords } from './comment.ts';
+import { isNew, readComment, readWords } from './comment.ts';
 import { commentsFile, isDeleted, own, readCommentsFile, readOwn, writeOwn } from './folder.ts';
-import { keepSent, takeOut } from './sending.ts';
+import { isWithAgent, keepSent, takeOut } from './sending.ts';
 import { placeShape } from './shape.ts';
 import type { Comment, NewComment, Rect } from './types.ts';
 
@@ -22,7 +22,7 @@ type Kept = Record<string, unknown>;
 const keepsDeleted = 2 * 60 * 60 * 1000;
 const isOver = (kept: unknown) =>
 	isDeleted(kept) &&
-	!(kept as Kept).heard &&
+	!isWithAgent(kept as Kept) &&
 	Date.parse(String((kept as Kept).deleted)) < Date.now() - keepsDeleted;
 
 /**
@@ -77,7 +77,9 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 		});
 	const now = () => new Date().toISOString();
 	const write = (kept: Kept, words: string, was?: string) => {
+		// Words saved for one another window took off the prototype bring it back.
 		delete kept.deleted;
+		delete kept.closed;
 		const there = readWords(kept.words) ?? '';
 		const next = there === was ? words : both(there, words, was);
 		if (next === there) return;
@@ -100,8 +102,8 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 				return true;
 			}),
 		/**
-		 * `was` is what it said when the change was begun. Words written for a comment deleted meanwhile
-		 * bring it back.
+		 * `was` is what it said when the change was begun. Words written for a comment deleted or closed
+		 * meanwhile bring it back.
 		 */
 		edit: (id: string, comment: string, words: string, was?: string) =>
 			changeOne(id, comment, (kept) => write(kept, words, was)),
@@ -111,10 +113,14 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 				// Still waiting to go to the agent, it's in that message no more.
 				if (!readComment(kept)?.sent?.begun) delete kept.sent;
 			}),
-		/** It leaves the prototype, and there's nothing to tell the agent. */
+		/**
+		 * It leaves the prototype, and there's nothing to tell the agent. One that another window just
+		 * changed is to send again, so it stays.
+		 */
 		close: (id: string, comment: string) =>
 			changeOne(id, comment, (kept) => {
-				kept.closed ??= now();
+				const one = readComment(kept);
+				if (one && !isNew(one)) kept.closed ??= now();
 			}),
 		/** Brings back one that was deleted or closed, as it was. */
 		restore: (id: string, comment: string) =>

@@ -78,13 +78,24 @@
 
 	// The agent's answers open by themselves as they come, but not those that were there already.
 	const answered = $derived(comments.of(older).filter(({ answer }) => answer));
-	let known: { of: string; ids: string[] } | undefined;
+	let known: { of: string; answers: string[] } | undefined;
 	$effect(() => {
-		const ids = answered.map((one) => one.id);
-		const isNews = known?.of === id && ids.some((one) => !known?.ids.includes(one));
+		// One sent again is answered again, in another message.
+		const answers = answered.map((one) => `${one.id} ${one.sent?.in}`);
+		const isNews = known?.of === id && answers.some((one) => !known?.answers.includes(one));
 		// Another version has comments of its own, so what was seen on any stays seen.
-		known = { of: id, ids: known?.of === id ? [...known.ids, ...ids] : ids };
+		known = { of: id, answers: known?.of === id ? [...known.answers, ...answers] : answers };
 		if (isNews) untrack(() => markup?.showList());
+	});
+
+	// Once a change to the older version that's open is made, on to what came of it, wherever it was
+	// asked for.
+	let change: { of: string; from?: number; newest?: number } | undefined;
+	$effect(() => {
+		const was = change;
+		change = prototype.working ? { of: id, from: prototype.from, newest } : undefined;
+		if (was?.of !== id || !was.from || was.from !== older || was.newest === newest) return;
+		untrack(() => onversion());
 	});
 
 	// Why nothing came of a message, until it's closed here or the next is sent.
@@ -247,7 +258,7 @@
 	}
 
 	/* The narrowest half there is has no room for all of it in one row. */
-	@container (max-width: 400px) {
+	@container (max-width: 440px) {
 		.tools:has(.sizes):has(.list) {
 			grid-template-columns: 1fr auto;
 			row-gap: 4px;

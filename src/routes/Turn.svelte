@@ -34,6 +34,10 @@
 			: `${many}${turn.from ? ` on ${stepName(turn.from)}` : ''}`,
 	);
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
+	// With a message that came to nothing, they're still to be told.
+	const told = $derived(
+		turn.state === 'failed' || turn.state === 'stopped' ? [] : (turn.gone ?? []),
+	);
 	// The last of what it said tells what changed, so it goes with the version.
 	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
 </script>
@@ -56,7 +60,7 @@
 	{#if turn.pictured}
 		<p class="aside end">Pictures went with {turn.pictured} of them, the most one message takes.</p>
 	{/if}
-	{#each turn.gone ?? [] as one (one.id)}
+	{#each told as one (one.id)}
 		<p class="aside end">Told that you deleted “{one.words}”</p>
 	{/each}
 	{#each earlier as text, at (at)}

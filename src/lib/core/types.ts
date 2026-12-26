@@ -12,6 +12,8 @@ export type Prototype = {
 	working: boolean;
 	/** That agent's name. */
 	by?: string;
+	/** The version it started from. */
+	from?: number;
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];
@@ -72,8 +74,8 @@ export type Comment = {
 	place: Rect;
 	/** A PNG of the area, by its path in the prototype's folder. */
 	picture?: string;
-	/** The message to the agent it's in, by its id. `begun`: the agent has it. `was`: the words it had before. */
-	sent?: { in: string; begun?: true; was?: string };
+	/** The message to the agent it's in, by its id. `begun`: the agent has it. */
+	sent?: { in: string; begun?: true };
 	answer?: Answer;
 };
 

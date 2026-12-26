@@ -8,8 +8,10 @@ export function lookOf({ sent, answer }: Pick<Comment, 'sent' | 'answer'>): Look
 	return sent && 'sent';
 }
 
-/** The same in words, for a screen reader. */
+/** Each in words, for a screen reader. */
+export const says: Record<Look, string> = { sent: 'sent', done: 'done', undone: 'not done' };
+
 export const saysOf = (comment: Pick<Comment, 'sent' | 'answer'>) => {
 	const look = lookOf(comment);
-	return look ? { sent: 'sent', done: 'done', undone: 'not done' }[look] : 'not sent';
+	return look ? says[look] : 'not sent';
 };

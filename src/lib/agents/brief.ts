@@ -54,9 +54,7 @@ export function brief(
 	pictured: string[],
 ): string {
 	const earlier = unheard(turns.slice(0, turns.indexOf(turn)), turn.agent, remembers);
-	// What a message that came to nothing told of deletes is still to be told.
-	const cutShort = earlier.filter(({ state }) => state !== 'done');
-	const gone = [...cutShort, turn].flatMap((one) => one.gone ?? []);
+	const { gone = [] } = turn;
 	const before = earlier.map(missed).join('\n\n').slice(-most);
 	return [
 		before &&

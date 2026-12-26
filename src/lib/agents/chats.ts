@@ -182,7 +182,8 @@ export function openChats(prototypes: Prototypes) {
 			turn.comments = comments.length ? comments : undefined;
 			turn.gone = gone.length ? gone : undefined;
 			if (!turn.ask && !turn.comments) {
-				// They were all deleted just as it began.
+				// They were all deleted just as it began. What it would have told of others is told later.
+				await sent.release(chat.id, turn.id);
 				chat.turns.splice(chat.turns.indexOf(turn), 1);
 				chat.now = undefined;
 				changed(chat);
