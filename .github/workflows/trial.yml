@@ -22,7 +22,9 @@ jobs:
           - { name: "Touch, Chrome", keeps: touch, group: touch, run: node trial/tries.ts }
           - { name: "Touch, Safari", keeps: touch-webkit, group: touch, browser: webkit, run: node trial/tries.ts }
           - { name: "Touch, Firefox", keeps: touch-firefox, group: touch, browser: firefox, run: node trial/tries.ts }
-          - { name: "Taps", keeps: taps, sha: fd1d5cebcacbf7a58507ba72e3b98adb2fdbd554, run: node trial/taps.ts }
+          - { name: "Widths", keeps: widths, fonts: true, run: node trial/widths.ts }
+          - { name: "Pictures", keeps: look, fonts: true, run: node trial/look.ts }
+          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: 64e8f7d2a95fed30dda6d91d8aa65180ebd77d85, run: node trial/look.ts }
           - { name: "The app", keeps: window, run: "xvfb-run -a node trial/window.ts" }
     defaults:
       run:

@@ -16,8 +16,8 @@ const toggle = (page: Page) => page.locator('[data-commenting]');
 const isOn = async (page: Page) => (await toggle(page).getAttribute('aria-pressed')) === 'true';
 const glass = (page: Page) => page.locator('.glass');
 const spot = async (page: Page, what: Locator) => { await what.waitFor(); const its = await what.boundingBox(); if (!its) throw new Error('It has no place'); return { x: its.x + its.width / 2, y: its.y + its.height / 2 }; };
-/** By the driver that draws, as Chrome's own tap after its strokes comes with no click. */
-const press = async (page: Page, name: string | Locator) => { const at = await spot(page, typeof name === 'string' ? page.getByRole('button', { name }) : name); if (engine !== 'chromium') return page.touchscreen.tap(at.x, at.y); const tool = await page.context().newCDPSession(page); await tool.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(40); await tool.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+/** As soon as a person could: Chrome gives no click for a tap that comes 200 ms after a stroke of 10 ms. */
+const press = async (page: Page, name: string | Locator) => { await page.waitForTimeout(350); const at = await spot(page, typeof name === 'string' ? page.getByRole('button', { name }) : name); if (engine !== 'chromium') return page.touchscreen.tap(at.x, at.y); const tool = await page.context().newCDPSession(page); await tool.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(40); await tool.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
 const flip = async (page: Page) => { const { x, y } = await spot(page, toggle(page)); await page.mouse.click(x, y); };
 const label = (page: Page) => page.locator('.marks em').allInnerTexts();
 const drawnNow = (page: Page) => page.locator('.marks > svg path').count();
@@ -36,7 +36,7 @@ const optionDrag = async (page: Page, points: At[]) => { await page.keyboard.dow
 const stroke = async (page: Page, points: At[], type: 'touch' | 'pen' = 'touch') => {
 	if (engine === 'chromium') {
 		const tool = await page.context().newCDPSession(page); const [first, ...rest] = points; if (!first) return;
-		if (type === 'touch') { await tool.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] }); for (const one of rest) await tool.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [one] }); await tool.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+		if (type === 'touch') { await tool.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] }); for (const one of rest) { await tool.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [one] }); await page.waitForTimeout(12); } await page.waitForTimeout(60); await tool.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
 		else { const send = (how: 'mousePressed' | 'mouseMoved' | 'mouseReleased', { x, y }: At) => tool.send('Input.dispatchMouseEvent', { type: how, x, y, button: 'left', buttons: how === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await send('mousePressed', first); for (const one of rest) await send('mouseMoved', one); await send('mouseReleased', rest.at(-1) ?? first); }
 		return;
 	}
