@@ -55,6 +55,7 @@
 			aria-label="Your comment"
 			placeholder={hint}
 			maxlength={10000}
+			enterkeyhint="done"
 			bind:value={words}
 			onkeydown={press}
 			class={[

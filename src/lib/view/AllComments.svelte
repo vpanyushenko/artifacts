@@ -1,0 +1,30 @@
+<script lang="ts">
+	import { MessageSquare } from '@lucide/svelte';
+	import Button from '../kit/Button.svelte';
+
+	type Props = {
+		count: number;
+		/** Whether their list is open. */
+		listed: boolean;
+		/** Why it can't be opened now. */
+		off?: string;
+		ontoggle: () => void;
+	};
+	const { count, listed, off, ontoggle }: Props = $props();
+</script>
+
+{#if count || listed}
+	<Button
+		icon={MessageSquare}
+		label={String(count)}
+		ariaLabel="All comments ({count})"
+		aria-controls="comments"
+		aria-expanded={listed}
+		tip="All comments"
+		{off}
+		placement="bottom"
+		size="medium"
+		class="px-2 font-medium tabular-nums text-gray-900 hover:text-gray-1000 aria-expanded:bg-gray-200 aria-expanded:text-gray-1000"
+		onclick={ontoggle}
+	/>
+{/if}
