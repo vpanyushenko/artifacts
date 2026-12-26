@@ -25,6 +25,8 @@ jobs:
           - { name: "Measured, Linux", keeps: measure-linux, run: node trial/measure.ts }
           - { name: Measured before, keeps: measure-before, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, run: node trial/measure.ts }
           - { name: Steps, keeps: steps, run: node trial/steps.ts }
+          - { name: Widths before, keeps: widths-before, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, run: ONLY='every width' node trial/steps.ts }
+          - { name: "Widths, Mac-like font", keeps: widths-inter, fonts: true, run: ONLY='every width' node trial/steps.ts }
           - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: node trial/steps.ts }
           - { name: "Tries of #14 and #15, touch", keeps: touch, group: touch, run: node trial/tries.ts }
           - { name: "Tries of #14 and #15, using", keeps: using, group: using, run: node trial/tries.ts }
