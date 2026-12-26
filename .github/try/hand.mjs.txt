@@ -19,7 +19,7 @@ export const until = async (test, ms = 6000) => {
 };
 export const part = async (name, run) => {
 	console.log(`\n== ${name}`);
-	try { await run(); } catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 5).join(' / ')); }
+	try { await Promise.race([run(), new Promise((_, no) => setTimeout(() => no(new Error("this part hung")), 100_000))]); } catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 5).join(' / ')); }
 };
 export const send = (name, bytes) => {
 	const text = bytes.toString('base64');

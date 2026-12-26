@@ -30,6 +30,7 @@ export function runFrame(parts: Parts, takePage: () => string) {
 	let changed = true;
 	let said = '';
 	let queued = false;
+	let later: ReturnType<typeof setTimeout> | undefined;
 	const soon = () => {
 		if (queued || !followed.length) return;
 		queued = true;
@@ -45,7 +46,10 @@ export function runFrame(parts: Parts, takePage: () => string) {
 			);
 			changed = false;
 			looked = performance.now();
-		} else if (changed) setTimeout(soon, wait);
+		} else if (changed) {
+			clearTimeout(later);
+			later = setTimeout(soon, wait);
+		}
 		const places: Record<string, Place> = {};
 		for (const [id, on] of elements) {
 			const shown = on.filter(parts.isShown);
