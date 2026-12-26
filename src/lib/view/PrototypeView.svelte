@@ -216,8 +216,8 @@
 		});
 	});
 
-	// Those with a step that's new here. The one that's open isn't, though what's new of it can be until
-	// it's back from an older step.
+	// Those with a step that's new here, but for the one that's open. When that one's open at an older step,
+	// its newest is still new once another is opened.
 	const seen = new Seen();
 	const fresh = $derived(versions.filter((one) => one.letter !== letter && seen.isNew(id, one)));
 	$effect(() => {
