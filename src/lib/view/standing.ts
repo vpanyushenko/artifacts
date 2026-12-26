@@ -43,7 +43,7 @@ const onPhone: Signs = {
 	...onMac,
 	closed: {
 		says: 'Your Mac can’t be reached',
-		short: 'No Mac',
+		short: 'Offline',
 		hint: 'What you write is kept here. Check that this is on the Mac’s Wi-Fi, and that artifacts is open there. It goes on by itself.',
 		next: 'Check that this is on the Mac’s Wi-Fi, and that artifacts is open there. This goes on by itself.',
 		once: 'once your Mac is back',

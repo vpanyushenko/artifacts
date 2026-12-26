@@ -53,7 +53,7 @@
 		size="medium"
 		class={[
 			'tabular-nums aria-expanded:bg-hover',
-			now.is === 'on' && 'px-2 font-medium text-blue-900 hover:text-blue-900',
+			now.is === 'on' && 'px-2 font-medium text-blue-900 hover:text-blue-900 [&_svg]:text-blue-900',
 		]
 			.filter(Boolean)
 			.join(' ')}
@@ -110,30 +110,28 @@
 				{:else}
 					<p class="text-gray-900">
 						Your phone’s camera opens this prototype there. Whoever scans it on this Wi-Fi can see
-						and comment on them all.
+						all your prototypes, and comment on them.
 					</p>
 					<p class="text-gray-900">
 						<strong class="font-semibold text-gray-1000">Nothing opens?</strong> Put the phone on
-						this Mac’s Wi-Fi: a guest one often keeps them apart. If the Mac’s firewall is on, let
-						“bun” in, in System Settings › Network › Firewall.
+						this Mac’s Wi-Fi, not a guest one. If the Mac’s firewall is on, let “bun” in: System
+						Settings › Network › Firewall.
 					</p>
 				{/if}
 			{/if}
-			{#if now.is === 'on'}
-				<Button
-					label="Turn off"
-					theme="outline"
-					class="justify-self-start"
-					onclick={() => phones.turn(false)}
-				/>
-			{:else if failed || (now.is === 'off' && now.why)}
-				<Button
-					label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
-					theme="outline"
-					class="js-tg-nohide-dropdown justify-self-start"
-					onclick={turnOn}
-				/>
-			{/if}
+			<!-- As wide as its words. -->
+			<div class="flex">
+				{#if now.is === 'on'}
+					<Button label="Turn off" theme="outline" onclick={() => phones.turn(false)} />
+				{:else if failed || (now.is === 'off' && now.why)}
+					<Button
+						label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
+						theme="outline"
+						class="js-tg-nohide-dropdown"
+						onclick={turnOn}
+					/>
+				{/if}
+			</div>
 		</div>
 	</DropdownPopover>
 </DropdownWrapper>

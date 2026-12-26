@@ -158,7 +158,7 @@
 					<Before
 						{before}
 						on={older === before}
-						named={width > 760}
+						named={width > 820}
 						off={closed ? `You can do this ${comments.sign.once}` : undefined}
 						onflip={() => onversion(older ? undefined : before)}
 					/>
@@ -171,7 +171,7 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={narrow.current || width < 720 ? 'least' : width > 860 ? 'all' : 'some'}
+					room={narrow.current || width < 720 ? 'least' : width > 900 ? 'all' : 'some'}
 					onsaid={say}
 				/>
 			{/key}
