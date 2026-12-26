@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
-	import type { Comment, NewComment, Point, Rect, Shape } from '../core/types.ts';
+	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
+	import Answer from './Answer.svelte';
 	import { aboutOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { type Comments, newId } from './comments.svelte.ts';
 	import { type Link, scaled } from './link.svelte.ts';
+	import { lookOf, saysOf } from './look.ts';
 	import Marks, { type Mark } from './Marks.svelte';
 	import Pins from './Pins.svelte';
 	import Popover from './Popover.svelte';
@@ -32,6 +34,8 @@
 		tool: Tool;
 		/** Whether the list of comments is open. */
 		listed: boolean;
+		/** One to show where it was, once the version it was made on does. */
+		pointed?: { comment: Comment };
 	};
 	let {
 		comments: given,
@@ -44,6 +48,7 @@
 		bounds,
 		tool = $bindable(),
 		listed = $bindable(),
+		pointed,
 	}: Props = $props();
 
 	// Another prototype has a layer of its own. What this one still sends stays with its own comments.
@@ -54,20 +59,26 @@
 	const height = $derived(screen.height * scale);
 
 	/** A comment not kept yet. */
-	type Draft = Omit<NewComment, 'words' | 'place'> & {
-		over: Rect;
-		scroll: Spot;
+	type Draft = {
+		id: string;
+		about: About;
+		/** Where what it's on was. Nothing, when that isn't on the page now. */
+		over?: Rect;
 		/** The page as it was, for the picture. */
-		page: Promise<string | undefined>;
+		page?: Promise<string | undefined>;
 	};
 	type Open =
 		| { kind: 'new'; draft: Draft }
 		| { kind: 'read' | 'edit'; comment: Comment }
-		| { kind: 'deleted'; comment: Comment; at: number };
+		/** One shown from elsewhere that's on the prototype no more. */
+		| { kind: 'past'; comment: Comment }
+		| { kind: 'deleted'; comment: Comment; at: number; says: string };
 	/** One thing at a time is open, on the prototype or in the list. */
 	let open = $state.raw<Open>();
 	let words = $state('');
 	let trouble = $state('');
+	/** What there is to know of the words, where they aren't only what was written here. */
+	let note = $state('');
 
 	let root: HTMLElement | undefined;
 	let glass = $state<HTMLElement>();
@@ -75,16 +86,56 @@
 
 	const drafted = $derived(open?.kind === 'new' ? open.draft : undefined);
 	const commented = $derived(open && open.kind !== 'new' ? open.comment : undefined);
+	/** What's open is about. */
+	const subject = $derived(drafted ? { id: drafted.id, ...drafted.about } : commented);
 	/** Whether what is open is being written, which says itself when it was not kept. */
 	const writes = $derived(open?.kind === 'new' || open?.kind === 'edit');
 	const list = $derived(comments.of(older));
+	/** New ones still being written, which aren't open here. */
+	const unsent = $derived(comments.newOnes(older).filter(({ id }) => id !== drafted?.id));
 
 	$effect(() => {
 		link?.follow([
 			...list.map(({ id, on }) => ({ id, on })),
-			...(drafted ? [{ id: drafted.id, on: drafted.on }] : []),
-			...(open?.kind === 'deleted' ? [{ id: open.comment.id, on: open.comment.on }] : []),
+			...unsent.map(({ id, about }) => ({ id, on: about.on })),
+			...(drafted ? [{ id: drafted.id, on: drafted.about.on }] : []),
+			...(open?.kind === 'deleted' || open?.kind === 'past'
+				? [{ id: open.comment.id, on: open.comment.on }]
+				: []),
 		]);
+	});
+
+	// Every word is kept as it's typed.
+	$effect(() => {
+		const now = open;
+		const written = words;
+		untrack(() => {
+			if (now?.kind === 'new') {
+				comments.keep({ id: now.draft.id, words: written, about: now.draft.about });
+			} else if (now?.kind === 'edit') {
+				const { id, words: was } = now.comment;
+				comments.keep({ id, words: written === was ? '' : written, was });
+			}
+		});
+	});
+	// What this window had open when it was closed or loaded again.
+	let looked = false;
+	$effect(() => {
+		if (!link || looked) return;
+		looked = true;
+		untrack(() => {
+			const { left } = comments;
+			if (left && !open && !(older && left.about && left.about.version !== older)) goOn(left);
+		});
+	});
+	// Changed in another window, with nothing changed here yet.
+	$effect(() => {
+		if (open?.kind !== 'edit') return;
+		const { comment } = open;
+		const now = list.find(({ id }) => id === comment.id);
+		if (!now || now.words === comment.words || untrack(() => words) !== comment.words) return;
+		open = { kind: 'edit', comment: now };
+		words = now.words;
 	});
 	// The last known places hold until a new version's page has said its own, so no mark blinks.
 	let places = $state.raw<Record<string, Place>>({});
@@ -103,6 +154,28 @@
 			return placed ? [{ comment, number: index + 1, ...placed }] : [];
 		}),
 	);
+	const half = $derived(
+		unsent.flatMap((one) => {
+			const placed = placeOf(one.id, one.about.shape);
+			return placed ? [{ one, ...placed }] : [];
+		}),
+	);
+	const pins = $derived([
+		...kept.map(({ comment, number, rect }) => ({
+			id: comment.id,
+			number,
+			look: lookOf(comment),
+			says: `Comment ${number}, ${saysOf(comment)}: ${comment.words}`,
+			rect,
+			onopen: () => read(comment),
+		})),
+		...half.map(({ one, rect }) => ({
+			id: one.id,
+			says: `Go on writing: ${one.words}`,
+			rect,
+			onopen: () => goOn(one),
+		})),
+	]);
 
 	let press = $state.raw<{ id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] }>();
 	const slack = $derived(press?.touch ? 12 : 8);
@@ -116,15 +189,29 @@
 	});
 
 	const marks = $derived.by((): Mark[] => {
-		const shown: Mark[] = kept.map(({ comment, rect, paths }) => ({ id: comment.id, rect, paths }));
+		const shown: Mark[] = [
+			...kept.map(({ comment, rect, paths }) => ({
+				id: comment.id,
+				rect,
+				paths,
+				look: lookOf(comment),
+			})),
+			...half.map(({ one, rect, paths }) => ({ id: one.id, rect, paths, unsent: true })),
+		];
 		// For a moment after it's sent, it's both.
 		if (drafted && !list.some(({ id }) => id === drafted.id)) {
-			const placed = placeOf(drafted.id, drafted.shape, drafted.over);
-			const name = aboutOf(drafted);
+			const placed = placeOf(drafted.id, drafted.about.shape, drafted.over);
+			const name = aboutOf(drafted.about);
 			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
 		} else if (!open && !listed && !dragged && !press?.line && hover) {
 			const { name, rect } = hover;
 			shown.push({ id: 'hover', rect: scaled(rect, scale), paths: [], name, live: true });
+		}
+		const past = open?.kind === 'past' ? open.comment : undefined;
+		// As it's reopened, it's one of the others again.
+		if (past && !list.some(({ id }) => id === past.id)) {
+			const placed = placeOf(past.id, past.shape);
+			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
 		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
 		if (press?.line) {
@@ -138,7 +225,7 @@
 	/** Where what's open belongs. A part that's scrolled away leaves it where it was. */
 	let near = $state.raw<Rect>();
 	$effect(() => {
-		const one = drafted ?? commented;
+		const one = subject;
 		const placed = one && placeOf(one.id, one.shape, drafted?.over);
 		if (placed) near = placed.rect;
 	});
@@ -171,16 +258,19 @@
 			root.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
 			root
 				.closest('section')
-				?.querySelector<HTMLElement>(list.length ? listButton : 'input:checked');
+				?.querySelector<HTMLElement>(list.length || unsent.length ? listButton : 'input:checked');
 		focusOn(to);
 	}
 
-	function close() {
+	/** `isKept`: what's being written is for later, not taken back or sent. */
+	function close(isKept = false) {
 		stepBack();
+		if (subject && writes) comments.leave(subject.id, isKept);
 		open = undefined;
 		near = undefined;
 		words = '';
 		trouble = '';
+		note = '';
 	}
 
 	function closeList() {
@@ -189,6 +279,9 @@
 	}
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
+	const closed = 'The app is closed. Your words are kept until it is back.';
+	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
+	const later = $derived(comments.closed ? 'You can do this once the app is back' : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
@@ -200,24 +293,36 @@
 	}
 
 	async function send() {
-		if (!words.trim()) return;
+		const said = words.trim();
+		if (!said || !subject || comments.closed) return;
 		trouble = '';
+		const { id } = subject;
 		const was = open;
 		let done = true;
 		if (was?.kind === 'new') {
-			const { over, scroll, page, ...draft } = was.draft;
-			const { rect } = placeShape(draft.shape, over);
-			const place = { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y };
-			done = await comments.add({ ...draft, words: words.trim(), place });
+			const { about, over, page } = was.draft;
+			done = await comments.add({ id, words: said, ...about });
 			// Its picture follows by itself.
-			if (done) page.then((taken) => (taken ? comments.picture(draft.id, taken, over) : undefined));
-		} else if (was?.kind === 'edit' && words.trim() !== was.comment.words) {
-			done = await comments.edit(was.comment.id, words.trim());
+			if (done && over) {
+				page?.then((taken) => (taken ? comments.picture(id, taken, over) : undefined));
+			}
+		} else if (was?.kind === 'edit' && said !== was.comment.words) {
+			done = await comments.edit(id, said, was.comment.words);
 		}
 		// Cancelled meanwhile, or something else is open by now.
 		if (open !== was) return;
-		if (done) close();
-		else trouble = notKept;
+		if (!done) {
+			trouble = notKept;
+			return;
+		}
+		const at = near;
+		close();
+		const now = comments.list.find((one) => one.id === id);
+		if (!now || now.words === said || replaced) return;
+		// Where it was: what it's on can be out of sight by now, or gone.
+		near = at;
+		edit(now);
+		note = 'It was changed in another window too. Both are here: keep what you want.';
 	}
 
 	/** Whether another prototype took its place, whose list isn't this one's to open or close. */
@@ -225,8 +330,9 @@
 
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
 	async function settle(): Promise<boolean> {
-		if ((open?.kind === 'new' || open?.kind === 'edit') && words.trim()) await keep();
-		else close();
+		if (!writes || !words.trim()) close();
+		else if (comments.closed) close(true);
+		else await keep();
 		return !open && !replaced;
 	}
 
@@ -238,6 +344,7 @@
 	/** Opens or closes the list, once what was written is kept. */
 	export async function toggleList() {
 		const to = !listed;
+		quietly = false;
 		if (await settle()) listed = to;
 	}
 
@@ -250,7 +357,7 @@
 	let popover = $state<HTMLElement>();
 	// A note takes the keyboard, wherever it's opened from. A field and Undo take it themselves.
 	$effect(() => {
-		if (open?.kind === 'read') focusOn(popover);
+		if (open?.kind === 'read' || open?.kind === 'past') focusOn(popover);
 	});
 
 	async function read(comment: Comment) {
@@ -259,29 +366,76 @@
 		open = { kind: 'read', comment };
 	}
 
+	/** A change to a comment that was begun and not sent, here or in another window. */
+	const begunOn = ({ id }: Comment) =>
+		comments.unsent.find((one) => one.id === id && one.was !== undefined);
+
 	function edit(comment: Comment) {
-		words = comment.words;
+		const { words: kept = comment.words, was = comment.words } = begunOn(comment) ?? {};
+		words = kept;
 		trouble = '';
-		open = { kind: 'edit', comment };
+		note = '';
+		open = { kind: 'edit', comment: { ...comment, words: was } };
 	}
 
-	/** Being deleted here. Its note stays until Undo takes its place, whichever says first that it is gone. */
+	/** Opens what was left half written, on what it's about. */
+	async function goOn({ id, words: written, about }: One) {
+		if (!(await settle())) return;
+		if (!about) {
+			const comment = list.find((one) => one.id === id);
+			if (!comment) return;
+			if (!(await show(comment))) listed = true;
+			edit(comment);
+			return;
+		}
+		const page = link;
+		const over = (await page?.show(about.on)) ?? undefined;
+		if (open || replaced) return;
+		listed = false;
+		// With its part gone, it's where that was.
+		const { x, y } = about.place;
+		const there = { ...about.place, x: Math.min(x, screen.width), y: Math.min(y, screen.height) };
+		near = over ? placeShape(about.shape, scaled(over, scale)).rect : scaled(there, scale);
+		// The page is as it was then only on the same version and size.
+		const isSame = about.version === version && about.size.name === size;
+		words = written;
+		open = { kind: 'new', draft: { id, about, over, page: isSame ? page?.take() : undefined } };
+	}
+
+	/** Being taken off here. Its note stays until Undo takes its place, whichever says first that it is gone. */
 	let removing = $state<string>();
-	async function remove(comment: Comment) {
-		const at = list.findIndex(({ id }) => id === comment.id);
+	/** Has `does` take these off the prototype, and Undo take the first one's place. */
+	async function takeOff([comment, ...more]: Comment[], how: 'deleted' | 'closed') {
+		if (!comment) return;
+		const were = list;
 		const was = open;
 		const inList = listed;
 		removing = comment.id;
-		const done = await comments.remove(comment.id);
+		const ids = [comment, ...more].map(({ id }) => id);
+		const left = await (how === 'closed' ? comments.close(ids) : comments.remove(comment.id));
 		removing = undefined;
-		// Where it was deleted is closed by now, so Undo has no place: the shortcut still works.
+		// Where it was is closed by now, so Undo has no place: the shortcut still works.
 		if (open !== was || listed !== inList) return;
-		if (!done) {
-			trouble = 'Not deleted. Check that artifacts is open, then try again.';
+		if (!left) {
+			trouble = `Not ${how}. Check that artifacts is open, then try again.`;
 			return;
 		}
 		trouble = '';
-		open = { kind: 'deleted', comment, at };
+		// One that another window just changed stays, and shows what it says now.
+		const at = were.findIndex(({ id }) => left.includes(id));
+		const first = were[at];
+		if (!first) return;
+		const says = left.length > 1 ? `${left.length} comments ${how}` : `Comment ${how}`;
+		open = { kind: 'deleted', comment: first, at, says };
+	}
+
+	/** Makes it the person's to send again, and opens it to say more. */
+	async function reopen(comment: Comment) {
+		const was = open;
+		const done = await comments.reopen(comment);
+		if (open !== was) return;
+		if (done) edit(comments.list.find(({ id }) => id === comment.id) ?? comment);
+		else trouble = 'Not reopened. Check that artifacts is open, then try again.';
 	}
 
 	async function restore(id?: string) {
@@ -306,6 +460,34 @@
 		return true;
 	}
 
+	// One picked elsewhere, as in the chat. Its version can take a moment to be the one that shows.
+	let shownLast: typeof pointed;
+	$effect(() => {
+		if (!link || !pointed || pointed === shownLast || pointed.comment.version !== version) return;
+		shownLast = pointed;
+		const { comment } = pointed;
+		untrack(() => point(comment));
+	});
+	async function point(comment: Comment) {
+		const now = list.find(({ id }) => id === comment.id);
+		if (!(await show(now ?? comment))) {
+			// It's out of sight there, as in a dialog that's closed: its note is where it was.
+			if (!(await settle())) return;
+			listed = false;
+			near = scaled(comment.place, scale);
+		}
+		open = now ? { kind: 'read', comment: now } : { kind: 'past', comment };
+	}
+
+	/** Whether the list opened by itself, so the keyboard stays where it is. */
+	let quietly = $state(false);
+	/** Opens the list by itself, as once an agent has answered, but not over what someone's doing. */
+	export function showList() {
+		if (open || press || listed) return;
+		quietly = true;
+		listed = true;
+	}
+
 	let begun = 0;
 	/** Starts a comment on what was pointed at, boxed or drawn on. */
 	async function begin(
@@ -321,26 +503,22 @@
 		const shape = shapeOf(picked);
 		near = placeShape(shape, scaled(over, scale)).rect;
 		begun = performance.now();
-		open = {
-			kind: 'new',
-			draft: {
-				id,
-				version,
-				size: { name: size, width: screen.width, height: screen.height },
-				on,
-				over,
-				scroll,
-				...(shape && { shape }),
-				page: page.take(),
-			},
+		const { rect } = placeShape(shape, over);
+		const about: About = {
+			version,
+			size: { name: size, width: screen.width, height: screen.height },
+			on,
+			...(shape && { shape }),
+			place: { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y },
 		};
+		open = { kind: 'new', draft: { id, about, over, page: page.take() } };
 	}
 
 	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
 
 	/** Another line drawn while a drawing's comment is open is part of that drawing. */
 	const adding = $derived(
-		tool === 'draw' && !keeping && drafted?.shape && 'lines' in drafted.shape,
+		tool === 'draw' && !keeping && drafted?.about.shape && 'lines' in drafted.about.shape,
 	);
 
 	function finish({ from, line }: NonNullable<typeof press>) {
@@ -354,7 +532,7 @@
 		if (Math.max(drawn.width, drawn.height) <= slack) return adding ? settle() : begin(tapped);
 		const place = drafted && places[drafted.id];
 		const over = typeof place === 'object' ? place : drafted?.over;
-		const before = adding && over ? linesAt(drafted?.shape, over) : [];
+		const before = adding && over ? linesAt(drafted?.about.shape, over) : [];
 		const lines = [...before, line.map(([x, y]): Point => [x / scale, y / scale])];
 		const box = around(lines.flat());
 		return begin({ box }, ({ over }) => linesOn(lines, over), adding ? drafted?.id : undefined);
@@ -522,12 +700,16 @@
 	});
 	$effect(() => {
 		// With none left to list, and none to bring back or about to be.
-		if (listed && !list.length && !open && !removing) untrack(closeList);
+		if (listed && !list.length && !unsent.length && !open && !removing) untrack(closeList);
 	});
 	// An older version opened over what's open for another. What was written is kept, on its own.
 	$effect(() => {
-		const one = drafted ?? commented;
+		const one = subject;
 		if (older && one && one.version !== older) untrack(settle);
+	});
+	// One shown where it was goes with that version.
+	$effect(() => {
+		if (open?.kind === 'past' && open.comment.version !== version) untrack(close);
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
@@ -559,8 +741,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked.
-		if (!target.closest(listButton)) leave();
+		// The list's own button does it when it's clicked, and Send leaves what's being written.
+		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
 	}}
 />
 
@@ -568,6 +750,8 @@
 	<Write
 		bind:words
 		{trouble}
+		{note}
+		off={comments.closed ? closed : undefined}
 		fresh={open?.kind === 'new'}
 		onsave={keep}
 		oncancel={() => {
@@ -582,7 +766,11 @@
 {/snippet}
 
 {#snippet undoing()}
-	<Undo onundo={() => restore(commented?.id)} onleave={close} />
+	<Undo
+		says={open?.kind === 'deleted' ? open.says : ''}
+		onundo={() => restore(commented?.id)}
+		onleave={close}
+	/>
 {/snippet}
 
 <div class="markup" bind:this={root}>
@@ -607,7 +795,7 @@
 	{/if}
 	<p class="said" aria-live="polite">{stepped}</p>
 	<Marks {marks} />
-	<Pins pins={kept} {width} {height} open={commented?.id} onopen={read} />
+	<Pins {pins} {width} {height} open={commented?.id} />
 	{#if listed}
 		<CommentList
 			comments={list}
@@ -618,10 +806,18 @@
 			editor={writing}
 			deleted={open?.kind === 'deleted' ? open.at : undefined}
 			undo={undoing}
+			{unsent}
+			ongoon={goOn}
+			off={noDelete}
+			{later}
 			trouble={writes ? undefined : trouble}
 			onshow={show}
 			onedit={async (comment) => (await settle()) && edit(comment)}
-			ondelete={async (comment) => (await settle()) && remove(comment)}
+			ondelete={async (comment) => (await settle()) && takeOff([comment], 'deleted')}
+			working={comments.working}
+			focuses={!quietly}
+			onclose={async (gone) => (await settle()) && takeOff(gone, 'closed')}
+			onreopen={async (comment) => (await settle()) && reopen(comment)}
 		/>
 	{:else if open && nearby}
 		<Popover
@@ -637,11 +833,43 @@
 				<header>
 					<strong>You</strong>
 					<small title={aboutOf(now)}>{aboutOf(now)}</small>
-					<CommentMenu onedit={() => edit(now)} ondelete={() => remove(now)} />
+					<CommentMenu
+						off={noDelete}
+						onedit={() => edit(now)}
+						ondelete={() => takeOff([now], 'deleted')}
+					/>
 				</header>
 				<button type="button" class="words" title="Edit" dir="auto" onclick={() => edit(now)}>
 					{now.words}
 				</button>
+				{#if now.answer || (now.sent && !comments.working)}
+					<div class={['answer', lookOf(now)]}>
+						<Answer
+							comment={now}
+							off={later}
+							onclose={() => takeOff([now], 'closed')}
+							onreopen={() => reopen(now)}
+						/>
+					</div>
+				{/if}
+				{#if begunOn(now)}
+					<button type="button" class="begun" onclick={() => edit(now)}>
+						Go on with your unsent change
+					</button>
+				{/if}
+				{#if trouble}
+					<p role="alert">{trouble}</p>
+				{/if}
+			{:else if open.kind === 'past'}
+				{const { comment } = $derived(open)}
+				<header>
+					<strong>You</strong>
+					<small title={aboutOf(comment)}>{aboutOf(comment)}</small>
+				</header>
+				<p class="words past" dir="auto">{comment.words}</p>
+				<div class={['answer', lookOf(comment)]}>
+					<Answer {comment} off={later} onreopen={() => reopen(comment)} />
+				</div>
 				{#if trouble}
 					<p role="alert">{trouble}</p>
 				{/if}
@@ -725,6 +953,41 @@
 		cursor: text;
 	}
 
+	.past {
+		cursor: auto;
+	}
+
+	.answer {
+		margin: 6px 0 1px;
+		padding-left: 9px;
+		border-left: 2px solid var(--line-strong);
+	}
+
+	.done {
+		border-color: var(--done);
+	}
+
+	.undone {
+		border-color: var(--undone);
+	}
+
+	.begun {
+		margin: 0 0 2px -6px;
+		padding: 4px 6px;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--focus);
+		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.begun:hover {
+		background: var(--surface);
+	}
+
 	[role="alert"] {
 		margin: 2px 0;
 		color: var(--bad);
@@ -736,6 +999,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.begun {
+			min-height: 44px;
+		}
+
 		.words {
 			font-size: 1rem;
 		}

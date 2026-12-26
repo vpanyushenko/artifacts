@@ -72,8 +72,15 @@ function pictured(pictures: Picture[], isAgain: boolean) {
 /** What an agent is shown of its page. */
 export type Shown = { text: string; pictures: Uint8Array[] };
 
-/** What an agent is shown once its page has been looked over, or again: `before` is what was seen then. */
-export function showing({ findings, pictures }: Checked, before?: Checked): Shown {
+/**
+ * What an agent is shown once its page has been looked over, or again: `before` is what was seen then.
+ * `answered` when it has written what it did of the comments it was sent, beside its page.
+ */
+export function showing(
+	{ findings, pictures }: Checked,
+	before?: Checked,
+	answered = false,
+): Shown {
 	const picked = pick(pictures, before?.pictures);
 	const found = Object.entries(kinds).flatMap(([kind, says]) => {
 		const lines = listOf(kind, findings);
@@ -86,6 +93,8 @@ export function showing({ findings, pictures }: Checked, before?: Checked): Show
 			? `Found broken, each with where it is in the page:\n\n${found.join('\n\n')}`
 			: 'Nothing was found broken.',
 		'Look at every picture as the person would: what overlaps, what is squeezed or lost, what is empty or unfinished, what does not fit the ask. Put right what was found and what you see, in index.html. Leave alone what is meant to be that way, and change nothing else. If nothing needs it, change nothing.',
+		answered &&
+			'Your answers to their comments, in answers.json, go to them once this is over. What the comments asked for stays done. Where a change makes an answer untrue, put that answer right too, and leave the others as they are.',
 		"Nothing you say now reaches the person. They've read what you said when you finished.",
 	];
 	return { text: text.filter(Boolean).join('\n\n'), pictures: picked.map(({ png }) => png) };

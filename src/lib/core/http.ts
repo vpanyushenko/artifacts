@@ -12,8 +12,9 @@ export type Middleware = (
 // What seals a prototype's page, wherever it's opened. `sandbox` gives it an origin of its own, so
 // it can't reach the app's page or cookies even in a tab by itself. `default-src 'none'` keeps it
 // off the network: what it shows is in its own HTML. A form works for the page's own script, and
-// `form-action 'none'` keeps it from sending anything. WebRTC is the one way out no policy shuts in
-// Chromium, so whoever shows the page shuts it, as the app's window does (app/main.ts).
+// `form-action 'none'` keeps it from sending anything. WebRTC isn't under that policy. Chrome shuts it
+// by the header below; for other browsers the script added to the page does (frame/shut.ts); and the
+// app's own window lets none out (app/main.ts).
 export const seal = (scripts: string, shownBy: string) =>
 	[
 		'sandbox allow-scripts allow-forms',
@@ -32,6 +33,8 @@ export const seal = (scripts: string, shownBy: string) =>
 export const sealed = (policy: string) => ({
 	'content-type': 'text/html; charset=utf-8',
 	'content-security-policy': policy,
+	// No connection of any kind, WebRTC's too: https://developer.chrome.com/blog/connection-allowlist-announcement
+	'connection-allowlist': '()',
 	'cache-control': 'no-store',
 	'referrer-policy': 'no-referrer',
 	'x-content-type-options': 'nosniff',
@@ -50,7 +53,10 @@ export const servePages =
 		response.end(html === undefined ? 'This version is gone.' : addFrameScript(html));
 	};
 
-/** The live feed: every prototype, now and after each change. A reader that lost it is up to date once it's back. */
+/**
+ * The live feed: every prototype, now and after each change, and as `unsent` what's being written. A
+ * reader that lost it is up to date once it's back.
+ */
 export const serveFeed =
 	(prototypes: Prototypes): Middleware =>
 	(request, response, next) => {
@@ -59,6 +65,13 @@ export const serveFeed =
 			'content-type': 'text/event-stream',
 			'cache-control': 'no-store',
 		});
-		const leave = prototypes.follow((now) => response.write(`data: ${now}\n\n`));
-		response.on('close', leave);
+		// Only asked whether it would be let in.
+		if (request.method === 'HEAD') return response.end();
+		const leaves = [
+			prototypes.unsent.follow((now) => response.write(`event: unsent\ndata: ${now}\n\n`)),
+			prototypes.follow((now) => response.write(`data: ${now}\n\n`)),
+		];
+		response.on('close', () => {
+			for (const leave of leaves) leave();
+		});
 	};

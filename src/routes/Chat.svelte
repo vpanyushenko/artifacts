@@ -3,8 +3,10 @@
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
+	import type { Comment } from '#lib/core/types.ts';
 	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
+	import type { Unsent } from '#lib/view/unsent.svelte.ts';
 	import Problem from './Problem.svelte';
 	import Turn, { cutShort, ready } from './Turn.svelte';
 	import Working from './Working.svelte';
@@ -18,6 +20,8 @@
 		from?: number;
 		/** The number of the newest version, once there's one. */
 		newest?: number;
+		/** Where what's written and not sent yet is kept. */
+		unsent: Unsent;
 		/** The agent picked the last time, if one was. */
 		picked?: AgentId;
 		onpick: (agent: AgentId) => void;
@@ -25,16 +29,13 @@
 		onasked: (id: string) => void;
 		/** Called with the version to show, or nothing for the newest. */
 		onversion: (number?: number) => void;
+		/** Called with a comment to show where it was. */
+		onshow: (comment: Comment) => void;
 	};
-	const { id, fresh, from, newest, picked, onpick, onasked, onversion }: Props = $props();
+	const { id, fresh, from, newest, unsent, picked, onpick, onasked, onversion, onshow }: Props =
+		$props();
 
-	const chat = new Chat(
-		() => id,
-		(turn) => {
-			// Still on the older version this was made from: on to what came of it.
-			if (turn.from && turn.from === from) onversion();
-		},
-	);
+	const chat = new Chat(() => id);
 	const agents = new Agents();
 
 	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
@@ -65,6 +66,8 @@
 	const agent = $derived(
 		picked ?? (problemOf('claude') && !problemOf('codex') ? 'codex' : 'claude'),
 	);
+	/** Who a message goes to now, as it says under the box. */
+	export const asks = () => agent;
 	const problem = $derived(problemOf(agent));
 	const items = $derived(
 		Object.entries(names).map(([one, label]) => ({
@@ -89,12 +92,15 @@
 		focus();
 	}
 
-	/** What's written and not sent yet, by the prototype it's for. */
-	const written = $state<Record<string, string>>({});
+	/** What's written and not sent yet is kept with the prototype it's for. */
 	const about = $derived(id ?? '');
-	const text = $derived(written[about] ?? '');
+	const keptFor = (prototype: string) =>
+		unsent.of(prototype).find((one) => one.id === 'chat')?.words ?? '';
+	const write = (prototype: string, words: string) =>
+		unsent.write(prototype, { id: 'chat', words });
+	const text = $derived(keptFor(about));
 	let sending = $state(false);
-	let unsent = $state(false);
+	let failed = $state(false);
 	/** Whether it's known yet what a message would be about. */
 	const known = $derived(Boolean(id) || fresh);
 
@@ -103,12 +109,13 @@
 		const to = about;
 		const words = text;
 		sending = true;
-		written[to] = '';
+		write(to, '');
 		const sent = await ask(id, { ask: words, agent, from });
 		sending = false;
-		unsent = !sent;
-		if (!sent) written[to] ||= words;
-		else if (!to) onasked(sent);
+		failed = !sent;
+		if (!sent) {
+			if (!keptFor(to)) write(to, words);
+		} else if (!to) onasked(sent);
 	}
 
 	function press(event: KeyboardEvent) {
@@ -145,6 +152,7 @@
 					<Turn
 						{turn}
 						{onversion}
+						{onshow}
 						on={forVersion(turn)}
 						onagain={() => change((id) => again(id, turn.id, { agent, from }))}
 						ontakeback={() => change((id) => takeBack(id, turn.id))}
@@ -169,7 +177,7 @@
 		{/if}
 		{#if problem}
 			<p class="problem"><Problem {problem} /></p>
-		{:else if unsent}
+		{:else if failed}
 			<p class="problem">That wasn't sent. Try again.</p>
 		{/if}
 		<div class="box">
@@ -183,7 +191,7 @@
 				bind:value={
 					() => text,
 					(now) => {
-						written[about] = now;
+						write(about, now);
 					}
 				}
 				onkeydown={press}

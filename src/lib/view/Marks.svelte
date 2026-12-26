@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import type { Rect } from '../core/types.ts';
+	import type { Look } from './look.ts';
 
 	export type Mark = {
 		id: string;
@@ -9,6 +10,10 @@
 		/** What's pointed at or commented on now, by its name; kept comments have only their number. */
 		name?: string;
 		live?: boolean;
+		/** How it looks once it's sent. */
+		look?: Look;
+		/** Still being written, and not open here. */
+		unsent?: boolean;
 	};
 </script>
 
@@ -17,16 +22,16 @@
 </script>
 
 <div class="marks" aria-hidden="true">
-	{#each marks as { id, rect, paths, name, live } (id)}
+	{#each marks as { id, rect, paths, name, live, unsent, look } (id)}
 		{#if paths.length}
-			<svg aria-hidden="true">
+			<svg aria-hidden="true" class={[look, { unsent }]}>
 				{#each paths as path, index (index)}
 					<path d={path} />
 				{/each}
 			</svg>
 		{:else}
 			<span
-				class={['box', { live }]}
+				class={['box', look, { live, unsent }]}
 				style:left="{rect.x - 2}px"
 				style:top="{rect.y - 2}px"
 				style:width="{rect.width + 4}px"
@@ -78,6 +83,26 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 3;
+	}
+
+	.sent {
+		--mark: #8b8b94;
+	}
+
+	.done {
+		--mark: var(--done);
+	}
+
+	.undone {
+		--mark: var(--undone);
+	}
+
+	.box.unsent {
+		border-style: dashed;
+	}
+
+	.unsent path {
+		stroke-dasharray: 7 7;
 	}
 
 	/* It starts where its part does, or as far before that as it takes to fit. */

@@ -1,4 +1,5 @@
 // What the chat says. It crosses HTTP and is kept as JSON, so it holds plain data only.
+import type { GoneComment, SentComment } from '../core/types.ts';
 
 export type AgentId = 'claude' | 'codex';
 
@@ -19,7 +20,14 @@ export type Doing = 'thinking' | 'reading' | 'writing' | 'working' | 'retrying';
 /** One thing the person asked, and all that came of it. */
 export type Turn = {
 	id: string;
+	/** Empty for a message of comments alone. */
 	ask: string;
+	/** The comments sent with it, each with the agent's answer once there is one. */
+	comments?: SentComment[];
+	/** Those the agent had that were deleted since. */
+	gone?: GoneComment[];
+	/** How many of its comments went with a picture, when one message couldn't take them all. */
+	pictured?: number;
 	agent: AgentId;
 	/**
 	 * The version it starts from: the one that was open when it was asked, or nothing before the

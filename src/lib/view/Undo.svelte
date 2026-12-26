@@ -1,5 +1,11 @@
 <script lang="ts">
-	const { onundo, onleave }: { onundo: () => void; onleave: () => void } = $props();
+	type Props = {
+		/** What was done. */
+		says: string;
+		onundo: () => void;
+		onleave: () => void;
+	};
+	const { says, onundo, onleave }: Props = $props();
 
 	/** How long it stays, but for the time it's pointed at. */
 	const stays = 6000;
@@ -20,7 +26,7 @@
 </script>
 
 <div role="status" onpointerenter={() => time?.pause()} onpointerleave={() => time?.play()}>
-	<span>Comment deleted</span>
+	<span>{says}</span>
 	<button type="button" bind:this={button} onclick={onundo}>Undo</button>
 	<i bind:this={left}></i>
 </div>

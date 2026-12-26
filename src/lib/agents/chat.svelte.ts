@@ -1,3 +1,4 @@
+import { Live } from '../live.svelte.ts';
 import type { AgentId, AgentNow, ChatNews, Turn } from './types.ts';
 
 /** Follows a prototype's conversation for as long as the component that makes it shows. */
@@ -5,29 +6,23 @@ export class Chat {
 	/** Undefined until the first word of the one that's open. */
 	turns = $state.raw<Turn[]>();
 
-	/**
-	 * `id` is the prototype whose it is, or nothing when there's none yet. `onmade` is called with each
-	 * turn that makes a version while this follows it.
-	 */
-	constructor(id: () => string | undefined, onmade: (turn: Turn) => void) {
+	/** `id` is the prototype whose it is, or nothing when there's none yet. */
+	constructor(id: () => string | undefined) {
 		$effect(() => {
 			const open = id();
 			this.turns = open ? undefined : [];
 			if (!open) return;
-			const source = new EventSource(`/chat/of/${encodeURIComponent(open)}`);
-			source.onmessage = ({ data }) => {
-				const news: ChatNews = JSON.parse(data);
-				const before = this.turns;
-				this.turns =
-					'turns' in news
-						? news.turns
-						: before?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
-				for (const turn of this.turns ?? []) {
-					const was = before?.find((one) => one.id === turn.id);
-					if (was && !was.version && turn.version) onmade(turn);
-				}
-			};
-			return () => source.close();
+			const feed = new Live(`/chat/of/${encodeURIComponent(open)}`, {
+				message: (data) => {
+					const news: ChatNews = JSON.parse(data);
+					const before = this.turns;
+					this.turns =
+						'turns' in news
+							? news.turns
+							: before?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
+				},
+			});
+			return () => feed.close();
 		});
 	}
 }

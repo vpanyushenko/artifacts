@@ -1,10 +1,8 @@
 // Keeps everyone but this Mac's own links out: a site that points its name at 127.0.0.1, and
 // anything else on the Mac that finds the port.
-import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Middleware } from '../src/lib/core/http.ts';
-
-export const newKey = () => randomBytes(24).toString('base64url');
+import { type Kept, keyLasts } from './kept.ts';
 
 const refuse = (response: ServerResponse, says: string) => {
 	response.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
@@ -19,43 +17,48 @@ export const checkHost: Middleware = (request, response, next) => {
 };
 
 /**
- * Lets only this server's own pages change anything. A page on another port of this Mac would come
- * with the cookie, but can't say it's from here.
+ * Lets a request that changes something through only from this server's own page. Another server's
+ * page on this Mac counts as the same site to a browser, which sends our cookie along with its own
+ * requests; and a prototype's page, sealed, comes from `null`.
  */
 export const checkOrigin: Middleware = (request, response, next) => {
-	const { method = '', headers } = request;
-	if (/^(GET|HEAD)$/.test(method) || headers.origin === `http://${headers.host}`) next();
-	else refuse(response, 'Only a page of this address can change anything.');
+	const { method, headers } = request;
+	const reads = method === 'GET' || method === 'HEAD';
+	if (reads || headers.origin === `http://${headers.host}`) next();
+	else refuse(response, 'Only the page itself can ask for this.');
 };
 
 /** A browser shares 127.0.0.1's cookies between ports, so each port's has a name of its own. */
 const cookieName = (request: IncomingMessage) => `artifacts-key-${request.socket.localPort}`;
 
-/** Each link has a key of its own, or `always`, for a server that starts over under an open page. */
-export function makeKeys(always?: string) {
-	const keys = new Set(always ? [always] : []);
+/** Each link has a key of its own, which works for a month, over restarts too. */
+export function makeKeys(kept: Kept) {
 	const check: Middleware = (request, response, next) => {
 		const name = cookieName(request);
-		const fromLink = request.url?.match(/[?&]key=([\w-]+)/)?.[1];
-		if (fromLink && keys.has(fromLink)) {
-			// The page takes the key out of its address (app.html); the cookie carries it from here.
-			response.setHeader('set-cookie', `${name}=${fromLink}; Path=/; HttpOnly; SameSite=Strict`);
-			return next();
+		const at = new URL(request.url ?? '/', 'http://here');
+		const fromLink = at.searchParams.get('key');
+		if (fromLink && kept.hasKey(fromLink)) {
+			// The cookie carries it from here. The page's own address never had it, so it's in no
+			// history and no copied link.
+			at.searchParams.delete('key');
+			response.writeHead(303, {
+				'set-cookie': `${name}=${fromLink}; Path=/; Max-Age=${keyLasts}; HttpOnly; SameSite=Strict`,
+				location: `/${at.pathname.replace(/^\/+/, '')}${at.search}`,
+				'cache-control': 'no-store',
+			});
+			response.end();
+			return;
 		}
 		const cookie = request.headers.cookie
 			?.split('; ')
 			.find((one) => one.startsWith(`${name}=`))
 			?.slice(name.length + 1);
-		if (cookie && keys.has(cookie)) return next();
+		if (cookie && kept.hasKey(cookie)) return next();
 		refuse(response, 'This link has no key, or an old one. Open it again from artifacts.');
 	};
 	return {
 		check,
 		/** A link to `origin`, with its key. */
-		link(origin: string) {
-			const key = always ?? newKey();
-			keys.add(key);
-			return `${origin}/?key=${key}`;
-		},
+		link: (origin: string) => `${origin}/?key=${kept.newKey()}`,
 	};
 }

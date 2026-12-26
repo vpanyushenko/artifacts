@@ -2,6 +2,7 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, dialog, nativeTheme, session } from 'electron';
 import { dataFolder } from '../server/data.ts';
+import { openInBrowser } from './elsewhere.ts';
 import { type Server, startServer } from './server.ts';
 
 const mac = process.platform === 'darwin';
@@ -18,6 +19,8 @@ app.setPath('userData', join(data, 'window'));
 app.commandLine.appendSwitch('host-resolver-rules', 'MAP * ~NOTFOUND , EXCLUDE 127.0.0.1');
 
 let server: Server | undefined;
+/** The link to its page, once it runs. */
+let link = '';
 let quitting = false;
 
 function openWindow() {
@@ -33,7 +36,12 @@ function openWindow() {
 		...(mac && { titleBarStyle: 'hidden', titleBarOverlay: { height: 38 } }),
 		webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
 	});
-	window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+	window.webContents.setWindowOpenHandler(({ url }) => {
+		openInBrowser(url, link, headless).catch(({ message }: Error) =>
+			dialog.showErrorBox("Your browser didn't open", message),
+		);
+		return { action: 'deny' };
+	});
 	// A prototype's own policy can't stop WebRTC, which could carry words out.
 	window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 	if (!headless) window.once('ready-to-show', () => window.show());
@@ -54,7 +62,7 @@ function keepTo(origin: string) {
 async function run(window: BrowserWindow) {
 	while (!quitting) {
 		server = startServer(data);
-		const link = await server.link;
+		link = await server.link;
 		keepTo(new URL(link).origin);
 		await window.loadURL(link);
 		console.log('ready');

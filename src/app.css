@@ -9,6 +9,8 @@
 	--focus: light-dark(#0b63e5, #7ab0ff);
 	--mark: #2563eb;
 	--bad: light-dark(#b42318, #ff8f85);
+	--done: #15803d;
+	--undone: #b45309;
 
 	font-family: system-ui, sans-serif;
 	font-size: 100%;

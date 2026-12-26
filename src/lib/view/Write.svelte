@@ -8,10 +8,14 @@
 		fresh: boolean;
 		/** Why it wasn't kept. */
 		trouble?: string;
+		/** What there is to know of the words. */
+		note?: string;
+		/** Why it can't be kept now. The words stay. */
+		off?: string;
 		onsave: () => void;
 		oncancel: () => void;
 	};
-	let { words = $bindable(), fresh, trouble, onsave, oncancel }: Props = $props();
+	let { words = $bindable(), fresh, trouble, note, off, onsave, oncancel }: Props = $props();
 
 	const hint = 'What should change?';
 	let field: HTMLTextAreaElement;
@@ -27,7 +31,7 @@
 		const composing = event.isComposing || event.keyCode === 229;
 		if (event.key === 'Enter' && !event.shiftKey && !composing) {
 			event.preventDefault();
-			if (words.trim()) onsave();
+			if (words.trim() && !off) onsave();
 		} else if (event.key === 'Escape' && !composing) {
 			event.stopPropagation();
 			oncancel();
@@ -54,11 +58,15 @@
 		icon={fresh ? 'send' : 'save'}
 		label={fresh ? 'Add comment (Enter)' : 'Save (Enter)'}
 		main
-		disabled={!words.trim()}
+		disabled={!words.trim() || Boolean(off)}
+		{...off ? { title: off } : {}}
 		onclick={onsave}
 	/>
 </div>
-{#if trouble}
+{#if off || note}
+	<p class="note" role="status">{off || note}</p>
+{/if}
+{#if trouble && !off}
 	<p role="alert">{trouble}</p>
 {/if}
 
@@ -109,6 +117,10 @@
 	textarea::placeholder {
 		color: var(--muted);
 		opacity: 1;
+	}
+
+	p.note {
+		color: var(--muted);
 	}
 
 	p {

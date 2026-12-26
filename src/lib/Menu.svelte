@@ -8,6 +8,8 @@
 		adds?: boolean;
 		/** Whether an agent is at work on it. */
 		working?: boolean;
+		/** Has a line above it, where another kind of item starts. */
+		apart?: boolean;
 	};
 </script>
 
@@ -24,16 +26,22 @@
 		up?: boolean;
 		/** Its button gives way where there's no room for all its words. */
 		gives?: boolean;
+		/** Why nothing can be picked now. */
+		off?: string;
 		/** The button's words. */
 		children: Snippet;
 	};
-	const { name, items, onpick, onopen, up = false, gives = false, children }: Props = $props();
+	const { name, items, onpick, onopen, up = false, gives = false, off, children }: Props = $props();
 
 	const id = $props.id();
 	let button: HTMLElement;
 	export const focus = () => button.focus();
 	let list: HTMLElement;
 	let open = $state(false);
+
+	$effect(() => {
+		if (off && open) list.hidePopover();
+	});
 
 	const rows = () => [...list.querySelectorAll('button')];
 
@@ -72,6 +80,8 @@
 	popovertarget={id}
 	aria-haspopup="menu"
 	aria-expanded={open}
+	disabled={Boolean(off)}
+	title={off}
 	style:anchor-name="--{id}"
 	bind:this={button}
 >
@@ -95,6 +105,7 @@
 		<button
 			type="button"
 			role="menuitemradio"
+			class={{ apart: item.apart }}
 			aria-checked={item.checked}
 			tabindex="-1"
 			onclick={() => {
@@ -164,6 +175,11 @@
 		color: var(--text);
 	}
 
+	.opens:disabled {
+		background: none;
+		color: inherit;
+	}
+
 	.opens:focus-visible {
 		outline-offset: 0;
 	}
@@ -202,12 +218,24 @@
 
 	.list button {
 		display: grid;
+		position: relative;
 		grid-template-columns: 16px minmax(0, 1fr);
 		column-gap: 8px;
 		align-items: center;
 		width: 100%;
 		padding: 6px 10px 6px 6px;
 		border-radius: 6px;
+	}
+
+	.list .apart {
+		margin-top: 9px;
+	}
+
+	.list .apart::before {
+		position: absolute;
+		inset: -5px -4px auto;
+		border-top: 1px solid var(--line);
+		content: "";
 	}
 
 	.list button:hover,
@@ -222,6 +250,11 @@
 	.list svg {
 		width: 16px;
 		height: 16px;
+	}
+
+	/* What it says still holds, so its arrow alone is dimmed. */
+	.opens:disabled svg {
+		opacity: 0.35;
 	}
 
 	.label {

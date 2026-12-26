@@ -28,7 +28,17 @@ export async function serve(handler: RequestListener, port = 0): Promise<Running
 	};
 }
 
-/** Serves the app built into `dir`, with what it keeps in `data`. Its `url` is a link with a key. */
+/** The same port as the last time, when that's free, for the pages still open on it. Or any other. */
+const serveAgain = (handler: RequestListener, last: number | undefined) =>
+	serve(handler, last).catch((error: NodeJS.ErrnoException) => {
+		if (!last || error.code !== 'EADDRINUSE') throw error;
+		return serve(handler);
+	});
+
+/**
+ * Serves the app built into `dir`, with what it keeps in `data`. Its `url` is a link with a key. With
+ * no `port`, or 0, it's on the one it had the last time.
+ */
 export async function serveBuild(
 	dir: string,
 	data: string,
@@ -37,11 +47,11 @@ export async function serveBuild(
 ): Promise<Running> {
 	process.env.PROTOCOL_HEADER = 'x-forwarded-proto';
 	const { handler } = await import(join(dir, 'handler.js'));
-	const { inFront, link, close } = await openArtifacts(data, { browser });
-	const server = await serve(
-		(request, response) => inFront(request, response, () => handler(request, response)),
-		port,
-	);
+	const { inFront, kept, link, close } = await openArtifacts(data, browser);
+	const listener: RequestListener = (request, response) =>
+		inFront(request, response, () => handler(request, response));
+	const server = port ? await serve(listener, port) : await serveAgain(listener, kept.port);
+	if (!port) kept.port = Number(new URL(server.url).port);
 	return {
 		url: link(server.url),
 		stop: () => {

@@ -69,6 +69,17 @@ export async function writeOwn(root: string, path: string[], data: string | Uint
 export const readVersion = (root: string, id: string, number: number) =>
 	readOwn(root, id, 'versions', `${number}.html`);
 
+/** What the agent wrote of each comment it was sent, as it wrote it. */
+export const readAnswers = (root: string, id: string) => readOwn(root, id, 'draft', 'answers.json');
+
+/** A comment's picture, or nothing when there's none, or one far too big to be it. */
+export async function readPicture(root: string, id: string, comment: string) {
+	const path = [id, 'pictures', `${comment}.png`];
+	const about = await own(root, ...path);
+	if (!about?.isFile() || about.size > 10_000_000) return;
+	return unlessGone(readFile(join(root, ...path)), undefined);
+}
+
 /** The page an agent is working on, or nothing when there's none yet. */
 export const readDraft = (root: string, id: string) => readOwn(root, id, 'draft', 'index.html');
 
@@ -94,14 +105,18 @@ export async function readCommentsFile(root: string, id: string): Promise<unknow
 	console.warn(`${join(root, id, commentsFile)} isn't a JSON list, so its comments don't show.`);
 }
 
-/** A deleted comment stays in the file, for Undo, with when it was deleted. */
+/** A deleted comment stays in the file for a while, for Undo, with when it was deleted. */
 export const isDeleted = (comment: unknown) =>
 	typeof comment === 'object' && comment !== null && 'deleted' in comment;
+
+/** Whether it no longer shows: one that's closed stays in the file too, to reopen. */
+export const isGone = (comment: unknown) =>
+	isDeleted(comment) || (typeof comment === 'object' && comment !== null && 'closed' in comment);
 
 async function readComments(root: string, id: string): Promise<Comment[]> {
 	const comments = (await readCommentsFile(root, id)) ?? [];
 	return comments
-		.filter((comment) => !isDeleted(comment))
+		.filter((comment) => !isGone(comment))
 		.map(readComment)
 		.filter((comment) => comment !== undefined);
 }

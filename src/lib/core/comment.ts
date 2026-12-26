@@ -1,6 +1,6 @@
 // Reads a comment out of what a page, a file or a request holds. None of the three is trusted: a
 // prototype's own script can send anything, and an agent can write anything in its folder.
-import type { Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
+import type { About, Answer, Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
 
 type Fields = Record<string, unknown>;
 
@@ -67,18 +67,16 @@ function readShape(value: unknown): Shape | undefined {
 /** What a person wrote, or nothing when that's only spaces. */
 export const readWords = (value: unknown) => readText(value, 10_000)?.trim() || undefined;
 
-export function readNewComment(value: unknown): NewComment | undefined {
-	if (!isFields(value) || !isId(value.id) || !isFields(value.size)) return;
-	const words = readWords(value.words);
+/** What a comment is on, and where and how that was seen. */
+export function readAbout(value: unknown): About | undefined {
+	if (!isFields(value) || !isFields(value.size)) return;
 	const { width, height } = value.size;
 	const on = readParts(value.on);
 	const place = readRect(value.place);
 	const shape = readShape(value.shape);
-	if (!words || !on || !place || (value.shape !== undefined && !shape)) return;
+	if (!on || !place || (value.shape !== undefined && !shape)) return;
 	if (!Number.isSafeInteger(value.version) || !isNumber(width) || !isNumber(height)) return;
 	return {
-		id: value.id,
-		words,
 		version: value.version as number,
 		size: { name: readText(value.size.name, 40) ?? '', width, height },
 		on,
@@ -87,15 +85,45 @@ export function readNewComment(value: unknown): NewComment | undefined {
 	};
 }
 
+export function readNewComment(value: unknown): NewComment | undefined {
+	if (!isFields(value) || !isId(value.id)) return;
+	const words = readWords(value.words);
+	const about = readAbout(value);
+	return words && about ? { id: value.id, words, ...about } : undefined;
+}
+
+function readSent(value: unknown): Comment['sent'] {
+	if (!isFields(value)) return;
+	const message = readText(value.in, 100);
+	if (!message) return;
+	return { in: message, ...(value.begun === true && { begun: true }) };
+}
+
+/** Nothing when it says nothing, or not whether it's done. */
+export function readAnswer(value: unknown): Answer | undefined {
+	if (!isFields(value) || typeof value.done !== 'boolean') return;
+	const says = readText(value.says, 2000)?.trim();
+	if (!says) return;
+	const { done, version } = value;
+	return { says, done, ...(Number.isSafeInteger(version) && { version: version as number }) };
+}
+
 export function readComment(value: unknown): Comment | undefined {
 	const comment = readNewComment(value);
 	if (!comment || !isFields(value)) return;
 	const edited = readDate(value.edited);
 	const picture = readText(value.picture, 200);
+	const sent = readSent(value.sent);
+	const answer = readAnswer(value.answer);
 	return {
 		...comment,
 		made: readDate(value.made) ?? new Date(0).toISOString(),
 		...(edited && { edited }),
 		...(picture && { picture }),
+		...(sent && { sent }),
+		...(answer && { answer }),
 	};
 }
+
+/** Whether it's still the person's to send. */
+export const isNew = ({ sent, answer }: Pick<Comment, 'sent' | 'answer'>) => !sent && !answer;

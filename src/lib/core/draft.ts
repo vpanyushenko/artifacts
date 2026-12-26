@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readDraft, readVersion } from './folder.ts';
+import { readAnswers, readDraft, readVersion, writeOwn } from './folder.ts';
 
 /** Writes the file whole or not at all, in place of whatever has its name. */
 export async function writeWhole(folder: string, path: string, text: string) {
@@ -74,4 +74,21 @@ export async function saveDraft(
 	if (!page?.trim() || (from && page === (await readVersion(root, id, from)))) return;
 	await writeWhole(join(root, id), `versions/${newest + 1}.html`, page);
 	return newest + 1;
+}
+
+/** What an agent finished in its draft: the page, and what it wrote then of the comments it was sent. */
+export type Finished = { page: string; answers?: string };
+
+/** What's in the draft now. Nothing without a page. */
+export async function readFinished(root: string, id: string): Promise<Finished | undefined> {
+	const page = await readDraft(root, id);
+	if (page?.trim()) return { page, answers: await readAnswers(root, id) };
+}
+
+/** Puts it back as the draft, whatever is there by now. */
+export async function keepFinished(root: string, id: string, { page, answers }: Finished) {
+	await writeOwn(root, [id, 'draft', 'index.html'], page);
+	// Answers written since are of a page that's gone now.
+	if (answers === (await readAnswers(root, id))) return;
+	await writeOwn(root, [id, 'draft', 'answers.json'], answers ?? '[]');
 }

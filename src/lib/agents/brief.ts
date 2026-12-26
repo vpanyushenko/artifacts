@@ -1,3 +1,5 @@
+import { stepName } from '../core/step.ts';
+import { recall, tellComments, tellGone } from './sent.ts';
 import type { AgentId, Turn } from './types.ts';
 
 /** The most of an earlier conversation that's handed on, in characters. */
@@ -20,33 +22,47 @@ const cut: { [state in Turn['state']]?: string } = {
 	failed: "(This wasn't finished, so nothing of it was kept.)",
 };
 
+function missed({ ask, comments, gone, from, said, state }: Turn) {
+	return [
+		`The person${from ? `, on ${stepName(from)}` : ''}: ${ask || '(They sent comments alone.)'}`,
+		comments?.length && `Their comments:\n${recall(comments)}`,
+		state === 'done' && gone?.length && `Comments they deleted:\n${recall(gone)}`,
+		`The answer: ${cut[state] ?? said.at(-1) ?? '(None.)'}`,
+	]
+		.filter(Boolean)
+		.join('\n');
+}
+
 /** The version an agent's page starts as, and the newest there is. Neither, before the first. */
 export type Start = { from?: number; newest?: number };
 
 function pageNow({ from, newest }: Start) {
 	if (!from) return '(They have no version yet.)';
-	if (from === newest) return `(index.html is version ${from}, as they see it now.)`;
-	return `(index.html is version ${from} again: the one they have open, and want changed. There are newer ones, up to version ${newest}, and they stay as they are. Nothing done after version ${from} is in this page. Don't bring any of it back unless they ask.)`;
+	if (from === newest) return `(index.html is ${stepName(from)}, as they see it now.)`;
+	return `(index.html is ${stepName(from)} again: the one they have open, and want changed. There are newer ones, up to ${stepName(newest ?? from)}, and they stay as they are. Nothing done after ${stepName(from)} is in this page. Don't bring any of it back unless they ask.)`;
 }
 
 /**
- * What an agent is sent: the person's words, after what was said while it wasn't there, and before
- * which version its page is.
+ * What an agent is sent: the person's words and comments, after what was said while it wasn't there,
+ * and before which version its page is. `pictured` lists the comments whose pictures go with it.
  */
-export function brief(turns: Turn[], turn: Turn, remembers: boolean, start: Start): string {
-	const before = turns.slice(0, turns.indexOf(turn));
-	const missed = unheard(before, turn.agent, remembers)
-		.map(({ ask, from, said, state }) => {
-			const answer = cut[state] ?? said.at(-1) ?? '(None.)';
-			return `The person${from ? `, on version ${from}` : ''}: ${ask}\nThe answer: ${answer}`;
-		})
-		.join('\n\n')
-		.slice(-most);
+export function brief(
+	turns: Turn[],
+	turn: Turn,
+	remembers: boolean,
+	start: Start,
+	pictured: string[],
+): string {
+	const earlier = unheard(turns.slice(0, turns.indexOf(turn)), turn.agent, remembers);
+	const { gone = [] } = turn;
+	const before = earlier.map(missed).join('\n\n').slice(-most);
 	return [
-		missed &&
-			`What was said here before, some of which you may not have heard:\n\n${missed}\n\nNow:`,
+		before &&
+			`What was said here before, some of which you may not have heard:\n\n${before}\n\nNow:`,
 		turn.ask,
 		pageNow(start),
+		gone.length > 0 && tellGone(gone),
+		turn.comments?.length && tellComments(turn.comments, pictured),
 	]
 		.filter(Boolean)
 		.join('\n\n');

@@ -10,9 +10,21 @@ export type Prototype = {
 	draft?: Version;
 	/** Whether an agent is at work on it. */
 	working: boolean;
+	/** That agent's name. */
+	by?: string;
+	/** The version it started from. */
+	from?: number;
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];
+	/** Why nothing came of the last message, until the next. */
+	trouble?: Trouble;
+};
+
+export type Trouble = {
+	says: string;
+	/** What to run in Terminal to put it right. */
+	command?: string;
 };
 
 export type Version = {
@@ -62,7 +74,45 @@ export type Comment = {
 	place: Rect;
 	/** A PNG of the area, by its path in the prototype's folder. */
 	picture?: string;
+	/** The message to the agent it's in, by its id. `begun`: the agent has it. */
+	sent?: { in: string; begun?: true };
+	answer?: Answer;
 };
 
+/** What the agent said came of a comment. `done` is its word for it, too. */
+export type Answer = {
+	says: string;
+	done: boolean;
+	/** The version that came of it. None, when the page didn't change. */
+	version?: number;
+};
+
+/** A comment as the agent gets it: `was`, its words when it had it before, or the same ones `again`. */
+export type SentComment = Comment & { was?: string; again?: true };
+
+/** One the agent has that was deleted since. `undo`: before it had said anything of it. */
+export type GoneComment = Pick<Comment, 'id' | 'words' | 'on' | 'version'> & { undo?: true };
+
 /** What's sent to make one. */
-export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture'>;
+export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture' | 'sent' | 'answer'>;
+
+/** What it's on, and where and how that was seen. */
+export type About = Omit<NewComment, 'id' | 'words'>;
+
+/**
+ * What someone is writing and hasn't sent: a message to the agent, whose id is `chat`; a comment
+ * still to be added, with what it's `about`; or a change to one, with the words it had, `was`. With
+ * no words it was sent or taken back, which a tab that was closed or out of sight then has to hear:
+ * it can still have the words.
+ */
+export type Unsent = {
+	id: string;
+	words: string;
+	/** When it was last typed in, in milliseconds. */
+	at: number;
+	was?: string;
+	about?: About;
+};
+
+/** All of it, by prototype, with '' for one still to be asked for. */
+export type UnsentNow = Record<string, Unsent[]>;
