@@ -36,7 +36,16 @@ await step('changed and deleted while the agent is at it', async () => {
 	await comment(page, '#pay', 'Show the total on this button');
 	await comment(page, 'h1', 'Use our logo here');
 	await b.waitForSelector(sendButton);
+	const pressed = Date.now();
 	await b.click(sendButton);
+	await page.waitForSelector('section[aria-label^="3 comments"]');
+	await until('gray in the app', async () =>
+		(await pins(page)).every((one) => one.startsWith('sent')),
+	);
+	console.log(
+		`    sent in the browser, in the app's chat and on its pins after ${Date.now() - pressed} ms`,
+	);
+	must('within a second', Date.now() - pressed < 1000);
 	await until('asked', () => asks().length === 1);
 	await pinOf(page, 'Make the map shorter');
 	await page.click('button.words');

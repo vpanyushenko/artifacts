@@ -26,12 +26,15 @@ const isOver = (kept: unknown) =>
 	Date.parse(String((kept as Kept).deleted)) < Date.now() - keepsDeleted;
 
 /**
- * What two windows wrote for one comment at once. Neither is lost: unless one holds the other, both
- * are there, for the person to put together.
+ * What two windows made of a comment at once, which said `was` before. Neither is lost: unless one
+ * holds the other, both are there, for the person to put together. One that only took words out of
+ * `was` isn't held by one that still has them.
  */
-function both(one: string, other: string) {
-	if (one.includes(other)) return one;
-	return other.includes(one) ? other : `${one}\n${other}`;
+function both(one: string, other: string, was = '') {
+	const holds = (all: string, part: string) =>
+		all === part || (all.includes(part) && !was.includes(part));
+	if (holds(one, other)) return one;
+	return holds(other, one) ? other : `${one}\n${other}`;
 }
 
 /**
@@ -76,7 +79,7 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 	const write = (kept: Kept, words: string, was?: string) => {
 		delete kept.deleted;
 		const there = readWords(kept.words) ?? '';
-		const next = there === was ? words : both(there, words);
+		const next = there === was ? words : both(there, words, was);
 		if (next === there) return;
 		const { sent, answer } = readComment(kept) ?? {};
 		// The agent has the words it had. One that's still waiting to go to it goes with these.

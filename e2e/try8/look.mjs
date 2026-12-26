@@ -43,7 +43,14 @@ await step('half written in the browser: the app says so, and it stays', async (
 	await begin(b, 'li:nth-child(2)', 'Put the cold brew fir');
 	await page.waitForSelector('text=1 unfinished');
 	await shot(page, 'app-2-unfinished');
+	const pressed = Date.now();
 	await page.click(sendButton);
+	await until(
+		'gray in the browser',
+		async () => (await pins(b)).filter((one) => one.startsWith('sent')).length === 3,
+	);
+	console.log(`    sent in the app, gray in the browser after ${Date.now() - pressed} ms`);
+	must('within a second', Date.now() - pressed < 1000);
 	await page.waitForSelector('text=1 is still unfinished');
 	await until('sent', () => kept().every((one) => one.sent));
 	must(

@@ -44,20 +44,28 @@
 		if (made === shown.id) made = undefined;
 		remember('open', shown.id);
 	});
-	const version = new OpenVersion(() => shown);
+	let older = $state<number>();
+	const version = new OpenVersion(
+		() => shown,
+		() => older,
+	);
+	/** Shows version `number`, or with nothing the newest, whichever that is by then. */
+	const showVersion = (number?: number) => {
+		older = number === version.newest?.number ? undefined : number;
+	};
 
 	let chat: ReturnType<typeof Chat>;
 	onMount(() => keepFocus(() => chat.focus()));
 	function show(id: string | null) {
 		open = id;
-		version.show();
+		older = undefined;
 		if (id === null) chat.focus();
 	}
 
 	/** A comment picked in the chat, to show where it was: on the version and at the size it was made at. */
 	let pointed = $state.raw<{ comment: Comment }>();
 	function point(comment: Comment) {
-		version.show(comment.version);
+		showVersion(comment.version);
 		if (isSize(comment.size.name)) size = comment.size.name;
 		pointed = { comment };
 	}
@@ -79,7 +87,7 @@
 				older={version.older}
 				onopen={show}
 				onnew={() => show(null)}
-				onversion={version.show}
+				onversion={showVersion}
 			/>
 		{:else}
 			artifacts
@@ -104,7 +112,7 @@
 						made = id;
 						show(id);
 					}}
-					onversion={version.show}
+					onversion={showVersion}
 					onshow={point}
 				/>
 			{/snippet}
@@ -115,7 +123,7 @@
 						version={version.shown}
 						{feed}
 						bind:size
-						onversion={version.show}
+						onversion={showVersion}
 						{agent}
 						{pointed}
 					>

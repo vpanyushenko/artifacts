@@ -26,8 +26,12 @@
 	const { version } = $derived(turn);
 	const which = $derived(on ? `, for version ${on}` : '');
 	const count = $derived(turn.comments?.length ?? 0);
+	const many = $derived(count === 1 ? '1 comment' : `${count} comments`);
+	// With words of its own, a message takes along those that were changed since the agent got them.
 	const title = $derived(
-		`${count === 1 ? '1 comment' : `${count} comments`}${turn.from ? ` on ${stepName(turn.from)}` : ''}`,
+		turn.ask
+			? `With it, ${many} you changed`
+			: `${many}${turn.from ? ` on ${stepName(turn.from)}` : ''}`,
 	);
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
 	// The last of what it said tells what changed, so it goes with the version.

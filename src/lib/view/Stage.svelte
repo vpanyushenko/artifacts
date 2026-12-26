@@ -2,6 +2,7 @@
 	import { type Snippet, untrack } from 'svelte';
 	import type { Prototype, Rect, Version } from '../core/types.ts';
 	import type { Scrolls, Told } from '../frame/messages.ts';
+	import Notice from '../Notice.svelte';
 	import { Link } from './link.svelte.ts';
 	import { type Size, sizes } from './sizes.ts';
 
@@ -19,11 +20,13 @@
 		/** The one of its versions to show, or its draft. */
 		version: Version;
 		size: Size;
+		/** Whether the app is, so no page can come now. */
+		closed: boolean;
 		over: Snippet<[Shown]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
-	const { prototype, version, size, over, onheard }: Props = $props();
+	const { prototype, version, size, closed, over, onheard }: Props = $props();
 
 	let width = $state(0);
 	let height = $state(0);
@@ -69,29 +72,59 @@
 			onheard(told);
 		});
 		links = { ...links, [page]: link };
+		// Later than it's waited for, on a slow machine.
+		if (page === missed && page === version.page) arrive(version);
 	}
 
 	async function arrive(one: Version) {
 		const { page } = one;
 		if (!greeted.has(page)) await new Promise((done) => setTimeout(done, 300));
-		if (!greeted.delete(page) && opened.has(page)) return openAgain(page);
+		if (!greeted.delete(page)) return opened.has(page) ? openAgain(page) : miss(page);
+		missed = undefined;
 		opened.add(page);
 		if (scrolls.length) await links[page]?.go(scrolls);
 		if (page === version.page) loaded = one;
 	}
 
+	/** How many times each page was loaded once more. */
+	let turns = $state.raw<Record<string, number>>({});
+	function loadAgain(page: string) {
+		missed = undefined;
+		opened.delete(page);
+		links[page]?.close();
+		turns = { ...turns, [page]: (turns[page] ?? 0) + 1 };
+	}
+
 	// A script that sends the page elsewhere leaves the browser's own error in the frame, as nothing
 	// but the prototype opens there. The prototype is put back, but for one that leaves each time.
-	let turns = $state.raw<Record<string, number>>({});
 	let left: number[] = [];
 	function openAgain(page: string) {
 		left = [...left.filter((at) => at > Date.now() - 10_000), Date.now()];
 		if (left.length > 3) return;
-		opened.delete(page);
-		links[page]?.close();
-		turns = { ...turns, [page]: (turns[page] ?? 0) + 1 };
+		loadAgain(page);
 		say('That leads outside the prototype, so it was opened again.');
 	}
+
+	// With the app closed there's the browser's own error in place of the page. It never shows: what
+	// did stays until the page has come.
+	let missed: string | undefined;
+	function miss(page: string) {
+		missed = page;
+		// Closed for less than anyone noticed. For longer, it's loaded once the app is back.
+		setTimeout(() => {
+			if (page === missed && frames.has(page) && !closed) loadAgain(page);
+		}, 1000);
+	}
+	let wasClosed = false;
+	$effect(() => {
+		if (wasClosed && !closed) {
+			untrack(() => {
+				const { page } = version;
+				if (loaded?.page !== page || missed === page) loadAgain(page);
+			});
+		}
+		wasClosed = closed;
+	});
 
 	$effect(() => {
 		const showing = pages.map(({ page }) => page);
@@ -150,6 +183,11 @@
 						onload={() => arrive(one)}
 					></iframe>
 				{/each}
+				{#if closed && !loaded}
+					<div class="none">
+						<Notice title="The app is closed">Open artifacts, and this goes on by itself.</Notice>
+					</div>
+				{/if}
 			</div>
 			{#if loaded}
 				{@render over({ link: links[loaded.page], version: loaded.number, older, scale, bounds })}
@@ -187,6 +225,13 @@
 		box-shadow:
 			0 1px 3px rgb(0 0 0 / 14%),
 			0 8px 26px rgb(0 0 0 / 10%);
+	}
+
+	.none {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		padding: 1.5rem;
 	}
 
 	iframe {

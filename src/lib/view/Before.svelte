@@ -7,16 +7,19 @@
 		before: number;
 		/** Whether that one shows. */
 		on: boolean;
+		/** Why it can't be flipped now. */
+		off?: string;
 		onflip: () => void;
 	};
-	const { before, on, onflip }: Props = $props();
+	const { before, on, off, onflip }: Props = $props();
 </script>
 
 <button
 	type="button"
 	aria-label="Before"
 	aria-pressed={on}
-	title={on ? 'Back to the newest' : `See ${stepName(before)} in its place`}
+	disabled={Boolean(off)}
+	title={off ?? (on ? 'Back to the newest' : `See ${stepName(before)} in its place`)}
 	onclick={onflip}
 >
 	<Icon name="before" /><span>Before</span>
@@ -44,6 +47,12 @@
 	button:hover {
 		background: var(--surface);
 		color: var(--text);
+	}
+
+	button:disabled {
+		background: none;
+		opacity: 0.45;
+		cursor: default;
 	}
 
 	button[aria-pressed="true"] {

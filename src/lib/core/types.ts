@@ -99,7 +99,9 @@ export type About = Omit<NewComment, 'id' | 'words'>;
 
 /**
  * What someone is writing and hasn't sent: a message to the agent, whose id is `chat`; a comment
- * still to be added, with what it's `about`; or a change to one, with the words it had, `was`.
+ * still to be added, with what it's `about`; or a change to one, with the words it had, `was`. With
+ * no words it was sent or taken back, which a tab that was closed or out of sight then has to hear:
+ * it can still have the words.
  */
 export type Unsent = {
 	id: string;

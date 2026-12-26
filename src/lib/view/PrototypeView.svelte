@@ -50,10 +50,11 @@
 
 	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
+	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 	const comments = $derived(
 		new Comments(id, () => prototype.comments, {
 			unsent: feed.unsent,
-			isClosed: () => feed.now === 'closed' || feed.now === 'refused',
+			isClosed: () => closed,
 			isWorking: () => prototype.working,
 		}),
 	);
@@ -116,6 +117,7 @@
 				<Before
 					{before}
 					on={older === before}
+					off={closed ? 'You can do this once the app is back' : undefined}
 					onflip={() => onversion(older ? undefined : before)}
 				/>
 			{/if}
@@ -145,7 +147,14 @@
 		</div>
 	</div>
 	{#key id}
-		<Stage {prototype} {version} {size} onheard={(told) => markup?.heard(told)} bind:this={stage}>
+		<Stage
+			{prototype}
+			{version}
+			{size}
+			{closed}
+			onheard={(told) => markup?.heard(told)}
+			bind:this={stage}
+		>
 			{#snippet over(shown)}
 				<Markup
 					{...shown}

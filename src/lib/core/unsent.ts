@@ -15,6 +15,9 @@ const fresh = '.new';
 
 const longest = 100_000;
 
+/** How many of those sent or taken back are still told of, for each prototype. */
+const goneKept = 100;
+
 export function readUnsent(value: unknown): Unsent | undefined {
 	const { id, words, at, was, about } = Object(value);
 	if (!isId(id) && id !== 'chat') return;
@@ -65,24 +68,33 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 
 	const put = (of: string, one: Unsent) => {
 		const others = (all.get(of) ?? []).filter(({ id }) => id !== one.id);
-		all.set(of, one.words.trim() ? [...others, one] : others);
+		const next = [...others, one.words.trim() ? one : { id: one.id, words: '', at: one.at }];
+		const old = next.filter(({ words }) => !words).slice(0, -goneKept);
+		all.set(
+			of,
+			next.filter((each) => !old.includes(each)),
+		);
 		for (const follower of followers) follower(now());
 		return save(of);
 	};
 
 	return {
-		/** Keeps it in place of what was there, or with no words takes that out. Not over a newer one. */
+		/**
+		 * Keeps it in place of what was there, or with no words takes that out. Not over a newer one,
+		 * nor where those very words were sent or taken back since.
+		 */
 		async set(of: string, one: Unsent) {
 			if (of && !isThere(of)) return false;
 			const before = all.get(of)?.find(({ id }) => id === one.id);
-			if (before ? before.at > one.at : !one.words.trim()) return false;
+			if (!before && !one.words.trim()) return false;
+			if (before && (before.words ? before.at > one.at : before.at >= one.at)) return false;
 			await put(of, one);
 			return true;
 		},
 		/** Takes it out, once it's sent. */
 		async drop(of: string, id: string) {
 			const before = all.get(of)?.find((one) => one.id === id);
-			if (before) await put(of, { ...before, words: '' });
+			if (before?.words) await put(of, { ...before, words: '' });
 		},
 		/** Calls `follower` with all of it, as JSON, now and after each change, until the function it gives back is called. */
 		follow(follower: (unsent: string) => void) {
