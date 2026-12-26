@@ -92,6 +92,14 @@ await part('a second window, live, at every size', async () => {
 	}
 	await other.context.close();
 });
+await part('the narrowest window', async () => {
+	const { context, page, see } = await open({ viewport: { width: 720, height: 480 } });
+	await see.mouse([[30, 20]]); say('on', await see.name()); await page.keyboard.type('A long comment that goes on for a while, to see how a small window holds it all'); await nap(150);
+	send(`${engine}-narrow`, await page.screenshot({ type: 'jpeg', quality: 80 })); await page.keyboard.press('Escape');
+	await page.locator('.list').click(); await nap(200); send(`${engine}-narrow-list`, await page.screenshot({ type: 'jpeg', quality: 80 }));
+	say('inside the stage', String(await page.evaluate(() => { const a = document.querySelector('#comments').getBoundingClientRect(), b = document.querySelector('.stage').getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; })));
+	await context.close();
+});
 await part('a new version, scrolled', async () => {
 	kept.next(2); await see.ready(2); await nap(300);
 	await page.locator('.list').click(); await nap(200); say('list', await see.says()); await press('Escape');

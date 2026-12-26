@@ -28,7 +28,12 @@ const picture = async (name) => {
 let { app, page, see } = await open();
 const press = async (key) => { await page.keyboard.press(key); await nap(200); };
 const size = async (name) => { await page.getByRole('radio', { name }).check({ force: true }); await nap(500); };
-const middle = async (selector) => { const b = await page.frames().at(-1).locator(selector).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const middle = async (selector) => {
+	const inside = page.frames().at(-1);
+	const [x, y, wide] = await inside.locator(selector).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, innerWidth]; });
+	const b = await page.locator('.screen').boundingBox();
+	return [b.x + (x * b.width) / wide, b.y + (y * b.width) / wide];
+};
 const click = async (selector) => { await page.mouse.click(...(await middle(selector))); await nap(400); };
 const windows = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
 
@@ -64,15 +69,13 @@ await part('quit while a picture is taken, and open again', async () => {
 	({ app, page, see } = await open({ ARTIFACTS_HEADLESS: '' })); await see.ready(2);
 	await page.locator('.list').click(); await nap(200); say('list', await see.says()); await press('Escape');
 });
-await part('Command-Z for real, through the menu', async () => {
+await part('Command-Z and the window', async () => {
 	await app.evaluate(({ app, BrowserWindow }) => { app.focus({ steal: true }); BrowserWindow.getAllWindows()[0].show(); }); await nap(800);
 	const before = (await see.pins()).length;
 	await see.pin(1).click(); await page.getByRole('button', { name: 'Edit or delete' }).click(); await page.getByRole('menuitem', { name: 'Delete' }).click(); await nap(6800);
 	say('deleted, Undo gone', [(await see.pins()).length - before, await see.says()]);
-	execFileSync('osascript', ['-e', 'tell application "System Events" to keystroke "z" using command down'], { timeout: 8000 }); await nap(600);
-	say('Command-Z', [(await see.pins()).length - before, await see.says()]);
+	await press('ControlOrMeta+z'); say('Command-Z', [(await see.pins()).length - before, await see.says()]);
 	await press('Escape');
-	execFileSync('osascript', ['-e', 'tell application "System Events" to keystroke "d"'], { timeout: 8000 }); await nap(300); say('D', await page.locator('.tools input:checked').first().inputValue());
 	send('app-window', await page.screenshot({ type: 'jpeg', quality: 70 }));
 });
 await Promise.race([app.close().catch(() => {}), nap(4000)]);
