@@ -54,7 +54,7 @@
 <!-- As the kit's own: each is as wide as the widest needs, whatever they show. -->
 <fieldset aria-label={legend} {@attach holdOff}>
 	<TabsWrapper
-		class="grid w-fit auto-cols-fr grid-flow-col pointer-coarse:h-11"
+		class="grid w-fit auto-cols-fr grid-flow-col grid-rows-1 pointer-coarse:h-11"
 		bind:activeId={
 			() => idOf(value),
 			(id) => {
