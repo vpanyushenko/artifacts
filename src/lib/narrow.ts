@@ -12,5 +12,8 @@ export const narrow = new MediaQuery(
 /** Whether the tools leave room for more at their end. Half a laptop's screen or a tablet doesn't. */
 export const roomy = new MediaQuery('(min-width: 1000px)', true);
 
+/** Whether a `narrow` window's row over the prototype has room for more words, as a phone held sideways has. */
+export const wordy = new MediaQuery('(min-width: 560px)', false);
+
 /** Whether it's worked with a finger. */
 export const touched = new MediaQuery('(pointer: coarse)', false);

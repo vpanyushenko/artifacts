@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { Marker } from 'tglow-ui';
+	import { listOf, stepName } from '../core/step.ts';
 	import type { Comment, Version } from '../core/types.ts';
 	import Menu from '../kit/Menu.svelte';
+	import Lettered from './Lettered.svelte';
 	import type { Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
 
@@ -10,17 +12,37 @@
 		versions: Version[];
 		/** The one that's open, by its letter. */
 		letter: string;
+		/** The older step of it that shows, when it isn't the newest. */
+		older?: number;
+		/** Those with a step that's new here, by letter. */
+		fresh: string[];
 		/** The comments on all of them. */
 		comments: Comment[];
-		/** How many letters there's room for. With more versions, the rest are in a menu beside them. */
+		/** How many there's room for. With more versions, the rest are in a menu beside them. */
 		most: number;
+		/** How wide each one is, in pixels. */
+		each: number;
+		/** Told back: how wide the widest label is, as it's drawn. */
+		widest: number;
 		/** Whether there's little room for that menu's words too. */
 		tight?: boolean;
 		/** Those that can't be opened now, by letter, each with why. */
 		off?: Record<string, string>;
 		onversion: (to: Opened) => void;
 	};
-	const { versions, letter, comments, most, tight = false, off = {}, onversion }: Props = $props();
+	let {
+		versions,
+		letter,
+		older,
+		fresh,
+		comments,
+		most,
+		each,
+		widest = $bindable(),
+		tight = false,
+		off = {},
+		onversion,
+	}: Props = $props();
 
 	const letters = $derived(versions.map((one) => one.letter));
 	/** The last one opened that has no place of its own. It has the last place, so it's as near as the others. */
@@ -33,48 +55,74 @@
 		return [...own, isThere ? guest : letters[most - 1]];
 	});
 
-	const manyOn = (one: string) => comments.filter(({ version }) => version === one).length;
 	const inWords = (count: number) => (count === 1 ? '1 comment' : `${count} comments`);
+	/** What there is to show of each. Its step is the one that's open, or its newest: none while that's its first. */
+	const all = $derived(
+		versions.map(({ letter: one, is, steps }) => {
+			const open = one === letter ? older : undefined;
+			const step = open ?? steps.at(-1)?.number ?? 1;
+			const count = comments.filter(({ version }) => version === one).length;
+			return {
+				letter: one,
+				is,
+				step: open || step > 1 ? stepName(step) : undefined,
+				isNew: fresh.includes(one),
+				comments: count ? inWords(count) : undefined,
+			};
+		}),
+	);
 
 	const options = $derived(
 		Object.fromEntries(
-			versions
+			all
 				.filter((one) => near.includes(one.letter))
-				.map(({ letter: one, is }) => {
-					const count = manyOn(one);
-					const about = [`Version ${one}`, is, count && inWords(count)].filter(Boolean).join(', ');
-					return [
-						one,
-						{ name: about, hint: is ? `${one}: ${is}` : about, text: one, dot: count > 0 },
-					];
+				.map(({ letter: one, is, step, isNew, comments }) => {
+					const news = isNew && `${step} is new`;
+					const name = [`Version ${one}`, news || step, is, comments].filter(Boolean).join(', ');
+					const hint = is ? [`${one}: ${is}`, news].filter(Boolean).join(', ') : name;
+					return [one, { name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) }];
 				}),
 		),
 	);
-	const rest = $derived(
-		versions
-			.filter((one) => !near.includes(one.letter))
-			.map(({ letter: one, is }) => {
-				const count = manyOn(one);
-				return {
-					id: one,
-					label: one,
-					detail: is,
-					caption: count ? inWords(count) : undefined,
-					off: off[one],
-				};
-			}),
+	const rest = $derived(all.filter((one) => !near.includes(one.letter)));
+	const items = $derived(
+		rest.map(({ letter: one, is, step, isNew, comments }) => ({
+			id: one,
+			label: one,
+			tail: step,
+			fresh: isNew,
+			detail: is,
+			caption: [isNew && 'New', comments].filter(Boolean).join(' · ') || undefined,
+			off: off[one],
+		})),
 	);
 	/** The open one is there, whatever becomes of its page. */
 	const others = $derived(
 		Object.fromEntries(Object.entries(off).filter(([one]) => one !== letter)),
 	);
-	const isDotted = $derived(rest.some((one) => one.caption));
+	const isDotted = $derived(rest.some((one) => one.comments));
+	const isFresh = $derived(rest.some((one) => one.isNew));
+	const holds = $derived([isFresh && 'new steps', isDotted && 'comments'].filter((one) => !!one));
 </script>
 
-<div class="flex shrink-0 items-center">
+<div class="relative flex shrink-0 items-center">
+	<!-- Every label there is, in one place and out of sight. One still at its first step has room for the
+	     next, so nothing moves as that comes. -->
+	<div
+		class="pointer-events-none invisible absolute grid text-sm font-medium whitespace-nowrap"
+		aria-hidden="true"
+		bind:offsetWidth={widest}
+	>
+		{#each versions as { letter: one, steps } (one)}
+			<div class="col-start-1 row-start-1">
+				<Lettered text={one} tail={stepName(Math.max(2, steps.at(-1)?.number ?? 1))} fresh />
+			</div>
+		{/each}
+	</div>
 	<Picker
 		legend="Version"
 		{options}
+		{each}
 		off={others}
 		bind:value={() => letter, (picked) => onversion({ version: picked })}
 	/>
@@ -82,10 +130,15 @@
 		<div class="relative shrink-0">
 			<!-- Where there's little room it's as wide as a letter, without the arrow. -->
 			<Menu
-				name={isDotted ? 'More versions, with comments' : 'More versions'}
+				name={holds.length ? `More versions, with ${listOf(holds)}` : 'More versions'}
 				label={tight ? `+${rest.length}` : `${rest.length} more`}
-				items={rest}
-				class={tight ? '[&_[data-button-menu-chevron]]:hidden' : ''}
+				{items}
+				class={[
+					tight && '[&_[data-button-menu-chevron]]:hidden',
+					isFresh && '[&_[aria-haspopup=menu]]:font-medium [&_[aria-haspopup=menu]]:text-blue-900',
+				]
+					.filter(Boolean)
+					.join(' ')}
 				onpick={(picked) => onversion({ version: picked })}
 			/>
 			{#if isDotted}

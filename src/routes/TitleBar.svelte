@@ -10,6 +10,7 @@
 </script>
 
 <header
+	data-controls="small"
 	class={[
 		'flex items-center border-b border-gray-200 bg-background-200 text-sm text-gray-900',
 		end ? 'justify-start px-1.5' : 'justify-center',

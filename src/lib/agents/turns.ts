@@ -1,7 +1,7 @@
-// A conversation's turns: how they're kept, their order, and what each step was asked for with.
+// A conversation's turns: how they're kept, their order, and what the history says of each step.
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
-import type { At, Became } from '../core/types.ts';
+import type { At, Story, Unchanged } from '../core/types.ts';
 import type { AgentId, Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
@@ -92,35 +92,44 @@ export function addMade(turns: Turn[], turn: Turn, made: Made) {
 }
 
 /**
- * What became of the versions a turn was to change, for where there's no chat to say it. Nothing when
- * it named none but the one it's on.
+ * Which versions a turn was to change and didn't, for where there's no chat to say it. Those it did
+ * change show it in the switch between versions.
  */
-export function becameOf(turn: Turn): Became | undefined {
-	const { made = [], same = [], removed = [], left = [] } = turn;
-	const isOther = made.some(({ from }) => from) || same.length || removed.length || left.length;
-	if (!isOther) return;
-	const at = ({ version, step }: At) => ({ version, step });
-	return {
-		made: made.map(at),
-		same: same.map((one) => ({ ...at(one), says: one.says })),
-		removed,
-		left,
-	};
+export function unchangedOf({ same = [], removed = [], left = [] }: Turn): Unchanged | undefined {
+	if (!same.length && !removed.length && !left.length) return;
+	return { same: same.map(({ version, step, says }) => ({ version, step, says })), removed, left };
 }
 
-/** The most of what was asked that the history says, in characters. */
+/** The most the history says of what was asked, and of what was done, in characters. */
 const most = 90;
 
-/** What a turn asked for, in a line. */
-export function saidOf({ ask, comments = [] }: Turn): string {
-	const words = (ask || comments[0]?.words || '').replace(/\s+/g, ' ').trim();
-	const short = words.length > most ? `${words.slice(0, most - 1).trimEnd()}…` : words;
+function inALine(text: string) {
+	const words = text.replace(/\s+/g, ' ').trim();
+	return words.length > most ? `${words.slice(0, most - 1).trimEnd()}…` : words;
+}
+
+/** What a turn asked for. In quotes, as what was done stands under it. */
+function askedOf({ ask, comments = [] }: Turn): string | undefined {
+	const words = inALine(ask || comments[0]?.words || '');
 	const more = ask ? 0 : comments.length - 1;
-	return more > 0 ? `${short}, and ${more} more` : short;
+	return words && `“${words}”${more > 0 ? `, and ${more} more` : ''}`;
+}
+
+/**
+ * What the history says of a step `turn` makes once `count` pieces are said: all of them, until it's
+ * kept. As in the chat, the last one tells of it, when that was said since the version before was
+ * ready. Several that were ready at once are told of together.
+ */
+export function storyOf(turn: Turn, count = turn.said.length): Story {
+	const others = [...(turn.made ?? []), ...(turn.same ?? [])].map(({ said }) => said);
+	const from = Math.max(0, ...others.filter((said) => said < count));
+	return { asked: askedOf(turn), did: inALine(turn.said.slice(from, count).at(-1) ?? '') };
 }
 
 /** The same for every step they made, by the step's name. */
-export const allSaid = (turns: Turn[]): Record<string, string> =>
+export const allStories = (turns: Turn[]): Record<string, Story> =>
 	Object.fromEntries(
-		turns.flatMap((turn) => (turn.made ?? []).map((one) => [atName(one), saidOf(turn)])),
+		turns.flatMap((turn) =>
+			(turn.made ?? []).map((one) => [atName(one), storyOf(turn, one.said)] as const),
+		),
 	);

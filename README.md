@@ -16,11 +16,11 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 "Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
 
-The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own. With the app closed, a browser still switches between those it has loaded.
+The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own. With the app closed, a browser still switches between those it has loaded.
 
-What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone, a notice over the prototype says what came of it.
+What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
-The **v2** beside the letters is the open version's history, newest first, with what you asked for each. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
+**History**, beside the letters, has the open version's steps, newest first: under each, what you asked for and what the agent did, in a line. With only one version it's named by its step, as **v2**. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
 
 At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
 
@@ -96,7 +96,7 @@ Only then does the app listen on your Wi-Fi, at this Mac's address there. The bu
 
 **If nothing opens on the phone:** put it on the Mac's Wi-Fi, and not on a guest one, which often keeps devices apart. If the Mac's firewall is on, let `bun` in, in System Settings › Network › Firewall.
 
-While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them and send the comments to your agent, and nothing else: not the chat, nor your files. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
+While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them and send the comments to your agent, and nothing else: not your files, nor the chat, but for the lines a prototype's history has of it. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
 
 ## Where prototypes are
 
@@ -192,4 +192,4 @@ To add a screen, add its line to [e2e/screens.ts](e2e/screens.ts).
 
 ## License
 
-[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. [Its notice](packages/kit/NOTICE.md) says so too.
+[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. The names Tailglow and tglow-ui are Tailglow's, and no license here gives a right to use them. [Its notice](packages/kit/NOTICE.md) says so too.

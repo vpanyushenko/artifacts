@@ -21,8 +21,8 @@ export type Prototype = {
 	comments: Comment[];
 	/** Why nothing came of the last message, or its version wasn't checked to the end, until the next. */
 	trouble?: Trouble;
-	/** What became of the versions the last message was to change, when it named any but the open one. */
-	became?: Became;
+	/** Which versions the last message was to change and didn't. */
+	unchanged?: Unchanged;
 };
 
 export type Trouble = {
@@ -33,10 +33,8 @@ export type Trouble = {
 	at?: At;
 };
 
-/** What became of the versions a message was to change. */
-export type Became = {
-	/** The step each that was changed has now, and each new one, in the order they were made. */
-	made: At[];
+/** The versions a message was to change and didn't, at least one of them. */
+export type Unchanged = {
 	/** Those its agent left as they were, at the step they have, with why, as it said that. */
 	same: (At & { says?: string })[];
 	/** Those that were removed before their turn. */
@@ -62,8 +60,14 @@ export type Step = {
 	page: string;
 	/** When it was saved, in milliseconds. */
 	saved: number;
+} & Story;
+
+/** What the history says of a step. There's none of a page that was saved by hand. */
+export type Story = {
 	/** What was asked for it, or what its version is when several came of one message. */
-	said?: string;
+	asked?: string;
+	/** What its agent said it did, in a line. */
+	did?: string;
 };
 
 /** Which step of which version: v2 of B. */

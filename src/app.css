@@ -1,5 +1,6 @@
 /* Tailglow's UI kit, and what this app sets on top of it. */
 @import "tglow-ui/app.css" source(none);
+@import "./lib/kit/controls.css";
 @import "./lib/view/marks.css";
 @import "./kit-unused.css";
 

@@ -12,7 +12,7 @@ import {
 import { readAnswers, readDrafted, readStep, writeNote, writeStep } from './folder.ts';
 import { firstLetter, nextLetters } from './letters.ts';
 import { atName } from './step.ts';
-import type { At, Became, Came, Prototype, Trouble, Version } from './types.ts';
+import type { At, Came, Prototype, Story, Trouble, Unchanged, Version } from './types.ts';
 
 /** What an agent begins from. */
 export type Start = {
@@ -56,10 +56,10 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 	const came = new Map<string, Came>();
 	/** Why nothing came of it, until the next. */
 	const troubles = new Map<string, Trouble>();
-	/** What became of the versions its last message was to change, when it named any but the open one. */
-	const became = new Map<string, Became>();
-	/** What each step was asked for with, by the step's name. */
-	const said = new Map<string, Record<string, string>>();
+	/** Which versions its last message was to change and didn't. */
+	const unchanged = new Map<string, Unchanged>();
+	/** What the history says of each step, by the step's name. */
+	const stories = new Map<string, Record<string, Story>>();
 
 	const does = {
 		/**
@@ -92,7 +92,7 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 			had.set(id, { there: all.map(({ letter }) => letter), used });
 			came.delete(id);
 			troubles.delete(id);
-			became.delete(id);
+			unchanged.delete(id);
 			await refresh();
 			return { folder, start };
 		},
@@ -149,13 +149,13 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 		answers: (id: string) => readAnswers(root, id),
 		/**
 		 * Saves `page` as a version's next step, or as a new version, unless it's the newest already.
-		 * `is` says what a new one is, and `asked` what was asked for.
+		 * `is` says what a new one is, and the rest is what the history says of the step.
 		 */
 		async save(
 			id: string,
 			letter: string,
 			page: string,
-			{ is, asked }: { is?: string; asked?: string } = {},
+			{ is, ...story }: { is?: string } & Story = {},
 		): Promise<At> {
 			await refresh();
 			const last = newest(id, letter);
@@ -165,7 +165,7 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 			const to = { version: letter, step: (last?.step ?? 0) + 1 };
 			if (is) await writeNote(root, id, letter, (note) => ({ ...note, is }));
 			if (!(await writeStep(root, id, to, page))) throw new Error('Its folder is gone.');
-			if (asked) said.set(id, { ...said.get(id), [atName(to)]: asked });
+			stories.set(id, { ...stories.get(id), [atName(to)]: story });
 			const work = working.get(id);
 			if (work?.of && !came.has(id)) came.set(id, { of: work.of, from: work.on, to });
 			// Others can still be to come, and this one can be removed meanwhile.
@@ -173,18 +173,18 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 			await refresh();
 			return to;
 		},
-		/** What each step was asked for with, by the step's name, as the prototype's conversation has it. */
-		async tellSaid(id: string, all: Record<string, string>) {
-			said.set(id, all);
+		/** What the history says of each step, by the step's name, as the prototype's conversation has it. */
+		async tellStories(id: string, all: Record<string, Story>) {
+			stories.set(id, all);
 			await refresh();
 		},
 		/**
-		 * Ends that work. `trouble` is why nothing came of it, or not all, and `all` what became of the
-		 * versions it was to change, when it named any but the open one.
+		 * Ends that work. `trouble` is why nothing came of it, or not all, and `those` the versions it was
+		 * to change and didn't.
 		 */
-		async rest(id: string, trouble?: Trouble, all?: Became) {
+		async rest(id: string, trouble?: Trouble, those?: Unchanged) {
 			if (trouble) troubles.set(id, trouble);
-			if (all) became.set(id, all);
+			if (those) unchanged.set(id, those);
 			working.delete(id);
 			await refresh();
 		},
@@ -196,9 +196,11 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 		begin: (id: string) => working.set(id, {}),
 		/** The version an agent is changing there. */
 		on: (id: string) => working.get(id)?.changing,
-		saidOf: (id: string, at: At) => said.get(id)?.[atName(at)],
+		storyOf: (id: string, at: At) => stories.get(id)?.[atName(at)],
 		/** What the feed says of it. */
-		now: (id: string): Pick<Prototype, 'working' | 'by' | 'on' | 'came' | 'trouble' | 'became'> => {
+		now: (
+			id: string,
+		): Pick<Prototype, 'working' | 'by' | 'on' | 'came' | 'trouble' | 'unchanged'> => {
 			const { by, changing } = working.get(id) ?? {};
 			return {
 				working: working.has(id),
@@ -206,7 +208,7 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 				on: changing,
 				came: came.get(id),
 				trouble: troubles.get(id),
-				became: became.get(id),
+				unchanged: unchanged.get(id),
 			};
 		},
 	};
