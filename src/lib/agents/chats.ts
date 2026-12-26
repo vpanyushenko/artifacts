@@ -208,7 +208,9 @@ export function openChats(prototypes: Prototypes) {
 				for (const one of comments) one.answer = answers.get(one.id);
 				return sent.settle(chat.id, turn.id, answers);
 			};
-			turn.version = await prototypes.rest(chat.id, isDone, settle, turn.problem);
+			// Said on the prototype too, for who sent them from where there's no chat.
+			const trouble = comments.length ? turn.problem : undefined;
+			turn.version = await prototypes.rest(chat.id, isDone, settle, trouble);
 			turn.state = end.how === 'lost' ? 'failed' : end.how;
 			// Asked while this was being made, of the version it was made from: an "and also".
 			if (turn.version) {

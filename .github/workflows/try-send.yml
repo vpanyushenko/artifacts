@@ -10,12 +10,15 @@ permissions:
 jobs:
   try:
     name: Try ${{ matrix.part }}
-    runs-on: macos-latest
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        part: [look, turns, edges]
+        include:
+          - { part: look, on: macos-latest }
+          - { part: turns, on: ubuntu-latest }
+          - { part: edges, on: ubuntu-latest }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,4 +31,6 @@ jobs:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: node node_modules/electron/install.js & bun run browsers & bun run build & wait
-      - run: node e2e/try8/${{ matrix.part }}.mjs
+      - if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} node e2e/try8/${{ matrix.part }}.mjs
