@@ -1,6 +1,6 @@
-// What the check found, in the words an agent reads.
-import { sizes } from '../view/sizes.ts';
-import { type Checked, type Finding, few, type Picture } from './check.ts';
+// What the check found, in the words an agent reads, and the pictures it's shown of it.
+import { type Size, sizes } from '../view/sizes.ts';
+import type { Checked, Finding, Picture } from './check.ts';
 import type { Kind } from './page.ts';
 
 /** Each kind of thing found, in the order they're put right. */
@@ -16,6 +16,9 @@ export const kinds: Record<Kind, string> = {
 
 /** The most of one kind that are listed. The rest are likely more of the same. */
 const most = 12;
+
+/** The most pictures of one size it's shown. Each stays in its conversation, and is paid for again. */
+const few = 4;
 
 /** Where it was found: `phone and tablet`, or nothing when it's everywhere. */
 export function whereFor(finding: Finding) {
@@ -33,32 +36,55 @@ function listOf(kind: string, findings: Finding[]) {
 	return lines;
 }
 
-function pictured(pictures: Picture[]) {
-	const count = new Map<string, number>();
-	return pictures.map(({ size }, at) => {
-		const { name, width, height } = sizes[size];
-		const number = (count.get(size) ?? 0) + 1;
-		count.set(size, number);
-		return `${at + 1}. ${name}, ${width} by ${height}, screen ${number}`;
+/** Whether the page looked just like this there before. */
+const isIn = (before: Picture[], { size, screen, png }: Picture) =>
+	before.some((one) => one.size === size && one.screen === screen && !Buffer.compare(one.png, png));
+
+/**
+ * The pictures worth their price: at first the top of the page, and wherever something was found. After
+ * that, whatever changed.
+ */
+function pick(now: Picture[], before?: Picture[]) {
+	const count = new Map<Size, number>();
+	return now.filter((one) => {
+		const isWorth = before ? !isIn(before, one) : one.screen === 1 || one.shows;
+		const already = count.get(one.size) ?? 0;
+		if (!isWorth || already === few) return false;
+		count.set(one.size, already + 1);
+		return true;
 	});
 }
 
-/** What an agent is told once its page has been looked over, with the pictures. */
-export function report({ findings, pictures }: Checked): string {
+function pictured(pictures: Picture[], isAgain: boolean) {
+	if (!pictures.length) return 'No screen of your page looks different from before.';
+	const lines = pictures.map(({ size, screen, of }, at) => {
+		const { name, width, height } = sizes[size];
+		return `${at + 1}. ${name}, ${width} by ${height}, screen ${screen} of ${of}`;
+	});
+	const which = isAgain
+		? 'The screens of your page that changed'
+		: 'The first screen of your page at each size, and those where something was found';
+	return `${which}, ${few} a size at most, in these pictures:\n${lines.join('\n')}`;
+}
+
+/** What an agent is shown of its page. */
+export type Shown = { text: string; pictures: Uint8Array[] };
+
+/** What an agent is shown once its page has been looked over, or again: `before` is what was seen then. */
+export function showing({ findings, pictures }: Checked, before?: Checked): Shown {
+	const picked = pick(pictures, before?.pictures);
 	const found = Object.entries(kinds).flatMap(([kind, says]) => {
 		const lines = listOf(kind, findings);
 		return lines.length ? [`${says}:\n${lines.join('\n')}`] : [];
 	});
-	return [
+	const text = [
 		"This is from the app, not the person. It opened your page at each size, and the version isn't shown to them yet.",
-		pictures.length &&
-			`Your page as each size draws it, a screenful at a time and ${few} at most, in these pictures:\n${pictured(pictures).join('\n')}`,
+		pictures.length && pictured(picked, before !== undefined),
 		found.length
 			? `Found broken, each with where it is in the page:\n\n${found.join('\n\n')}`
 			: 'Nothing was found broken.',
 		'Look at every picture as the person would: what overlaps, what is squeezed or lost, what is empty or unfinished, what does not fit the ask. Put right what was found and what you see, in index.html. Leave alone what is meant to be that way, and change nothing else. If nothing needs it, change nothing.',
 		"Nothing you say now reaches the person. They've read what you said when you finished.",
-	]
-		.filter(Boolean)
-		.join('\n\n');
+	];
+	return { text: text.filter(Boolean).join('\n\n'), pictures: picked.map(({ png }) => png) };
 }

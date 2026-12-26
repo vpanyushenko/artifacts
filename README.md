@@ -38,7 +38,7 @@ Both were tried on one of GitHub's Macs, signed out and against a stand-in for t
 
 Every agent gets the same guide ahead of what it's asked: [src/lib/guide/guide.md](src/lib/guide/guide.md). It says what a prototype is, whatever it's of: one page with nothing from the network, laid out for a phone, a tablet and a desktop, with controls that work.
 
-When an agent finishes, the app opens its page at the three sizes in a window that doesn't show, before you see the version. The agent gets pictures of each, and what was found broken:
+When an agent finishes, the app opens its page at the three sizes in a window that doesn't show, before you see the version. The agent gets what was found broken, with a picture of the first screen at each size and of each screen where something was found. It looks for these:
 
 - the page scrolls sideways, or a phone would show it shrunk
 - text is cut off
@@ -48,7 +48,7 @@ When an agent finishes, the app opens its page at the three sizes in a window th
 - something is asked of the network
 - it holds an `<iframe>`, or a shadow written in its HTML, which are taken out
 
-It puts those right, and what else it sees in the pictures. That happens twice at most. Press Stop then, or meet your limit, and you still get the version it had finished. It takes the app: with `bun run dev`, a page is shown as its agent left it.
+It puts those right, and what else it sees in the pictures. That happens twice at most, and the second time it sees only the screens that changed. Press Stop then, or meet your limit, and you still get the version it had finished. It takes the app: with `bun run dev`, a page is shown as its agent left it.
 
 To see how well an agent follows the guide:
 

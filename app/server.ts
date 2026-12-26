@@ -35,17 +35,22 @@ export function runServer(script: string, args: string[], env: NodeJS.ProcessEnv
 			else console.log(line);
 		});
 	});
+	const looks = new Map<number, AbortController>();
 	child.on('message', async (message) => {
 		const asked = message as Ask;
+		if ('end' in asked) return looks.get(asked.ask)?.abort();
 		const answer: Answer = { ask: asked.ask };
+		const look = new AbortController();
+		looks.set(asked.ask, look);
 		try {
 			const { origin } = new URL(await link);
 			answer.done = await ('draw' in asked
 				? drawPage(origin, asked.draw)
-				: lookAt(origin, asked.look));
+				: lookAt(origin, asked.look, look.signal));
 		} catch (error) {
 			answer.error = (error as Error).message;
 		}
+		looks.delete(asked.ask);
 		if (child.connected) child.send(answer);
 	});
 	return { link, ended, stop: () => child.kill() };

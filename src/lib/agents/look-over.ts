@@ -2,7 +2,9 @@
 // the check found, and puts it right.
 import type { Prototypes } from '../core/prototypes.ts';
 import { type Checked, check, type Look } from '../guide/check.ts';
-import { report } from '../guide/report.ts';
+import { type Shown, showing } from '../guide/report.ts';
+import type { AgentEvent } from './agent.ts';
+import type { Problem } from './types.ts';
 
 /** The most times one turn's page goes back to its agent. */
 const most = 2;
@@ -10,32 +12,41 @@ const most = 2;
 type Setting = {
 	look: Look;
 	draft: ReturnType<Prototypes['draft']>;
-	/** Shows its agent the pictures, with `text`. Gives whether it finished what it did about them. */
-	ask: (text: string, pictures: Uint8Array[]) => Promise<boolean>;
+	/** Comes when the person stops the agent. */
+	signal: AbortSignal;
+	/** Shows its agent what was seen of its page, and gives how that ended. */
+	ask: (shown: Shown) => Promise<AgentEvent & { type: 'end' }>;
 };
 
 /**
  * What the agent had finished is never lost to this: cut short, by the person or by a limit, the
- * page is put back as it was before that look.
+ * page is put back as it was before that look. Gives what cut it short, unless it was the person.
  */
-export async function lookOver({ look, draft, ask }: Setting) {
+export async function lookOver({
+	look,
+	draft,
+	signal,
+	ask,
+}: Setting): Promise<Problem | undefined> {
+	let before: Checked | undefined;
 	for (let time = 1; time <= most; time++) {
 		const page = await draft.read();
 		if (!page?.trim()) return;
 		let seen: Checked;
 		try {
-			seen = await check(look, draft.path);
+			seen = await check(look, draft.path, signal);
 		} catch (error) {
-			return console.error('Could not look a page over:', error);
+			if (!signal.aborted) console.error('Could not look a page over:', error);
+			return;
 		}
 		// It has seen its pictures by now, and what was found is put right.
-		if (time > 1 && !seen.findings.length) return;
-		const finished = await ask(
-			report(seen),
-			seen.pictures.map(({ png }) => png),
-		);
+		if (before && !seen.findings.length) return;
+		const end = await ask(showing(seen, before));
+		before = seen;
 		const now = await draft.read();
-		if (now === page) return;
-		if (!finished || !now?.trim()) return draft.put(page);
+		const isWhole = end.how === 'done' && now?.trim();
+		if (!isWhole && now !== page) await draft.put(page);
+		if (end.how === 'failed') return end.problem;
+		if (!isWhole || now === page) return;
 	}
 }

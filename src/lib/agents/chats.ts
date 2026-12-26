@@ -8,6 +8,7 @@ import { readOwn } from '../core/folder.ts';
 import type { Prototypes } from '../core/prototypes.ts';
 import type { Look } from '../guide/check.ts';
 import { guide } from '../guide/guide.ts';
+import type { Shown } from '../guide/report.ts';
 import type { AgentEvent, Session } from './agent.ts';
 import { brief, type Start } from './brief.ts';
 import { agents } from './index.ts';
@@ -25,11 +26,8 @@ type Chat = Kept & {
 	id: string;
 	followers: Set<(news: string) => void>;
 	/** Set while an agent is at work here. */
-	now?: { stopping: boolean; session?: Session };
+	now?: { stopping: boolean; session?: Session; checking: AbortController };
 };
-
-/** What an agent is shown of its page. */
-type Shown = { text: string; pictures: Uint8Array[] };
 
 /** Words come many at a time. They're sent on, and saved, this often. */
 const sendsEvery = 40;
@@ -160,7 +158,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	async function work(chat: Chat): Promise<void> {
 		const turn = chat.turns.find(({ state }) => state === 'waiting');
 		if (over || chat.now || !turn) return;
-		chat.now = { stopping: false };
+		const checking = new AbortController();
+		chat.now = { stopping: false, checking };
 		turn.state = 'working';
 		turn.began = Date.now();
 		changed(chat);
@@ -177,11 +176,11 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			if (look && end.how === 'done' && (await draft.read()) !== before) {
 				// It has said what it did. The rest of the turn is spent on its page.
 				tell(chat, { turn });
-				await lookOver({
+				turn.mendProblem = await lookOver({
 					look,
 					draft,
-					ask: async (text, pictures) =>
-						(await ask(chat, turn, folder, start, { text, pictures })).how === 'done',
+					signal: checking.signal,
+					ask: (shown) => ask(chat, turn, folder, start, shown),
 				});
 			}
 			if (end.how === 'failed') turn.problem = end.problem;
@@ -267,6 +266,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			hold(chat.turns);
 			chat.now.stopping = true;
 			chat.now.session?.stop();
+			chat.now.checking.abort();
 			await changed(chat);
 			return true;
 		},

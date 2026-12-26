@@ -9,12 +9,14 @@ const longest = 30_000;
 /** The check's own scripts run in a world of this name, apart from the page's. */
 const world = 'check';
 
-/** Looks over a page of the server at `origin`. */
+/** Looks over a page of the server at `origin`. On the signal it closes its window, and fails. */
 export async function lookAt(
 	origin: string,
 	{ path, width, height, scale, touch, script, most }: LookAsk,
+	signal: AbortSignal,
 ): Promise<Seen> {
-	const seen: Seen = { found: [], errors: [], left: [], pictures: [], stuck: false };
+	signal.throwIfAborted();
+	const seen: Seen = { found: [], errors: [], left: [], screens: [], stuck: false };
 	const window = hiddenWindow({ width, height, scale, only: `${origin}/page/` });
 	const { webContents } = window;
 	webContents.on('will-navigate', ({ url }) => seen.left.push(url));
@@ -56,20 +58,24 @@ export async function lookAt(
 			if (thrown) throw new Error(thrown.exception?.description ?? thrown.text);
 			return result.value;
 		};
-		for (let screen = 0; screen < most.screens && (await run('watched.next()')); screen++) {
-			if (screen >= most.pictures) continue;
-			const { data } = await page.sendCommand('Page.captureScreenshot', { format: 'png' });
-			seen.pictures.push(data);
+		while (seen.screens.length < most.screens) {
+			const now = await run('watched.next()');
+			if (!now) break;
+			const { shows } = now;
+			const isTaken = shows || seen.screens.length < most.pictures;
+			const shot = isTaken && (await page.sendCommand('Page.captureScreenshot', { format: 'png' }));
+			seen.screens.push({ shows, ...(shot && { picture: shot.data }) });
 		}
 		seen.found = await run('watched.found()');
 	}
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const late = new Promise<void>((done) => {
+	const late = new Promise<void>((done, fail) => {
 		timer = setTimeout(() => {
 			seen.stuck = true;
 			done();
 		}, longest);
+		signal.addEventListener('abort', () => fail(signal.reason), { once: true });
 	});
 	const looked = look();
 	// Closing its window ends what it waits for, once nobody listens.

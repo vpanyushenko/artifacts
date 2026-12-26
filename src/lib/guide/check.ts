@@ -17,7 +17,10 @@ export type LookAsk = {
 	 * `next` is called until it says false, and then `found`.
 	 */
 	script: string;
-	/** The most screenfuls to look over, and to take a picture of. */
+	/**
+	 * The most screenfuls to look over, and how many of the first have their picture taken. Past those,
+	 * only one that shows something found has.
+	 */
 	most: { screens: number; pictures: number };
 };
 
@@ -27,23 +30,29 @@ export type Seen = {
 	errors: { says: string; line?: number }[];
 	/** Where it tried to go by itself. */
 	left: string[];
-	/** Each screenful as a PNG in base64, in order. */
-	pictures: string[];
+	/** Each screenful, in order: its PNG in base64, and whether it shows something that was found. */
+	screens: { picture?: string; shows: boolean }[];
 	/** Whether it stopped answering before it was looked over. */
 	stuck: boolean;
 };
 
-/** Takes a browser, so whoever starts the server brings it. */
-export type Look = (ask: LookAsk) => Promise<Seen>;
+/** Takes a browser, so whoever starts the server brings it. It ends, and fails, on the signal. */
+export type Look = (ask: LookAsk, signal?: AbortSignal) => Promise<Seen>;
 
 export type Finding = { kind: Kind; what: string; sizes: Size[] };
-export type Picture = { size: Size; png: Uint8Array };
+export type Picture = {
+	size: Size;
+	/** Which screenful it's of, from 1, and of how many. */
+	screen: number;
+	of: number;
+	/** Whether something that was found is on it. */
+	shows: boolean;
+	png: Uint8Array;
+};
 export type Checked = { findings: Finding[]; pictures: Picture[] };
 
 const names = Object.keys(sizes) as Size[];
-const screens = 20;
-/** How many of them an agent is shown, at each size. They stay in its conversation from then on. */
-export const few = 4;
+const most = { screens: 20, pictures: 8 };
 
 /** How far down the frame's script moves the page's own lines. */
 const added = addFrameScript('').split('\n').length - 1;
@@ -72,28 +81,40 @@ function foundIn({ found, errors, left, stuck }: Seen, path: string): Found[] {
 	return [...found, ...gone, ...thrown, ...(stuck ? [still] : [])];
 }
 
-function lookAtAll(look: Look, path: string, pictures: number) {
+function lookAtAll(look: Look, path: string, signal?: AbortSignal) {
 	return Promise.all(
 		names.map((size) => {
 			const { width, height } = sizes[size];
 			const touch = size !== 'desktop';
 			const scale = size === 'phone' ? 2 : 1;
 			const script = scriptFor(width, touch);
-			return look({ path, width, height, scale, touch, script, most: { screens, pictures } });
+			return look({ path, width, height, scale, touch, script, most }, signal);
 		}),
 	);
 }
+
+/** What `work` gives, or a failure as soon as the signal comes. */
+const unless = <T>(signal: AbortSignal | undefined, work: Promise<T>) =>
+	new Promise<T>((take, fail) => {
+		signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
+		work.then(take, fail);
+	});
 
 let last: Promise<unknown> = Promise.resolve();
 
 /**
  * Looks over the page at `path`, at every size. What's wrong at several is one finding. One page at a
- * time: each takes a browser window for every size.
+ * time: each takes a browser window for every size. On the signal it fails at once, even while it
+ * waits for another's.
  */
-export async function check(look: Look, path: string, pictures = few): Promise<Checked> {
-	const looking = last.then(() => lookAtAll(look, path, pictures));
+export async function check(look: Look, path: string, signal?: AbortSignal): Promise<Checked> {
+	signal?.throwIfAborted();
+	const looking = last.then(() => {
+		signal?.throwIfAborted();
+		return lookAtAll(look, path, signal);
+	});
 	last = looking.catch(() => undefined);
-	const seen = await looking;
+	const seen = await unless(signal, looking);
 	const findings = new Map<string, Finding>();
 	const taken: Picture[] = [];
 	for (const [at, size] of names.entries()) {
@@ -105,8 +126,11 @@ export async function check(look: Look, path: string, pictures = few): Promise<C
 			findings.set(key, finding);
 			if (!finding.sizes.includes(size)) finding.sizes.push(size);
 		}
-		for (const picture of one.pictures) {
-			taken.push({ size, png: Buffer.from(picture, 'base64') });
+		const of = one.screens.length;
+		for (const [before, { picture, shows }] of one.screens.entries()) {
+			if (!picture) continue;
+			const png = Buffer.from(picture, 'base64');
+			taken.push({ size, screen: before + 1, of, shows, png });
 		}
 	}
 	return { findings: [...findings.values()], pictures: taken };

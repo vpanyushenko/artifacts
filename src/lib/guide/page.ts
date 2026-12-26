@@ -11,7 +11,14 @@ export type Found = { kind: Kind; what: string };
  */
 export function watchPage(parts: Parts, screen: { width: number; touch: boolean }) {
 	const found = new Map<string, Found>();
-	const add = (kind: Kind, what: string) => found.set(`${kind} ${what}`, { kind, what });
+	/** Where something was found that can be seen in a picture, until it's been on the screen. */
+	const unshown = new Map<string, Element>();
+	const add = (kind: Kind, what: string, element?: Element) => {
+		const key = `${kind} ${what}`;
+		if (found.has(key)) return;
+		found.set(key, { kind, what });
+		if (element) unshown.set(key, element);
+	};
 	const point = (element: Element) => `${parts.nameOf(element)} (${parts.selectorOf(element)})`;
 	const short = (text: string) => (text.length > 120 ? `${text.slice(0, 119)}…` : text);
 	// This runs before there's any of the page, so nothing of it is kept from here on.
@@ -58,11 +65,25 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		}
 	}).observe(document, { childList: true, subtree: true });
 
+	/**
+	 * Whether the body cuts and scrolls as a box of its own. Its overflow is the screen's, unless the
+	 * root has one itself.
+	 */
+	const isBodyBox = () => {
+		const { overflowX, overflowY } = getComputedStyle(root());
+		return overflowX !== 'visible' || overflowY !== 'visible';
+	};
 	/** Whether the page itself can't be scrolled that way, so what's past the edge is out of reach. */
 	const isHeld = (way: 'overflowX' | 'overflowY') => {
-		const own = getComputedStyle(root())[way];
-		const over = own === 'visible' ? getComputedStyle(document.body)[way] : own;
+		const over = getComputedStyle(isBodyBox() ? root() : document.body)[way];
 		return over === 'hidden' || over === 'clip';
+	};
+	/** Whether `element` holds more than it shows that way, and scrolls to it. */
+	const scrolls = (element: Element, way: 'x' | 'y') => {
+		const { overflowX, overflowY } = getComputedStyle(element);
+		return way === 'x'
+			? /auto|scroll/.test(overflowX) && element.scrollWidth > element.clientWidth + 1
+			: /auto|scroll/.test(overflowY) && element.scrollHeight > element.clientHeight + 1;
 	};
 
 	type Line = { left: number; top: number; right: number; bottom: number; height: number };
@@ -116,7 +137,8 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		// Whether it's where the page's own flow puts it.
 		let flows = true;
 		let apart = '';
-		for (let at: Element | null = element; at && at !== document.body; at = at.parentElement) {
+		const end = isBodyBox() ? root() : document.body;
+		for (let at: Element | null = element; at && at !== end; at = at.parentElement) {
 			const style = getComputedStyle(at);
 			const moved = style.transform !== 'none' || style.translate !== 'none';
 			// What's placed by an element further up isn't held by the ones between.
@@ -129,13 +151,12 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 				const clipsY = style.overflowY !== 'visible';
 				// Folded up, or there for a screen reader alone.
 				if ((clipsX && room.width <= 2) || (clipsY && room.height <= 2)) return false;
-				if (/auto|scroll/.test(style.overflowX) || style.textOverflow === 'ellipsis')
-					across = false;
+				if (scrolls(at, 'x') || style.textOverflow === 'ellipsis') across = false;
 				else if (across && clipsX) {
 					if (isCutAcross(line, room)) return true;
 					if (line.left >= room.right || line.right <= room.left) return false;
 				}
-				if (/auto|scroll/.test(style.overflowY) || style.webkitLineClamp !== 'none') down = false;
+				if (scrolls(at, 'y') || style.webkitLineClamp !== 'none') down = false;
 				else if (down && clipsY) {
 					if (isCutDown(line, room, flows)) return true;
 					if (line.top >= room.bottom || line.bottom <= room.top) return false;
@@ -167,7 +188,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		for (const { element, lines } of allWords()) {
 			if (!cut.has(element) && lines.some((line) => isCut(element, line))) cut.add(element);
 		}
-		for (const element of cut) add('cut', point(element));
+		for (const element of cut) add('cut', point(element), element);
 	};
 
 	const lookForWidth = () => {
@@ -176,8 +197,10 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			const tag = '<meta name="viewport" content="width=device-width, initial-scale=1">';
 			return add('wide', `The page is laid out ${room} px wide, then shrunk. It needs ${tag}`);
 		}
-		const past = page().scrollWidth - room;
-		if (past <= 1 || isHeld('overflowX')) return;
+		const { body } = document;
+		const isInBody = isBodyBox() && scrolls(body, 'x');
+		const past = isInBody ? body.scrollWidth - body.clientWidth : page().scrollWidth - room;
+		if (past <= 1 || (!isInBody && isHeld('overflowX'))) return;
 		const isPast = (element: Element | null) => {
 			if (!element || element === document.body || !element.checkVisibility()) return false;
 			const { left, right, width } = element.getBoundingClientRect();
@@ -198,7 +221,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			if (word) causes.push(word.element);
 		}
 		const by = causes.length ? `, past ${causes.map(point).join(' and ')}` : '';
-		add('wide', `The page scrolls ${past} px sideways${by}`);
+		add('wide', `The page scrolls ${past} px sideways${by}`, causes[0]);
 	};
 
 	/** As small as a finger can be sure of, less what rounding takes. */
@@ -260,15 +283,24 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			const isBig = rects.some(({ width, height }) => width >= least && height >= least);
 			if (isInText || isBig || reaches(targets)) continue;
 			const { width, height } = rects[0] ?? { width: 0, height: 0 };
-			add('small', `${Math.round(width)} by ${Math.round(height)} px: ${point(control)}`);
+			const size = `${Math.round(width)} by ${Math.round(height)} px`;
+			add('small', `${size}: ${point(control)}`, control);
 		}
 	};
 
 	const lookForWaysOut = () => {
-		for (const element of document.querySelectorAll('a[href], area[href], form[action]')) {
-			const to = (element.getAttribute('href') ?? element.getAttribute('action'))?.trim();
-			if (!to || /^(#|javascript:)/i.test(to)) continue;
-			add('out', `${point(element)} leads to ${short(to)}`);
+		const ways = {
+			href: 'a[href], area[href]',
+			action: 'form[action]',
+			// A button can send its form elsewhere than the form says.
+			formaction: 'button[formaction], input[formaction]',
+		};
+		for (const [name, those] of Object.entries(ways)) {
+			for (const element of document.querySelectorAll(those)) {
+				const to = element.getAttribute(name)?.trim();
+				if (!to || /^(#|javascript:)/i.test(to)) continue;
+				add('out', `${point(element)} leads to ${short(to)}`);
+			}
 		}
 	};
 
@@ -302,16 +334,13 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 
 	/** What scrolls to show the rest: the page, or most of the screen inside it. */
 	const scrollerFor = (way: 'x' | 'y') => {
-		const [size, room, over] =
-			way === 'y'
-				? (['scrollHeight', 'clientHeight', 'overflowY'] as const)
-				: (['scrollWidth', 'clientWidth', 'overflowX'] as const);
-		if (way === 'y' && page()[size] > page()[room] + 1 && !isHeld(over)) return page();
-		return [...document.body.querySelectorAll('*')].find(
+		const { body } = document;
+		const { scrollHeight, clientHeight } = page();
+		if (way === 'y' && scrollHeight > clientHeight + 1 && !isHeld('overflowY')) return page();
+		return [...(isBodyBox() ? [body] : []), ...body.querySelectorAll('*')].find(
 			(one) =>
-				one[size] > one[room] + 1 &&
 				one.clientWidth * one.clientHeight > root().clientWidth * root().clientHeight * 0.4 &&
-				/auto|scroll/.test(getComputedStyle(one)[over]),
+				scrolls(one, way),
 		);
 	};
 	/** Scrolls on by a screenful, and says whether there was more. */
@@ -325,21 +354,41 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		scroller.scrollBy({ ...by, behavior: 'instant' });
 		return scroller.scrollLeft !== scrollLeft || scroller.scrollTop !== scrollTop;
 	};
+	/** What each slide said so far. After the last, a presentation can begin again. */
+	const slides = new Set<string>();
 	/** Turns to the next slide, as a presentation does at an arrow key. */
 	const turnOn = async () => {
-		const before = seen();
+		slides.add(seen());
 		const key = { key: 'ArrowRight', code: 'ArrowRight', bubbles: true, cancelable: true };
 		(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', key));
 		(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keyup', key));
 		await settle();
-		return seen() !== before;
+		return !slides.has(seen());
+	};
+
+	/** Whether the screen has something on it that was found, and no screen before it had. */
+	const showsFound = () => {
+		let shows = false;
+		for (const [key, element] of unshown) {
+			const { left, right, top, height } = element.getBoundingClientRect();
+			const middle = top + height / 2;
+			if (right <= 0 || left >= root().clientWidth) continue;
+			if (middle < 0 || middle >= root().clientHeight) continue;
+			if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+			unshown.delete(key);
+			shows = true;
+		}
+		return shows;
 	};
 
 	let screens = 0;
 	let turns = false;
 	return {
-		/** Goes on to the next screenful, or slide, and looks it over. False when there's none. */
-		async next() {
+		/**
+		 * Goes on to the next screenful, or slide, and looks it over. Gives whether it shows something
+		 * that was found, or false when there's none to go to.
+		 */
+		async next(): Promise<{ shows: boolean } | false> {
 			if (!screens || (!turns && scrollOn())) await settle();
 			// One that scrolls has shown all it has once it's at its end.
 			else if (!turns && screens > 1) return false;
@@ -353,7 +402,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			lookForSmall();
 			lookForWaysOut();
 			await nextFrame();
-			return true;
+			return { shows: showsFound() };
 		},
 		found: () => [...found.values()],
 	};

@@ -15,7 +15,7 @@ export type Result = {
 	said?: string;
 	/** The page it made, looked over. Nothing when it made none, or hasn't yet. */
 	checked?: Checked;
-	/** Why there's none. */
+	/** Why there's none, or why its agent didn't put it right. */
 	problem?: string;
 };
 
@@ -45,8 +45,8 @@ function cell({ id, name, checked, problem }: Result, size: Size) {
 	const box = `style="aspect-ratio: ${width} / ${height}"`;
 	const pictures = checked?.pictures.filter((one) => one.size === size) ?? [];
 	const images = pictures.map(
-		(_, at) =>
-			`<img src="pictures/${id}-${size}-${at + 1}.png" alt="${safe(name)}, ${device.toLowerCase()}, screen ${at + 1} of ${pictures.length}">`,
+		({ screen, of }) =>
+			`<img src="pictures/${id}-${size}-${screen}.png" alt="${safe(name)}, ${device.toLowerCase()}, screen ${screen} of ${of}">`,
 	);
 	const found = checked?.findings.filter((one) => one.sizes.includes(size)) ?? [];
 	const list = found
@@ -63,17 +63,15 @@ function cell({ id, name, checked, problem }: Result, size: Size) {
 export async function writePage(folder: string, agent: string, results: Result[]) {
 	await mkdir(join(folder, 'pictures'), { recursive: true });
 	for (const { id, checked } of results) {
-		const count = new Map<Size, number>();
-		for (const { size, png } of checked?.pictures ?? []) {
-			const at = (count.get(size) ?? 0) + 1;
-			count.set(size, at);
-			await writeFile(join(folder, 'pictures', `${id}-${size}-${at}.png`), png);
+		for (const { size, screen, png } of checked?.pictures ?? []) {
+			await writeFile(join(folder, 'pictures', `${id}-${size}-${screen}.png`), png);
 		}
 	}
-	const heads = results.map(
-		({ name, ask, took, said }) =>
-			`<div><h3>${safe(name)}${took ? ` · ${took}` : ''}</h3><p>${safe(ask)}</p>${said ? `<p>“${safe(said)}”</p>` : ''}</div>`,
-	);
+	const heads = results.map(({ name, ask, took, said, checked, problem }) => {
+		const lines = [safe(ask), said && `“${safe(said)}”`, checked && problem && safe(problem)];
+		const about = lines.map((line) => line && `<p>${line}</p>`).filter(Boolean);
+		return `<div><h3>${safe(name)}${took ? ` · ${took}` : ''}</h3>${about.join('')}</div>`;
+	});
 	const rows = (Object.keys(sizes) as Size[]).map(
 		(size) =>
 			`<section aria-labelledby="${size}"><h2 id="${size}">${sizes[size].name}</h2><div class="row">${results.map((one) => cell(one, size)).join('')}</div></section>`,

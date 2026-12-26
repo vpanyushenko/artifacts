@@ -41,6 +41,11 @@ export type Turn = {
 	/** The version it made. */
 	version?: number;
 	problem?: Problem;
+	/**
+	 * What kept its agent from putting its page right, once it was looked over. The turn is done all
+	 * the same, and its version is the page as it was before that.
+	 */
+	mendProblem?: Problem;
 };
 
 /** What the chat's feed sends: every turn at first and when their list changes, then one as it goes. */

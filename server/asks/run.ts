@@ -34,8 +34,10 @@ function leave(says: string): never {
 const says = ({ says, command }: Problem) =>
 	command ? `${says} Run "${command}", then this again.` : says;
 
-const clock = (seconds: number) =>
-	`${Math.floor(seconds / 60)}:${String(Math.round(seconds) % 60).padStart(2, '0')}`;
+function clock(milliseconds: number) {
+	const seconds = Math.round(milliseconds / 1000);
+	return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
 /** What's asked for: the agent, and which of the samples when it isn't all of them. */
 function read([agent, ...picked]: string[]): { agent: AgentId; picked: Sample[] } {
@@ -72,7 +74,13 @@ async function makeAll(agent: AgentId, picked: Sample[], look: Look) {
 	});
 
 	const results: Result[] = picked.map((name) => ({ ...samples[name], id: name }));
-	const save = () => writePage(folder, names[agent], results);
+	let saving: Promise<unknown> = Promise.resolve();
+	/** Writes the page of them all. One at a time, as each lane does it when one is made. */
+	const save = () => {
+		const saved = saving.then(() => writePage(folder, names[agent], results));
+		saving = saved.catch(() => {});
+		return saved;
+	};
 	const tell = ({ name }: Result, what: string) => console.log(`${name.padEnd(14)}${what}`);
 	let lasting: Problem | undefined;
 
@@ -90,38 +98,46 @@ async function makeAll(agent: AgentId, picked: Sample[], look: Look) {
 		const began = Date.now();
 		const id = await chats.create(result.ask, agent);
 		const turn = await turnOf(id);
-		result.took = clock((Date.now() - began) / 1000);
+		result.took = clock(Date.now() - began);
 		result.said = turn.said.at(-1);
 		const page = list.find((one) => one.id === id)?.versions.at(-1)?.page;
-		if (turn.problem?.lasts) lasting ??= turn.problem;
-		if (page) {
-			result.checked = await check(look, page, 8);
-			const { length } = result.checked.findings;
-			const left = length === 1 ? '1 thing is still broken' : `${length} things are still broken`;
-			tell(result, `ready in ${result.took}. ${length ? `${left}.` : 'Nothing found broken.'}`);
-		} else {
-			result.problem = turn.problem ? says(turn.problem) : 'It made no page.';
-			tell(result, `not made. ${result.problem}`);
+		const { mendProblem, problem = mendProblem } = turn;
+		if (problem?.lasts) lasting ??= problem;
+		if (!page) {
+			result.problem = problem ? says(problem) : 'It made no page.';
+			return tell(result, `not made. ${result.problem}`);
 		}
+		if (mendProblem) result.problem = `It didn't get to put its page right. ${says(mendProblem)}`;
+		result.checked = await check(look, page);
+		const { length } = result.checked.findings;
+		const left = length === 1 ? '1 thing is still broken' : `${length} things are still broken`;
+		const how = [length ? `${left}.` : 'Nothing found broken.', result.problem];
+		tell(result, `ready in ${result.took}. ${how.filter(Boolean).join(' ')}`);
 	}
 
 	const line = [...results];
 	const work = async () => {
 		// What stopped one for good would stop the next.
 		for (let next = line.shift(); next; next = lasting ? undefined : line.shift()) {
-			await make(next);
-			await save();
+			try {
+				await make(next);
+				await save();
+			} catch (error) {
+				next.problem = `This went wrong: ${(error as Error).message}`;
+				tell(next, next.problem);
+			}
 		}
 	};
 	await Promise.all(Array.from({ length: lanes }, work));
+	const isLimit = lasting?.lasts === 'limit';
+	const why = `${names[agent]} ${isLimit ? 'has reached its usage limit' : "isn't signed in"}.`;
+	for (const result of line) result.problem = `Not asked: ${why}`;
+	const left = results.filter(({ problem }) => problem).map(({ id }) => id);
 	if (lasting) {
-		const why = lasting.lasts === 'limit' ? 'has reached its usage limit' : "isn't signed in";
-		for (const result of line) result.problem = `Not asked: ${names[agent]} ${why}.`;
-		const left = results.filter(({ checked }) => !checked).map(({ id }) => id);
-		console.log(`\n${names[agent]} ${why}. ${says(lasting)}`);
+		console.log(`\n${isLimit ? `${why} ` : ''}${says(lasting)}`);
 		console.log(`Then, for the rest: bun run asks ${agent} ${left.join(' ')}`);
 	}
-	return { page: await save(), made: results.every(({ checked }) => checked), folder };
+	return { page: await save(), made: !left.length, folder };
 }
 
 const { agent, picked } = read(process.argv.slice(2));
