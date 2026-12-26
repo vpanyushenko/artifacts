@@ -151,7 +151,7 @@
 		element?.focus({ preventScroll: true, focusVisible: keyed });
 
 	/** What opens and closes the list, above the prototype. */
-	const listButton ='[aria-controls="comments"]';
+	const listButton = '[aria-controls="comments"]';
 
 	/**
 	 * Moves the keyboard off what's about to close, rather than to nowhere: to the list, the
