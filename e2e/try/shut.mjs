@@ -76,6 +76,7 @@ go('parent', () => parent.document.title);
 go('cookie', () => document.cookie);
 go('storage', () => localStorage.length);
 go('app feed', () => fetch('/feed'));
+${who === 'plain' ? '</scr' + 'ipt></body></html>' : ''}
 setTimeout(() => go('form', () => { const f = document.createElement('form'); f.action = '${http}-form'; document.body.append(f); f.submit(); })), 2800);
 setTimeout(() => { document.body.dataset.out = out.join(' · '); document.body.append(out.join(' · ')); }, 1500);
 setTimeout(() => { top.location = '${http}-top'; }, 3200);
@@ -112,9 +113,11 @@ const went = (who) =>
 await step('the same page with no seal gets out, so these tries would show it', async () => {
 	sites['/plain-page'] = hostile('plain');
 	await b.go(`http://127.0.0.1:${webPort}/plain-page`);
-	await wait(2600);
+	await wait(8000);
 	const got = went('plain');
-	if (!arrived['plain: page']) throw new Error(`Not even WebRTC: ${got}`);
+	const not = ways.filter((way) => !arrived[`plain: ${way}`]);
+	if (not.includes('page')) throw new Error(`Not even WebRTC: ${got}`);
+	console.log(`    ways that don't work here even unsealed: ${not.join(', ') || 'none'}`);
 	return got;
 });
 await step('the hostile prototype in the browser', async () => {

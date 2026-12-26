@@ -54,10 +54,14 @@ export class Live {
 		};
 	}
 
-	/** Why it's lost: an app that's closed answers nothing at all. */
+	/** Why it's lost: an app that's closed answers nothing at all, and another in its place no feed. */
 	#ask = async () => {
 		const answer = await fetch(this.#address, { method: 'HEAD' }).catch(() => undefined);
-		if (this.#lost) this.now = answer?.status === 403 ? 'refused' : 'closed';
+		if (!this.#lost) return;
+		this.#lost = undefined;
+		// It's back already, and the next try finds it.
+		if (answer?.ok && answer.headers.get('content-type') === 'text/event-stream') return;
+		this.now = answer?.status === 403 ? 'refused' : 'closed';
 	};
 
 	#drop() {
