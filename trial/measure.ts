@@ -39,7 +39,7 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 			});
 			const tabs = [...document.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
 				const at = tab.getBoundingClientRect(); const label = tab.querySelector('span.flex')?.getBoundingClientRect(); const parts = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => { const range = document.createRange(); range.selectNodeContents(part); return range.getBoundingClientRect(); });
-				const dot = tab.querySelector('[aria-hidden="true"].absolute')?.getBoundingClientRect();
+				const dot = tab.querySelector('.rounded-full[aria-hidden="true"]')?.getBoundingClientRect();
 				const isHit = Boolean(dot && parts.some((part) => dot.left < part.right && dot.right > part.left && dot.top < part.top + 5 && dot.bottom > part.top + 5));
 				return { text: tab.textContent?.trim().replace(/\s+/g, ' '), width: round(at.width), side: label ? round(Math.min(label.left - at.left, at.right - label.right)) : 0, dot: dot ? `${round(at.right - dot.right)}` : '', isHit };
 			});

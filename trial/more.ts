@@ -60,14 +60,14 @@ export const drawn = (page: Page) => page.evaluate(() => {
 	const meets = all.some((a, at) => all.some((b, other) => other > at && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5));
 	const pen = document.createElement('canvas').getContext('2d')!;
 	const tabs = [...row.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
-		const at = tab.getBoundingClientRect(); const dot = tab.querySelector('[aria-hidden="true"].absolute')?.getBoundingClientRect();
+		const at = tab.getBoundingClientRect(); const dot = tab.querySelector('.rounded-full[aria-hidden="true"]')?.getBoundingClientRect();
 		// Each word as its ink stands: from the top of its capitals to its line.
 		const words = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => {
 			const range = document.createRange(); range.selectNodeContents(part); const box = range.getBoundingClientRect(); const { fontWeight, fontSize, fontFamily } = getComputedStyle(part);
 			pen.font = `${fontWeight} ${fontSize} ${fontFamily}`; const ink = pen.measureText((part.textContent ?? '').trim()); const line = box.top + ink.fontBoundingBoxAscent;
 			return { left: box.left, right: box.right, top: line - ink.actualBoundingBoxAscent, bottom: line };
 		});
-		const far = dot && Math.min(...words.map((word) => Math.hypot(Math.max(word.left - dot.right, dot.left - word.right, 0), Math.max(word.top - dot.bottom, dot.top - word.bottom, 0))));
+		const middle = dot && { x: (dot.left + dot.right) / 2, y: (dot.top + dot.bottom) / 2 }; const far = dot && middle && Math.min(...words.map((word) => Math.hypot(Math.max(word.left - middle.x, middle.x - word.right, 0), Math.max(word.top - middle.y, middle.y - word.bottom, 0)))) - dot.width / 2;
 		return { text: `${tab.textContent?.trim().replace(/\s+/g, ' ')}${dot ? '•' : ''}`, far, side: Math.min(...words.map((word) => Math.min(word.left - at.left, at.right - word.right))), width: round(at.width) };
 	});
 	const uneven = [...row.querySelectorAll('[role="tablist"]')].some((list) => new Set([...list.querySelectorAll('[role="tab"]')].map((tab) => Math.round(tab.getBoundingClientRect().width * 10))).size > 1);
