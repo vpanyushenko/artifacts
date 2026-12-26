@@ -20,15 +20,15 @@ import { names } from './names.ts';
 import { readAnswers } from './sent.ts';
 import {
 	addMade,
-	allSaid,
+	allStories,
 	anewOf,
-	becameOf,
 	canAskAgain,
 	hasCome,
 	hold,
 	place,
 	readTurn,
-	saidOf,
+	storyOf,
+	unchangedOf,
 } from './turns.ts';
 import type { AgentId, ChatNews, Problem, Turn } from './types.ts';
 
@@ -95,8 +95,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			id,
 			done.map((turn) => turn.id),
 		);
-		const all = allSaid(kept.turns);
-		if (Object.keys(all).length) await prototypes.tellSaid(id, all);
+		const all = allStories(kept.turns);
+		if (Object.keys(all).length) await prototypes.tellStories(id, all);
 		return { ...kept, id, followers: new Set() };
 	}
 
@@ -120,11 +120,11 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		const cut = turn.made?.findLast((one) => one.unchecked);
 		const { version, step, unchecked } = cut ?? {};
 		const at = version && step ? { version, step } : undefined;
-		const all = turn.comments && becameOf(turn);
-		const left = all?.left.length ? (problem ?? { says: 'It was stopped.' }) : undefined;
+		const those = turn.comments && unchangedOf(turn);
+		const left = those?.left.length ? (problem ?? { says: 'It was stopped.' }) : undefined;
 		// One reason is told. When another one kept it from the rest, that matters more than the check.
 		const isBoth = !left || unchecked?.says === (problem ?? stopped).says;
-		return prototypes.rest(id, unchecked && isBoth ? { ...unchecked, at } : left, all);
+		return prototypes.rest(id, unchecked && isBoth ? { ...unchecked, at } : left, those);
 	}
 
 	/**
@@ -134,7 +134,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	async function finish(id: string, kept: Kept, turn: Turn, ready: Ready) {
 		const { page, answers, version = firstLetter, is, from } = ready;
 		try {
-			const at = await prototypes.save(id, version, page, { is, asked: saidOf(turn) });
+			const at = await prototypes.save(id, version, page, { is, ...storyOf(turn) });
 			const unchecked = { says: 'The app closed.' };
 			const said = turn.said.length;
 			addMade(kept.turns, turn, { ...at, said, ...(from && { from }), unchecked });

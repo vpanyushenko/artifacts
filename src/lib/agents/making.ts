@@ -9,7 +9,7 @@ import type { Look } from '../guide/check.ts';
 import type { AgentEvent } from './agent.ts';
 import { nextChange, nextVersion } from './brief.ts';
 import { lookOver } from './look-over.ts';
-import { hasCome, saidOf } from './turns.ts';
+import { hasCome, storyOf } from './turns.ts';
 import type { Made, Problem, Turn } from './types.ts';
 
 type End = AgentEvent & { type: 'end' };
@@ -118,7 +118,7 @@ export async function make(setting: Setting): Promise<End> {
 		const last = (await draft.read()) ?? page;
 		// It's kept as finished, and saved when the app opens again.
 		if (isOver()) return;
-		const at = await prototypes.save(id, version, last.page, { is, asked: saidOf(turn) });
+		const at = await prototypes.save(id, version, last.page, { is, ...storyOf(turn) });
 		const said = turn.said.length;
 		await made({ ...at, said, ...(from && { from }), ...(unchecked && { unchecked }) });
 	}

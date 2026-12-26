@@ -54,7 +54,7 @@
 			: undefined}
 		off={comments.closed ? `${comments.sign.says}. You can send ${comments.sign.once}.` : undefined}
 		placement="bottom"
-		class={['h-8 tabular-nums', room === 'none' ? 'mx-0.5 px-2' : 'mx-1'].join(' ')}
+		class={['tabular-nums', room === 'none' ? 'mx-0.5 px-2' : 'mx-1'].join(' ')}
 		onclick={send}
 	/>
 {:else if by}

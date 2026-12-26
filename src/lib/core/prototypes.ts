@@ -79,7 +79,8 @@ export async function openPrototypes(
 				number,
 				saved,
 				page: `/page/${keyOf(id)}/${letter}${number}?saved=${saved}`,
-				said: (number === 1 && is) || work.saidOf(id, { version: letter, step: number }),
+				...work.storyOf(id, { version: letter, step: number }),
+				...(number === 1 && is && { asked: is }),
 			})),
 		})),
 		// What a turn that was stopped or failed left there is nobody's version.

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { History as HistoryIcon } from '@lucide/svelte';
 	import { untrack } from 'svelte';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype } from '../core/types.ts';
@@ -15,9 +16,11 @@
 		older?: number;
 		/** Why nothing can be opened or removed now. */
 		off?: string;
+		/** Whether there's room for its name beside its icon. */
+		named?: boolean;
 		onversion: (to: Opened) => void;
 	};
-	const { prototype, letter, older, off, onversion }: Props = $props();
+	const { prototype, letter, older, off, named = false, onversion }: Props = $props();
 
 	const { versions } = $derived(prototype);
 	const steps = $derived(versions.find((one) => one.letter === letter)?.steps ?? []);
@@ -29,11 +32,11 @@
 	/** No step's number is this. */
 	const remove = 'remove';
 	const items = $derived<Item[][]>([
-		steps.toReversed().map(({ number, saved, said }) => ({
+		steps.toReversed().map(({ number, saved, asked, did }) => ({
 			id: String(number),
 			label: stepName(number),
 			caption: ago(saved, now),
-			detail: said,
+			detail: [asked, did].filter(Boolean).join('\n'),
 			checked: number === (older ?? newest),
 		})),
 		several
@@ -73,12 +76,14 @@
 </script>
 
 {#if newest}
+	<!-- Among several, the switch says which step it is. -->
 	<Menu
 		name={several ? `History of ${letter}` : 'History'}
-		label={stepName(older ?? newest)}
+		icon={several ? HistoryIcon : undefined}
+		label={several ? (named ? 'History' : undefined) : stepName(older ?? newest)}
 		{items}
 		{off}
-		tip="History"
+		tip={several && named ? undefined : 'History'}
 		class="shrink-0"
 		onopen={() => {
 			now = Date.now();

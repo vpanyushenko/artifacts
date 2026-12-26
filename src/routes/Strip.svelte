@@ -2,7 +2,7 @@
 	import { stepName } from '#lib/core/step.ts';
 	import type { Prototype } from '#lib/core/types.ts';
 	import Menu, { type Item } from '#lib/kit/Menu.svelte';
-	import { narrow } from '#lib/narrow.ts';
+	import { narrow, wordy } from '#lib/narrow.ts';
 	import { ago } from '#lib/view/ago.ts';
 	import History from '#lib/view/History.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
@@ -69,5 +69,5 @@
 />
 <!-- A phone's tools have no room for it. -->
 {#if narrow.current && prototype && letter}
-	<History {prototype} {letter} {older} {off} {onversion} />
+	<History {prototype} {letter} {older} {off} named={wordy.current} {onversion} />
 {/if}

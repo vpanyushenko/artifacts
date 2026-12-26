@@ -12,10 +12,12 @@
 	import { nameOf, type Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
 	import Reach from './Reach.svelte';
+	import { ready } from './ready.ts';
 	import Send from './Send.svelte';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
 	import { say } from './say.ts';
+	import { Seen } from './seen.svelte.ts';
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
@@ -116,39 +118,60 @@
 		return 0;
 	});
 
+	/** How wide the widest label in the switch between versions is, as it's drawn. */
+	let widest = $state(0);
+
 	/**
-	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
-	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
-	 * and goes. One row is for when it holds every version, or five and the menu. `spare` is what's left for
-	 * the words of the other tools, and `sends` how many of them Send has.
+	 * Whether the tools take two rows, how many versions the switch between them has room for, with the
+	 * rest in a menu beside it, and how wide `each` is there, all alike. It's by the width alone, so nothing
+	 * moves as a comment or Send comes and goes. One row is for when it holds every version, or five and
+	 * the menu. What's left is for words: whether the tools are `named`, and the history, `past`, and how
+	 * many Send has.
 	 */
 	const room = $derived.by(() => {
-		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
-		// row but for the letters. Then what `end` holds.
-		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
+		// In pixels: a tool, the menu of the rest, the other tools with a number and Send, and the size's row
+		// but for the versions. Then what the tools' names take, each as wide as the widest, and what `end` holds.
+		const [one, menu, tools, under] = touched.current ? [44, 92, 528, 208] : [36, 88, 482, 190];
+		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
-		const holds = (free: number) => Math.floor((free - 8) / one);
-		const fit = (free: number) =>
-			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - menu));
+		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
+		const least = touched.current ? 44 : 32;
+		const full = Math.max(least, widest + 20);
 		if (narrow.current) {
-			// That menu is as wide as a letter there, and Send has its arrow alone where its words would leave
-			// no room for three.
+			// By touch each has 6 px or more on either side, or down to 2 where that keeps three in sight, or two
+			// and the menu, which is 44 px there. With a mouse they're lower, and it takes 8 to keep the dot clear
+			// of what's written. Send has its arrow alone where its words would leave three with less.
+			const wanted = Math.max(least, widest + (touched.current ? 12 : 16));
+			const tight = touched.current ? Math.max(least, widest + 4) : wanted;
 			const free = width - 3 * one - 24;
-			const short = several && free - 88 < Math.min(3, versions.length) * one + 8;
-			const left = free - (short ? 60 : 88);
-			const all = versions.length <= holds(left);
-			const letters = all ? versions.length : Math.max(1, holds(left - one));
-			return { letters, two: false, spare: 0, sends: short ? 'none' : 'least' } as const;
+			const short = several && free - 102 < Math.min(3, versions.length) * wanted;
+			const left = free - (short ? 72 : 102);
+			const all = versions.length * (versions.length > 3 ? wanted : tight) <= left;
+			const its = all ? left : left - 44;
+			const two = Math.min(2, Math.floor(its / tight));
+			const most = all ? versions.length : Math.max(1, two, Math.floor(its / wanted));
+			const each = Math.min(full, Math.max(tight, Math.floor(its / most)));
+			const sends = short ? 'none' : 'least';
+			return { most, each, two: false, named: false, sends, past: false } as const;
 		}
+		const each = full;
+		const holds = (free: number) => Math.floor((free - 8) / each);
+		const fit = (free: number) =>
+			versions.length <= holds(free) ? versions.length : Math.max(1, holds(free - menu));
 		const beside = width - others;
 		const isOne = several
 			? versions.length <= holds(beside) || holds(beside - menu) >= 5
 			: beside >= 0;
-		const letters = Math.min(9, fit(isOne ? beside : width - under));
-		const its = several ? letters * one + 16 + (letters < versions.length ? menu : 0) : 0;
+		const most = Math.min(9, fit(isOne ? beside : width - under));
+		const its = several ? most * each + 16 + (most < versions.length ? menu : 0) : 0;
 		const spare = isOne ? beside - its : 0;
-		const sends = spare > 330 ? 'all' : spare > 230 ? 'some' : 'least';
-		return { letters, two: !isOne, spare, sends } as const;
+		// The tools' names come first, then the history's, then Send's words.
+		const words = spare - names - (several ? 60 : 0);
+		// With the divider pulled close, the first of two rows holds no words of Send's at all.
+		const fewest = !isOne && width < 380 ? 'none' : 'least';
+		const sends = words > 180 ? 'all' : words > 80 ? 'some' : fewest;
+		const past = (isOne ? spare - names : width - under - its) > 60;
+		return { most, each, two: !isOne, named: spare > names, sends, past } as const;
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -204,15 +227,30 @@
 		});
 	});
 
-	// What came of a message that changed several versions, or why nothing did, until it's closed here or
-	// the next is sent.
-	const told = $derived.by(() => {
-		const { trouble, became } = prototype;
-		return trouble || became ? `${id} ${JSON.stringify([trouble, became])}` : '';
-	});
-	let seen = $state('');
+	// Those with a step that's new here, but for the one that's open. When that one's open at an older step,
+	// its newest is still new once another is opened.
+	const seen = new Seen();
+	const fresh = $derived(versions.filter((one) => one.letter !== letter && seen.isNew(id, one)));
 	$effect(() => {
-		if (!told) seen = '';
+		const now = [id, versions, older ? undefined : letter] as const;
+		untrack(() => seen.see(...now));
+	});
+	/** The same in words, where there's no chat to say it. */
+	const news = $derived(
+		fresh
+			.map(({ letter, steps }) => ({ version: letter, step: steps.at(-1)?.number ?? 1 }))
+			.map((one) => ready(one, undefined, true))
+			.join(', '),
+	);
+
+	// What didn't come of a message, and why, until it's closed here or the next is sent.
+	const told = $derived.by(() => {
+		const { trouble, unchanged } = prototype;
+		return trouble || unchanged ? `${id} ${JSON.stringify([trouble, unchanged])}` : '';
+	});
+	let shut = $state('');
+	$effect(() => {
+		if (!told) shut = '';
 	});
 </script>
 
@@ -223,8 +261,12 @@
 			<Versions
 				{versions}
 				{letter}
+				{older}
+				fresh={fresh.map((one) => one.letter)}
 				comments={prototype.comments}
-				most={room.letters}
+				most={room.most}
+				each={room.each}
+				bind:widest
 				tight={narrow.current}
 				off={unopened}
 				{onversion}
@@ -232,18 +274,26 @@
 		{/key}
 	{/if}
 	{#if !narrow.current}
-		<History {prototype} {letter} {older} off={later} {onversion} bind:this={past} />
+		<History
+			{prototype}
+			{letter}
+			{older}
+			off={later}
+			named={room.past}
+			{onversion}
+			bind:this={past}
+		/>
 	{/if}
 {/snippet}
 
 {#snippet row()}
-	<div class={['tools', { two: room.two }]}>
+	<div class={['tools', { two: room.two }]} data-controls="medium">
 		<div class="tool">
 			<Picker
 				legend="Tool"
 				options={tools}
 				off={drafting ? onceReady : undefined}
-				named={room.spare > 150}
+				named={room.named}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -282,6 +332,9 @@
 	class={['view', { phone: narrow.current }]}
 	bind:clientWidth={width}
 >
+	{#if alone}
+		<p class="sr-only" role="status">{news}</p>
+	{/if}
 	{#if !narrow.current}
 		{@render row()}
 	{/if}
@@ -332,16 +385,15 @@
 						/>
 					</div>
 				{/if}
-				{#if alone && told && told !== seen}
+				{#if alone && told && told !== shut}
 					<Trouble
 						trouble={prototype.trouble}
-						became={prototype.became}
+						unchanged={prototype.unchanged}
 						bounds={narrow.current ? undefined : shown.bounds}
 						{sheetTop}
-						{versions}
-						{onversion}
+						{several}
 						onclose={() => {
-							seen = told;
+							shut = told;
 						}}
 					/>
 				{/if}

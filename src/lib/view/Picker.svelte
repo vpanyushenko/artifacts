@@ -3,6 +3,7 @@
 	import { on } from 'svelte/events';
 	import { Marker, TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import Lettered from './Lettered.svelte';
 
 	type Option = {
 		name: string;
@@ -11,6 +12,9 @@
 		icon?: Component<{ class?: string }>;
 		/** What it shows in place of an icon. */
 		text?: string;
+		/** What stands beside that in gray, or in blue while it's `fresh`. */
+		tail?: string;
+		fresh?: boolean;
 		/** Whether it has a dot. Its name says what that stands for. */
 		dot?: boolean;
 	};
@@ -23,8 +27,20 @@
 		off?: { [option in Value]?: string };
 		/** Names beside the icons. */
 		named?: boolean;
+		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
+		each?: number;
+		/** Whether what stands beside a `text` is closer to it, where there is next to no room around them. */
+		close?: boolean;
 	};
-	let { legend, options, value = $bindable(), off = {}, named = false }: Props = $props();
+	let {
+		legend,
+		options,
+		value = $bindable(),
+		off = {},
+		named = false,
+		each,
+		close = false,
+	}: Props = $props();
 
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
@@ -45,9 +61,10 @@
 		);
 </script>
 
+<!-- As the kit's own: each is as wide as the widest needs, whatever they show. -->
 <fieldset aria-label={legend} {@attach holdOff}>
 	<TabsWrapper
-		class="w-fit pointer-coarse:h-11"
+		class="grid w-fit auto-cols-fr grid-flow-col grid-rows-1 pointer-coarse:h-11"
 		bind:activeId={
 			() => idOf(value),
 			(id) => {
@@ -56,7 +73,7 @@
 			}
 		}
 	>
-		{#each all as [option, { name, hint, icon, text, dot }] (option)}
+		{#each all as [option, { name, hint, icon, text, tail, fresh, dot }] (option)}
 			{const why = $derived(off[option])}
 			<TitleTooltip text={why ?? hint ?? name} placement="bottom">
 				{#snippet children(tooltip)}
@@ -68,8 +85,10 @@
 						aria-label={name}
 						aria-disabled={why ? 'true' : undefined}
 						aria-describedby={why ? `${idOf(option)}-off` : undefined}
+						style={each ? `min-width: ${each}px` : undefined}
 						class={[
-							'min-w-8 flex-none px-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+							'min-w-8 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+							each ? 'px-0' : 'px-2.5',
 							// The kit's tab shows no focus. A ring would be under the mark of the one that's picked.
 							'focus-visible:outline-focus focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-solid',
 							'pointer-coarse:min-w-11 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1',
@@ -77,13 +96,13 @@
 						{@attach tooltip}
 					>
 						{#if text}
-							<span>{text}</span>
+							<Lettered {text} {tail} {fresh} {close} />
 						{:else if named}
 							<span>{name}</span>
 						{/if}
 						{#if dot}
-							<!-- In the letter's corner, so the switch is as wide with it as without. -->
-							<Marker color="primary" size="xs" class="absolute top-1 right-1" />
+							<!-- In the corner, over what's written, so the switch is as wide with it as without. -->
+							<Marker color="primary" size="xs" class="absolute top-0.5 right-0.5" />
 						{/if}
 						{#if why}
 							<span id="{idOf(option)}-off" hidden>{why}</span>
