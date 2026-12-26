@@ -6,7 +6,7 @@
 	import Lettered from './Lettered.svelte';
 	import type { Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
-	import Stepped from './Stepped.svelte';
+	import { shownOf } from './shown.ts';
 
 	type Props = {
 		/** Two at least. */
@@ -25,10 +25,8 @@
 		each: number;
 		/** Told back: how wide the widest label is, as it's drawn. */
 		widest: number;
-		/** Whether each one's step is in a chip. */
-		chips?: boolean;
-		/** Whether there's little room for that menu's words. */
-		brief?: boolean;
+		/** Whether there's little room for that menu's words too. */
+		tight?: boolean;
 		/** Those that can't be opened now, by letter, each with why. */
 		off?: Record<string, string>;
 		onversion: (to: Opened) => void;
@@ -42,8 +40,7 @@
 		most,
 		each,
 		widest = $bindable(),
-		chips = false,
-		brief = false,
+		tight = false,
 		off = {},
 		onversion,
 	}: Props = $props();
@@ -60,33 +57,16 @@
 		return [...own, isThere ? guest : letters[most - 1]];
 	});
 
-	const inWords = (count: number) => (count === 1 ? '1 comment' : `${count} comments`);
-	/** What there is to show of each. Its step is the one that's open, or its newest: none while that's its first. */
-	const all = $derived(
-		versions.map(({ letter: one, is, steps }) => {
-			const open = one === letter ? older : undefined;
-			const step = open ?? steps.at(-1)?.number ?? 1;
-			const count = comments.filter(({ version }) => version === one).length;
-			return {
-				letter: one,
-				is,
-				step: open || step > 1 ? stepName(step) : undefined,
-				isNew: fresh.includes(one),
-				comments: count ? inWords(count) : undefined,
-			};
-		}),
-	);
+	const all = $derived(shownOf(versions, { letter, older, fresh, comments }));
 
 	const options = $derived(
 		Object.fromEntries(
 			all
 				.filter((one) => near.includes(one.letter))
-				.map(({ letter: one, is, step, isNew, comments }) => {
-					const news = isNew && `${step} is new`;
-					const name = [`Version ${one}`, news || step, is, comments].filter(Boolean).join(', ');
-					const hint = is ? [`${one}: ${is}`, news].filter(Boolean).join(', ') : name;
-					return [one, { name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) }];
-				}),
+				.map(({ letter: one, step, isNew, comments, name, hint }) => [
+					one,
+					{ name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) },
+				]),
 		),
 	);
 	const rest = $derived(all.filter((one) => !near.includes(one.letter)));
@@ -119,13 +99,8 @@
 		bind:offsetWidth={widest}
 	>
 		{#each versions as { letter: one, steps } (one)}
-			{const step = $derived(stepName(Math.max(2, steps.at(-1)?.number ?? 1)))}
 			<div class="col-start-1 row-start-1">
-				{#if chips}
-					<Stepped letter={one} {step} />
-				{:else}
-					<Lettered text={one} tail={step} fresh />
-				{/if}
+				<Lettered text={one} tail={stepName(Math.max(2, steps.at(-1)?.number ?? 1))} fresh />
 			</div>
 		{/each}
 	</div>
@@ -133,7 +108,6 @@
 		legend="Version"
 		{options}
 		{each}
-		{chips}
 		{close}
 		off={others}
 		bind:value={() => letter, (picked) => onversion({ version: picked })}
@@ -143,10 +117,10 @@
 			<!-- Where there's little room it's as wide as a letter, without the arrow. -->
 			<Menu
 				name={holds.length ? `More versions, with ${listOf(holds)}` : 'More versions'}
-				label={brief ? `+${rest.length}` : `${rest.length} more`}
+				label={tight ? `+${rest.length}` : `${rest.length} more`}
 				{items}
 				class={[
-					brief && '[&_[data-button-menu-chevron]]:hidden',
+					tight && '[&_[data-button-menu-chevron]]:hidden',
 					isFresh && '[&_[aria-haspopup=menu]]:font-medium [&_[aria-haspopup=menu]]:text-blue-900',
 				]
 					.filter(Boolean)
@@ -158,7 +132,7 @@
 				<Marker
 					color="primary"
 					size="xs"
-					class="pointer-events-none absolute top-1.5 {brief ? 'right-1' : 'right-5'}"
+					class="pointer-events-none absolute top-1.5 {tight ? 'right-1' : 'right-5'}"
 				/>
 			{/if}
 		</div>
