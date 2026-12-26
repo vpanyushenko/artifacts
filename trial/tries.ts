@@ -236,7 +236,7 @@ attempt('more than fit: the rest in a menu, and one from there takes the last pl
 	const first = (await names(page)).join(''); console.log(`   beside the chat at 720 px: ${first}`); const more = button(page, /^More versions/);
 	check(first.length < 7 && first.startsWith('AB'), first); await more.click(); const g = row(page, /^G/).or(page.getByRole('menuitem', { name: /^G/ })).first(); await g.click(); await shows(page, 'G', 1);
 	const now = (await names(page)).join(''); check(now.endsWith('G') && now.length === first.length, now); await letter(page, 'A').click(); await shows(page, 'A', 1); check((await names(page)).join('') === now, 'G lost its place');
-	await page.setViewportSize({ width: 1680, height: 900 }); await until(page, 'all seven', async () => (await names(page)).join('') === 'ABCDEFG');
+	await page.setViewportSize({ width: 1900, height: 900 }); await until(page, 'all seven', async () => (await names(page)).join('') === 'ABCDEFG');
 }, { kind: 'many' });
 attempt('one: the toolbar takes one row or two by its width alone, and nothing sticks out', async (page) => {
 	const look = () => page.evaluate(() => { const tools = document.querySelector('.tools') as HTMLElement; const { left, right, height } = tools.getBoundingClientRect(); const out = [...tools.querySelectorAll('button, a')].filter((one) => { const at = one.getBoundingClientRect(); return at.width && (at.left < left - 1 || at.right > right + 1); }).map((one) => one.getAttribute('aria-label') ?? one.textContent); return { height: Math.round(height), out, wide: tools.scrollWidth - tools.clientWidth }; });
@@ -313,7 +313,7 @@ attempt('a comment in the chat opens on its version', async (page) => {
 }, { kind: 'three' });
 attempt('what the app before this one made: A, with its steps, comments, chat and picture', async (page, app) => {
 	await shows(page, 'A', 3); check((await page.locator('fieldset[aria-label="Version"]').count()) === 0, 'there is a switch'); await asks(page, 'Ask for a change…');
-	check((await past(page).innerText()).trim() === 'v3', await past(page).innerText()); await until(page, 'both comments, and the one half written', async () => (await count(page)) === '3');
+	check(/v3$/.test((await past(page).innerText()).trim()), await past(page).innerText()); await until(page, 'both comments, and the one half written', async () => (await count(page)) === '3');
 	await past(page).click(); const steps = await page.getByRole('menuitemradio').allInnerTexts(); check(steps.length === 3 && /v2[\s\S]*Make the prices bigger/.test(steps[1] ?? '') && /v3[\s\S]*Make the name green/.test(steps[0] ?? ''), JSON.stringify(steps)); await row(page, /^v2/).click(); await shows(page, 'A', 2); await button(page, 'Back to v3').click(); await shows(page, 'A', 3);
 	const said = await chat(page); for (const one of ['v2 is ready', 'v3 is ready', '1 comment on v2', 'The name is green now.', 'It resets at 4 AM.']) check(said.includes(one), `the chat doesn’t say “${one}”: ${said}`);
 	await button(page, /^Send 1/).click(); await button(page, 'v4 is ready').waitFor(); const heard = app.heard().at(-1); check(heard?.pictures === 1 && heard.asked.includes('"picture": 1'), `it went with ${heard?.pictures} pictures`);

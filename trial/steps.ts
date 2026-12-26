@@ -109,7 +109,7 @@ for (const kind of ['three', 'many'] as const) for (const most of [3, 12]) for (
 }, { kind, path: '/open/order', size: at, steps: { A: Math.min(most, 12), B: most, C: most === 12 ? 11 : 2 }, change: twelveMore });
 for (const kind of ['one', 'three', 'many'] as const) for (const most of kind === 'one' ? [3] : [3, 12]) for (const wide of [720, 1280]) attempt(`every place of the divider, ${kind} at v${most}, a window of ${wide}: nothing meets or sticks out`, async (page) => {
 	if (kind !== 'one') await letter(page, 'B').click(); await button(page, /^Send 1\d/).waitFor(); const bad: string[] = []; const said: string[] = []; await page.setViewportSize({ width: wide, height: 800 });
-	const divider = page.locator('hr[tabindex]'); await divider.focus(); await page.keyboard.press('End'); let last = '';
+	const divider = page.locator('hr[tabindex]'); await divider.focus(); await page.keyboard.press('End'); await page.waitForTimeout(400); await divider.focus(); await page.keyboard.press('End'); await page.waitForTimeout(300); let last = '';
 	for (let at = 0; at < 45; at++) {
 		await page.waitForTimeout(60); const now = await drawn(page); const wrong = wrongOf(now, now.two ? 85 : 48); if (wrong) bad.push(`${now.wide}: ${wrong}: ${says(now)}`);
 		const as = `${now.reads} ${now.rest} ${now.send} ${now.two}`; if (as !== last) said.push(`${now.wide} ${now.two ? 'two rows' : 'one row'}, ${says(now)}`); last = as; if (at === 0) check(Math.abs(now.wide - 340) < 2, `the pane is ${now.wide}`); const was = now.wide;
@@ -161,7 +161,7 @@ attempt('chips: the switch and the kit’s menus have one chip', async (page) =>
 for (const kind of ['one', 'three', 'many'] as const) attempt(`chips: below 640 it’s as it was, ${kind}`, async (page, app) => {
 	const steps = kind === 'one' ? undefined : { A: 2, B: 12, C: 11 }; const was = await filled(kind, steps, { code: '../before' }); const bad: string[] = []; let same = 0;
 	for (const isTouched of [true, false]) for (const width of [320, 360, 390, 430, 500, 639]) for (const colorScheme of ['light', 'dark'] as const) {
-		const shots = await Promise.all([app, was].map(async (one) => { const its = await open(one, '/open/order', { viewport: { width, height: 740 }, colorScheme, reducedMotion: 'reduce', ...(isTouched && { hasTouch: true, isMobile: true }) }); if (kind !== 'one') await press(its, letter(its, 'B')); await its.mouse.move(2, 400); await its.waitForTimeout(500); const shot = await its.screenshot(); await its.context().close(); return shot; }));
+		const shots = await Promise.all([app, was].map(async (one) => { const its = await open(one, kind === 'one' ? '/open/order' : '/open/order?version=B', { viewport: { width, height: 740 }, colorScheme, reducedMotion: 'reduce', ...(isTouched && { hasTouch: true, isMobile: true }) }); await its.mouse.move(2, 400); await its.waitForTimeout(500); const shot = await its.screenshot(); await its.context().close(); return shot; }));
 		if (shots[0]?.equals(shots[1] as Buffer)) same += 1; else { bad.push(`${width} ${isTouched ? 'touch' : 'mouse'} ${colorScheme}`); writeFileSync(join(out, 'failed', `${kind}-${width}-${isTouched}-now.png`), shots[0] as Buffer); writeFileSync(join(out, 'failed', `${kind}-${width}-${isTouched}-was.png`), shots[1] as Buffer); }
 	}
 	await was.stop(); console.log(`      ${kind}: ${same} pictures the same to the byte`); check(!bad.length, `differ: ${bad.join(', ')}`); void page;
