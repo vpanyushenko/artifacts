@@ -4,7 +4,7 @@
 		"strict": true,
 		"types": ["bun", "$app/types"]
 	},
-	"include": ["src", "server", "scripts", "e2e", "*.ts"],
+	"include": ["src", "app", "server", "scripts", "e2e", "*.ts"],
 	"contentMappers": [
 		{
 			"package": "@sveltejs/ts-content-mapper"

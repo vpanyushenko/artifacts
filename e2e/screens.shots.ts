@@ -5,6 +5,7 @@ import { screens } from './screens.ts';
 const folder = process.env.SHOTS_DIR ?? 'shots';
 const widths = {
 	desktop: { viewport: { width: 1280, height: 800 } },
+	narrow: { viewport: { width: 720, height: 800 } },
 	phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 };
 
@@ -22,6 +23,8 @@ for (const [screen, path] of Object.entries(screens)) {
 				test(picture, async ({ page }) => {
 					const answer = await page.goto(path);
 					expect(answer?.status(), `what ${path} answers`).toBe(200);
+					// What comes through the live feed, a prototype's own page included.
+					await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
 					await page.screenshot({ path: picture, fullPage: true, animations: 'disabled' });
 				});
 			});

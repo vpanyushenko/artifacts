@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>Riverside Coffee</title>
+		<style>
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+
+			body {
+				display: grid;
+				grid-template-rows: auto auto 1fr auto;
+				min-height: 100dvh;
+				background: #fff;
+				color: #1c1917;
+				font:
+					1rem / 1.4 system-ui,
+					sans-serif;
+			}
+
+			h1 {
+				font-size: 1.25rem;
+				line-height: 1.2;
+			}
+
+			h2 {
+				font-size: 1rem;
+				font-weight: 600;
+				line-height: 1.3;
+			}
+
+			small {
+				color: #57534e;
+				font-size: 0.875rem;
+			}
+
+			button {
+				min-width: 44px;
+				min-height: 44px;
+				padding: 0 1rem;
+				border: 0;
+				border-radius: 10px;
+				background: #f5f5f4;
+				color: #1c1917;
+				font:
+					600 0.9375rem / 1 system-ui,
+					sans-serif;
+				cursor: pointer;
+				touch-action: manipulation;
+			}
+
+			button:hover {
+				background: #e7e5e4;
+			}
+
+			button:active {
+				transform: scale(0.97);
+			}
+
+			:focus-visible {
+				outline: 3px solid #166534;
+				outline-offset: 2px;
+			}
+
+			header,
+			li,
+			footer {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 1rem;
+			}
+
+			header {
+				padding: 1rem 1.25rem;
+				border-bottom: 1px solid #e7e5e4;
+			}
+
+			.map {
+				display: block;
+				width: 100%;
+				height: 8rem;
+			}
+
+			ul {
+				padding: 0.25rem 1.25rem;
+				list-style: none;
+			}
+
+			li {
+				min-height: 4.75rem;
+				border-bottom: 1px solid #f0eeec;
+			}
+
+			.count {
+				display: flex;
+				align-items: center;
+				gap: 0.25rem;
+			}
+
+			output {
+				min-width: 1.5rem;
+				font-variant-numeric: tabular-nums;
+				font-weight: 600;
+				text-align: center;
+			}
+
+			footer {
+				position: sticky;
+				bottom: 0;
+				padding: 0.875rem 1.25rem 1.125rem;
+				border-top: 1px solid #e7e5e4;
+				background: #fff;
+			}
+
+			#total {
+				display: block;
+				font-size: 1.125rem;
+				font-variant-numeric: tabular-nums;
+			}
+
+			#pay {
+				min-height: 48px;
+				padding: 0 1.25rem;
+				background: #166534;
+				color: #fff;
+			}
+
+			#pay:hover {
+				background: #14532d;
+			}
+
+			#pay:disabled {
+				background: #e7e5e4;
+				color: #57534e;
+				cursor: default;
+			}
+
+			@media (min-width: 640px) {
+				header,
+				footer {
+					padding-inline: 2rem;
+				}
+
+				.map {
+					height: 13rem;
+				}
+
+				ul {
+					display: grid;
+					grid-template-columns: 1fr 1fr;
+					align-content: start;
+					column-gap: 2.5rem;
+					padding: 0.75rem 2rem;
+				}
+			}
+
+			@media (min-width: 1024px) {
+				body {
+					grid-template-rows: auto auto 1fr;
+					grid-template-columns: minmax(0, 1fr) 20rem;
+					column-gap: 2.5rem;
+					padding-inline: max(2.5rem, calc(50vw - 36rem));
+				}
+
+				header {
+					grid-column: 1 / -1;
+					padding: 1.75rem 0;
+				}
+
+				h1 {
+					font-size: 1.75rem;
+				}
+
+				.map {
+					grid-column: 1 / -1;
+					height: 15rem;
+					border-radius: 0 0 16px 16px;
+				}
+
+				ul {
+					padding: 1.25rem 0;
+				}
+
+				footer {
+					position: sticky;
+					top: 2rem;
+					flex-direction: column;
+					align-items: stretch;
+					align-self: start;
+					margin-top: 2rem;
+					padding: 1.5rem;
+					border: 1px solid #e7e5e4;
+					border-radius: 16px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<div>
+				<h1>Riverside Coffee</h1>
+				<small id="pickup" aria-live="polite"></small>
+			</div>
+			<button id="change" type="button" aria-label="Change the pickup time">Change</button>
+		</header>
+		<svg
+			class="map"
+			role="img"
+			aria-label="Map: Mill Street, by 5th Avenue"
+			viewBox="0 0 400 120"
+			preserveAspectRatio="xMidYMid slice"
+		>
+			<rect width="400" height="120" fill="#ecfdf5" />
+			<path d="M0 84C90 60 150 118 240 88S350 50 400 66V120H0Z" fill="#bfdbfe" />
+			<path d="M0 34H400M96 0V70M210 0V84M320 0V60" stroke="#fff" stroke-width="9" />
+			<g fill="#57534e" font-family="system-ui" font-size="5.5">
+				<text x="230" y="36">Mill Street</text>
+				<text x="146" y="36">Mill Street</text>
+				<text transform="translate(212 25) rotate(-90)">5th Ave</text>
+			</g>
+			<circle cx="210" cy="34" r="6" fill="#166534" />
+			<circle cx="210" cy="34" r="2.6" fill="#fff" />
+		</svg>
+		<ul id="menu"></ul>
+		<footer>
+			<div aria-live="polite">
+				<small id="count"></small>
+				<strong id="total"></strong>
+			</div>
+			<button id="pay" type="button">Check out</button>
+		</footer>
+		<script>
+			const menu = [
+				{ name: 'Flat white', about: 'Oat milk', cents: 480, count: 1 },
+				{ name: 'Cold brew', about: 'Large', cents: 520, count: 1 },
+				{ name: 'Almond croissant', about: 'Warmed', cents: 410, count: 0 },
+				{ name: 'Banana bread', about: 'One slice', cents: 360, count: 0 },
+			];
+			const minutes = [8, 20, 35];
+			const at = (id) => document.getElementById(id);
+			const money = (cents) => `$${(cents / 100).toFixed(2)}`;
+			const make = (tag, words, label) => {
+				const element = document.createElement(tag);
+				if (words) element.textContent = words;
+				if (label) element.setAttribute('aria-label', label);
+				return element;
+			};
+
+			for (const item of menu) {
+				const row = make('li');
+				const what = make('div');
+				what.append(make('h2', item.name), make('small', `${item.about} · ${money(item.cents)}`));
+				const count = make('div');
+				count.className = 'count';
+				const less = make('button', '−', `One ${item.name} less`);
+				const many = make('output');
+				const more = make('button', '', `Add ${item.name}`);
+				const change = (by) => {
+					item.count += by;
+					show();
+					// The button under the keyboard's focus goes with the last one.
+					if (!item.count) more.focus();
+				};
+				less.onclick = () => change(-1);
+				more.onclick = () => change(1);
+				item.show = () => {
+					less.hidden = many.hidden = !item.count;
+					many.textContent = item.count;
+					more.textContent = item.count ? '+' : 'Add';
+				};
+				count.append(less, many, more);
+				row.append(what, count);
+				at('menu').append(row);
+			}
+
+			function show() {
+				const count = menu.reduce((sum, item) => sum + item.count, 0);
+				for (const item of menu) item.show();
+				at('count').textContent = count === 1 ? '1 item' : `${count} items`;
+				at('total').textContent = money(
+					menu.reduce((sum, item) => sum + item.cents * item.count, 0),
+				);
+				at('pay').disabled = !count;
+				at('pay').textContent = 'Check out';
+				at('pickup').textContent = `Pickup in ${minutes[0]} minutes`;
+			}
+
+			at('change').onclick = () => {
+				minutes.push(minutes.shift());
+				show();
+			};
+			at('pay').onclick = () => {
+				at('pay').disabled = true;
+				at('pay').textContent = 'Order placed';
+			};
+			show();
+		</script>
+	</body>
+</html>

@@ -18,18 +18,6 @@
 			"ci": "ci.yml"
 		},
 		{
-			"name": "Unit tests",
-			"run": "bun run test",
-			"kind": "test",
-			"ci": "ci.yml"
-		},
-		{
-			"name": "Browser test",
-			"run": "bun run test:browser",
-			"kind": "test",
-			"ci": "ci.yml"
-		},
-		{
 			"name": "Screenshots",
 			"run": "bun run shots",
 			"ci": "ci.yml"
@@ -38,6 +26,13 @@
 	"try": [
 		{
 			"name": "App",
+			"run": "ARTIFACTS_DATA=.data bun run app",
+			"ready": "line",
+			"kind": "desktop",
+			"prove": "bun run build"
+		},
+		{
+			"name": "In a browser",
 			"run": "bun run dev --port ${PORT}",
 			"ready": "url",
 			"kind": "web"
