@@ -16,10 +16,25 @@ async function comment(page: Page) {
 	await page.getByRole('textbox', { name: 'Your comment' }).fill('Show the total on this button');
 }
 
+/** As if phones were let in: really doing it would show in the others, with a code of its own each time. */
+async function letPhonesIn(page: Page) {
+	const now = { is: 'on', origin: 'http://192.168.1.23:54455', key: 'k'.repeat(32), count: 0 };
+	await page.route('**/phones', (route) =>
+		route.fulfill({
+			contentType: 'text/event-stream',
+			body: `retry: 60000\ndata: ${JSON.stringify(now)}\n\n`,
+		}),
+	);
+	await page.reload();
+	await page.getByRole('button', { name: 'Open on a phone' }).click();
+	await page.getByRole('img', { name: 'A code for your phone’s camera' }).waitFor();
+}
+
 /** Every screen `bun run shots` pictures, by the name its pictures take. */
 export const screens: Record<string, Screen> = {
 	home: { path: '/' },
 	commenting: { path: '/', ready: comment },
+	'on-a-phone': { path: '/', ready: letPhonesIn },
 	browser: { path: '/open/order' },
 	'browser-commenting': { path: '/open/order', ready: comment },
 };

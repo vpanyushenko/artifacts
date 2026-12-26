@@ -84,7 +84,7 @@
 	};
 	type Open =
 		/** Pressed just now: the page has still to say what's there. */
-		| { kind: 'begun' }
+		| { kind: 'begun'; isDrawn: boolean }
 		| { kind: 'new'; draft: Draft }
 		| { kind: 'read' | 'edit'; comment: Comment }
 		/** One shown from elsewhere that's on the prototype no more. */
@@ -196,15 +196,20 @@
 		})),
 	]);
 
-	let press = $state.raw<{ id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] }>();
-	const slack = $derived(press?.touch ? 12 : 8);
+	type Press = { id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] };
+	let press = $state.raw<Press>();
+	/** What was boxed or drawn last, until there's a comment on it, so it stays in sight meanwhile. */
+	let traced = $state.raw<Press>();
+	const trace = $derived(press ?? traced);
+	/** How far a press can go and still be on one spot. A finger is less sure of it. */
+	const slackOf = (touch: boolean) => (touch ? 12 : 8);
 	const dragged = $derived.by(() => {
-		if (!press || press.line) return;
+		if (!trace || trace.line) return;
 		const box = around([
-			[press.from.x, press.from.y],
-			[press.to.x, press.to.y],
+			[trace.from.x, trace.from.y],
+			[trace.to.x, trace.to.y],
 		]);
-		return Math.max(box.width, box.height) > slack ? box : undefined;
+		return Math.max(box.width, box.height) > slackOf(trace.touch) ? box : undefined;
 	});
 
 	const marks = $derived.by((): Mark[] => {
@@ -222,7 +227,7 @@
 			const placed = placeOf(drafted.id, drafted.about.shape, drafted.over);
 			const name = aboutOf(drafted.about);
 			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
-		} else if ((!open || open.kind === 'begun') && !listed && !dragged && !press?.line && hover) {
+		} else if ((!open || open.kind === 'begun') && !listed && !dragged && !trace?.line && hover) {
 			const { name, rect } = hover;
 			shown.push({ id: 'hover', rect: scaled(rect, scale), paths: [], name, live: true });
 		}
@@ -233,8 +238,8 @@
 			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
 		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
-		if (press?.line) {
-			const { rect, paths } = placeShape({ lines: [press.line] }, unit);
+		if (trace?.line) {
+			const { rect, paths } = placeShape({ lines: [trace.line] }, unit);
 			shown.push({ id: 'drawn', rect, paths });
 		}
 		return shown;
@@ -320,9 +325,11 @@
 	}
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
-	const closed = 'The app is closed. Your words are kept until it is back.';
-	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
-	const later = $derived(comments.closed ? 'You can do this once the app is back' : undefined);
+	const closed = $derived(`${comments.sign.says}. ${comments.sign.kept}`);
+	const noDelete = $derived(
+		comments.closed ? `It can be deleted ${comments.sign.once}` : undefined,
+	);
+	const later = $derived(comments.closed ? `You can do this ${comments.sign.once}` : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
@@ -563,7 +570,7 @@
 		turns += 1;
 		const turn = turns;
 		begun = performance.now();
-		const at: Open = { kind: 'begun' };
+		const at: Open = { kind: 'begun', isDrawn: tool === 'draw' && 'box' in what };
 		// As it's pressed where something is known to be: a phone gives a field its keyboard only then.
 		if (!open && (hover || !('spot' in what))) {
 			near = 'box' in what ? scaled(what.box, scale) : hover && scaled(hover.rect, scale);
@@ -599,11 +606,13 @@
 	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
 
 	/** Another line drawn while a drawing's comment is open is part of that drawing. */
-	const adding = $derived(
-		tool === 'draw' && !keeping && drafted?.about.shape && 'lines' in drafted.about.shape,
-	);
+	const adding = $derived.by(() => {
+		if (tool !== 'draw' || keeping) return false;
+		if (open?.kind === 'begun') return open.isDrawn;
+		return Boolean(drafted?.about.shape && 'lines' in drafted.about.shape);
+	});
 
-	function finish({ from, line }: NonNullable<typeof press>) {
+	async function finish({ from, line, touch }: Press, before: Promise<unknown>) {
 		const tapped = { spot: { x: from.x / scale, y: from.y / scale } };
 		if (!line) {
 			if (!dragged) return begin(tapped);
@@ -611,11 +620,18 @@
 			return begin({ box }, ({ over }) => boxOn(box, over));
 		}
 		const drawn = around(line);
-		if (Math.max(drawn.width, drawn.height) <= slack) return adding ? settle() : begin(tapped);
+		if (Math.max(drawn.width, drawn.height) <= slackOf(touch)) {
+			return adding ? settle() : begin(tapped);
+		}
+		// Drawn while what the one before is on was still looked for, which it's to be part of.
+		if (open?.kind === 'begun') {
+			await before;
+			if (!adding) return;
+		}
 		const place = drafted && places[drafted.id];
 		const over = typeof place === 'object' ? place : drafted?.over;
-		const before = adding && over ? linesAt(drafted?.about.shape, over) : [];
-		const lines = [...before, line.map(([x, y]): Point => [x / scale, y / scale])];
+		const others = adding && over ? linesAt(drafted?.about.shape, over) : [];
+		const lines = [...others, line.map(([x, y]): Point => [x / scale, y / scale])];
 		const box = around(lines.flat());
 		return begin({ box }, ({ over }) => linesOn(lines, over), adding ? drafted?.id : undefined);
 	}
@@ -701,13 +717,17 @@
 		}
 	}
 
+	let finishing: Promise<unknown> = Promise.resolve();
 	function up(event: PointerEvent) {
 		fingers.delete(event.pointerId);
 		if (press?.id !== event.pointerId) return;
 		const done = press;
 		if (done.touch) pointer = undefined;
-		finish(done);
+		traced = done;
 		press = undefined;
+		finishing = finish(done, finishing).finally(() => {
+			if (traced === done) traced = undefined;
+		});
 	}
 
 	function cancel(event: PointerEvent) {

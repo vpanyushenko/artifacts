@@ -13,8 +13,10 @@
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
 	import Halves from './Halves.svelte';
+	import OnPhone from './OnPhone.svelte';
 	import { addressOf } from './open/address.ts';
 	import PhoneEnd from './PhoneEnd.svelte';
+	import { Phones } from './phones.svelte.ts';
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
 	import TitleBar from './TitleBar.svelte';
@@ -93,6 +95,7 @@
 		shown && addressOf(shown.id, version.several || version.older ? version.opened : undefined),
 	);
 
+	const phones = new Phones();
 	let view = $state<ReturnType<typeof PrototypeView>>();
 </script>
 
@@ -157,6 +160,9 @@
 						bind:this={view}
 					>
 						{#snippet end()}
+							{#if phones.now.is !== 'none'}
+								<OnPhone {phones} href={elsewhere} />
+							{/if}
 							{#if elsewhere}
 								<OpenElsewhere href={elsewhere} label="Open in your browser" />
 							{/if}
@@ -164,6 +170,9 @@
 					</PrototypeView>
 				{:else if feed.prototypes}
 					<div class="none">
+						{#if phones.now.is === 'on'}
+							<div class="phones"><OnPhone {phones} /></div>
+						{/if}
 						{#if shown ? shown.working : awaited}
 							<Notice title="It's being made">It shows here as it takes shape.</Notice>
 						{:else}
@@ -189,8 +198,16 @@
 	}
 
 	.none {
+		position: relative;
 		display: grid;
 		height: 100%;
 		padding: 1.5rem;
+	}
+
+	/* Where it stands among the tools, once there are any. */
+	.phones {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
 	}
 </style>

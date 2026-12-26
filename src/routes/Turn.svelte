@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
 	import type { Made, Turn } from '#lib/agents/types.ts';
-	import { atName, listOf, stepName } from '#lib/core/step.ts';
+	import { atName, cutShort, listOf, stepName } from '#lib/core/step.ts';
 	import type { Comment, Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
+	import { ready } from '#lib/view/ready.ts';
 	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
-	import { cutShort, ready } from './ready.ts';
 	import SentComments from './SentComments.svelte';
 
 	type Props = {

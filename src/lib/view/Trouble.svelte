@@ -1,10 +1,20 @@
 <script lang="ts">
 	import { TriangleAlert, X } from '@lucide/svelte';
+	import { cutShort } from '../core/step.ts';
 	import type { Trouble } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
+	import { ready } from './ready.ts';
 
-	/** Why nothing came of what was sent, where there's no chat to say so. */
-	const { trouble, onclose }: { trouble: Trouble; onclose: () => void } = $props();
+	type Props = {
+		/** Why nothing came of what was sent, or its page wasn't checked to the end, where there's no chat to say so. */
+		trouble: Trouble;
+		/** Whether there are several versions, to say which. */
+		several: boolean;
+		onclose: () => void;
+	};
+	const { trouble, several, onclose }: Props = $props();
+
+	const came = $derived(trouble.at && `${ready(trouble.at, undefined, several)}.`);
 </script>
 
 <!-- As the kit's notices look, and it stays until it's closed. The kit's banner stands in a page: in
@@ -15,14 +25,15 @@
 >
 	<TriangleAlert class="mt-1.5 size-4 shrink-0 text-amber-900" />
 	<p class="min-w-0 flex-1 py-1 wrap-anywhere">
-		<strong class="font-semibold">Nothing came of that.</strong>
+		<strong class="font-semibold">{came ?? 'Nothing came of that.'}</strong>
+		{came ? cutShort : ''}
 		{trouble.says}
 		{#if trouble.command}
 			Run
 			<code class="rounded-sm bg-gray-alpha-200 px-1 py-px select-all">{trouble.command}</code>
 			in Terminal on the Mac.
 		{/if}
-		Then send your comments again.
+		{came ? '' : 'Then send your comments again.'}
 	</p>
 	<Button
 		icon={X}

@@ -62,7 +62,6 @@
 	const { versions } = $derived(prototype);
 	const several = $derived(versions.length > 1);
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
-	const later = $derived(closed ? 'You can do this once the app is back' : undefined);
 
 	// The comments on each version have their own Undo, which holds while another one is open. Their
 	// list starts closed.
@@ -73,13 +72,14 @@
 			kept.get(key) ??
 			new Comments(id, version, () => prototype.comments, {
 				unsent: feed.unsent,
-				isClosed: () => closed,
+				now: () => feed.now,
 				isWorking: () => prototype.working,
 			});
 		kept.set(key, its);
 		return its;
 	}
 	const comments = $derived(commentsOn(letter));
+	const later = $derived(closed ? `You can do this ${comments.sign.once}` : undefined);
 	/** What's open, as one value: it changes only when that does, and not with each word of the feed. */
 	const at = $derived(`${id} ${letter}`);
 	let listed = $derived.by(() => {
@@ -104,31 +104,28 @@
 	/**
 	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
 	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
-	 * and goes. In one row there's room for three versions at least.
+	 * and goes. In one row there's room for three versions at least. `spare` is what's left for the words
+	 * of the other tools.
 	 */
 	const room = $derived.by(() => {
-		const [one, menu, others, under] = touched.current ? [44, 84, 580, 244] : [32, 80, 505, 208];
+		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
+		// row but for the letters. Then what `end` holds.
+		const [one, menu, tools, under] = touched.current ? [44, 84, 506, 244] : [32, 80, 456, 208];
+		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		const holds = (free: number) => Math.floor((free - 8) / one);
 		const fit = (free: number, rest = menu) =>
 			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - rest));
-		if (narrow.current) return { letters: fit(width - 220, 44), two: false };
+		if (narrow.current) return { letters: fit(width - 220, 44), two: false, spare: 0 };
 		const beside = width - others;
 		const isOne = several
 			? versions.length <= holds(beside) || holds(beside - menu) >= 3
 			: beside >= 0;
-		return { letters: Math.min(9, fit(isOne ? beside : width - under)), two: !isOne };
+		const letters = Math.min(9, fit(isOne ? beside : width - under));
+		const its = several ? letters * one + 16 + (letters < versions.length ? menu : 0) : 0;
+		return { letters, two: !isOne, spare: isOne ? beside - its : 0 };
 	});
-	/** What's left for the words of the other tools. */
-	const spare = $derived(
-		width - (several && !room.two ? room.letters * (touched.current ? 44 : 32) + 24 : 0),
-	);
 
-	const noList = $derived.by(() => {
-		if (!closed || markup) return;
-		return feed.now === 'refused'
-			? 'Open this again from the app first'
-			: 'You can see them once the app is back';
-	});
+	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
 	/** All its comments, and their list. On a phone the row above has them: its tools have no room. */
 	export const all = {
 		get count() {
@@ -213,7 +210,7 @@
 				legend="Tool"
 				options={tools}
 				off={drafting ? onceReady : undefined}
-				named={spare > 640 && !narrow.current}
+				named={room.spare > 150}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -238,7 +235,7 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={narrow.current || spare < 720 ? 'least' : spare > 860 ? 'all' : 'some'}
+					room={room.spare > 330 ? 'all' : room.spare > 230 ? 'some' : 'least'}
 					onsaid={say}
 				/>
 			{/key}
@@ -303,6 +300,7 @@
 				{#if alone && prototype.trouble && told !== seen}
 					<Trouble
 						trouble={prototype.trouble}
+						{several}
 						onclose={() => {
 							seen = told;
 						}}
@@ -312,7 +310,7 @@
 		</Stage>
 	{/key}
 	{#if narrow.current}
-		<Reach fades> {@render row()} </Reach>
+		<Reach yields> {@render row()} </Reach>
 	{/if}
 </section>
 
@@ -361,6 +359,7 @@
 	.two {
 		display: grid;
 		grid-template: "tool end" auto "which size" auto / minmax(0, 1fr) auto;
+		column-gap: 0.25rem;
 	}
 
 	.two .tool {

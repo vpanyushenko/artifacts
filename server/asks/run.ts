@@ -13,7 +13,7 @@ import type { Prototype } from '../../src/lib/core/types.ts';
 import { check, type Look } from '../../src/lib/guide/check.ts';
 import { browser } from '../browser.ts';
 import { checkHost } from '../guard.ts';
-import { serve } from '../serve.ts';
+import { serve } from '../listen.ts';
 import { type Result, writePage } from './page.ts';
 import { isSample, type Sample, samples } from './samples.ts';
 

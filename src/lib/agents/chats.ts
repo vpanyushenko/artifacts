@@ -107,6 +107,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			const unchecked = { says: 'The app closed.' };
 			turn.made = [...(turn.made ?? []), { ...at, said: turn.said.length, unchecked }];
 			await settle(id, turn, answers);
+			await prototypes.rest(id, { ...unchecked, at });
 		} catch (error) {
 			// What's kept stays as it is on disk, for the next time the app opens.
 			return console.error(`Could not save the page that was finished in ${id}:`, error);
@@ -276,8 +277,13 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 				console.error(`Could not give the comments of ${id} back:`, error);
 			});
 		}
-		// Said on the prototype too, for who sent its comments from where there's no chat.
-		await prototypes.rest(id, turn.comments && !isAnswered ? turn.problem : undefined);
+		// Said on the prototype too, for who's where there's no chat.
+		const cut = turn.made?.findLast((one) => one.unchecked);
+		const { version, step, unchecked } = cut ?? {};
+
+		const trouble = turn.comments && !isAnswered ? turn.problem : undefined;
+		const at = version && step ? { version, step } : undefined;
+		await prototypes.rest(id, unchecked ? { ...unchecked, at } : trouble);
 		delete turn.doing;
 		delete turn.making;
 		if (turn.state === 'failed') await giveBack(chat, hold(chat.turns));

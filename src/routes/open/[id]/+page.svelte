@@ -36,13 +36,7 @@
 
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 	/** Why another one can't be opened now: its page comes from the app. */
-	const off = $derived(
-		feed.now === 'closed'
-			? 'You can open another one once the app is back'
-			: feed.now === 'refused'
-				? 'Open this again from the app first'
-				: undefined,
-	);
+	const off = $derived(closed ? `You can open another one ${signs[feed.now].once}` : undefined);
 
 	// An app that comes back can be a newer one than this page is from. What's being written is kept.
 	let lost = false;

@@ -19,7 +19,7 @@ export type Prototype = {
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];
-	/** Why nothing came of the last message, until the next. */
+	/** Why nothing came of the last message, or its version wasn't checked to the end, until the next. */
 	trouble?: Trouble;
 };
 
@@ -27,6 +27,8 @@ export type Trouble = {
 	says: string;
 	/** What to run in Terminal to put it right. */
 	command?: string;
+	/** The step that came all the same: it's its check that was cut short. */
+	at?: At;
 };
 
 /** One of several takes on the same thing, to compare. */

@@ -1,5 +1,7 @@
 import { isNew } from '../core/comment.ts';
 import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
+import type { Standing } from '../live.svelte.ts';
+import { signs } from './standing.ts';
 import type { Unsent } from './unsent.svelte.ts';
 
 /** A name for a new comment. `randomUUID` isn't there on a phone, which has no https here. */
@@ -17,7 +19,7 @@ export class Comments {
 	readonly #version: string;
 	readonly #fed: () => Comment[];
 	readonly #unsent: Unsent;
-	readonly #isClosed: () => boolean;
+	readonly #now: () => Standing;
 	readonly #isWorking: () => boolean;
 	/** The one that is being written here. */
 	#open = $state<string>();
@@ -38,23 +40,24 @@ export class Comments {
 		prototype: string,
 		version: string,
 		fed: () => Comment[],
-		{
-			unsent,
-			isClosed,
-			isWorking,
-		}: { unsent: Unsent; isClosed: () => boolean; isWorking: () => boolean },
+		{ unsent, now, isWorking }: { unsent: Unsent; now: () => Standing; isWorking: () => boolean },
 	) {
 		this.#prototype = prototype;
 		this.#version = version;
 		this.#fed = fed;
 		this.#unsent = unsent;
-		this.#isClosed = isClosed;
+		this.#now = now;
 		this.#isWorking = isWorking;
 	}
 
 	/** Whether the app is, so nothing can be sent now. What's written is kept until it's back. */
 	get closed() {
-		return this.#isClosed();
+		return this.#now() === 'closed' || this.#now() === 'refused';
+	}
+
+	/** What to say of that. */
+	get sign() {
+		return signs[this.#now()];
 	}
 
 	/** Whether an agent is at work on the prototype. */
