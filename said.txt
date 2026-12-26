@@ -1,0 +1,31 @@
+one, app 1280                tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 1272 of 1280
+one, app 720                 tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 712 of 720
+one, browser 1280            tools 36 px (6), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 1272 of 1280
+one, app 900                 tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 892 of 900
+one, tablet 820              tools 44 px (5), corners 6px, words 14px; title 44 px (2); segments 106.3, 44; ends 812 of 820
+one, browser 720             tools 36 px (5), corners 6px, words 14px; title 24 px (2); segments 106.3, 36; ends 708 of 720
+one, browser 400             tools 36 px (2), corners 6px, words 14px; title 24 px (4); segments 36; ends 394 of 400
+one, browser 1000            tools 36 px (6), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 992 of 1000
+one, app 1680                tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 1672 of 1680
+one, tablet 1180             tools 44 px (6), corners 6px, words 14px; title 44 px (1); segments 106.3, 44; ends 1176 of 1180
+one, phone 360               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 354 of 360
+one, phone 390               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 384 of 390
+one, phone 320               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 314 of 320
+one, phone sideways 844      tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 838 of 844
+three, app 1280              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 1272 of 1280
+three, app 1680              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 36; ends 1672 of 1680
+three, app 720               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 712 of 720
+three, app 900               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 892 of 900
+three, browser 1000          tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 992 of 1000
+three, browser 1280          tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 36; ends 1272 of 1280
+three, browser 720           tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 708 of 720
+three, tablet 820            tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 44, 51, 44; ends 812 of 820
+three, browser 400           tools 36 px (3), corners 6px, words 14px; title 24 px (4); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51; ends 394 of 400
+three, tablet 1180           tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 44; ends 1176 of 1180
+three, phone 360             tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 44 px, 7.2 to spare a side; segments 44, 44; ends 356 of 360
+three, phone 390             tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 44 px, 7.2 to spare a side; segments 44, 44; ends 384 of 390
+three, phone 320             tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 48 px, 9.2 to spare a side; segments 44, 48; ends 316 of 320
+three, phone sideways 844    tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 44, 51; ends 838 of 844
+28 measured
+
+All as it should be
