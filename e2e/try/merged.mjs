@@ -1,3 +1,4 @@
+// @ts-nocheck
 // biome-ignore-all lint: temporary, and gone before this merges
 // Temporary: what only shows with marking up and the chat both there, with stand-ins for the agents.
 import { cpSync, existsSync, readFileSync } from 'node:fs';

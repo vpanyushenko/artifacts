@@ -1,3 +1,4 @@
+// @ts-nocheck
 // biome-ignore-all lint: temporary, and gone before this merges
 // Temporary: the real Claude Code and Codex, on a GitHub Mac, with no sign-in. First signed out. Then
 // against a stand-in of their models' APIs on this machine, with a key made up here.
@@ -49,7 +50,7 @@ say("\n(b) Codex's own sandbox, as each turn sets it");
 	const draft = join(dir, 'sandbox/draft');
 	const scratch = join(draft, '.tmp');
 	mkdirSync(scratch, { recursive: true });
-	const codex = spawn('codex', ['app-server'], { stdio: ['pipe', 'pipe', 'ignore'] });
+	const codex = spawn('codex', ['app-server'], { cwd: draft, stdio: ['pipe', 'pipe', 'ignore'] });
 	const answers = new Map();
 	createInterface({ input: codex.stdout }).on('line', (line) => {
 		const { id, result, error } = JSON.parse(line);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 // biome-ignore-all lint: temporary, and gone before this merges
 // The page a stand-in makes: `step` 1 is a first whole page, 2 fills it in, and each later one changes it.
 export const page = (step) => `<!doctype html>

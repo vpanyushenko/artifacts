@@ -1,3 +1,4 @@
+// @ts-nocheck
 // biome-ignore-all lint: temporary, and gone before this merges
 // Temporary: the app's own server, as the app starts it, and what a page of it would ask.
 import { spawn } from 'node:child_process';
