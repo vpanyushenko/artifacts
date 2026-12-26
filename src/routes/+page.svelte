@@ -133,6 +133,7 @@
 					versions={shown?.versions ?? []}
 					opened={version.opened}
 					unsent={feed.unsent}
+					going={feed.going}
 					picked={agent}
 					onpick={(picked) => {
 						agent = picked;
@@ -155,7 +156,6 @@
 						{feed}
 						bind:size
 						onversion={pickVersion}
-						agent={chat?.asks()}
 						pointed={pointed?.of === shown.id ? pointed : undefined}
 						bind:this={view}
 					>

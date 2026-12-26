@@ -226,6 +226,17 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		characterData: true,
 	});
 	addEventListener('pointerdown', () => tell({ pressed: true }), quietly);
+	// A finger that scrolls is no pointer any more, and still down: its touches say when it's up.
+	const lift = (event: Event) => {
+		const isUp =
+			event instanceof PointerEvent
+				? event.pointerType !== 'touch'
+				: !(event as TouchEvent).touches.length;
+		if (isUp) tell({ pressed: false });
+	};
+	for (const event of ['pointerup', 'pointercancel', 'touchend', 'touchcancel']) {
+		addEventListener(event, lift, quietly);
+	}
 
 	// After the page's own, which may have dealt with it.
 	addEventListener('click', (event) => {

@@ -2,8 +2,9 @@
 import type { RequestListener } from 'node:http';
 import { join, resolve } from 'node:path';
 import { openChats } from '../src/lib/agents/chats.ts';
+import { openGoings } from '../src/lib/agents/going.ts';
+import { serveGoing } from '../src/lib/agents/going-route.ts';
 import { serveChats } from '../src/lib/agents/http.ts';
-import { serveSend } from '../src/lib/agents/send-route.ts';
 import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
 import { serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
@@ -26,14 +27,16 @@ export async function openArtifacts(
 	const { secret } = kept;
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, { draw, secret });
 	const chats = openChats(prototypes, look);
+	const goings = await openGoings(prototypes, chats, kept);
+	const isThere = (id: string) => prototypes.folder(id) !== undefined;
 	const keys = makeKeys(kept);
 	/** What shows a prototype and takes comments on it, wherever that's done, with a `chat` or without. */
 	const view = (chat: boolean) => [
-		serveFeed(prototypes, { chat }),
+		serveFeed(prototypes, goings, { chat }),
 		serveComments(prototypes),
 		serveVersions(prototypes),
 		serveUnsent(prototypes, { chat }),
-		serveSend(chats),
+		serveGoing(goings, isThere, { chat }),
 	];
 	// A phone needs its key for a prototype's page as well: an old address opens nothing there.
 	const phones = openPhones([servePages(prototypes), ...view(false)], pages);
@@ -49,6 +52,7 @@ export async function openArtifacts(
 	]);
 	const close = async () => {
 		await phones.off();
+		goings.close();
 		chats.close();
 		prototypes.close();
 	};

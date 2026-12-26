@@ -1,0 +1,42 @@
+// What's said of comments that aren't sent yet: when they are, or why they aren't.
+import { type Going, goesIn, type NotGone } from '../core/going.ts';
+
+const timeOf = (at: number) =>
+	new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+/** When those that couldn't be sent are. */
+function whenOf({ ends }: NotGone): string {
+	if (typeof ends === 'number') return `at ${timeOf(ends)}`;
+	return ends ? 'once that’s over' : 'with your next one';
+}
+
+/** The same, after why they weren't. */
+export const nextOf = (why: NotGone) => `Your comments send ${whenOf(why)}.`;
+
+const doneOf = ({ to }: Going) => `when ${to ?? 'the agent'} is done`;
+
+/** Said of one comment, in a few words. */
+export function shortOf(id: string, going?: Going): string {
+	if (!going?.ids.includes(id)) return 'Not sent yet';
+	const { is } = going;
+	if (is === 'soon' || is === 'busy') return 'Sends by itself';
+	if (is === 'working') return `Sends ${doneOf(going)}`;
+	return is === 'stuck' ? 'Not sent' : 'Not sent yet';
+}
+
+/** The same, with why. */
+export function wholeOf(id: string, going?: Going): string {
+	const short = shortOf(id, going);
+	if (!going?.why || !going.ids.includes(id)) return short;
+	return `${short}. ${going.why.says} It sends ${whenOf(going.why)}.`;
+}
+
+/** Said of all of them once to a screen reader: nothing while someone's in the middle of something. */
+export function toldOf(going: Going): string | undefined {
+	const { is, ids, why } = going;
+	const many = ids.length === 1 ? '1 comment' : `${ids.length} comments`;
+	const send = ids.length === 1 ? 'sends' : 'send';
+	if (is === 'soon') return `${many} ${send} in ${goesIn}.`;
+	if (is === 'working') return `${many} ${send} ${doneOf(going)}.`;
+	if (is === 'stuck' && why) return `${many} not sent. ${why.says} ${nextOf(why)}`;
+}

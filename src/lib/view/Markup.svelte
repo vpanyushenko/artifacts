@@ -2,6 +2,7 @@
 	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { isNew } from '../core/comment.ts';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
@@ -24,6 +25,7 @@
 	import { type Tool, toolFor } from './tools.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
+	import { shortOf, wholeOf } from './waits.ts';
 
 	type Props = {
 		comments: Comments;
@@ -33,6 +35,8 @@
 		step: number;
 		/** That same number, when there's a newer one: then its own comments alone show. */
 		older: number | undefined;
+		/** The number of its version's newest step. */
+		newest: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
 		size: Size;
@@ -57,6 +61,7 @@
 		version,
 		step,
 		older,
+		newest,
 		drafting,
 		size,
 		screen,
@@ -184,12 +189,17 @@
 			return placed ? [{ one, ...placed }] : [];
 		}),
 	);
+	/** When one that isn't sent yet goes, in a few words. */
+	const waits = (comment: Comment) =>
+		isNew(comment) ? shortOf(comment.id, comments.going) : undefined;
 	const pins = $derived([
 		...kept.map(({ comment, number, rect }) => ({
 			id: comment.id,
 			number,
 			look: lookOf(comment),
-			says: `Comment ${number}, ${saysOf(comment)}: ${comment.words}`,
+			says: `Comment ${number}, ${(waits(comment) ?? saysOf(comment)).toLowerCase()}: ${comment.words}`,
+			hint: waits(comment),
+			going: comments.going?.ids.includes(comment.id) ? comments.going : undefined,
 			rect,
 			onopen: () => read(comment),
 		})),
@@ -518,6 +528,16 @@
 		else trouble = 'Not reopened. Check that artifacts is open, then try again.';
 	}
 
+	/** Whether the last ones weren't sent, for something nobody can tell the end of. */
+	const isStuck = $derived(comments.going?.is === 'stuck' && !comments.going.why?.ends);
+	async function tryAgain() {
+		const was = open;
+		trouble = '';
+		if (!(await comments.tryAgain()) && open === was) {
+			trouble = 'Not sent. Check that artifacts is open, then try again.';
+		}
+	}
+
 	async function restore(id?: string) {
 		const back = await comments.restore(id);
 		if (!back) {
@@ -564,6 +584,25 @@
 	export const of = () => version;
 	/** Whether someone's in the middle of something on it. */
 	export const isBusy = () => Boolean(open || press);
+
+	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
+	const isDrawn = $derived(Boolean(press?.line ? press.line.length > 4 : press && dragged));
+	const isWaiting = $derived(list.some((one) => one.id === commented?.id && isNew(one)));
+	/**
+	 * Whether someone's in the middle of something that changes a comment. It's the one place that says so:
+	 * while it is, no comment goes to the agent by itself, and the page that shows doesn't change under it.
+	 * Reading one that still waits is that too: they may be about to change it. Scrolling isn't.
+	 */
+	const doing = $derived(
+		isDrawn ||
+			Boolean(removing || (open && open.kind !== 'past' && (open.kind !== 'read' || isWaiting))),
+	);
+	export const isDoing = () => doing;
+	$effect(() => {
+		// Each of these is going on with it.
+		void [open, words, press];
+		comments.doing(doing);
+	});
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
 	let quietly = $state(false);
@@ -627,6 +666,8 @@
 		const about: About = {
 			version,
 			step,
+			// Made on an older one that was opened, it's for that one.
+			...(older && newest && { newest }),
 			size: { name: size, width: screen.width, height: screen.height },
 			on,
 			...(shape && { shape }),
@@ -898,8 +939,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked, and Send leaves what's being written.
-		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
+		// The list's own button does it when it's clicked.
+		if (!target.closest(listButton)) leave();
 	}}
 />
 
@@ -960,6 +1001,8 @@
 		ongoon={goOn}
 		off={noDelete}
 		{later}
+		going={comments.going}
+		ontryagain={isStuck ? tryAgain : undefined}
 		trouble={writes ? undefined : trouble}
 		onshow={show}
 		onedit={async (comment) => (await settle()) && edit(comment)}
@@ -996,6 +1039,12 @@
 				</button>
 			{/snippet}
 		</TitleTooltip>
+		{#if isNew(now) && !begunOn(now)}
+			<p class="mb-0.5 text-xs text-gray-900">{wholeOf(now.id, comments.going)}</p>
+			{#if isStuck}
+				<Button label="Try again" theme="outline" off={later} class="mb-0.5" onclick={tryAgain} />
+			{/if}
+		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
 			<div class={['answer', lookOf(now)]}>
 				<Answer

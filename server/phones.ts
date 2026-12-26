@@ -31,7 +31,7 @@ const goneFor = 5;
 const linger = 3000;
 
 /** All a phone's page asks for. The app's own page and its chat aren't there, nor is this switch. */
-const forPhones = /^\/(open|_app|page|prototypes|send)\/|^\/(feed|unsent)$/;
+const forPhones = /^\/(open|_app|page|prototypes|going)\/|^\/(feed|unsent|going)$/;
 const within: Middleware = ({ url = '' }, response, next) => {
 	const path = url.replace(/\?.*$/s, '');
 	// One with `..` in it leads elsewhere, and no browser asks for it so.

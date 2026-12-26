@@ -58,13 +58,16 @@ export const servePages =
 		response.end(html === undefined ? 'This page is gone.' : addFrameScript(html));
 	};
 
+/** Calls `follower` with how something stands, as JSON, now and after each change, until the function it gives back is called. */
+type Follow = (follower: (now: string) => void) => () => void;
+
 /**
- * The live feed: every prototype, now and after each change, and as `unsent` what's being written. A
- * reader that lost it is up to date once it's back. Without `chat`, what's being written to the agent
- * isn't told.
+ * The live feed: every prototype, now and after each change, as `unsent` what's being written, and as
+ * `going` how the comments that aren't sent yet stand. A reader that lost it is up to date once it's
+ * back. Without `chat`, what's being written to the agent isn't told.
  */
 export const serveFeed =
-	(prototypes: Prototypes, { chat }: { chat: boolean }): Middleware =>
+	(prototypes: Prototypes, going: { follow: Follow }, { chat }: { chat: boolean }): Middleware =>
 	(request, response, next) => {
 		if (request.url !== '/feed') return next();
 		response.writeHead(200, {
@@ -84,6 +87,7 @@ export const serveFeed =
 		const leaves = [
 			prototypes.unsent.follow((now) => tell(`event: unsent\ndata: ${now}`), chat),
 			prototypes.follow((now) => tell(`data: ${now}`)),
+			going.follow((now) => tell(`event: going\ndata: ${now}`)),
 		];
 		response.on('close', () => {
 			clearInterval(beating);

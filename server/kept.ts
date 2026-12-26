@@ -1,6 +1,6 @@
 // What the server remembers from one start to the next, so a page left open in a browser goes on by
-// itself once the app is back: its port, the keys it gave out, and what its prototypes' addresses
-// are made from.
+// itself once the app is back: its port, the keys it gave out, what its prototypes' addresses
+// are made from, and whether it told that comments go by themselves.
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,10 +22,12 @@ export function openKept(data: string) {
 	let port: number | undefined;
 	let secret = randomBytes(24).toString('base64url');
 	let keys: KeptKey[] = [];
+	let told = false;
 	try {
 		const kept = JSON.parse(readFileSync(file, 'utf8'));
 		if (Number.isInteger(kept.port) && kept.port > 0 && kept.port < 65_536) port = kept.port;
 		if (typeof kept.secret === 'string' && kept.secret.length >= 32) secret = kept.secret;
+		told = kept.told === true;
 		if (Array.isArray(kept.keys)) {
 			keys = kept.keys.filter(
 				(one: KeptKey) => typeof one?.hash === 'string' && typeof one.made === 'number',
@@ -39,7 +41,7 @@ export function openKept(data: string) {
 	const save = () => {
 		mkdirSync(data, { recursive: true });
 		const part = `${file}.${process.pid}.part`;
-		writeFileSync(part, JSON.stringify({ port, secret, keys }), { mode: 0o600 });
+		writeFileSync(part, JSON.stringify({ port, secret, keys, told }), { mode: 0o600 });
 		renameSync(part, file);
 	};
 
@@ -51,6 +53,15 @@ export function openKept(data: string) {
 		set port(now) {
 			if (now === port) return;
 			port = now;
+			save();
+		},
+		/** Whether the person was ever told that comments go by themselves. */
+		get told() {
+			return told;
+		},
+		set told(now) {
+			if (now === told) return;
+			told = now;
 			save();
 		},
 		secret,
