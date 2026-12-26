@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { byLetter } from '../core/letters.ts';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype, Rect, Step } from '../core/types.ts';
@@ -114,7 +115,9 @@
 	const greeted = new Set<string>();
 	const opened = new Set<string>();
 	/** Those that can show. */
-	const ready = new Set<string>();
+	const ready = new SvelteSet<string>();
+	/** Whether that page is here already, so it opens with the app closed too. */
+	export const has = (page: string) => ready.has(page);
 	/** How far the page that shows is scrolled, where the next one opens, whatever it is. */
 	let scrolls: Scrolls = [];
 

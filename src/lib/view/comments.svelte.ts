@@ -89,10 +89,10 @@ export class Comments {
 		this.#unsent.open = { of: this.#prototype, id: one.id };
 	}
 
-	/** This window has it open no more. It's kept for later, or gone. */
+	/** This window has it open no more. It's kept for later, or gone. Another can be open by now. */
 	leave(id: string, isKept: boolean) {
-		this.#open = undefined;
-		this.#unsent.open = undefined;
+		if (this.#open === id) this.#open = undefined;
+		if (this.#unsent.open?.id === id) this.#unsent.open = undefined;
 		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
 	}
 

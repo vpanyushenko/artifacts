@@ -80,6 +80,16 @@
 	}
 	const comments = $derived(commentsOn(letter));
 	const later = $derived(closed ? `You can do this ${comments.sign.once}` : undefined);
+	let stage = $state<ReturnType<typeof Stage>>();
+	/** Why each version that can't be opened can't: with the app closed, one whose page isn't here yet. */
+	const unopened = $derived.by(() => {
+		const why: Record<string, string> = {};
+		if (!later) return why;
+		for (const { letter, steps } of versions) {
+			if (!stage?.has(steps.at(-1)?.page ?? '')) why[letter] = later;
+		}
+		return why;
+	});
 	/** What's open, as one value: it changes only when that does, and not with each word of the feed. */
 	const at = $derived(`${id} ${letter}`);
 	let listed = $derived.by(() => {
@@ -105,7 +115,7 @@
 	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
 	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
 	 * and goes. One row is for when it holds every version, or five and the menu. `spare` is what's left for
-	 * the words of the other tools.
+	 * the words of the other tools, and `sends` how many of them Send has.
 	 */
 	const room = $derived.by(() => {
 		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
@@ -113,16 +123,27 @@
 		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		const holds = (free: number) => Math.floor((free - 8) / one);
-		const fit = (free: number, rest = menu) =>
-			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - rest));
-		if (narrow.current) return { letters: fit(width - 220, 44), two: false, spare: 0 };
+		const fit = (free: number) =>
+			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - menu));
+		if (narrow.current) {
+			// That menu is as wide as a letter there, and Send has its arrow alone where its words would leave
+			// no room for three.
+			const free = width - 3 * one - 24;
+			const short = several && free - 88 < Math.min(3, versions.length) * one + 8;
+			const left = free - (short ? 60 : 88);
+			const all = versions.length <= holds(left);
+			const letters = all ? versions.length : Math.max(1, holds(left - one));
+			return { letters, two: false, spare: 0, sends: short ? 'none' : 'least' } as const;
+		}
 		const beside = width - others;
 		const isOne = several
 			? versions.length <= holds(beside) || holds(beside - menu) >= 5
 			: beside >= 0;
 		const letters = Math.min(9, fit(isOne ? beside : width - under));
 		const its = several ? letters * one + 16 + (letters < versions.length ? menu : 0) : 0;
-		return { letters, two: !isOne, spare: isOne ? beside - its : 0 };
+		const spare = isOne ? beside - its : 0;
+		const sends = spare > 330 ? 'all' : spare > 230 ? 'some' : 'least';
+		return { letters, two: !isOne, spare, sends } as const;
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -188,15 +209,18 @@
 
 {#snippet which()}
 	{#if several}
-		<Versions
-			{versions}
-			{letter}
-			comments={prototype.comments}
-			most={room.letters}
-			tight={narrow.current}
-			off={later}
-			{onversion}
-		/>
+		<!-- Which one has the last place is of this prototype alone. -->
+		{#key id}
+			<Versions
+				{versions}
+				{letter}
+				comments={prototype.comments}
+				most={room.letters}
+				tight={narrow.current}
+				off={unopened}
+				{onversion}
+			/>
+		{/key}
 	{/if}
 	{#if !narrow.current}
 		<History {prototype} {letter} {older} off={later} {onversion} bind:this={past} />
@@ -235,7 +259,7 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={room.spare > 330 ? 'all' : room.spare > 230 ? 'some' : 'least'}
+					room={room.sends}
 					onsaid={say}
 				/>
 			{/key}
@@ -261,6 +285,7 @@
 			fills={narrow.current}
 			{shift}
 			standing={feed.now}
+			bind:this={stage}
 			onheard={(told) => markup?.heard(told)}
 		>
 			{#snippet over(shown)}
@@ -287,7 +312,7 @@
 							theme="solid"
 							size="medium"
 							label="Back to {nameOf({ version: letter, step: newest }, several)}"
-							off={later}
+							off={unopened[letter]}
 							class="rounded-full px-4 shadow-lg"
 							onclick={() => {
 								// This button goes, and would take the focus with it.

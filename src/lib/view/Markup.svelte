@@ -398,7 +398,11 @@
 
 	// A comment can be half written as another prototype or version takes its place.
 	onDestroy(() => {
-		if (writes) keep();
+		if (writes && subject) {
+			keep();
+			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
+			comments.leave(subject.id, true);
+		}
 		replaced = true;
 	});
 

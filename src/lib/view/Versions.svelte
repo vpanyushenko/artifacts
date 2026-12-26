@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Marker } from 'tglow-ui';
 	import type { Comment, Version } from '../core/types.ts';
 	import Menu from '../kit/Menu.svelte';
 	import type { Opened } from './opened.ts';
@@ -15,11 +16,11 @@
 		most: number;
 		/** Whether there's little room for that menu's words too. */
 		tight?: boolean;
-		/** Why another one can't be opened now. */
-		off?: string;
+		/** Those that can't be opened now, by letter, each with why. */
+		off?: Record<string, string>;
 		onversion: (to: Opened) => void;
 	};
-	const { versions, letter, comments, most, tight = false, off, onversion }: Props = $props();
+	const { versions, letter, comments, most, tight = false, off = {}, onversion }: Props = $props();
 
 	const letters = $derived(versions.map((one) => one.letter));
 	/** The last one opened that has no place of its own. It has the last place, so it's as near as the others. */
@@ -54,12 +55,20 @@
 			.filter((one) => !near.includes(one.letter))
 			.map(({ letter: one, is }) => {
 				const count = manyOn(one);
-				return { id: one, label: one, detail: is, caption: count ? inWords(count) : undefined };
+				return {
+					id: one,
+					label: one,
+					detail: is,
+					caption: count ? inWords(count) : undefined,
+					off: off[one],
+				};
 			}),
 	);
+	/** The open one is there, whatever becomes of its page. */
 	const others = $derived(
-		off ? Object.fromEntries(letters.filter((one) => one !== letter).map((one) => [one, off])) : {},
+		Object.fromEntries(Object.entries(off).filter(([one]) => one !== letter)),
 	);
+	const isDotted = $derived(rest.some((one) => one.caption));
 </script>
 
 <div class="flex shrink-0 items-center">
@@ -70,13 +79,19 @@
 		bind:value={() => letter, (picked) => onversion({ version: picked })}
 	/>
 	{#if rest.length}
-		<Menu
-			name="More versions"
-			label={tight ? `+${rest.length}` : `${rest.length} more`}
-			items={rest}
-			{off}
-			class="shrink-0"
-			onpick={(picked) => onversion({ version: picked })}
-		/>
+		<div class="relative shrink-0">
+			<!-- Where there's little room it's as wide as a letter, without the arrow. -->
+			<Menu
+				name={isDotted ? 'More versions, with comments' : 'More versions'}
+				label={tight ? `+${rest.length}` : `${rest.length} more`}
+				items={rest}
+				class={tight ? '[&_[data-button-menu-chevron]]:hidden' : ''}
+				onpick={(picked) => onversion({ version: picked })}
+			/>
+			{#if isDotted}
+				<!-- As on a letter. -->
+				<Marker color="primary" size="xs" class="pointer-events-none absolute top-1 right-1" />
+			{/if}
+		</div>
 	{/if}
 </div>

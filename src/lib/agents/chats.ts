@@ -200,10 +200,13 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		for (const message of messages) await sent.release(chat.id, message);
 	}
 
+	/** Whether the version a turn is on was removed. It's set aside then, for when that's back. */
+	const isAside = (id: string, { on }: Turn) => Boolean(on && !prototypes.newest(id, on.version));
+
 	/** Does what waits, one at a time, until nothing does. */
 	async function work(chat: Chat): Promise<void> {
 		const { id } = chat;
-		const turn = chat.turns.find(({ state }) => state === 'waiting');
+		const turn = chat.turns.find((one) => one.state === 'waiting' && !isAside(id, one));
 		if (over || chat.now || !turn) return;
 		const checking = new AbortController();
 		chat.now = { stopping: false, checking };
@@ -214,18 +217,28 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		/** Whether what it was asked is answered, and its comments with it, whatever comes after. */
 		let isAnswered = false;
 		try {
+			const opened = await prototypes.work(id, names[turn.agent], turn.id, turn.on);
+			if (!opened) {
+				// Its version was removed just as it began.
+				turn.state = chat.now.stopping ? 'held' : 'waiting';
+				delete turn.began;
+				chat.now = undefined;
+				changed(chat);
+				return work(chat);
+			}
+			const { folder, start } = opened;
 			const { comments, gone } = await sent.begin(id, turn.id, turn.on?.version);
 			turn.comments = comments.length ? comments : undefined;
 			turn.gone = gone.length ? gone : undefined;
 			if (!turn.ask && !turn.comments) {
 				// They were all deleted just as it began. What it would have told of others is told later.
 				await sent.release(id, turn.id);
+				await prototypes.rest(id);
 				chat.turns.splice(chat.turns.indexOf(turn), 1);
 				chat.now = undefined;
 				changed(chat);
 				return work(chat);
 			}
-			const { folder, start } = await prototypes.work(id, names[turn.agent], turn.id, turn.on);
 			turn.on = start.on;
 			const ids = comments.map((one) => one.id);
 			const pictures = await prototypes.pictures(id, ids);
@@ -305,6 +318,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			if (!now.length) chat.turns.splice(chat.turns.indexOf(turn), 1);
 		}
 		if (isChanged) changed(chat);
+		// What was set aside goes on once its version is back.
+		work(chat);
 	}
 	const leave = prototypes.follow(() => {
 		for (const chat of chats.values()) {

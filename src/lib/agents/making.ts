@@ -4,7 +4,7 @@
 import type { Finished } from '../core/draft.ts';
 import { firstLetter } from '../core/letters.ts';
 import type { Prototypes } from '../core/prototypes.ts';
-import type { Start } from '../core/work.ts';
+import { mostAtOnce, type Start } from '../core/work.ts';
 import type { Look } from '../guide/check.ts';
 import type { AgentEvent } from './agent.ts';
 import { nextVersion } from './brief.ts';
@@ -49,12 +49,14 @@ export async function make(setting: Setting): Promise<End> {
 	/** The files it finished, by letter, and the versions it was asked for: each one once. */
 	const finished = new Set<string>();
 	const asked = new Set<string>();
+	/** How many more new versions this message can make. */
+	const room = () => mostAtOnce - [...finished].filter((one) => one !== own).length;
 
 	/** Looks over and saves the page of `letter`, whose file is index.html when it's its own. */
-	async function finish(letter: string, is?: string) {
+	async function finish(letter: string, planned: string[], is?: string) {
 		finished.add(letter);
 		const file = letter === own ? undefined : letter;
-		const version = file ? prototypes.letterFor(id, file) : own;
+		const version = file ? prototypes.letterFor(id, file, planned) : own;
 		const draft = prototypes.draft(id, file);
 		const page = await draft.read();
 		if (!page || !version) return;
@@ -82,13 +84,15 @@ export async function make(setting: Setting): Promise<End> {
 		const now = (await prototypes.draft(id).read())?.page;
 		const isChanged = now !== undefined && now !== before && !finished.has(own);
 		const drafted = (await prototypes.drafted(id)).filter((one) => one !== own);
-		const ready = [...(isChanged ? [own] : []), ...drafted].filter((one) => !finished.has(one));
-		const planned = plan.map(({ letter }) => letter).filter((one) => !finished.has(one));
-		const of = finished.size + new Set([...ready, ...planned]).size;
+		const fresh = drafted.filter((one) => !finished.has(one)).slice(0, room());
+		const ready = [...(isChanged ? [own] : []), ...fresh];
+		const all = plan.map(({ letter }) => letter);
+		const left = all.filter((one) => !finished.has(one));
+		const of = finished.size + new Set([...ready, ...left]).size;
 		for (const letter of ready) {
 			if (isOver()) return;
 			if (of > 1) turn.making = { version: letter, at: finished.size + 1, of };
-			await finish(letter, plan.find((one) => one.letter === letter)?.is);
+			await finish(letter, all, plan.find((one) => one.letter === letter)?.is);
 		}
 	}
 
@@ -102,7 +106,7 @@ export async function make(setting: Setting): Promise<End> {
 		isAnswered = true;
 		const left = plan.filter(({ letter }) => !finished.has(letter) && !asked.has(letter));
 		const [next] = left;
-		if (!next) break;
+		if (!next || !room()) break;
 		asked.add(next.letter);
 		turn.making = {
 			version: next.letter,

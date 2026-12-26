@@ -133,6 +133,14 @@ export async function openPrototypes(
 	});
 	watcher.on('error', (error) => console.error('Stopped following the prototypes:', error));
 
+	/** One at a time: a version isn't removed as an agent begins on it, nor the last two at once. */
+	let turns: Promise<unknown> = Promise.resolve();
+	const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
+		const next = turns.then(does);
+		turns = next.catch(() => undefined);
+		return next;
+	};
+
 	const drawings = keepDrawings(draw);
 	const comments = keepComments(root, refresh, drawings.draw);
 	for (const { id } of list) {
@@ -141,6 +149,7 @@ export async function openPrototypes(
 
 	return {
 		...work.does,
+		work: (...what: Parameters<typeof work.does.work>) => inTurn(() => work.does.work(...what)),
 		/** Changes comments. Each change is in the feed by the time it's done. */
 		comments,
 		/** What's being written and isn't sent. */
@@ -196,18 +205,19 @@ export async function openPrototypes(
 		 * Takes a version off its prototype, or brings it back as it was: its pages and its comments stay
 		 * where they are. Gives why not, when it can't be.
 		 */
-		async remove(id: string, letter: string, removed: boolean): Promise<Refused | undefined> {
-			await refresh();
-			if (!lettersOf(id).includes(letter)) return 'gone';
-			const there = versionsOf(id).map((one) => one.letter);
-			if (removed !== there.includes(letter)) return;
-			if (removed && there.length === 1) return 'alone';
-			if (removed && work.on(id) === letter) return 'busy';
-			const at = removed ? new Date().toISOString() : undefined;
-			const isKept = await writeNote(root, id, letter, (note) => ({ ...note, removed: at }));
-			await refresh();
-			return isKept ? undefined : 'gone';
-		},
+		remove: (id: string, letter: string, removed: boolean) =>
+			inTurn(async (): Promise<Refused | undefined> => {
+				await refresh();
+				if (!lettersOf(id).includes(letter)) return 'gone';
+				const there = versionsOf(id).map((one) => one.letter);
+				if (removed !== there.includes(letter)) return;
+				if (removed && there.length === 1) return 'alone';
+				if (removed && work.on(id) === letter) return 'busy';
+				const at = removed ? new Date().toISOString() : undefined;
+				const isKept = await writeNote(root, id, letter, (note) => ({ ...note, removed: at }));
+				await refresh();
+				return isKept ? undefined : 'gone';
+			}),
 		close() {
 			clearTimeout(timer);
 			watcher.close();

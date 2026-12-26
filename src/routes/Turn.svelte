@@ -14,6 +14,8 @@
 		turn: Turn;
 		/** The prototype's versions as they are now. */
 		versions: Version[];
+		/** Whether a step is told with its version. */
+		named: boolean;
 		/** What it's for, when it waits and that needs saying. */
 		which?: string;
 		onagain: () => void;
@@ -21,13 +23,12 @@
 		onversion: (to: Opened) => void;
 		onshow: (comment: Comment) => void;
 	};
-	const { turn, versions, which, onagain, ontakeback, onversion, onshow }: Props = $props();
+	const { turn, versions, named, which, onagain, ontakeback, onversion, onshow }: Props = $props();
 
-	const several = $derived(versions.length > 1);
 	const isFor = $derived(which ? `, for ${which}` : '');
 	const count = $derived(turn.comments?.length ?? 0);
 	const many = $derived(count === 1 ? '1 comment' : `${count} comments`);
-	const where = $derived(turn.on && (several ? atName(turn.on) : stepName(turn.on.step)));
+	const where = $derived(turn.on && (named ? atName(turn.on) : stepName(turn.on.step)));
 	// With words of its own, a message takes along those that were changed since the agent got them.
 	const title = $derived(
 		turn.ask ? `With it, ${many} you changed` : `${many}${where ? ` on ${where}` : ''}`,
@@ -46,7 +47,7 @@
 	const stays = $derived.by(() => {
 		const { made = [] } = turn;
 		if (!made.length) return '';
-		const all = several ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
+		const all = named ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
 		return `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
 	});
 
@@ -68,6 +69,10 @@
 	});
 
 	const isThere = (letter: string) => versions.some((one) => one.letter === letter);
+	/** The version it's for, when that was removed: it waits for that to be back, and the rest go on. */
+	const aside = $derived(
+		unsent && turn.on && !isThere(turn.on.version) ? turn.on.version : undefined,
+	);
 </script>
 
 {#snippet reply(text: string)}
@@ -100,7 +105,7 @@
 				<div class="flex flex-wrap gap-1.5">
 					{#each made as one (atName(one))}
 						<Button
-							label={ready(one, turn.on, several)}
+							label={ready(one, turn.on, named)}
 							theme="outline"
 							off={isThere(one.version) ? undefined : `${one.version} was removed`}
 							onclick={() => onversion({ version: one.version, step: one.step })}
@@ -129,6 +134,8 @@
 			{/if}
 			{stays || isBack}
 		</Aside>
+	{:else if aside}
+		<Aside end does={{ 'Take back': ontakeback }}>Set aside, as {aside} was removed.</Aside>
 	{:else if turn.state === 'waiting'}
 		<Aside end does={{ 'Take back': ontakeback }}>Waits its turn{isFor}.</Aside>
 	{:else if turn.state === 'held'}

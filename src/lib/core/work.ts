@@ -43,6 +43,8 @@ type Setting = {
 export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }: Setting) {
 	/** Those an agent is at work on: the step it started from, its name, and the message's id. */
 	const working = new Map<string, { on?: At; by?: string; of?: string }>();
+	/** The versions each had as that work began: whatever else its agent makes is new. */
+	const had = new Map<string, string[]>();
 	/** What came first of each prototype's last message. */
 	const came = new Map<string, Came>();
 	/** Why nothing came of it, until the next. */
@@ -53,13 +55,14 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 	const does = {
 		/**
 		 * Opens a prototype's draft for the agent `by` to work in, for the message `of`: from the step
-		 * `asked`, or from the first version's newest without one.
+		 * `asked`, or from the first version's newest without one. Nothing, when that version was removed.
 		 */
 		async work(id: string, by: string, of: string, asked?: At) {
 			await refresh();
 			const all = versionsOf(id);
 			const on = asked ?? newest(id);
 			const version = all.find(({ letter }) => letter === on?.version);
+			if (on && !version) return;
 			if (on && !version?.steps.some(({ number }) => number === on.step)) {
 				throw new Error(`${atName(on)} is gone.`);
 			}
@@ -77,6 +80,10 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 			};
 			const folder = await openDraft(root, id, on, others);
 			working.set(id, { on, by, of });
+			had.set(
+				id,
+				all.map(({ letter }) => letter),
+			);
 			came.delete(id);
 			troubles.delete(id);
 			await refresh();
@@ -91,21 +98,22 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 			read: () => readFinished(root, id, letter),
 			put: (finished: Finished) => keepFinished(root, id, finished, letter),
 		}),
-		/** The new versions its agent said it makes. One there is already isn't new. */
+		/** The new versions its agent said it makes, those it has made among them. One there was isn't new. */
 		async plan(id: string): Promise<Planned[]> {
-			const there = versionsOf(id).map(({ letter }) => letter);
 			const plan = await readPlan(root, id);
-			return plan.filter(({ letter }) => !there.includes(letter)).slice(0, mostAtOnce);
+			return plan.filter(({ letter }) => !had.get(id)?.includes(letter)).slice(0, mostAtOnce);
 		},
 		/** Those there's a page of in the draft. */
 		async drafted(id: string) {
-			const there = versionsOf(id).map(({ letter }) => letter);
-			return (await readDrafted(root, id)).filter((letter) => !there.includes(letter));
+			return (await readDrafted(root, id)).filter((letter) => !had.get(id)?.includes(letter));
 		},
-		/** The letter a new version gets: the one its agent gave it, or the next when a removed one had that. */
-		letterFor(id: string, given: string) {
+		/**
+		 * The letter a new version gets: the one its agent gave it, or when a removed one had that, the
+		 * next that's neither another's nor `planned` for one.
+		 */
+		letterFor(id: string, given: string, planned: string[]) {
 			const used = lettersOf(id);
-			return used.includes(given) ? nextLetters(used, 1)[0] : given;
+			return used.includes(given) ? nextLetters([...used, ...planned], 1)[0] : given;
 		},
 		/** What its agent wrote of the comments it was sent. */
 		answers: (id: string) => readAnswers(root, id),

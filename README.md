@@ -16,13 +16,13 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 "Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
 
-The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own.
+The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own. With the app closed, a browser still switches between those it has loaded.
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are.
 
 The **v2** beside the letters is the open version's history, newest first, with what you asked for each. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
 
-At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk.
+At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
 
 ## Run it
 
