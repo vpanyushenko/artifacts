@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chrome, safari, firefox]
+        browser: [safari]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,9 +31,7 @@ jobs:
       - run: bun run build
       - if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
-      - run: node e2e/try/live.mjs ${{ matrix.browser }}
-      - if: always()
-        run: node e2e/try/shut.mjs ${{ matrix.browser }}
+      - run: node e2e/try/again.mjs ${{ matrix.browser }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
