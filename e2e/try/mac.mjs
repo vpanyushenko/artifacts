@@ -36,62 +36,35 @@ const second = () =>
 	);
 let { app, page } = await launch();
 say('at start:', await focus(page));
+const cdp = await page.context().newCDPSession(page);
+await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+await page.evaluate(() => {
+	window.log = [];
+	const t0 = performance.now();
+	const add = (what) => window.log.push(`${Math.round(performance.now() - t0)} ${what} active=${document.activeElement?.localName} focus=${document.hasFocus()}`);
+	for (const type of ['blur', 'focus']) window.addEventListener(type, (e) => e.target === window && add(`window ${type}`));
+	document.addEventListener('visibilitychange', () => add(document.visibilityState));
+	document.addEventListener('focusin', (e) => add(`focusin ${e.target.localName}`), true);
+});
 const back = async (what, name) => {
-	say(what, '\n  before:', await focus(page));
-	await app.evaluate(({ app }) => app.hide());
-	await wait(1500);
-	say('  hidden:', await focus(page));
-	await second();
-	await wait(1500);
-	say(
-		'  back:',
-		await focus(page),
-		'shown:',
-		await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()),
-	);
-	await page.screenshot({ path: `mac/${name}.png` });
+	await wait(600); const before = await focus(page); await page.evaluate(() => { window.log.length = 0; });
+	await app.evaluate(({ app }) => app.hide()); await wait(1500);
+	await second(); await wait(1200);
+	say(`${name} ${what}\n  before: ${before}\n  back:   ${await focus(page)}\n  ${(await page.evaluate(() => window.log)).join('\n  ')}`);
+	await page.screenshot({ path: `mac/${name}-${what}.png` });
 };
-await back('hidden from the message box', 'from-box');
-await page.evaluate(() => document.activeElement.blur());
-await back('hidden with the focus nowhere', 'from-nowhere');
-await page.focus('header button');
-await back('hidden from the strip', 'from-strip');
-await page.focus('hr');
-await back('hidden from the divider', 'from-divider');
-await page.click('header button');
-await page.click('[role=menuitemradio]');
-await page.keyboard.type('A page that splits the bill');
-await page.keyboard.press('Enter');
-await page.waitForSelector('text=Version 1 is ready', { timeout: 30000 });
-say('made version 1');
-await page.click('header button');
-await wait(400);
-await page.screenshot({ path: 'mac/menu.png' });
-say('menu open:', await page.locator(':popover-open').count());
-await page.frameLocator('iframe').locator('h1').click();
-await wait(300);
-say('menu open after a click in the prototype:', await page.locator(':popover-open').count());
-await page.fill('textarea', 'very slow change');
-await page.press('textarea', 'Enter');
-await wait(1500);
-await page.fill('textarea', 'one that waits');
-await page.press('textarea', 'Enter');
-await wait(500);
-say('at work:', left());
-app.process().kill('SIGKILL');
-await wait(2500);
-say('left after the app was killed:', left());
-({ app, page } = await launch());
-say(
-	'again:',
-	JSON.stringify((await page.locator('article').allInnerTexts()).slice(-2)),
-	await page.title(),
-);
-await page.screenshot({ path: 'mac/again.png' });
-await page.click('text=Ask again');
-await wait(2000);
-say('at work:', left());
-await app.close();
-await wait(2500);
-say('left after it quit:', left());
-process.exit();
+const cases = async (name) => {
+	await page.focus('textarea'); await back('box', name);
+	await page.evaluate(() => document.activeElement.blur()); await back('nowhere', name);
+	await page.focus('hr'); await back('divider', name);
+	await page.focus('input[type=radio]:checked'); await back('size', name);
+};
+await cases('asis');
+await page.evaluate(() => {
+	let had; let since = 0; let touched = 0;
+	for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => { touched = performance.now(); }, true);
+	window.addEventListener('blur', () => { had = document.activeElement; });
+	window.addEventListener('focus', () => { since = performance.now(); });
+	document.addEventListener('focusin', (e) => { if (e.target === had || !had || had.localName === 'iframe') return; if (performance.now() - since < 300 && touched < since) had.focus(); });
+});
+await cases('fixed');

@@ -2,7 +2,7 @@
 
 Coding agents make prototypes for people as web pages. People point at what they like or don't, and comment on it, so the agent knows what to change.
 
-It's an early prototype: a desktop app that shows a prototype beside where the chat with your agent will be. It starts with one sample, an order page.
+It's an early prototype: a desktop app with a chat on the left and the prototype on the right. Ask for one, and an agent already on your Mac makes it while you watch. Ask for a change, and it's the next version. It starts with one sample, an order page.
 
 ## Run it
 
@@ -17,6 +17,17 @@ It builds the app and opens its window. The first time, it also downloads [Elect
 
 Bun installs the packages and runs the server and the scripts. Vite, SvelteKit's tools, Playwright and Electron still run on Node, for now: with no Node on the machine Bun would stand in for it, and SvelteKit crashes there on TypeScript 7.1 ([oven-sh/bun#39747](https://github.com/oven-sh/bun/issues/39747)). `bun install` stops and says so.
 
+## The agents
+
+The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and hands Claude Code none it finds in your environment.
+
+What keeps each to its folder:
+
+- **Claude Code** gets its file tools alone, in its restricted mode: no commands, and none of your own settings, hooks or MCP servers.
+- **Codex** runs commands in the sandbox macOS enforces, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there. It can read the rest of your Mac, as it does in your terminal.
+
+What would need your permission is refused, not asked.
+
 ## Where prototypes are
 
 In `~/Library/Application Support/artifacts/prototypes`, a folder each:
@@ -27,11 +38,16 @@ order/
     1.html
     2.html
   comments.json
+  chat.json
+  draft/
+    index.html
 ```
 
 Each version is one whole HTML page, with its styles, scripts and pictures inside it. Save `3.html` and the open window shows it at once.
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
+
+An agent works in a prototype's `draft` folder, and can write nowhere else. When it's done, a page that changed is saved as the next version.
 
 A prototype is sealed in its frame: in the app's window it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
 
@@ -50,12 +66,13 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 
 `bun run start` serves the built app without a window, on port 3000, and prints its link.
 
-|              |                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `src/lib`    | what becomes a library: `core` reads prototypes and serves them, `view` shows them |
-| `src/routes` | the app's page                                                                     |
-| `server`     | the server, and what keeps others out of it                                        |
-| `app`        | the window                                                                         |
+|              |                                                                         |
+| ------------ | ----------------------------------------------------------------------- |
+| `src/lib`    | what becomes a library: `core` reads prototypes and serves them, `view` |
+|              | shows them, `agents` asks for them                                      |
+| `src/routes` | the app's page: the chat, and the strip over it                         |
+| `server`     | the server, and what keeps others out of it                             |
+| `app`        | the window                                                              |
 
 `src/lib` never imports from the other three.
 
