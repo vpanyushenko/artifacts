@@ -46,5 +46,5 @@ const failed = await build.exited;
 lock.close();
 if (failed) process.exit(1);
 
-const { url } = await serveBuild(dir);
+const { url } = await serveBuild(dir, resolve(dir, 'data'));
 console.log(`artifacts is running at ${url}`);

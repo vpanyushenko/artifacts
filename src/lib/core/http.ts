@@ -1,0 +1,57 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import type { Prototypes } from './prototypes.ts';
+
+/** Answers the request, or hands it on with `next`. */
+export type Middleware = (
+	request: IncomingMessage,
+	response: ServerResponse,
+	next: () => void,
+) => void;
+
+// What seals a prototype's page, wherever it's opened. `sandbox` gives it an origin of its own, so
+// it can't reach the app's page or cookies even in a tab by itself. `default-src 'none'` keeps it
+// off the network: what it shows is in its own HTML. WebRTC is the one way out no policy shuts in
+// Chromium, so whoever shows the page shuts it, as the app's window does (app/main.ts).
+const seal = [
+	'sandbox allow-scripts',
+	"default-src 'none'",
+	"script-src 'unsafe-inline'",
+	"style-src 'unsafe-inline'",
+	'img-src data: blob:',
+	'media-src data: blob:',
+	'font-src data:',
+	"base-uri 'none'",
+	"form-action 'none'",
+	"frame-ancestors 'self'",
+].join('; ');
+
+/** The prototypes' own pages. Each address holds its prototype's key, so these need no other. */
+export const servePages =
+	(prototypes: Prototypes): Middleware =>
+	async (request, response, next) => {
+		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+)(?:\?|$)/) ?? [];
+		if (!key) return next();
+		const html = await prototypes.page(key, Number(version));
+		response.writeHead(html === undefined ? 404 : 200, {
+			'content-type': 'text/html; charset=utf-8',
+			'content-security-policy': seal,
+			'cache-control': 'no-store',
+			'referrer-policy': 'no-referrer',
+			'x-content-type-options': 'nosniff',
+			'x-dns-prefetch-control': 'off',
+		});
+		response.end(html ?? 'This version is gone.');
+	};
+
+/** The live feed: every prototype, now and after each change. A reader that lost it is up to date once it's back. */
+export const serveFeed =
+	(prototypes: Prototypes): Middleware =>
+	(request, response, next) => {
+		if (request.url !== '/feed') return next();
+		response.writeHead(200, {
+			'content-type': 'text/event-stream',
+			'cache-control': 'no-store',
+		});
+		const leave = prototypes.follow((now) => response.write(`data: ${now}\n\n`));
+		response.on('close', leave);
+	};

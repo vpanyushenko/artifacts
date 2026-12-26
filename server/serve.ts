@@ -1,6 +1,7 @@
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
+import { openArtifacts } from './artifacts.ts';
 
 export type Running = { url: string; stop: () => Promise<void> };
 
@@ -26,9 +27,20 @@ export async function serve(handler: RequestListener, port = 0): Promise<Running
 	};
 }
 
-/** Serves the app built into `dir`. */
-export async function serveBuild(dir: string, port?: number): Promise<Running> {
+/** Serves the app built into `dir`, with what it keeps in `data`. Its `url` is a link with a key. */
+export async function serveBuild(dir: string, data: string, port?: number): Promise<Running> {
 	process.env.PROTOCOL_HEADER = 'x-forwarded-proto';
 	const { handler } = await import(join(dir, 'handler.js'));
-	return serve(handler, port);
+	const { inFront, link, close } = await openArtifacts(data);
+	const server = await serve(
+		(request, response) => inFront(request, response, () => handler(request, response)),
+		port,
+	);
+	return {
+		url: link(server.url),
+		stop: () => {
+			close();
+			return server.stop();
+		},
+	};
 }

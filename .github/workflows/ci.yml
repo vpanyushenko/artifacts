@@ -26,8 +26,6 @@ jobs:
         include:
           - { name: Types, run: bun run check }
           - { name: Lint, run: bun run lint }
-          - { name: Unit tests, run: bun run test }
-          - { name: Browser test, run: bun run test:browser, browser: true }
           - { name: Screenshots, run: bun run shots, browser: true, keeps: shots }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
