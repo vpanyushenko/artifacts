@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   try:
-    name: Try ${{ matrix.name }}
+    name: Try ${{ matrix.script }} ${{ matrix.name }} ${{ matrix.code }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -24,11 +24,21 @@ jobs:
           - { name: chromium, os: ubuntu-latest, script: browser }
           - { name: webkit, os: ubuntu-latest, script: browser }
           - { name: firefox, os: ubuntu-latest, script: browser }
+          - { name: chromium, os: ubuntu-latest, script: again }
+          - { name: webkit, os: ubuntu-latest, script: again }
+          - { name: firefox, os: ubuntu-latest, script: again }
+          - { name: chromium, os: ubuntu-latest, script: again, code: before }
+          - { name: webkit, os: ubuntu-latest, script: again, code: before }
           - { name: app, os: macos-latest, script: app }
+          - { name: app, os: macos-latest, script: pictures }
+          - { name: app, os: macos-latest, script: pictures, code: before }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - if: matrix.code == 'before'
+        run: git checkout 9c25abf9bfc0cb0d71f0981955a02a86b117ca09 -- src
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -36,9 +46,9 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      - if: matrix.script == 'app'
+      - if: matrix.name == 'app'
         run: node node_modules/electron/install.js
-      - if: matrix.script == 'browser'
+      - if: matrix.name != 'app'
         run: node_modules/.bin/playwright install --with-deps --only-shell ${{ matrix.name }}
       - run: node_modules/.bin/vite build --logLevel warn
       - run: |
