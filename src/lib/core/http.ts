@@ -10,7 +10,8 @@ export type Middleware = (
 
 // What seals a prototype's page, wherever it's opened. `sandbox` gives it an origin of its own, so
 // it can't reach the app's page or cookies even in a tab by itself. `default-src 'none'` keeps it
-// off the network: what it shows is in its own HTML.
+// off the network: what it shows is in its own HTML. WebRTC is the one way out no policy shuts in
+// Chromium, so whoever shows the page shuts it, as the app's window does (app/main.ts).
 const seal = [
 	'sandbox allow-scripts',
 	"default-src 'none'",
@@ -22,7 +23,6 @@ const seal = [
 	"base-uri 'none'",
 	"form-action 'none'",
 	"frame-ancestors 'self'",
-	"webrtc 'block'",
 ].join('; ');
 
 /** The prototypes' own pages. Each address holds its prototype's key, so these need no other. */

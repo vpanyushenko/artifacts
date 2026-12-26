@@ -37,6 +37,7 @@ function openWindow() {
 		webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
 	});
 	window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+	// A prototype's own policy can't stop WebRTC, which could carry words out.
 	window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 	if (!headless) window.once('ready-to-show', () => window.show());
 	return window;

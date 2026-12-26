@@ -31,7 +31,7 @@
 		grid-template-columns: 1fr auto 1fr;
 		align-items: center;
 		min-height: 46px;
-		padding: 0 8px;
+		padding: 4px 8px;
 		border-bottom: 1px solid var(--line);
 	}
 

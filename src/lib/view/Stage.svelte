@@ -49,7 +49,7 @@
 		overflow: hidden;
 		min-height: 0;
 		padding: 18px;
-		background: var(--sunken);
+		background: var(--surface);
 	}
 
 	.room {

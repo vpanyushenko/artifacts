@@ -14,7 +14,7 @@
 		height: 38px;
 		padding-inline: max(1rem, env(titlebar-area-x, 0px));
 		border-bottom: 1px solid var(--line);
-		background: var(--sunken);
+		background: var(--surface);
 		color: var(--muted);
 		font-size: 0.78125rem;
 		-webkit-app-region: drag;

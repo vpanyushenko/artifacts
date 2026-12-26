@@ -45,12 +45,12 @@
 	}
 
 	label:hover {
-		background: var(--sunken);
+		background: var(--surface);
 		color: var(--text);
 	}
 
 	label:has(:checked) {
-		background: var(--sunken);
+		background: var(--surface);
 		box-shadow: inset 0 0 0 1px var(--line-strong);
 		color: var(--text);
 	}

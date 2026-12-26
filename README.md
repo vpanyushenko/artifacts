@@ -33,7 +33,7 @@ Each version is one whole HTML page, with its styles, scripts and pictures insid
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
+A prototype is sealed in its frame: in the app's window it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
 
 ## Work on it
 
@@ -47,6 +47,8 @@ A prototype is sealed in its frame: it can't reach the app around it, your files
 GitHub Actions runs both, and the screenshots, on every push. The tests are switched off while this is a prototype.
 
 `ARTIFACTS_HEADLESS=1 bun run app` runs the app with no window on the screen.
+
+`bun run start` serves the built app without a window, on port 3000, and prints its link.
 
 |              |                                                                                    |
 | ------------ | ---------------------------------------------------------------------------------- |
