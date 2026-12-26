@@ -30,4 +30,11 @@
 	header:has(> :global(:popover-open)) {
 		-webkit-app-region: no-drag;
 	}
+
+	/* Room for buttons a finger can hit. */
+	@media (pointer: coarse) {
+		header {
+			height: 52px;
+		}
+	}
 </style>

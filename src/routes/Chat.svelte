@@ -47,16 +47,15 @@
 	});
 
 	/**
-	 * The version a turn that isn't sent yet is for, when that isn't plain: it goes on from what's
-	 * being made ahead of it, or with nothing ahead, from the newest.
+	 * The version a turn that isn't sent yet is for, when that isn't plain: it's for the same one as
+	 * the turn right ahead of it, or with nothing ahead, for the newest.
 	 */
 	function forVersion(turn: TurnOf) {
 		const all = chat.turns ?? [];
 		const ahead = all
 			.slice(0, all.indexOf(turn))
-			.filter(({ state }) => state === 'working' || state === 'waiting');
-		const plain = ahead.length ? ahead.some((one) => one.from === turn.from) : turn.from === newest;
-		return plain ? undefined : turn.from;
+			.findLast(({ state }) => state === 'working' || state === 'waiting');
+		return turn.from === (ahead ? ahead.from : newest) ? undefined : turn.from;
 	}
 
 	const problemOf = (one: AgentId) => agents.now?.find((agent) => agent.id === one)?.problem;

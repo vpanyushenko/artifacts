@@ -127,4 +127,10 @@
 			display: none;
 		}
 	}
+
+	@media (pointer: coarse) {
+		button {
+			height: 44px;
+		}
+	}
 </style>
