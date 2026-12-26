@@ -89,7 +89,7 @@ export function readNewComment(value: unknown): NewComment | undefined {
 	if (!isFields(value) || !isId(value.id)) return;
 	const words = readWords(value.words);
 	const about = readAbout(value);
-	return words && about && { id: value.id, words, ...about };
+	return words && about ? { id: value.id, words, ...about } : undefined;
 }
 
 export function readComment(value: unknown): Comment | undefined {
