@@ -30,7 +30,7 @@
 				name={group}
 				value={option}
 				aria-label={name}
-				aria-description={off[option]}
+				title={off[option]}
 				disabled={Boolean(off[option])}
 				bind:group={value}
 			>

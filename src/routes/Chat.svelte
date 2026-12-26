@@ -83,6 +83,13 @@
 		focus();
 	});
 
+	/** Changes a turn here. The button pressed for it goes, and would take the focus with it. */
+	function change(does: (id: string) => void) {
+		if (!id) return;
+		does(id);
+		focus();
+	}
+
 	/** What's written and not sent yet is kept with the prototype it's for. */
 	const about = $derived(id ?? '');
 	const keptFor = (prototype: string) =>
@@ -144,8 +151,8 @@
 						{turn}
 						{onversion}
 						on={forVersion(turn)}
-						onagain={() => id && again(id, turn.id, { agent, from })}
-						ontakeback={() => id && takeBack(id, turn.id)}
+						onagain={() => change((id) => again(id, turn.id, { agent, from }))}
+						ontakeback={() => change((id) => takeBack(id, turn.id))}
 					/>
 				{/each}
 			</div>
@@ -162,7 +169,7 @@
 	>
 		{#if working}
 			{#key working.id}
-				<Working turn={working} onstop={() => id && stop(id)} />
+				<Working turn={working} onstop={() => change(stop)} />
 			{/key}
 		{/if}
 		{#if problem}

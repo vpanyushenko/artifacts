@@ -63,6 +63,7 @@
 		})),
 	);
 
+	let versionMenu = $state<ReturnType<typeof Menu>>();
 	const pick = (id: string) => (id === fresh ? onnew?.() : onopen(id));
 	const pickVersion = (id: string) => onversion(Number(id) === newest ? undefined : Number(id));
 
@@ -92,7 +93,13 @@
 	</Menu>
 	{#if newest}
 		<span class="dot" aria-hidden="true">·</span>
-		<Menu name="Version" items={versions} onopen={look} onpick={pickVersion}>
+		<Menu
+			name="Version"
+			items={versions}
+			onopen={look}
+			onpick={pickVersion}
+			bind:this={versionMenu}
+		>
 			{#if older}
 				<span class="older">version {older}, an older one</span>
 			{:else}
@@ -100,7 +107,16 @@
 			{/if}
 		</Menu>
 		{#if older}
-			<button type="button" onclick={() => onversion()}>Back to version {newest}</button>
+			<button
+				type="button"
+				onclick={() => {
+					onversion();
+					// This button goes, and would take the focus with it.
+					versionMenu?.focus();
+				}}
+			>
+				Back to version {newest}
+			</button>
 		{/if}
 	{/if}
 {/if}
