@@ -10,9 +10,10 @@
 	import Markup from './Markup.svelte';
 	import Picker from './Picker.svelte';
 	import Send from './Send.svelte';
+	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
 	import { say } from './say.ts';
-	import { type Size, sizes } from './sizes.ts';
+	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
 
@@ -128,7 +129,7 @@
 			}
 		/>
 		{#if !narrow.current}
-			<div class="sizes"><Picker legend="Size" options={sizes} bind:value={picked} /></div>
+			<div class="sizes"><SizePicker bind:size={picked} /></div>
 		{/if}
 		<div class="end">
 			{#if before && (!older || older === before)}

@@ -122,12 +122,12 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 
 `bun run start` serves the built app without a window, on port 3000, and prints its link.
 
-|              |                                                                                                                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `frame` is the script added to each prototype's page, `agents` asks for them, `guide` says how they are made and checks them |
-| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                                                                  |
-| `server`     | the server, and what keeps others out of it                                                                                                                                                                                      |
-| `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                         |
+|              |                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `kit` is what they need besides the UI kit, `frame` is the script added to each prototype's page, `agents` asks for them, `guide` says how they are made and checks them |
+| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                                                                                                              |
+| `server`     | the server, and what keeps others out of it                                                                                                                                                                                                                                  |
+| `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                                                                     |
 
 `src/lib` never imports from the other three.
 
