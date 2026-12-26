@@ -1,0 +1,2379 @@
+$ vite build
+[36mvite v8.4.5 [32mbuilding ssr environment for production...[36m[39m
+transforming...
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/carousel/CarouselThumbnails.svelte:93:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+91: >
+92:   {#each { length: carousel.count } as _, at (at)}
+93:     {@const is_shown = at === carousel.index}
+                                                 ^
+94:     {@const source = sources[at]}
+95:     <!-- The shown one is outlined in the primary color, clear of its edge; the rest are dimmed.
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/carousel/CarouselThumbnails.svelte:94:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+92:   {#each { length: carousel.count } as _, at (at)}
+93:     {@const is_shown = at === carousel.index}
+94:     {@const source = sources[at]}
+                                     ^
+95:     <!-- The shown one is outlined in the primary color, clear of its edge; the rest are dimmed.
+96:          One Tab stop, on the shown one: ← and → move the carousel and focus goes along, so the
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/SplitButton.svelte:158:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+156:         `ring-1 ring-gray-alpha-100 ring-inset ${size === "large" ? "rounded-lg" : "rounded-md"}`
+157:     ]}
+158:     class:is-disabled={isDisabled}
+                                       ^
+159:     class:is-menu-disabled={is_menu_disabled}
+160:     class:is-hold={current?.isHoldToConfirm}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/Container.svelte:35:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+33: 
+34: <div
+35:   class:gap-x-8={padding}
+                             ^
+36:   class:gap-y-8={padding}
+37:   class:my-8={padding}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/toast/Toast.svelte:153:16 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+151:                   is_frame ? "text-frame-label" : "text-gray-1000"
+152:                 ]}
+153:                 class:truncate={classes && classes.includes("truncate")}
+                                                                             ^
+154:               >
+155:                 {text}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/toast/Toast.svelte:163:18 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+161:                     is_frame ? "text-frame-muted" : "text-gray-900"
+162:                   ]}
+163:                   class:truncate={classes && classes.includes("truncate")}
+                                                                               ^
+164:                 >
+165:                   {caption}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/card/Card.svelte:61:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+59: <div
+60:   id={context_id}
+61:   class:tg-js-container={true}
+                                  ^
+62:   style:top={sticky ? top : undefined}
+63:   style:--tg-padding-left={padding_sides.left}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/dropdown/DropdownWrapper.svelte:50:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+48: 
+49: <div
+50:   class:tg-dropdown-wrapper={true}
+                                      ^
+51:   class={merge("relative flex w-min flex-col", classes)}
+52:   id={component_id}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/autocomplete/TagComboboxInput.svelte:310:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+308:     <div
+309:       bind:this={container_element}
+310:       class:text-red-800={ctx.error}
+                                         ^
+311:       class:ring-red-800={ctx.error}
+312:       class={merge(
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/card/Body.svelte:33:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+31: <div
+32:   bind:this={ref}
+33:   class:tg-js-container={true}
+                                  ^
+34:   class={merge(
+35:     "data-tg-card-body block grow overflow-visible py-3 md:py-4",
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Text.svelte:99:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 97:         classes
+ 98:       )}
+ 99:       class:text-gray-800={ctx.disabled}
+                                             ^
+100:       class:text-gray-1000={!ctx.disabled}
+101:       class:cursor-not-allowed={ctx.disabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/marker/Marker.svelte:194:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+192:   <span
+193:     class="relative inline-flex h-full w-full {RADII[shape]} {look_classes}"
+194:     class:animate-pulse={animation === "pulse"}
+                                                    ^
+195:     style={hatch_style}
+196:   ></span>
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Number.svelte:88:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+86:         classes
+87:       )}
+88:       class:text-gray-800={ctx.disabled}
+                                            ^
+89:       class:text-gray-1000={!ctx.disabled}
+90:       class:cursor-not-allowed={ctx.disabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Tag.svelte:97:61 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 95:   <span class="min-w-0 truncate">{option.label}</span>
+ 96:   {#if option.caption}
+ 97:     <span class="ml-auto shrink-0 pl-3 text-xs tabular-nums" class:text-gray-800={!option.disabled}
+                                                                                                        ^
+ 98:       >{option.caption}</span
+ 99:     >
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:285:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+283:      carries its dates and takes Tab. -->
+284: {#snippet daysPanel(month: number, is_shown: boolean)}
+285:   {@const days = readDays(month)}
+                                      ^
+286:   <div
+287:     class="isolate grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow-sm ring-1 ring-gray-200"
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:290:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+288:   >
+289:     {#each days as { day, datetime, is_in_month }, index (index)}
+290:       {@const is_outside = isOutsideRange(datetime)}
+                                                         ^
+291:       {@const is_today = datetime === today_datetime}
+292:       <button
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:291:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+289:     {#each days as { day, datetime, is_in_month }, index (index)}
+290:       {@const is_outside = isOutsideRange(datetime)}
+291:       {@const is_today = datetime === today_datetime}
+                                                          ^
+292:       <button
+293:         data-date={is_shown ? datetime : undefined}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:303:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+301:         }}
+302:         type="button"
+303:         class:js-tg-nohide-dropdown={is_outside || hidePopoverOnDateSelection !== true}
+                                                                                            ^
+304:         class={merge(
+305:           "py-1.5 focus:z-10",
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:334:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+332:   >
+333:     {#each MONTHS_IN_YEAR as MONTH, index (MONTH)}
+334:       {@const is_month_outside = !isMonthReachable(panel_year * 12 + index)}
+                                                                                 ^
+335:       {@const is_this_month = today.getMonth() === index && today.getFullYear() === panel_year}
+336:       <button
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:335:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+333:     {#each MONTHS_IN_YEAR as MONTH, index (MONTH)}
+334:       {@const is_month_outside = !isMonthReachable(panel_year * 12 + index)}
+335:       {@const is_this_month = today.getMonth() === index && today.getFullYear() === panel_year}
+                                                                                                    ^
+336:       <button
+337:         tabindex={is_shown ? 0 : -1}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:348:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+346:           is_month_outside ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-hover"
+347:         ]}
+348:         class:js-tg-nohide-dropdown={is_month_outside || allowedViews.includes("days")}
+                                                                                            ^
+349:         class:rounded-tl-lg={index === 0}
+350:         class:rounded-tr-lg={index === 2}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/File.svelte:133:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+131:         !isDisabled && !file ? "has-focus-visible:ring-focus has-focus-visible:ring-primary" : ""
+132:       ]}
+133:       class:border-gray-200={isDisabled}
+                                             ^
+134:       class:bg-gray-100={isDisabled}
+135:       class:cursor-not-allowed={isDisabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/File.svelte:166:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+164:         <div
+165:           class="flex h-32 flex-col items-center justify-center p-4"
+166:           class:cursor-pointer={!isDisabled}
+                                                 ^
+167:           class:cursor-not-allowed={isDisabled}
+168:         >
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Image.svelte:461:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+459:   <div
+460:     class="relative h-96 w-full rounded-lg border-2 border-dashed border-gray-300 bg-gray-100"
+461:     class:cursor-not-allowed={isDisabled}
+                                              ^
+462:     class:opacity-50={isDisabled}
+463:     bind:this={container_ref}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/RichTextarea.svelte:3332:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+3330:     bind:this={root_element}
+3331:     class="relative w-full"
+3332:     class:mt-2={ctx?.label || ctx?.custom_label}
+                                                      ^
+3333:   >
+3334:     <div
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/Crumbs.svelte:249:26 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+247:     {const isLeaf = $derived(item.type === "crumb" && item.config.current)}
+248:     <!-- A leaf not yet measured takes its space unseen (see planCrumbTrailWithLeaf). -->
+249:     <div class="contents" class:invisible={isLeaf && plan.isLeafPending}>
+                                                                             ^
+250:       {#if i > 0}
+251:         {@render chevron(isLeaf)}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chip/Chip.svelte:89:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+87:     >
+88:       {#if icon}
+89:         {@const Icon = icon}
+                                ^
+90:         <Icon class="mr-1 h-3.5 w-3.5 shrink-0" />
+91:       {/if}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/flow/FlowMap.svelte:198:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+196:     >
+197:     {#each node.lines ?? [] as line, index (index)}
+198:       {@const value = typeof line === "string" ? { text: line, isMono: false } : line}
+                                                                                           ^
+199:       <span
+200:         class={merge(
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Textarea.svelte:72:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+70:         classes
+71:       )}
+72:       class:text-gray-800={ctx.disabled}
+                                            ^
+73:       class:text-gray-1000={!ctx.disabled}
+74:       class:cursor-not-allowed={ctx.disabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:138:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+136:     <legend
+137:       class="text-sm font-medium text-gray-1000"
+138:       class:mb-2={orientation === "vertical"}
+                                                  ^
+139:       class:mr-auto={orientation === "horizontal"}>{label}</legend
+140:     >
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:164:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+162:               classes
+163:             )}
+164:             class:cursor-not-allowed={option.disabled}
+                                                           ^
+165:             aria-invalid={ctx.error ? "true" : "false"}
+166:             aria-describedby={error_id}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:209:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+207:           aria-invalid={ctx.error ? "true" : "false"}
+208:           aria-describedby={error_id}
+209:           class:text-red-800={ctx.error}
+                                             ^
+210:           class:ring-red-800={ctx.error}
+211:           {defaultChecked}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/OTP.svelte:251:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+249:             classes
+250:           )}
+251:           class:text-gray-800={ctx.disabled}
+                                                 ^
+252:           class:text-gray-1000={!ctx.disabled}
+253:           class:cursor-not-allowed={ctx.disabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutContentWrapper.svelte:27:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+25:       : "transition-all duration-[var(--motion-duration-gentle)] motion-reduce:transition-none"
+26:   )}
+27:   class:pt-16={context.has_nav_wrapper === true}
+                                                    ^
+28: >
+29:   <div
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:142:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+140:   <div
+141:     bind:this={element}
+142:     class:cursor-not-allowed={ctx.disabled}
+                                                ^
+143:     class:cursor-pointer={!ctx.disabled}
+144:     class={merge(
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:173:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+171:           : "inset-0 h-full w-full"
+172:       ]}
+173:       class:cursor-not-allowed={ctx.disabled}
+                                                  ^
+174:       class:cursor-pointer={!ctx.disabled}
+175:       {checked}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:226:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+224:           <path
+225:             class="opacity-75"
+226:             class:fill-gray-900={checked}
+                                              ^
+227:             class:fill-primary={!checked}
+228:             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Select.svelte:270:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+268:       )}
+269:       style:padding-left={leading_padding}
+270:       class:text-red-800={ctx.error}
+                                         ^
+271:       class:ring-red-800={ctx.error}
+272:       class:ring-gray-300={!ctx.error}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/table/Row.svelte:272:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+270:   data-tg-row-opens={is_opening ? "" : undefined}
+271:   data-tg-row-lights={header_context?.id || footer_context?.id || !is_highlighted ? undefined : ""}
+272:   class:bg-background-200={isSelected}
+                                           ^
+273:   class={merge(
+274:     "bg-transparent",
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Date.svelte:225:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+223:         classes
+224:       )}
+225:       class:text-gray-800={ctx.disabled}
+                                             ^
+226:       class:text-gray-1000={!ctx.disabled}
+227:       class:cursor-not-allowed={ctx.disabled}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Radio.svelte:147:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+145:               classes
+146:             )}
+147:             class:cursor-not-allowed={option.disabled || ctx.disabled}
+                                                                           ^
+148:             aria-describedby={error_id}
+149:             class:text-red-800={ctx.error}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutSidebarWrapper.svelte:162:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+160:     transition:panelTransition
+161:     style={`width: calc(${SIDEBAR_WIDTH_REM[context.sidebar_width ?? "w-72"] ?? "18rem"} / var(--ui-scale-effective, 1))`}
+162:     class:pt-16={context.has_nav_wrapper === true && app.isMobile === false && !pushNav}
+                                                                                             ^
+163:     class:z-30={app.isMobile === false}
+164:     class:z-40={app.isMobile === true}
+5:29:30 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutRightSidebarWrapper.svelte:357:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+355:       ? undefined
+356:       : `width: calc(${SIDEBAR_WIDTH_REM[context.right_sidebar_width ?? "w-96"] ?? "24rem"} / var(--ui-scale-effective, 1))`}
+357:     class:pt-16={is_under_nav}
+                                   ^
+358:     class={merge(
+359:       "inset-y-0 flex flex-col bg-background-100 outline-hidden",
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tooltip/Root.svelte:247:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+245:   tabindex="-1"
+246:   class={merge("cursor-[inherit]", fill ? "block w-full min-w-0" : "w-fit leading-[0]", classes)}
+247:   class:group={true}
+                         ^
+248:   class:relative={true}
+249:   {id}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/auth-card/AuthCardStep.svelte:37:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+35:   {/if}
+36:   <div
+37:     class:centered-status={isCentered && !title && !lead && !footer}
+                                                                        ^
+38:     class={merge(
+39:       "flex flex-1 flex-col",
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1517:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1515:      A tab stop of the question's own content: Enter and Space open it rather than pick. -->
+1516: {#snippet questionDetail(candidate: Question, index: number)}
+1517:   {@const detail_id = `${prompt_id}-detail-${index}`}
+                                                           ^
+1518:   <span class="flex shrink-0" data-question-content data-question-detail={index}>
+1519:     <DropdownWrapper id={detail_id}>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1573:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1571:   >
+1572:     {#each candidate_choices as choice, choice_index (choice_index)}
+1573:       {@const is_chosen = candidate.multiSelect
+                                                ^
+1574:         ? multi_values[index].includes(choice.value)
+1575:         : answers[index] === choice.value}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1576:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1574:         ? multi_values[index].includes(choice.value)
+1575:         : answers[index] === choice.value}
+1576:       {@const is_recommended = choice.value === candidate.default}
+                                                                        ^
+1577:       <!-- Held back, an option is drawn as Kit draws a disabled control and stays in the group, where
+1578:         a screen reader reads it as unavailable; the pointer lights nothing on it. -->
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1695:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1693:   >
+1694:     {#if header}
+1695:       {@const HeaderIcon = header.icon}
+                                             ^
+1696:       <!-- Drawn from the first frame, so nothing moves when the card appears, and kept folded or not. -->
+1697:       <div
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1818:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1816:         <div class={merge("grid min-h-0 grid-cols-[minmax(0,1fr)]", media ? "shrink-0" : "")}>
+1817:           {#each questions as candidate, index (index)}
+1818:             {@const candidate_choices = createChoices(candidate)}
+                                                                       ^
+1819:             {@const is_open = index === active_index}
+1820:             <div
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1819:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1817:           {#each questions as candidate, index (index)}
+1818:             {@const candidate_choices = createChoices(candidate)}
+1819:             {@const is_open = index === active_index}
+                                                           ^
+1820:             <div
+1821:               class={merge(
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1968:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1966: 
+1967:           {#if is_multi_question}
+1968:             {@const is_open = active_tab === review_tab}
+                                                              ^
+1969:             <!-- Answers stay on one line, so Review's height never changes as questions are answered. -->
+1970:             <div
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:422:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+420:     <span
+421:       class="flex h-full w-full items-center"
+422:       class:justify-center={align !== "right" && align !== "left"}
+                                                                       ^
+423:       class:justify-start={align === "left"}
+424:       class:justify-end={align === "right"}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:429:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+427:         <span
+428:           class={merge(`flex ${icon_size_class} items-center justify-center`, iconClass)}
+429:           class:mr-2={label}
+                                 ^
+430:         >
+431:           {#if derived_theme === "solid"}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:440:55 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+438:         </span>
+439:       {:else if is_loading && !is_label_shimmering}
+440:         <span class="flex items-center justify-center" class:mr-2={label}>
+                                                                              ^
+441:           <Spinner class={merge(icon_size_class, iconClass)}></Spinner>
+442:         </span>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:448:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+446:         <div
+447:           class="flex h-full items-center justify-center"
+448:           class:w-full={!label}
+                                    ^
+449:           class:pr-2={label}
+450:         >
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:531:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+529:           <span
+530:             class="truncate text-center text-ellipsis whitespace-nowrap"
+531:             class:w-min={is_loading}
+                                         ^
+532:             class:w-full={is_loading}
+533:             class:tg-button-label-shimmer={is_label_shimmering}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatMessageText.svelte:368:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+366:   {#each parts as part, index (index)}
+367:     {#if part.kind === "prose" || part.kind === "rendered"}
+368:       {@const is_clamped = long_prose[index] && !open}
+                                                           ^
+369:       <!-- It clips, and while clamped fades, to its own box: 4px inside each side, which the text
+370:            keeps out of, are room for a focus ring on a chip or link at a line's edge. -->
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatMessageText.svelte:407:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+405:       {/if}
+406:     {:else if part.is_code}
+407:       {@const code = part.lines.join("\n")}
+                                                ^
+408:       <ChatCodeBlock
+409:         language={part.language}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:215:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+213: 
+214: {#snippet tile(attachment: ChatAttachment)}
+215:   {@const file = readFileDetails(attachment)}
+                                                  ^
+216:   <div
+217:     class={[
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:284:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+282: >
+283:   {#each attachments as attachment (attachment.id)}
+284:     {@const is_image = isImageAttachment(attachment)}
+                                                          ^
+285:     {@const hovered_id = is_linked ? (attachment_link?.hoveredId ?? null) : null}
+286:     <!-- Only a frame for the controls inside, which are what a screen reader meets; its pointer
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:285:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+283:   {#each attachments as attachment (attachment.id)}
+284:     {@const is_image = isImageAttachment(attachment)}
+285:     {@const hovered_id = is_linked ? (attachment_link?.hoveredId ?? null) : null}
+                                                                                      ^
+286:     <!-- Only a frame for the controls inside, which are what a screen reader meets; its pointer
+287:            and focus events only fade the other attachments. -->
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tabs/Button.svelte:97:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 95:   tabindex={context.active_tab_id === id ? 0 : -1}
+ 96:   type="button"
+ 97:   class:text-gray-1000={context.active_tab_id === id}
+                                                          ^
+ 98:   class:text-gray-900={context.active_tab_id !== id}
+ 99:   {...props}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tabs/Button.svelte:132:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+130:     />
+131:   {:else if icon}
+132:     {@const Icon = icon}
+                             ^
+133:     <Icon class="{icon_size_class} shrink-0" />
+134:   {/if}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Line.svelte:208:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+206: <g clip-path="url(#{ctx.clipId})">
+207:   {#each drawn as one, series_index (one.key)}
+208:     {@const region_id = `line-so-far-${id}-${series_index}`}
+                                                                 ^
+209:     {@const ranges = pendingRanges(one)}
+210:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Line.svelte:209:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+207:   {#each drawn as one, series_index (one.key)}
+208:     {@const region_id = `line-so-far-${id}-${series_index}`}
+209:     {@const ranges = pendingRanges(one)}
+                                             ^
+210:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+211:     {const color = $derived(ctx.colorFor(one.key))}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Area.svelte:197:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+195: <g clip-path="url(#{ctx.clipId})">
+196:   {#each resolved.stacked ?? resolved.series as one, series_index (one.key)}
+197:     {@const region_id = `area-so-far-${id}-${series_index}`}
+                                                                 ^
+198:     {@const ranges = pendingRanges(one)}
+199:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Area.svelte:198:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+196:   {#each resolved.stacked ?? resolved.series as one, series_index (one.key)}
+197:     {@const region_id = `area-so-far-${id}-${series_index}`}
+198:     {@const ranges = pendingRanges(one)}
+                                             ^
+199:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+200:     {const color = $derived(ctx.colorFor(one.key))}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/auth-card/AuthCard.svelte:42:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+40:       <div
+41:         class="flex flex-col"
+42:         class:size-to-active-step={sizeToActiveStep}
+                                                        ^
+43:         style:min-height={`${Math.max(320, sizeToActiveStep ? 0 : carried_height)}px`}
+44:         style:--auth-card-logo-height={`${logo_height}px`}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Annotation.svelte:104:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+102:       <line
+103:         class="{stroke_class} stroke-2"
+104:         class:animate-pulse={fill.isOngoing}
+                                                 ^
+105:         x1={fill.x + fill.width}
+106:         x2={fill.x + fill.width}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:701:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+699:           </div>
+700:           {#each menu_rows as row, index (row.id)}
+701:             {@const current = values_by_key[row.field.key]}
+                                                                ^
+702:             {#if row.value && !menu_rows[index - 1]?.value}
+703:               <p class="px-2 pt-2 pb-0.5 text-xs font-medium text-gray-800">Values</p>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:741:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+739: {#snippet chips()}
+740:   {#each chip_keys as key (key)}
+741:     {@const field = findBarField(key)}
+                                           ^
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:742:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+740:   {#each chip_keys as key (key)}
+741:     {@const field = findBarField(key)}
+742:     {@const value = values_by_key[key]}
+                                            ^
+743:     {@const raw = filters[key]}
+744:     {@const chip_id = chipId(key)}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:743:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+741:     {@const field = findBarField(key)}
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+                                    ^
+744:     {@const chip_id = chipId(key)}
+745:     <div
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:744:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+744:     {@const chip_id = chipId(key)}
+                                       ^
+745:     <div
+746:       class={size === "large" ? "rounded-lg" : "rounded-md"}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:693:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+691:       ></button>
+692:       {#each ["start", "end"] as edge (edge)}
+693:         {@const side = edge as "start" | "end"}
+                                                    ^
+694:         {@const hit = handlePosition(side)}
+695:         <button
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:694:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+692:       {#each ["start", "end"] as edge (edge)}
+693:         {@const side = edge as "start" | "end"}
+694:         {@const hit = handlePosition(side)}
+                                                ^
+695:         <button
+696:           type="button"
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:698:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+696:           type="button"
+697:           class="handle js-tg-nohide-dropdown"
+698:           class:compact={compact_handles}
+                                              ^
+699:           role="slider"
+700:           style:left={`${hit.left}px`}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Chart.svelte:2936:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+2934:         {#if badge.group.badgeIcon}
+2935:           {#if badge.width_px >= 16}
+2936:             {@const Icon = badge.group.badgeIcon}
+                                                       ^
+2937:             <Icon size={16} class="shrink-0 text-gray-1000" aria-hidden="true" />
+2938:           {/if}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/drawer/DrawerRoot.svelte:241:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+239:               ? { duration: "gentle", y: window_height }
+240:               : { duration: "gentle", x: 300, y: 0 }}
+241:             class:max-w-md={!is_sheet && width === "small"}
+                                                                ^
+242:             class:max-w-lg={!is_sheet && width === "medium"}
+243:             class:max-w-2xl={!is_sheet && width === "large"}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:158:20 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+156:           <td class="py-0.5 pl-3 {has_track ? '' : 'text-right'}" transition:fade={fade_options}>
+157:             {#if est && !has_track}
+158:               <span class:text-gray-900={value !== null}>{est}</span>
+                                                             ^
+159:             {:else if est}
+160:               <span class="relative block h-4 w-32" data-tooltip-estimate-track>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:171:24 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+169:                   <!-- Secondary while a measured value holds the row's headline; primary when
+170:                        the estimate IS the headline. -->
+171:                   <span class:text-gray-900={value !== null}>{est}</span>
+                                                                 ^
+172:                 </span>
+173:               </span>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:235:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+233:   <div
+234:     class="mt-1.5 flex items-center gap-1 border-gray-alpha-200 text-xs"
+235:     class:border-t={hint_first}
+                                    ^
+236:     class:pt-1.5={hint_first}
+237:   >
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Uptime.svelte:582:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+580:       </defs>
+581:       {#each cells as cell, i (cell.date.getTime())}
+582:         {@const box = boxes[i]}
+                                    ^
+583:         {@const nonhealthy =
+584:           cell.state === "classified" && cell.color !== "green" && cell.color !== "gray"}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Uptime.svelte:583:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+581:       {#each cells as cell, i (cell.date.getTime())}
+582:         {@const box = boxes[i]}
+583:         {@const nonhealthy =
+                                 ^
+584:           cell.state === "classified" && cell.color !== "green" && cell.color !== "gray"}
+585:         <g
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CoverageDetails.svelte:93:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+91:         >
+92:           {#each periods as period (`${period.start.getTime()}-${period.end.getTime()}`)}
+93:             {@const label = `${date_format.format(period.start)} to ${date_format.format(period.end)} · ${labels[period.state]}`}
+                                                                                                                                     ^
+94:             <TitleTooltip text={label}>
+95:               {#snippet children(tooltip)}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radar.svelte:378:14 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+376:               fill="url(#{gradient_id}-{si})"
+377:               class="{STROKE_COLORS[color]} pointer-events-none stroke-2"
+378:               class:opacity-100={!hovering_series || hovering_series === series_name}
+                                                                                          ^
+379:               class:opacity-30={hovering_series && hovering_series !== series_name}
+380:             />
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radar.svelte:389:16 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+387:                 r={is_hovered ? 6 : 4}
+388:                 class="fill-background-100 {STROKE_COLORS[color]} pointer-events-none stroke-2"
+389:                 class:opacity-100={!hovering_series || hovering_series === series_name}
+                                                                                            ^
+390:                 class:opacity-30={hovering_series && hovering_series !== series_name}
+391:               />
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radial.svelte:413:20 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+411:                     fill="url(#{gradient_id}-{index})"
+412:                     class={`${color !== "gray" ? STROKE_COLORS[color] : "stroke-gray-500"} stroke-2`}
+413:                     class:opacity-100={selected_index === index}
+                                                                     ^
+414:                     class:opacity-30={selected_index > -1 && selected_index !== index}
+415:                     class:opacity-70={selected_index === -1}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/series-table/SeriesTable.svelte:132:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+130: 
+131: {#snippet sortableHeader(column: SeriesTableSortKey)}
+132:   {@const is_active = sort?.by === column}
+                                               ^
+133:   <div class={merge("flex min-w-0 items-center gap-2", column === "label" ? "" : "justify-end")}>
+134:     <TitleTooltip text={headerText(column)} showWhenTruncated>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:299:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+297:     </code>
+298:   {:else if type === "gauge"}
+299:     {@const gauge_color = getColor(color)}
+                                               ^
+300:     {@const gauge_pct = Math.min(1, Math.max(0, resolved_value / resolved_max))}
+301:     <div class="relative h-16 w-16 shrink-0">
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:300:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+298:   {:else if type === "gauge"}
+299:     {@const gauge_color = getColor(color)}
+300:     {@const gauge_pct = Math.min(1, Math.max(0, resolved_value / resolved_max))}
+                                                                                     ^
+301:     <div class="relative h-16 w-16 shrink-0">
+302:       <svg viewBox="0 0 64 64" class="h-16 w-16 -rotate-90">
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:330:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+328:     </svg>
+329:   {:else if type === "radar"}
+330:     {@const radar_color = colorFor(categories[0]?.key ?? "Value", 0)}
+                                                                          ^
+331:     <svg viewBox="0 0 64 64" class="h-16 w-16 shrink-0">
+332:       <circle cx="32" cy="32" r="14" class="fill-none stroke-gray-300" />
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:335:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+333:       <circle cx="32" cy="32" r="28" class="fill-none stroke-gray-300" />
+334:       {#each radar_values as _, index (index)}
+335:         {@const angle = (Math.PI * 2 * index) / radar_values.length - Math.PI / 2}
+                                                                                       ^
+336:         <line
+337:           x1="32"
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:349:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+347:       />
+348:       {#each radar_values as value, index (index)}
+349:         {@const point = radarPoint(value, index, radar_values.length)}
+                                                                           ^
+350:         <circle cx={point.x} cy={point.y} r="2" class={FILL_COLORS[radar_color]} />
+351:       {/each}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:354:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+352:     </svg>
+353:   {:else if type === "calendar"}
+354:     {@const calendar_color = getColor(color)}
+                                                  ^
+355:     <svg viewBox="0 0 61 34" class="h-[34px] w-[61px] shrink-0">
+356:       {#each calendar_rows as row, index (`${row.x.getTime()}-${index}`)}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:383:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+381:     </svg>
+382:   {:else if type === "heatmap"}
+383:     {@const heatmap_color = getColor(color)}
+                                                 ^
+384:     <svg
+385:       viewBox="0 0 {HEATMAP_COLUMNS * 8 - 2} {HEATMAP_ROWS * 8 - 2}"
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:389:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+387:     >
+388:       {#each HEATMAP_CELLS as index (index)}
+389:         {@const row = heatmap_rows[index]}
+                                               ^
+390:         <rect
+391:           data-preview-cell
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:421:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+419:     <svg {width} height={HEIGHT} class="block h-16 w-full">
+420:       {#each uptime_rows as row, index (`${row.x.getTime()}-${index}`)}
+421:         {@const cell_width = Math.max(1, (width - PAD * 2) / uptime_rows.length - 2)}
+                                                                                          ^
+422:         <rect
+423:           x={PAD + index * ((width - PAD * 2) / uptime_rows.length)}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatResponse.svelte:167:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+165:     <p class="flex h-5 items-center gap-1.5 text-xs text-gray-800" data-chat-response-outcome>
+166:       {#if outcome_note.icon}
+167:         {@const Icon = outcome_note.icon}
+                                              ^
+168:         <Icon class="h-3 w-3 shrink-0" />
+169:       {/if}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Stat.svelte:170:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+168:           <span
+169:             class="space-x-0.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium"
+170:             class:bg-green-100={is_positive}
+                                                 ^
+171:             class:text-green-800={is_positive}
+172:             class:bg-red-100={is_negative}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Gantt.svelte:324:14 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+322:             <line
+323:               class="stroke-error stroke-2"
+324:               class:animate-pulse={fill.isOngoing}
+                                                       ^
+325:               x1={fill.x + fill.width}
+326:               x2={fill.x + fill.width}
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CellGrid.svelte:519:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+517: 
+518: {#snippet panelGrid(placed: PlacedPanel)}
+519:   {@const panel_index = placed.panel.index}
+                                                ^
+520:   <svg width={placed.width} height={placed.height} class="block">
+521:     <defs>
+5:29:31 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CellGrid.svelte:599:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+597:             rx="2"
+598:             class="pointer-events-none fill-none stroke-red-500 stroke-2"
+599:             class:animate-pulse={entry.annotations.some((annotation) => annotation.end == null)}
+                                                                                                     ^
+600:           />
+601:         {/if}
+5:29:33 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/MonthStrip.svelte:332:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+330:     <!-- Three panels, each keeping its elements as the months go round them. -->
+331:     {#each drawn as month (month % 3)}
+332:       {@const distance = `calc(${month - origin} * (100% + ${GAP_PX}px))`}
+                                                                               ^
+333:       <div
+334:         class="col-start-1 row-start-1 min-w-0 will-change-transform"
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/AnnotationBadge.svelte:40:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+38:       "cursor-pointer focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden active:scale-95"
+39:     )}
+40:     class:animate-pulse={isOngoing}
+                                       ^
+41:     {style}
+42:     onmousedown={(event) => {
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/AnnotationBadge.svelte:59:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+57:     aria-label={description}
+58:     class={merge(classes, "pointer-events-none")}
+59:     class:animate-pulse={isOngoing}
+                                       ^
+60:     {style}
+61:   >
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterValueList.svelte:391:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+389: 
+390: {#snippet operatorTabs(operators: FilterOption[], has_key_hint: boolean)}
+391:   {@const is_key_visible = !search && (isKeyboardOpened || switch_hint.is_visible)}
+                                                                                        ^
+392:   <div {@attach has_key_hint ? switch_hint.attach : undefined}>
+393:     <TabsWrapper
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterValueList.svelte:564:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+562:     >
+563:       {#each rows as row, index (row.value)}
+564:         {@const is_selected = isRowSelected(row)}
+                                                      ^
+565:         {#if row.value === "@lt"}
+566:           <hr class="my-1 border-gray-alpha-400" />
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterCalendar.svelte:148:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+146:   <div class="grid grid-cols-7 gap-y-0.5" {onkeydown} onpointerleave={() => (hovered = undefined)}>
+147:     {#each readDays(month) as day, index (index)}
+148:       {@const day_state = readDayState(day)}
+                                                 ^
+149:       {@const is_other_month = day.getMonth() !== month % 12}
+150:       <button
+5:29:34 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterCalendar.svelte:149:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+147:     {#each readDays(month) as day, index (index)}
+148:       {@const day_state = readDayState(day)}
+149:       {@const is_other_month = day.getMonth() !== month % 12}
+                                                                  ^
+150:       <button
+151:         type="button"
+✓ 4895 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/server/_app/immutable/assets/jp.CHNBcCNG.svg          0.27 kB │ gzip:  0.20 kB
+.svelte-kit/output/server/_app/immutable/assets/bd.BSHvcT-Y.svg          0.27 kB │ gzip:  0.21 kB
+.svelte-kit/output/server/_app/immutable/assets/pw.DFLkWNGS.svg          0.27 kB │ gzip:  0.20 kB
+.svelte-kit/output/server/_app/immutable/assets/id.Bi6P4M9X.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/server/_app/immutable/assets/mc.Ebzo-0OJ.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/server/_app/immutable/assets/pl.B_BpcBtC.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/server/_app/immutable/assets/ua.BxbWvQ9k.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/server/_app/immutable/assets/vn.V0zCZjMD.svg          0.28 kB │ gzip:  0.22 kB
+.svelte-kit/output/server/_app/immutable/assets/ng.D_LyPyRL.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/ch.BXbqqF3q.svg          0.30 kB │ gzip:  0.22 kB
+.svelte-kit/output/server/_app/immutable/assets/at.B8WFSdTE.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/pe.DnY7y0Oc.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/lv.CbWR1dVg.svg          0.31 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/mq.DZviYar8.svg          0.32 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/cz.BFXKduy8.svg          0.32 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/ru.DBoddgir.svg          0.33 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/so.BH2v3BrJ.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/am.BYs5WMZ5.svg          0.33 kB │ gzip:  0.23 kB
+.svelte-kit/output/server/_app/immutable/assets/de.b6QchNS_.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ye.Di5cN_GZ.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/be.DGfq9wUk.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ci.DPzSBpHK.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/co.BOIZxgIP.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/fr.Dmb9ud0y.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/hu.Csf_F6rw.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ie.Dp4zdaIo.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/it.Cvq3jsrv.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/lu.Em-Jv_z1.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/nl.B_Mll1VV.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/sl.B7euuwAM.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/td.BcRAMblw.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/gf.Ce-b6gdY.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/bo.DArdX7FU.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ga.DEuF7OQN.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/gn.B5LpXvD0.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/lt.CmXvmfxW.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ml.DCZ9sdB6.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ro.CIDzABda.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/cg.RBofIkaq.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/ee.BuhxwlRx.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/bg.CeztvOzo.svg          0.34 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/mg.sSI_W71s.svg          0.35 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/bs.BqKTiyn1.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/mt.DlKnmp0A.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/bj.DK92HKuO.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/aq.-MYBTVyV.svg          0.36 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/to.DnnkQr7i.svg          0.36 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/la.Cs3SwVY4.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/ps.48A0wjRx.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/tt.so3O5x_1.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/mv.31-XBigm.svg          0.37 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/sd.Akp1GD67.svg          0.38 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/lc.CY1Iv5MW.svg          0.38 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/kw.BD0aveZx.svg          0.38 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/th.DXRHY6ok.svg          0.38 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/tr.C-H1SHq1.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/cr.BO7Bwb-7.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/tz.BUsjPgaP.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/gh.Dwpn4pQI.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/bf.kA6Mvz93.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/bw.BzRVYzz0.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/nf.BEGSSGc6.svg          0.40 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/ne.DAjs8AvV.svg          0.40 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/lb.BrEMEVko.svg          0.40 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/ae.CJYvqBHF.svg          0.40 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/bh.CFTQO60D.svg          0.40 kB │ gzip:  0.24 kB
+.svelte-kit/output/server/_app/immutable/assets/gl.40QrymJV.svg          0.40 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/mu.CIUyO8a9.svg          0.41 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/dk.tkYDDbA3.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/se.BRpmAx5P.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/fi.M4ypjFsF.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/cl.CXgOoagB.svg          0.42 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/qa.DmmR0f1F.svg          0.43 kB │ gzip:  0.25 kB
+.svelte-kit/output/server/_app/immutable/assets/tn.D7NO7TXa.svg          0.43 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/ls.Cl0PDFMP.svg          0.43 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/ca.BXtWTqMf.svg          0.43 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/dj.YrQdm1iw.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/tl.Dc6PuPKz.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/dz.CLQYS5pa.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/gm.C1rjBb35.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/im.B3G5uxZY.svg          0.44 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/mf.B8mmV7xO.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/server/_app/immutable/assets/cm.B4e3DuDm.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/sn.BPixKdwF.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/wf.NoLNcPbn.svg          0.45 kB │ gzip:  0.27 kB
+.svelte-kit/output/server/_app/immutable/assets/mm.CWo6Z6zp.svg          0.45 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/mr.DHlJmwDp.svg          0.45 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/sy.B1ttPsVC.svg          0.45 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/gw.D6cVKFQO.svg          0.46 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/mw.MIWVapqH.svg          0.46 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/li.CDK5Fu-m.svg          0.47 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/re.qnSk_snJ.svg          0.47 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/vc.Bhj5mDMD.svg          0.47 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/in.DNWye1h_.svg          0.47 kB │ gzip:  0.26 kB
+.svelte-kit/output/server/_app/immutable/assets/gy.DFyCI6AY.svg          0.48 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/kh.Bi0r9Zc-.svg          0.48 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/gr.CcyDHxjn.svg          0.48 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/sc.BGz4HJko.svg          0.48 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/pk.B0H5koEl.svg          0.48 kB │ gzip:  0.32 kB
+.svelte-kit/output/server/_app/immutable/assets/om.Bufx6e5k.svg          0.49 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/ly.D6Cgyd_G.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/af.Edhp1a7e.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/cd.B8rrvR4I.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/jm.BJt_AL13.svg          0.49 kB │ gzip:  0.32 kB
+.svelte-kit/output/server/_app/immutable/assets/sr.DR3dVEl7.svg          0.50 kB │ gzip:  0.32 kB
+.svelte-kit/output/server/_app/immutable/assets/pt.DxEjvDg4.svg          0.50 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/st.ywqgxv2j.svg          0.51 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/nr.CvU_71vS.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/pr.DASnp8-Q.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/cw.llIbctRk.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/si.tRA4mXlu.svg          0.51 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/eg.xll02_LP.svg          0.52 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/ar.ekjLAPyQ.svg          0.52 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/ma.BtVE99R-.svg          0.52 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/fm.CqOSm_bh.svg          0.52 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/az.DXgyS3ZJ.svg          0.53 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/ag.BT_eta93.svg          0.53 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/gq.qHpOC3AS.svg          0.54 kB │ gzip:  0.31 kB
+.svelte-kit/output/server/_app/immutable/assets/jo.l-SOb4P9.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/za.DC05Rtfj.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/et.Ba7g7rCB.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/mh.BP4xaBUU.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/pa.WdqQKvzf.svg          0.55 kB │ gzip:  0.30 kB
+.svelte-kit/output/server/_app/immutable/assets/ge.BEYfqAej.svg          0.55 kB │ gzip:  0.29 kB
+.svelte-kit/output/server/_app/immutable/assets/kp._DcCGl9E.svg          0.55 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/pf.C87dN_n-.svg          0.55 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/rw.DVvqDA0G.svg          0.55 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/sv.CXUTrWI8.svg          0.56 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/cu.VISgSGSO.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/je.C94sQros.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/aw.33ao91bY.svg          0.57 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/ss.Cv86IlAg.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/er.DsKClype.svg          0.57 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/gg.COyXESnN.svg          0.58 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/py.D_IaDYbO.svg          0.58 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/ao.BAvvZqZO.svg          0.58 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/eh.CRdnbB_o.svg          0.59 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/is.S7WROAsj.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/no.BEXlAaOG.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/tw.Dskh6Ox7.svg          0.59 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/tg.SDoMpaFd.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/fo.DNKArbqA.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/ax.7coKS6rd.svg          0.60 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/bz.Cgyu8ZSB.svg          0.60 kB │ gzip:  0.32 kB
+.svelte-kit/output/server/_app/immutable/assets/sg.ka-uTSHF.svg          0.60 kB │ gzip:  0.32 kB
+.svelte-kit/output/server/_app/immutable/assets/mn.CW-lZ87W.svg          0.60 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/cf.DRVxh58n.svg          0.61 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/gt.C3NjHqyf.svg          0.61 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/cy.XfhGitIi.svg          0.61 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/as.N1u8QPCt.svg          0.61 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/ht.WdEmxXcD.svg          0.61 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/bb.CtDOdIQ2.svg          0.62 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/my.3CsK3bX3.svg          0.62 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/kn.DdvLzZsb.svg          0.62 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/vu.3mHUazsW.svg          0.62 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/na.CL7rUZUM.svg          0.63 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/zm.DfpE_cyk.svg          0.63 kB │ gzip:  0.34 kB
+.svelte-kit/output/server/_app/immutable/assets/al.CHjfS1_L.svg          0.63 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/bn.jSKJ4yRr.svg          0.64 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/ni.d_MgdoR6.svg          0.64 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/va.67theEYv.svg          0.65 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/sx.S2wMD2E9.svg          0.66 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/by.D5RE9PFz.svg          0.67 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/ug.D_G1oVRs.svg          0.68 kB │ gzip:  0.36 kB
+.svelte-kit/output/server/_app/immutable/assets/br.Dwr6OX9j.svg          0.68 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/tf.BBCS4vnW.svg          0.69 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/bq.B7KdkCY9.svg          0.69 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/do.BSZwv8kV.svg          0.70 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/gi.D1eX8izA.svg          0.70 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/bl.DorzNEON.svg          0.70 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/hk.BHHxuDQ7.svg          0.70 kB │ gzip:  0.43 kB
+.svelte-kit/output/server/_app/immutable/assets/cn.DgMusdO4.svg          0.70 kB │ gzip:  0.42 kB
+.svelte-kit/output/server/_app/immutable/assets/ms.B4iMAMMY.svg          0.70 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/km.BMapv-a1.svg          0.70 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/il.Bf-MuVD7.svg          0.70 kB │ gzip:  0.42 kB
+.svelte-kit/output/server/_app/immutable/assets/kz.T1f-wJU0.svg          0.71 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/ws.N1NgoAGD.svg          0.71 kB │ gzip:  0.37 kB
+.svelte-kit/output/server/_app/immutable/assets/nu.B8IOLvx3.svg          0.71 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/uy.C55cV2pY.svg          0.72 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/um.pvaFGrHs.svg          0.72 kB │ gzip:  0.33 kB
+.svelte-kit/output/server/_app/immutable/assets/lr.0aOuOrAG.svg          0.73 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/ec.DTSAjjgI.svg          0.73 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/mk.B1xdjqFw.svg          0.73 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/vi.kCm_f_z1.svg          0.73 kB │ gzip:  0.42 kB
+.svelte-kit/output/server/_app/immutable/assets/np.dzILVn5q.svg          0.73 kB │ gzip:  0.43 kB
+.svelte-kit/output/server/_app/immutable/assets/mz.CMwHm-A4.svg          0.76 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/sb.BvdrsSGM.svg          0.76 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/sk.DJ4102pw.svg          0.77 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/sz.DLqcAgGk.svg          0.77 kB │ gzip:  0.38 kB
+.svelte-kit/output/server/_app/immutable/assets/hn.DAg39WWS.svg          0.78 kB │ gzip:  0.35 kB
+.svelte-kit/output/server/_app/immutable/assets/pn.C1pz29Zl.svg          0.78 kB │ gzip:  0.46 kB
+.svelte-kit/output/server/_app/immutable/assets/md.cu31Hh9b.svg          0.78 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/ph.B3Cu5yLb.svg          0.78 kB │ gzip:  0.42 kB
+.svelte-kit/output/server/_app/immutable/assets/fj.-dDl0_j3.svg          0.80 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/zw.CTOiY4cA.svg          0.80 kB │ gzip:  0.43 kB
+.svelte-kit/output/server/_app/immutable/assets/gb.C1g1dTKm.svg          0.81 kB │ gzip:  0.47 kB
+.svelte-kit/output/server/_app/immutable/assets/ir.DDCQYyIE.svg          0.82 kB │ gzip:  0.43 kB
+.svelte-kit/output/server/_app/immutable/assets/bt.CFPNyLzX.svg          0.83 kB │ gzip:  0.47 kB
+.svelte-kit/output/server/_app/immutable/assets/lk.CcdepmUP.svg          0.83 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/ad.9a_y74-i.svg          0.84 kB │ gzip:  0.45 kB
+.svelte-kit/output/server/_app/immutable/assets/bi.Mb2zF8k1.svg          0.85 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/au.Dh_6CSPd.svg          0.86 kB │ gzip:  0.44 kB
+.svelte-kit/output/server/_app/immutable/assets/kg.D9tPGXGd.svg          0.86 kB │ gzip:  0.45 kB
+.svelte-kit/output/server/_app/immutable/assets/cc.e6i_iwWX.svg          0.87 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/me.Ck5UV4Hb.svg          0.90 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/bm.WUCaKc4K.svg          0.92 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/gu.COefk4fE.svg          0.92 kB │ gzip:  0.47 kB
+.svelte-kit/output/server/_app/immutable/assets/nz.CMOAhsrX.svg          0.93 kB │ gzip:  0.47 kB
+.svelte-kit/output/server/_app/immutable/assets/kr.BiaKi5PT.svg          0.93 kB │ gzip:  0.44 kB
+.svelte-kit/output/server/_app/immutable/assets/nc.D9CNXfYD.svg          0.93 kB │ gzip:  0.45 kB
+.svelte-kit/output/server/_app/immutable/assets/rs.mLtkgBlD.svg          0.94 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/vg.ZdQsEkKN.svg          0.95 kB │ gzip:  0.49 kB
+.svelte-kit/output/server/_app/immutable/assets/sm.B7-tkDVS.svg          0.95 kB │ gzip:  0.49 kB
+.svelte-kit/output/server/_app/immutable/assets/gs.CCqlFiVn.svg          0.97 kB │ gzip:  0.49 kB
+.svelte-kit/output/server/_app/immutable/assets/tj.CtyfkBiG.svg          0.98 kB │ gzip:  0.48 kB
+.svelte-kit/output/server/_app/immutable/assets/ba.C005oKtO.svg          0.99 kB │ gzip:  0.39 kB
+.svelte-kit/output/server/_app/immutable/assets/ve.D77gB2Zu.svg          1.04 kB │ gzip:  0.56 kB
+.svelte-kit/output/server/_app/immutable/assets/tc.YkNFD9mg.svg          1.04 kB │ gzip:  0.55 kB
+.svelte-kit/output/server/_app/immutable/assets/tk.DwaWm07I.svg          1.05 kB │ gzip:  0.41 kB
+.svelte-kit/output/server/_app/immutable/assets/fk.C5yRl7PW.svg          1.06 kB │ gzip:  0.49 kB
+.svelte-kit/output/server/_app/immutable/assets/iq.CqnhqLat.svg          1.06 kB │ gzip:  0.60 kB
+.svelte-kit/output/server/_app/immutable/assets/ke.al3IuMle.svg          1.07 kB │ gzip:  0.54 kB
+.svelte-kit/output/server/_app/immutable/assets/sh.CHEJhk7G.svg          1.07 kB │ gzip:  0.55 kB
+.svelte-kit/output/server/_app/immutable/assets/pm.CBYR_HSA.svg          1.10 kB │ gzip:  0.53 kB
+.svelte-kit/output/server/_app/immutable/assets/ck.DhDvc9W9.svg          1.10 kB │ gzip:  0.56 kB
+.svelte-kit/output/server/_app/immutable/assets/gd.DFz93qYe.svg          1.16 kB │ gzip:  0.49 kB
+.svelte-kit/output/server/_app/immutable/assets/pg.DlT2109I.svg          1.16 kB │ gzip:  0.57 kB
+.svelte-kit/output/server/_app/immutable/assets/hr.zBl7yzX5.svg          1.18 kB │ gzip:  0.53 kB
+.svelte-kit/output/server/_app/immutable/assets/mo.EA3Sqbkg.svg          1.18 kB │ gzip:  0.58 kB
+.svelte-kit/output/server/_app/immutable/assets/cv.CNu2dODq.svg          1.24 kB │ gzip:  0.58 kB
+.svelte-kit/output/server/_app/immutable/assets/ky.DnFIZ1_S.svg          1.26 kB │ gzip:  0.57 kB
+.svelte-kit/output/server/_app/immutable/assets/ai.ZATyE2K6.svg          1.27 kB │ gzip:  0.64 kB
+.svelte-kit/output/server/_app/immutable/assets/dm.bs9ZRmXa.svg          1.32 kB │ gzip:  0.58 kB
+.svelte-kit/output/server/_app/immutable/assets/cx.l3y8Ymmi.svg          1.36 kB │ gzip:  0.64 kB
+.svelte-kit/output/server/_app/immutable/assets/uz.BwpqpGEQ.svg          1.37 kB │ gzip:  0.46 kB
+.svelte-kit/output/server/_app/immutable/assets/tv.DN0zrrd_.svg          1.42 kB │ gzip:  0.59 kB
+.svelte-kit/output/server/_app/immutable/assets/mp.DfwXqOd6.svg          1.59 kB │ gzip:  0.60 kB
+.svelte-kit/output/server/_app/immutable/assets/tm.B7P-szpc.svg          1.60 kB │ gzip:  0.57 kB
+.svelte-kit/output/server/_app/immutable/assets/mx.DhtzbzuV.svg          1.68 kB │ gzip:  0.71 kB
+.svelte-kit/output/server/_app/immutable/assets/es.BnHV8EA9.svg          2.00 kB │ gzip:  0.72 kB
+.svelte-kit/output/server/_app/immutable/assets/gp.CacBIBF6.svg          2.01 kB │ gzip:  0.69 kB
+.svelte-kit/output/server/_app/immutable/assets/yt.egkL4Hlc.svg          2.32 kB │ gzip:  0.86 kB
+.svelte-kit/output/server/_app/immutable/assets/sa.BmEkSFq4.svg          2.68 kB │ gzip:  1.17 kB
+.svelte-kit/output/server/_app/immutable/assets/ki.qyp_KHEm.svg          2.82 kB │ gzip:  0.67 kB
+.svelte-kit/output/server/_app/immutable/assets/io.Cts46xrT.svg          3.52 kB │ gzip:  0.84 kB
+.svelte-kit/output/server/.vite/manifest.json                           45.74 kB │ gzip:  5.37 kB
+.svelte-kit/output/server/_app/immutable/assets/_error.CezAfwt4.css      0.14 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.pdi2voeo.css       0.21 kB │ gzip:  0.15 kB
+.svelte-kit/output/server/_app/immutable/assets/TitleBar.BiL7tOoJ.css    0.34 kB │ gzip:  0.20 kB
+.svelte-kit/output/server/_app/immutable/assets/uuid.G47b5Il-.css        1.66 kB │ gzip:  0.53 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.BqzIAgHA.css       2.91 kB │ gzip:  0.98 kB
+.svelte-kit/output/server/_app/immutable/assets/version.BICbovyj.css     9.32 kB │ gzip:  2.34 kB
+.svelte-kit/output/server/_app/immutable/assets/_layout.Cyhx_UsQ.css   139.82 kB │ gzip: 22.98 kB
+.svelte-kit/output/server/handler.js                                     0.05 kB │ gzip:  0.07 kB
+.svelte-kit/output/server/adapter-env.js                                 0.06 kB │ gzip:  0.08 kB
+.svelte-kit/output/server/env.js                                         0.13 kB │ gzip:  0.12 kB
+.svelte-kit/output/server/chunks/server.js                               0.21 kB │ gzip:  0.14 kB │ map:   0.56 kB
+.svelte-kit/output/server/chunks/names.js                                0.28 kB │ gzip:  0.23 kB │ map:   0.53 kB
+.svelte-kit/output/server/chunks/config.js                               0.32 kB │ gzip:  0.20 kB │ map:   0.58 kB
+.svelte-kit/output/server/chunks/sizes.js                                0.46 kB │ gzip:  0.31 kB │ map:   0.79 kB
+.svelte-kit/output/server/entries/pages/open/_id_/_page.server.ts.js     0.47 kB │ gzip:  0.30 kB │ map:   0.70 kB
+.svelte-kit/output/server/chunks/letters.js                              0.49 kB │ gzip:  0.34 kB │ map:   1.96 kB
+.svelte-kit/output/server/chunks/navigation.js                           0.58 kB │ gzip:  0.28 kB │ map:   1.19 kB
+.svelte-kit/output/server/chunks/remembered.js                           0.59 kB │ gzip:  0.38 kB │ map:   1.02 kB
+.svelte-kit/output/server/entries/pages/_page.server.ts.js               0.81 kB │ gzip:  0.38 kB │ map:   1.35 kB
+.svelte-kit/output/server/entries/pages/open/_id_/_page.ts.js            0.85 kB │ gzip:  0.51 kB │ map:   1.48 kB
+.svelte-kit/output/server/entries/pages/_error.svelte.js                 1.46 kB │ gzip:  0.65 kB │ map:   1.39 kB
+.svelte-kit/output/server/chunks/TitleBar.js                             2.08 kB │ gzip:  0.88 kB │ map:   3.25 kB
+.svelte-kit/output/server/adapter-node-env.js                            2.09 kB │ gzip:  0.93 kB │ map:   3.54 kB
+.svelte-kit/output/server/index.js                                       2.28 kB │ gzip:  0.90 kB │ map:   3.32 kB
+.svelte-kit/output/server/adapter-index.js                               3.04 kB │ gzip:  1.15 kB │ map:   5.72 kB
+.svelte-kit/output/server/entries/pages/open/_id_/_page.svelte.js        5.89 kB │ gzip:  1.86 kB │ map:   7.38 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js               13.66 kB │ gzip:  3.99 kB │ map:  51.81 kB
+.svelte-kit/output/server/chunks/uneval.js                              22.20 kB │ gzip:  6.65 kB │ map:  45.20 kB
+.svelte-kit/output/server/adapter-node-handler.js                       22.86 kB │ gzip:  7.77 kB │ map:  42.80 kB
+.svelte-kit/output/server/chunks/functions.js                           23.91 kB │ gzip:  4.96 kB │ map:  38.21 kB
+.svelte-kit/output/server/remote-entry.js                               54.77 kB │ gzip: 11.98 kB │ map:  91.51 kB
+.svelte-kit/output/server/chunks/state.js                               97.54 kB │ gzip: 17.67 kB │ map: 161.98 kB
+.svelte-kit/output/server/chunks/uuid.js                               121.02 kB │ gzip: 30.14 kB │ map: 331.90 kB
+.svelte-kit/output/server/chunks/internal.js                           124.69 kB │ gzip: 33.39 kB │ map: 276.76 kB
+.svelte-kit/output/server/chunks/instance.js                           129.15 kB │ gzip: 35.50 kB │ map: 260.40 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js                138.96 kB │ gzip: 30.47 kB │ map: 273.86 kB
+.svelte-kit/output/server/chunks/server2.js                            173.15 kB │ gzip: 47.02 kB │ map: 518.70 kB
+.svelte-kit/output/server/chunks/version.svelte.js                     194.76 kB │ gzip: 46.49 kB │ map: 426.43 kB
+
+[32m✓ built in 4.85s[39m
+[33m[PLUGIN_TIMINGS] JavaScript callbacks ran for 4.8s of the 4.8s build (99%).
+
+  total  %build  calls    avg    max  callback
+   3.2s     66%   1977  1.6ms  113ms  plugin vite-plugin-svelte:compile · transform
+      -       -    249      -      -  plugin vite:asset · load
+      -       -     61      -      -  plugin @tailwindcss/vite:generate:build · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[39m
+Analysing routes
+Building app
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/autocomplete/TagComboboxInput.svelte:310:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+308:     <div
+309:       bind:this={container_element}
+310:       class:text-red-800={ctx.error}
+                                         ^
+311:       class:ring-red-800={ctx.error}
+312:       class={merge(
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/dropdown/DropdownWrapper.svelte:50:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+48: 
+49: <div
+50:   class:tg-dropdown-wrapper={true}
+                                      ^
+51:   class={merge("relative flex w-min flex-col", classes)}
+52:   id={component_id}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/carousel/CarouselThumbnails.svelte:93:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+91: >
+92:   {#each { length: carousel.count } as _, at (at)}
+93:     {@const is_shown = at === carousel.index}
+                                                 ^
+94:     {@const source = sources[at]}
+95:     <!-- The shown one is outlined in the primary color, clear of its edge; the rest are dimmed.
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/carousel/CarouselThumbnails.svelte:94:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+92:   {#each { length: carousel.count } as _, at (at)}
+93:     {@const is_shown = at === carousel.index}
+94:     {@const source = sources[at]}
+                                     ^
+95:     <!-- The shown one is outlined in the primary color, clear of its edge; the rest are dimmed.
+96:          One Tab stop, on the shown one: ← and → move the carousel and focus goes along, so the
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/card/Card.svelte:61:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+59: <div
+60:   id={context_id}
+61:   class:tg-js-container={true}
+                                  ^
+62:   style:top={sticky ? top : undefined}
+63:   style:--tg-padding-left={padding_sides.left}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/card/Body.svelte:33:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+31: <div
+32:   bind:this={ref}
+33:   class:tg-js-container={true}
+                                  ^
+34:   class={merge(
+35:     "data-tg-card-body block grow overflow-visible py-3 md:py-4",
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Text.svelte:99:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 97:         classes
+ 98:       )}
+ 99:       class:text-gray-800={ctx.disabled}
+                                             ^
+100:       class:text-gray-1000={!ctx.disabled}
+101:       class:cursor-not-allowed={ctx.disabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/RichTextarea.svelte:3332:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+3330:     bind:this={root_element}
+3331:     class="relative w-full"
+3332:     class:mt-2={ctx?.label || ctx?.custom_label}
+                                                      ^
+3333:   >
+3334:     <div
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Radio.svelte:147:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+145:               classes
+146:             )}
+147:             class:cursor-not-allowed={option.disabled || ctx.disabled}
+                                                                           ^
+148:             aria-describedby={error_id}
+149:             class:text-red-800={ctx.error}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Number.svelte:88:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+86:         classes
+87:       )}
+88:       class:text-gray-800={ctx.disabled}
+                                            ^
+89:       class:text-gray-1000={!ctx.disabled}
+90:       class:cursor-not-allowed={ctx.disabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Select.svelte:270:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+268:       )}
+269:       style:padding-left={leading_padding}
+270:       class:text-red-800={ctx.error}
+                                         ^
+271:       class:ring-red-800={ctx.error}
+272:       class:ring-gray-300={!ctx.error}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Tag.svelte:97:61 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 95:   <span class="min-w-0 truncate">{option.label}</span>
+ 96:   {#if option.caption}
+ 97:     <span class="ml-auto shrink-0 pl-3 text-xs tabular-nums" class:text-gray-800={!option.disabled}
+                                                                                                        ^
+ 98:       >{option.caption}</span
+ 99:     >
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Date.svelte:225:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+223:         classes
+224:       )}
+225:       class:text-gray-800={ctx.disabled}
+                                             ^
+226:       class:text-gray-1000={!ctx.disabled}
+227:       class:cursor-not-allowed={ctx.disabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Image.svelte:461:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+459:   <div
+460:     class="relative h-96 w-full rounded-lg border-2 border-dashed border-gray-300 bg-gray-100"
+461:     class:cursor-not-allowed={isDisabled}
+                                              ^
+462:     class:opacity-50={isDisabled}
+463:     bind:this={container_ref}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/File.svelte:133:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+131:         !isDisabled && !file ? "has-focus-visible:ring-focus has-focus-visible:ring-primary" : ""
+132:       ]}
+133:       class:border-gray-200={isDisabled}
+                                             ^
+134:       class:bg-gray-100={isDisabled}
+135:       class:cursor-not-allowed={isDisabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/File.svelte:166:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+164:         <div
+165:           class="flex h-32 flex-col items-center justify-center p-4"
+166:           class:cursor-pointer={!isDisabled}
+                                                 ^
+167:           class:cursor-not-allowed={isDisabled}
+168:         >
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/OTP.svelte:251:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+249:             classes
+250:           )}
+251:           class:text-gray-800={ctx.disabled}
+                                                 ^
+252:           class:text-gray-1000={!ctx.disabled}
+253:           class:cursor-not-allowed={ctx.disabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutRightSidebarWrapper.svelte:357:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+355:       ? undefined
+356:       : `width: calc(${SIDEBAR_WIDTH_REM[context.right_sidebar_width ?? "w-96"] ?? "24rem"} / var(--ui-scale-effective, 1))`}
+357:     class:pt-16={is_under_nav}
+                                   ^
+358:     class={merge(
+359:       "inset-y-0 flex flex-col bg-background-100 outline-hidden",
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutContentWrapper.svelte:27:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+25:       : "transition-all duration-[var(--motion-duration-gentle)] motion-reduce:transition-none"
+26:   )}
+27:   class:pt-16={context.has_nav_wrapper === true}
+                                                    ^
+28: >
+29:   <div
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/drawer/DrawerRoot.svelte:241:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+239:               ? { duration: "gentle", y: window_height }
+240:               : { duration: "gentle", x: 300, y: 0 }}
+241:             class:max-w-md={!is_sheet && width === "small"}
+                                                                ^
+242:             class:max-w-lg={!is_sheet && width === "medium"}
+243:             class:max-w-2xl={!is_sheet && width === "large"}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tooltip/Root.svelte:247:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+245:   tabindex="-1"
+246:   class={merge("cursor-[inherit]", fill ? "block w-full min-w-0" : "w-fit leading-[0]", classes)}
+247:   class:group={true}
+                         ^
+248:   class:relative={true}
+249:   {id}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/Crumbs.svelte:249:26 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+247:     {const isLeaf = $derived(item.type === "crumb" && item.config.current)}
+248:     <!-- A leaf not yet measured takes its space unseen (see planCrumbTrailWithLeaf). -->
+249:     <div class="contents" class:invisible={isLeaf && plan.isLeafPending}>
+                                                                             ^
+250:       {#if i > 0}
+251:         {@render chevron(isLeaf)}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:142:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+140:   <div
+141:     bind:this={element}
+142:     class:cursor-not-allowed={ctx.disabled}
+                                                ^
+143:     class:cursor-pointer={!ctx.disabled}
+144:     class={merge(
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:173:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+171:           : "inset-0 h-full w-full"
+172:       ]}
+173:       class:cursor-not-allowed={ctx.disabled}
+                                                  ^
+174:       class:cursor-pointer={!ctx.disabled}
+175:       {checked}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Switch.svelte:226:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+224:           <path
+225:             class="opacity-75"
+226:             class:fill-gray-900={checked}
+                                              ^
+227:             class:fill-primary={!checked}
+228:             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:285:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+283:      carries its dates and takes Tab. -->
+284: {#snippet daysPanel(month: number, is_shown: boolean)}
+285:   {@const days = readDays(month)}
+                                      ^
+286:   <div
+287:     class="isolate grid grid-cols-7 gap-px rounded-lg bg-gray-200 text-sm shadow-sm ring-1 ring-gray-200"
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:290:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+288:   >
+289:     {#each days as { day, datetime, is_in_month }, index (index)}
+290:       {@const is_outside = isOutsideRange(datetime)}
+                                                         ^
+291:       {@const is_today = datetime === today_datetime}
+292:       <button
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:291:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+289:     {#each days as { day, datetime, is_in_month }, index (index)}
+290:       {@const is_outside = isOutsideRange(datetime)}
+291:       {@const is_today = datetime === today_datetime}
+                                                          ^
+292:       <button
+293:         data-date={is_shown ? datetime : undefined}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:303:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+301:         }}
+302:         type="button"
+303:         class:js-tg-nohide-dropdown={is_outside || hidePopoverOnDateSelection !== true}
+                                                                                            ^
+304:         class={merge(
+305:           "py-1.5 focus:z-10",
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:334:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+332:   >
+333:     {#each MONTHS_IN_YEAR as MONTH, index (MONTH)}
+334:       {@const is_month_outside = !isMonthReachable(panel_year * 12 + index)}
+                                                                                 ^
+335:       {@const is_this_month = today.getMonth() === index && today.getFullYear() === panel_year}
+336:       <button
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:335:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+333:     {#each MONTHS_IN_YEAR as MONTH, index (MONTH)}
+334:       {@const is_month_outside = !isMonthReachable(panel_year * 12 + index)}
+335:       {@const is_this_month = today.getMonth() === index && today.getFullYear() === panel_year}
+                                                                                                    ^
+336:       <button
+337:         tabindex={is_shown ? 0 : -1}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/Calendar.svelte:348:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+346:           is_month_outside ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-hover"
+347:         ]}
+348:         class:js-tg-nohide-dropdown={is_month_outside || allowedViews.includes("days")}
+                                                                                            ^
+349:         class:rounded-tl-lg={index === 0}
+350:         class:rounded-tr-lg={index === 2}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Textarea.svelte:72:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+70:         classes
+71:       )}
+72:       class:text-gray-800={ctx.disabled}
+                                            ^
+73:       class:text-gray-1000={!ctx.disabled}
+74:       class:cursor-not-allowed={ctx.disabled}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:422:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+420:     <span
+421:       class="flex h-full w-full items-center"
+422:       class:justify-center={align !== "right" && align !== "left"}
+                                                                       ^
+423:       class:justify-start={align === "left"}
+424:       class:justify-end={align === "right"}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:429:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+427:         <span
+428:           class={merge(`flex ${icon_size_class} items-center justify-center`, iconClass)}
+429:           class:mr-2={label}
+                                 ^
+430:         >
+431:           {#if derived_theme === "solid"}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:440:55 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+438:         </span>
+439:       {:else if is_loading && !is_label_shimmering}
+440:         <span class="flex items-center justify-center" class:mr-2={label}>
+                                                                              ^
+441:           <Spinner class={merge(icon_size_class, iconClass)}></Spinner>
+442:         </span>
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:448:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+446:         <div
+447:           class="flex h-full items-center justify-center"
+448:           class:w-full={!label}
+                                    ^
+449:           class:pr-2={label}
+450:         >
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/Button.svelte:531:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+529:           <span
+530:             class="truncate text-center text-ellipsis whitespace-nowrap"
+531:             class:w-min={is_loading}
+                                         ^
+532:             class:w-full={is_loading}
+533:             class:tg-button-label-shimmer={is_label_shimmering}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:138:6 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+136:     <legend
+137:       class="text-sm font-medium text-gray-1000"
+138:       class:mb-2={orientation === "vertical"}
+                                                  ^
+139:       class:mr-auto={orientation === "horizontal"}>{label}</legend
+140:     >
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:164:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+162:               classes
+163:             )}
+164:             class:cursor-not-allowed={option.disabled}
+                                                           ^
+165:             aria-invalid={ctx.error ? "true" : "false"}
+166:             aria-describedby={error_id}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/input/Checkbox.svelte:209:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+207:           aria-invalid={ctx.error ? "true" : "false"}
+208:           aria-describedby={error_id}
+209:           class:text-red-800={ctx.error}
+                                             ^
+210:           class:ring-red-800={ctx.error}
+211:           {defaultChecked}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/Container.svelte:35:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+33: 
+34: <div
+35:   class:gap-x-8={padding}
+                             ^
+36:   class:gap-y-8={padding}
+37:   class:my-8={padding}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/layout/LayoutSidebarWrapper.svelte:162:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+160:     transition:panelTransition
+161:     style={`width: calc(${SIDEBAR_WIDTH_REM[context.sidebar_width ?? "w-72"] ?? "18rem"} / var(--ui-scale-effective, 1))`}
+162:     class:pt-16={context.has_nav_wrapper === true && app.isMobile === false && !pushNav}
+                                                                                             ^
+163:     class:z-30={app.isMobile === false}
+164:     class:z-40={app.isMobile === true}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/button/SplitButton.svelte:158:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+156:         `ring-1 ring-gray-alpha-100 ring-inset ${size === "large" ? "rounded-lg" : "rounded-md"}`
+157:     ]}
+158:     class:is-disabled={isDisabled}
+                                       ^
+159:     class:is-menu-disabled={is_menu_disabled}
+160:     class:is-hold={current?.isHoldToConfirm}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/table/Row.svelte:272:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+270:   data-tg-row-opens={is_opening ? "" : undefined}
+271:   data-tg-row-lights={header_context?.id || footer_context?.id || !is_highlighted ? undefined : ""}
+272:   class:bg-background-200={isSelected}
+                                           ^
+273:   class={merge(
+274:     "bg-transparent",
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chip/Chip.svelte:89:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+87:     >
+88:       {#if icon}
+89:         {@const Icon = icon}
+                                ^
+90:         <Icon class="mr-1 h-3.5 w-3.5 shrink-0" />
+91:       {/if}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/marker/Marker.svelte:194:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+192:   <span
+193:     class="relative inline-flex h-full w-full {RADII[shape]} {look_classes}"
+194:     class:animate-pulse={animation === "pulse"}
+                                                    ^
+195:     style={hatch_style}
+196:   ></span>
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/flow/FlowMap.svelte:198:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+196:     >
+197:     {#each node.lines ?? [] as line, index (index)}
+198:       {@const value = typeof line === "string" ? { text: line, isMono: false } : line}
+                                                                                           ^
+199:       <span
+200:         class={merge(
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tabs/Button.svelte:97:2 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+ 95:   tabindex={context.active_tab_id === id ? 0 : -1}
+ 96:   type="button"
+ 97:   class:text-gray-1000={context.active_tab_id === id}
+                                                          ^
+ 98:   class:text-gray-900={context.active_tab_id !== id}
+ 99:   {...props}
+5:29:35 PM [vite-plugin-svelte] packages/kit/src/lib/ui/tabs/Button.svelte:132:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+130:     />
+131:   {:else if icon}
+132:     {@const Icon = icon}
+                             ^
+133:     <Icon class="{icon_size_class} shrink-0" />
+134:   {/if}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:701:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+699:           </div>
+700:           {#each menu_rows as row, index (row.id)}
+701:             {@const current = values_by_key[row.field.key]}
+                                                                ^
+702:             {#if row.value && !menu_rows[index - 1]?.value}
+703:               <p class="px-2 pt-2 pb-0.5 text-xs font-medium text-gray-800">Values</p>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:741:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+739: {#snippet chips()}
+740:   {#each chip_keys as key (key)}
+741:     {@const field = findBarField(key)}
+                                           ^
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:742:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+740:   {#each chip_keys as key (key)}
+741:     {@const field = findBarField(key)}
+742:     {@const value = values_by_key[key]}
+                                            ^
+743:     {@const raw = filters[key]}
+744:     {@const chip_id = chipId(key)}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:743:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+741:     {@const field = findBarField(key)}
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+                                    ^
+744:     {@const chip_id = chipId(key)}
+745:     <div
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterBar.svelte:744:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+742:     {@const value = values_by_key[key]}
+743:     {@const raw = filters[key]}
+744:     {@const chip_id = chipId(key)}
+                                       ^
+745:     <div
+746:       class={size === "large" ? "rounded-lg" : "rounded-md"}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/toast/Toast.svelte:153:16 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+151:                   is_frame ? "text-frame-label" : "text-gray-1000"
+152:                 ]}
+153:                 class:truncate={classes && classes.includes("truncate")}
+                                                                             ^
+154:               >
+155:                 {text}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/toast/Toast.svelte:163:18 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+161:                     is_frame ? "text-frame-muted" : "text-gray-900"
+162:                   ]}
+163:                   class:truncate={classes && classes.includes("truncate")}
+                                                                               ^
+164:                 >
+165:                   {caption}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CoverageDetails.svelte:93:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+91:         >
+92:           {#each periods as period (`${period.start.getTime()}-${period.end.getTime()}`)}
+93:             {@const label = `${date_format.format(period.start)} to ${date_format.format(period.end)} · ${labels[period.state]}`}
+                                                                                                                                     ^
+94:             <TitleTooltip text={label}>
+95:               {#snippet children(tooltip)}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Chart.svelte:2936:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+2934:         {#if badge.group.badgeIcon}
+2935:           {#if badge.width_px >= 16}
+2936:             {@const Icon = badge.group.badgeIcon}
+                                                       ^
+2937:             <Icon size={16} class="shrink-0 text-gray-1000" aria-hidden="true" />
+2938:           {/if}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Line.svelte:208:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+206: <g clip-path="url(#{ctx.clipId})">
+207:   {#each drawn as one, series_index (one.key)}
+208:     {@const region_id = `line-so-far-${id}-${series_index}`}
+                                                                 ^
+209:     {@const ranges = pendingRanges(one)}
+210:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Line.svelte:209:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+207:   {#each drawn as one, series_index (one.key)}
+208:     {@const region_id = `line-so-far-${id}-${series_index}`}
+209:     {@const ranges = pendingRanges(one)}
+                                             ^
+210:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+211:     {const color = $derived(ctx.colorFor(one.key))}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radar.svelte:378:14 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+376:               fill="url(#{gradient_id}-{si})"
+377:               class="{STROKE_COLORS[color]} pointer-events-none stroke-2"
+378:               class:opacity-100={!hovering_series || hovering_series === series_name}
+                                                                                          ^
+379:               class:opacity-30={hovering_series && hovering_series !== series_name}
+380:             />
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radar.svelte:389:16 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+387:                 r={is_hovered ? 6 : 4}
+388:                 class="fill-background-100 {STROKE_COLORS[color]} pointer-events-none stroke-2"
+389:                 class:opacity-100={!hovering_series || hovering_series === series_name}
+                                                                                            ^
+390:                 class:opacity-30={hovering_series && hovering_series !== series_name}
+391:               />
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CellGrid.svelte:519:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+517: 
+518: {#snippet panelGrid(placed: PlacedPanel)}
+519:   {@const panel_index = placed.panel.index}
+                                                ^
+520:   <svg width={placed.width} height={placed.height} class="block">
+521:     <defs>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/CellGrid.svelte:599:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+597:             rx="2"
+598:             class="pointer-events-none fill-none stroke-red-500 stroke-2"
+599:             class:animate-pulse={entry.annotations.some((annotation) => annotation.end == null)}
+                                                                                                     ^
+600:           />
+601:         {/if}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Radial.svelte:413:20 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+411:                     fill="url(#{gradient_id}-{index})"
+412:                     class={`${color !== "gray" ? STROKE_COLORS[color] : "stroke-gray-500"} stroke-2`}
+413:                     class:opacity-100={selected_index === index}
+                                                                     ^
+414:                     class:opacity-30={selected_index > -1 && selected_index !== index}
+415:                     class:opacity-70={selected_index === -1}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:158:20 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+156:           <td class="py-0.5 pl-3 {has_track ? '' : 'text-right'}" transition:fade={fade_options}>
+157:             {#if est && !has_track}
+158:               <span class:text-gray-900={value !== null}>{est}</span>
+                                                             ^
+159:             {:else if est}
+160:               <span class="relative block h-4 w-32" data-tooltip-estimate-track>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:171:24 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+169:                   <!-- Secondary while a measured value holds the row's headline; primary when
+170:                        the estimate IS the headline. -->
+171:                   <span class:text-gray-900={value !== null}>{est}</span>
+                                                                 ^
+172:                 </span>
+173:               </span>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Tooltip.svelte:235:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+233:   <div
+234:     class="mt-1.5 flex items-center gap-1 border-gray-alpha-200 text-xs"
+235:     class:border-t={hint_first}
+                                    ^
+236:     class:pt-1.5={hint_first}
+237:   >
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:693:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+691:       ></button>
+692:       {#each ["start", "end"] as edge (edge)}
+693:         {@const side = edge as "start" | "end"}
+                                                    ^
+694:         {@const hit = handlePosition(side)}
+695:         <button
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:694:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+692:       {#each ["start", "end"] as edge (edge)}
+693:         {@const side = edge as "start" | "end"}
+694:         {@const hit = handlePosition(side)}
+                                                ^
+695:         <button
+696:           type="button"
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Brush.svelte:698:10 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+696:           type="button"
+697:           class="handle js-tg-nohide-dropdown"
+698:           class:compact={compact_handles}
+                                              ^
+699:           role="slider"
+700:           style:left={`${hit.left}px`}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Gantt.svelte:324:14 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+322:             <line
+323:               class="stroke-error stroke-2"
+324:               class:animate-pulse={fill.isOngoing}
+                                                       ^
+325:               x1={fill.x + fill.width}
+326:               x2={fill.x + fill.width}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Uptime.svelte:582:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+580:       </defs>
+581:       {#each cells as cell, i (cell.date.getTime())}
+582:         {@const box = boxes[i]}
+                                    ^
+583:         {@const nonhealthy =
+584:           cell.state === "classified" && cell.color !== "green" && cell.color !== "gray"}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Uptime.svelte:583:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+581:       {#each cells as cell, i (cell.date.getTime())}
+582:         {@const box = boxes[i]}
+583:         {@const nonhealthy =
+                                 ^
+584:           cell.state === "classified" && cell.color !== "green" && cell.color !== "gray"}
+585:         <g
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:299:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+297:     </code>
+298:   {:else if type === "gauge"}
+299:     {@const gauge_color = getColor(color)}
+                                               ^
+300:     {@const gauge_pct = Math.min(1, Math.max(0, resolved_value / resolved_max))}
+301:     <div class="relative h-16 w-16 shrink-0">
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:300:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+298:   {:else if type === "gauge"}
+299:     {@const gauge_color = getColor(color)}
+300:     {@const gauge_pct = Math.min(1, Math.max(0, resolved_value / resolved_max))}
+                                                                                     ^
+301:     <div class="relative h-16 w-16 shrink-0">
+302:       <svg viewBox="0 0 64 64" class="h-16 w-16 -rotate-90">
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:330:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+328:     </svg>
+329:   {:else if type === "radar"}
+330:     {@const radar_color = colorFor(categories[0]?.key ?? "Value", 0)}
+                                                                          ^
+331:     <svg viewBox="0 0 64 64" class="h-16 w-16 shrink-0">
+332:       <circle cx="32" cy="32" r="14" class="fill-none stroke-gray-300" />
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:335:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+333:       <circle cx="32" cy="32" r="28" class="fill-none stroke-gray-300" />
+334:       {#each radar_values as _, index (index)}
+335:         {@const angle = (Math.PI * 2 * index) / radar_values.length - Math.PI / 2}
+                                                                                       ^
+336:         <line
+337:           x1="32"
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:349:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+347:       />
+348:       {#each radar_values as value, index (index)}
+349:         {@const point = radarPoint(value, index, radar_values.length)}
+                                                                           ^
+350:         <circle cx={point.x} cy={point.y} r="2" class={FILL_COLORS[radar_color]} />
+351:       {/each}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:354:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+352:     </svg>
+353:   {:else if type === "calendar"}
+354:     {@const calendar_color = getColor(color)}
+                                                  ^
+355:     <svg viewBox="0 0 61 34" class="h-[34px] w-[61px] shrink-0">
+356:       {#each calendar_rows as row, index (`${row.x.getTime()}-${index}`)}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:383:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+381:     </svg>
+382:   {:else if type === "heatmap"}
+383:     {@const heatmap_color = getColor(color)}
+                                                 ^
+384:     <svg
+385:       viewBox="0 0 {HEATMAP_COLUMNS * 8 - 2} {HEATMAP_ROWS * 8 - 2}"
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:389:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+387:     >
+388:       {#each HEATMAP_CELLS as index (index)}
+389:         {@const row = heatmap_rows[index]}
+                                               ^
+390:         <rect
+391:           data-preview-cell
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Preview.svelte:421:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+419:     <svg {width} height={HEIGHT} class="block h-16 w-full">
+420:       {#each uptime_rows as row, index (`${row.x.getTime()}-${index}`)}
+421:         {@const cell_width = Math.max(1, (width - PAD * 2) / uptime_rows.length - 2)}
+                                                                                          ^
+422:         <rect
+423:           x={PAD + index * ((width - PAD * 2) / uptime_rows.length)}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Stat.svelte:170:12 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+168:           <span
+169:             class="space-x-0.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-xs font-medium"
+170:             class:bg-green-100={is_positive}
+                                                 ^
+171:             class:text-green-800={is_positive}
+172:             class:bg-red-100={is_negative}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Annotation.svelte:104:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+102:       <line
+103:         class="{stroke_class} stroke-2"
+104:         class:animate-pulse={fill.isOngoing}
+                                                 ^
+105:         x1={fill.x + fill.width}
+106:         x2={fill.x + fill.width}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Area.svelte:197:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+195: <g clip-path="url(#{ctx.clipId})">
+196:   {#each resolved.stacked ?? resolved.series as one, series_index (one.key)}
+197:     {@const region_id = `area-so-far-${id}-${series_index}`}
+                                                                 ^
+198:     {@const ranges = pendingRanges(one)}
+199:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/Area.svelte:198:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+196:   {#each resolved.stacked ?? resolved.series as one, series_index (one.key)}
+197:     {@const region_id = `area-so-far-${id}-${series_index}`}
+198:     {@const ranges = pendingRanges(one)}
+                                             ^
+199:     <defs><SoFarRegion id={region_id} {ranges} width={ctx.width} height={ctx.height} /></defs>
+200:     {const color = $derived(ctx.colorFor(one.key))}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatResponse.svelte:167:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+165:     <p class="flex h-5 items-center gap-1.5 text-xs text-gray-800" data-chat-response-outcome>
+166:       {#if outcome_note.icon}
+167:         {@const Icon = outcome_note.icon}
+                                              ^
+168:         <Icon class="h-3 w-3 shrink-0" />
+169:       {/if}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/series-table/SeriesTable.svelte:132:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+130: 
+131: {#snippet sortableHeader(column: SeriesTableSortKey)}
+132:   {@const is_active = sort?.by === column}
+                                               ^
+133:   <div class={merge("flex min-w-0 items-center gap-2", column === "label" ? "" : "justify-end")}>
+134:     <TitleTooltip text={headerText(column)} showWhenTruncated>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/auth-card/AuthCardStep.svelte:37:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+35:   {/if}
+36:   <div
+37:     class:centered-status={isCentered && !title && !lead && !footer}
+                                                                        ^
+38:     class={merge(
+39:       "flex flex-1 flex-col",
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1517:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1515:      A tab stop of the question's own content: Enter and Space open it rather than pick. -->
+1516: {#snippet questionDetail(candidate: Question, index: number)}
+1517:   {@const detail_id = `${prompt_id}-detail-${index}`}
+                                                           ^
+1518:   <span class="flex shrink-0" data-question-content data-question-detail={index}>
+1519:     <DropdownWrapper id={detail_id}>
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1573:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1571:   >
+1572:     {#each candidate_choices as choice, choice_index (choice_index)}
+1573:       {@const is_chosen = candidate.multiSelect
+                                                ^
+1574:         ? multi_values[index].includes(choice.value)
+1575:         : answers[index] === choice.value}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1576:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1574:         ? multi_values[index].includes(choice.value)
+1575:         : answers[index] === choice.value}
+1576:       {@const is_recommended = choice.value === candidate.default}
+                                                                        ^
+1577:       <!-- Held back, an option is drawn as Kit draws a disabled control and stays in the group, where
+1578:         a screen reader reads it as unavailable; the pointer lights nothing on it. -->
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1695:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1693:   >
+1694:     {#if header}
+1695:       {@const HeaderIcon = header.icon}
+                                             ^
+1696:       <!-- Drawn from the first frame, so nothing moves when the card appears, and kept folded or not. -->
+1697:       <div
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1818:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1816:         <div class={merge("grid min-h-0 grid-cols-[minmax(0,1fr)]", media ? "shrink-0" : "")}>
+1817:           {#each questions as candidate, index (index)}
+1818:             {@const candidate_choices = createChoices(candidate)}
+                                                                       ^
+1819:             {@const is_open = index === active_index}
+1820:             <div
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1819:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1817:           {#each questions as candidate, index (index)}
+1818:             {@const candidate_choices = createChoices(candidate)}
+1819:             {@const is_open = index === active_index}
+                                                           ^
+1820:             <div
+1821:               class={merge(
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/InlineQuestionPrompt.svelte:1968:12 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+1966: 
+1967:           {#if is_multi_question}
+1968:             {@const is_open = active_tab === review_tab}
+                                                              ^
+1969:             <!-- Answers stay on one line, so Review's height never changes as questions are answered. -->
+1970:             <div
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:215:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+213: 
+214: {#snippet tile(attachment: ChatAttachment)}
+215:   {@const file = readFileDetails(attachment)}
+                                                  ^
+216:   <div
+217:     class={[
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:284:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+282: >
+283:   {#each attachments as attachment (attachment.id)}
+284:     {@const is_image = isImageAttachment(attachment)}
+                                                          ^
+285:     {@const hovered_id = is_linked ? (attachment_link?.hoveredId ?? null) : null}
+286:     <!-- Only a frame for the controls inside, which are what a screen reader meets; its pointer
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatAttachments.svelte:285:4 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+283:   {#each attachments as attachment (attachment.id)}
+284:     {@const is_image = isImageAttachment(attachment)}
+285:     {@const hovered_id = is_linked ? (attachment_link?.hoveredId ?? null) : null}
+                                                                                      ^
+286:     <!-- Only a frame for the controls inside, which are what a screen reader meets; its pointer
+287:            and focus events only fade the other attachments. -->
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatMessageText.svelte:368:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+366:   {#each parts as part, index (index)}
+367:     {#if part.kind === "prose" || part.kind === "rendered"}
+368:       {@const is_clamped = long_prose[index] && !open}
+                                                           ^
+369:       <!-- It clips, and while clamped fades, to its own box: 4px inside each side, which the text
+370:            keeps out of, are room for a focus ring on a chip or link at a line's edge. -->
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/chat/ChatMessageText.svelte:407:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+405:       {/if}
+406:     {:else if part.is_code}
+407:       {@const code = part.lines.join("\n")}
+                                                ^
+408:       <ChatCodeBlock
+409:         language={part.language}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/patterns/auth-card/AuthCard.svelte:42:8 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+40:       <div
+41:         class="flex flex-col"
+42:         class:size-to-active-step={sizeToActiveStep}
+                                                        ^
+43:         style:min-height={`${Math.max(320, sizeToActiveStep ? 0 : carried_height)}px`}
+44:         style:--auth-card-logo-height={`${logo_height}px`}
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/calendar/MonthStrip.svelte:332:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+330:     <!-- Three panels, each keeping its elements as the months go round them. -->
+331:     {#each drawn as month (month % 3)}
+332:       {@const distance = `calc(${month - origin} * (100% + ${GAP_PX}px))`}
+                                                                               ^
+333:       <div
+334:         class="col-start-1 row-start-1 min-w-0 will-change-transform"
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterValueList.svelte:391:2 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+389: 
+390: {#snippet operatorTabs(operators: FilterOption[], has_key_hint: boolean)}
+391:   {@const is_key_visible = !search && (isKeyboardOpened || switch_hint.is_visible)}
+                                                                                        ^
+392:   <div {@attach has_key_hint ? switch_hint.attach : undefined}>
+393:     <TabsWrapper
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterValueList.svelte:564:8 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+562:     >
+563:       {#each rows as row, index (row.value)}
+564:         {@const is_selected = isRowSelected(row)}
+                                                      ^
+565:         {#if row.value === "@lt"}
+566:           <hr class="my-1 border-gray-alpha-400" />
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/AnnotationBadge.svelte:40:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+38:       "cursor-pointer focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden active:scale-95"
+39:     )}
+40:     class:animate-pulse={isOngoing}
+                                       ^
+41:     {style}
+42:     onmousedown={(event) => {
+5:29:36 PM [vite-plugin-svelte] packages/kit/src/lib/ui/chart/AnnotationBadge.svelte:59:4 `class:` directives are deprecated. Use a `class` attribute with an object or array instead
+https://svelte.dev/e/class_directive_deprecated
+57:     aria-label={description}
+58:     class={merge(classes, "pointer-events-none")}
+59:     class:animate-pulse={isOngoing}
+                                       ^
+60:     {style}
+61:   >
+5:29:39 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterCalendar.svelte:148:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+146:   <div class="grid grid-cols-7 gap-y-0.5" {onkeydown} onpointerleave={() => (hovered = undefined)}>
+147:     {#each readDays(month) as day, index (index)}
+148:       {@const day_state = readDayState(day)}
+                                                 ^
+149:       {@const is_other_month = day.getMonth() !== month % 12}
+150:       <button
+5:29:39 PM [vite-plugin-svelte] packages/kit/src/lib/ui/filter/FilterCalendar.svelte:149:6 `{@const ...}` is deprecated in runes mode. Use declaration tags with `$derived` instead. You can auto-migrate with `npx sv migrate const`
+https://svelte.dev/e/const_tag_deprecated
+147:     {#each readDays(month) as day, index (index)}
+148:       {@const day_state = readDayState(day)}
+149:       {@const is_other_month = day.getMonth() !== month % 12}
+                                                                  ^
+150:       <button
+151:         type="button"
+✓ 4849 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                              0.02 kB │ gzip:  0.04 kB
+.svelte-kit/output/client/_app/immutable/assets/jp.CHNBcCNG.svg          0.27 kB │ gzip:  0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/bd.BSHvcT-Y.svg          0.27 kB │ gzip:  0.21 kB
+.svelte-kit/output/client/_app/immutable/assets/pw.DFLkWNGS.svg          0.27 kB │ gzip:  0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/id.Bi6P4M9X.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/client/_app/immutable/assets/mc.Ebzo-0OJ.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/client/_app/immutable/assets/pl.B_BpcBtC.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/client/_app/immutable/assets/ua.BxbWvQ9k.svg          0.28 kB │ gzip:  0.21 kB
+.svelte-kit/output/client/_app/immutable/assets/vn.V0zCZjMD.svg          0.28 kB │ gzip:  0.22 kB
+.svelte-kit/output/client/_app/immutable/assets/ng.D_LyPyRL.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/ch.BXbqqF3q.svg          0.30 kB │ gzip:  0.22 kB
+.svelte-kit/output/client/_app/immutable/assets/at.B8WFSdTE.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/pe.DnY7y0Oc.svg          0.30 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/lv.CbWR1dVg.svg          0.31 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/mq.DZviYar8.svg          0.32 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/cz.BFXKduy8.svg          0.32 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/ru.DBoddgir.svg          0.33 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/so.BH2v3BrJ.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/am.BYs5WMZ5.svg          0.33 kB │ gzip:  0.23 kB
+.svelte-kit/output/client/_app/immutable/assets/de.b6QchNS_.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ye.Di5cN_GZ.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/be.DGfq9wUk.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ci.DPzSBpHK.svg          0.33 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/co.BOIZxgIP.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/fr.Dmb9ud0y.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/hu.Csf_F6rw.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ie.Dp4zdaIo.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/it.Cvq3jsrv.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/lu.Em-Jv_z1.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/nl.B_Mll1VV.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/sl.B7euuwAM.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/td.BcRAMblw.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/gf.Ce-b6gdY.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/bo.DArdX7FU.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ga.DEuF7OQN.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/gn.B5LpXvD0.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/lt.CmXvmfxW.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ml.DCZ9sdB6.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ro.CIDzABda.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/cg.RBofIkaq.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/ee.BuhxwlRx.svg          0.34 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/bg.CeztvOzo.svg          0.34 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/mg.sSI_W71s.svg          0.35 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/bs.BqKTiyn1.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/mt.DlKnmp0A.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/bj.DK92HKuO.svg          0.35 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/aq.-MYBTVyV.svg          0.36 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/to.DnnkQr7i.svg          0.36 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/la.Cs3SwVY4.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/ps.48A0wjRx.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/tt.so3O5x_1.svg          0.37 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/mv.31-XBigm.svg          0.37 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/sd.Akp1GD67.svg          0.38 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/lc.CY1Iv5MW.svg          0.38 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/kw.BD0aveZx.svg          0.38 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/th.DXRHY6ok.svg          0.38 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/tr.C-H1SHq1.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/cr.BO7Bwb-7.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/tz.BUsjPgaP.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/gh.Dwpn4pQI.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/bf.kA6Mvz93.svg          0.39 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/bw.BzRVYzz0.svg          0.39 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/nf.BEGSSGc6.svg          0.40 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/ne.DAjs8AvV.svg          0.40 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/lb.BrEMEVko.svg          0.40 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/ae.CJYvqBHF.svg          0.40 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/bh.CFTQO60D.svg          0.40 kB │ gzip:  0.24 kB
+.svelte-kit/output/client/_app/immutable/assets/gl.40QrymJV.svg          0.40 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/mu.CIUyO8a9.svg          0.41 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/dk.tkYDDbA3.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/se.BRpmAx5P.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/fi.M4ypjFsF.svg          0.41 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/cl.CXgOoagB.svg          0.42 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/qa.DmmR0f1F.svg          0.43 kB │ gzip:  0.25 kB
+.svelte-kit/output/client/_app/immutable/assets/tn.D7NO7TXa.svg          0.43 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/ls.Cl0PDFMP.svg          0.43 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/ca.BXtWTqMf.svg          0.43 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/dj.YrQdm1iw.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/tl.Dc6PuPKz.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/dz.CLQYS5pa.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/gm.C1rjBb35.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/im.B3G5uxZY.svg          0.44 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/mf.B8mmV7xO.svg          0.44 kB │ gzip:  0.28 kB
+.svelte-kit/output/client/_app/immutable/assets/cm.B4e3DuDm.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/sn.BPixKdwF.svg          0.44 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/wf.NoLNcPbn.svg          0.45 kB │ gzip:  0.27 kB
+.svelte-kit/output/client/_app/immutable/assets/mm.CWo6Z6zp.svg          0.45 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/mr.DHlJmwDp.svg          0.45 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/sy.B1ttPsVC.svg          0.45 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/gw.D6cVKFQO.svg          0.46 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/mw.MIWVapqH.svg          0.46 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/li.CDK5Fu-m.svg          0.47 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/re.qnSk_snJ.svg          0.47 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/vc.Bhj5mDMD.svg          0.47 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/in.DNWye1h_.svg          0.47 kB │ gzip:  0.26 kB
+.svelte-kit/output/client/_app/immutable/assets/gy.DFyCI6AY.svg          0.48 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/kh.Bi0r9Zc-.svg          0.48 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/gr.CcyDHxjn.svg          0.48 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/sc.BGz4HJko.svg          0.48 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/pk.B0H5koEl.svg          0.48 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/assets/om.Bufx6e5k.svg          0.49 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/ly.D6Cgyd_G.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/af.Edhp1a7e.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/cd.B8rrvR4I.svg          0.49 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/jm.BJt_AL13.svg          0.49 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/assets/sr.DR3dVEl7.svg          0.50 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/assets/pt.DxEjvDg4.svg          0.50 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/st.ywqgxv2j.svg          0.51 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/nr.CvU_71vS.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/pr.DASnp8-Q.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/cw.llIbctRk.svg          0.51 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/si.tRA4mXlu.svg          0.51 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/eg.xll02_LP.svg          0.52 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/ar.ekjLAPyQ.svg          0.52 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/ma.BtVE99R-.svg          0.52 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/fm.CqOSm_bh.svg          0.52 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/az.DXgyS3ZJ.svg          0.53 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/ag.BT_eta93.svg          0.53 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/gq.qHpOC3AS.svg          0.54 kB │ gzip:  0.31 kB
+.svelte-kit/output/client/_app/immutable/assets/jo.l-SOb4P9.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/za.DC05Rtfj.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/et.Ba7g7rCB.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/mh.BP4xaBUU.svg          0.54 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/pa.WdqQKvzf.svg          0.55 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/ge.BEYfqAej.svg          0.55 kB │ gzip:  0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/kp._DcCGl9E.svg          0.55 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/pf.C87dN_n-.svg          0.55 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/rw.DVvqDA0G.svg          0.55 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/sv.CXUTrWI8.svg          0.56 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/cu.VISgSGSO.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/je.C94sQros.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/aw.33ao91bY.svg          0.57 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/ss.Cv86IlAg.svg          0.57 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/er.DsKClype.svg          0.57 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/gg.COyXESnN.svg          0.58 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/py.D_IaDYbO.svg          0.58 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/ao.BAvvZqZO.svg          0.58 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/eh.CRdnbB_o.svg          0.59 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/is.S7WROAsj.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/no.BEXlAaOG.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/tw.Dskh6Ox7.svg          0.59 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/tg.SDoMpaFd.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/fo.DNKArbqA.svg          0.59 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/ax.7coKS6rd.svg          0.60 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/bz.Cgyu8ZSB.svg          0.60 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/assets/sg.ka-uTSHF.svg          0.60 kB │ gzip:  0.32 kB
+.svelte-kit/output/client/_app/immutable/assets/mn.CW-lZ87W.svg          0.60 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/cf.DRVxh58n.svg          0.61 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/gt.C3NjHqyf.svg          0.61 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/cy.XfhGitIi.svg          0.61 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/as.N1u8QPCt.svg          0.61 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/ht.WdEmxXcD.svg          0.61 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/bb.CtDOdIQ2.svg          0.62 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/my.3CsK3bX3.svg          0.62 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/kn.DdvLzZsb.svg          0.62 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/vu.3mHUazsW.svg          0.62 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/na.CL7rUZUM.svg          0.63 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/zm.DfpE_cyk.svg          0.63 kB │ gzip:  0.34 kB
+.svelte-kit/output/client/_app/immutable/assets/al.CHjfS1_L.svg          0.63 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/bn.jSKJ4yRr.svg          0.64 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/ni.d_MgdoR6.svg          0.64 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/va.67theEYv.svg          0.65 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/sx.S2wMD2E9.svg          0.66 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/by.D5RE9PFz.svg          0.67 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/ug.D_G1oVRs.svg          0.68 kB │ gzip:  0.36 kB
+.svelte-kit/output/client/_app/immutable/assets/br.Dwr6OX9j.svg          0.68 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/tf.BBCS4vnW.svg          0.69 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/bq.B7KdkCY9.svg          0.69 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/do.BSZwv8kV.svg          0.70 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/gi.D1eX8izA.svg          0.70 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/bl.DorzNEON.svg          0.70 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/hk.BHHxuDQ7.svg          0.70 kB │ gzip:  0.43 kB
+.svelte-kit/output/client/_app/immutable/assets/cn.DgMusdO4.svg          0.70 kB │ gzip:  0.42 kB
+.svelte-kit/output/client/_app/immutable/assets/ms.B4iMAMMY.svg          0.70 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/km.BMapv-a1.svg          0.70 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/il.Bf-MuVD7.svg          0.70 kB │ gzip:  0.42 kB
+.svelte-kit/output/client/_app/immutable/assets/kz.T1f-wJU0.svg          0.71 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/ws.N1NgoAGD.svg          0.71 kB │ gzip:  0.37 kB
+.svelte-kit/output/client/_app/immutable/assets/nu.B8IOLvx3.svg          0.71 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/uy.C55cV2pY.svg          0.72 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/um.pvaFGrHs.svg          0.72 kB │ gzip:  0.33 kB
+.svelte-kit/output/client/_app/immutable/assets/lr.0aOuOrAG.svg          0.73 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/ec.DTSAjjgI.svg          0.73 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/mk.B1xdjqFw.svg          0.73 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/vi.kCm_f_z1.svg          0.73 kB │ gzip:  0.42 kB
+.svelte-kit/output/client/_app/immutable/assets/np.dzILVn5q.svg          0.73 kB │ gzip:  0.43 kB
+.svelte-kit/output/client/_app/immutable/assets/mz.CMwHm-A4.svg          0.76 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/sb.BvdrsSGM.svg          0.76 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/sk.DJ4102pw.svg          0.77 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/sz.DLqcAgGk.svg          0.77 kB │ gzip:  0.38 kB
+.svelte-kit/output/client/_app/immutable/assets/hn.DAg39WWS.svg          0.78 kB │ gzip:  0.35 kB
+.svelte-kit/output/client/_app/immutable/assets/pn.C1pz29Zl.svg          0.78 kB │ gzip:  0.46 kB
+.svelte-kit/output/client/_app/immutable/assets/md.cu31Hh9b.svg          0.78 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/ph.B3Cu5yLb.svg          0.78 kB │ gzip:  0.42 kB
+.svelte-kit/output/client/_app/immutable/assets/fj.-dDl0_j3.svg          0.80 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/zw.CTOiY4cA.svg          0.80 kB │ gzip:  0.43 kB
+.svelte-kit/output/client/_app/immutable/assets/gb.C1g1dTKm.svg          0.81 kB │ gzip:  0.47 kB
+.svelte-kit/output/client/_app/immutable/assets/ir.DDCQYyIE.svg          0.82 kB │ gzip:  0.43 kB
+.svelte-kit/output/client/_app/immutable/assets/bt.CFPNyLzX.svg          0.83 kB │ gzip:  0.47 kB
+.svelte-kit/output/client/_app/immutable/assets/lk.CcdepmUP.svg          0.83 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/ad.9a_y74-i.svg          0.84 kB │ gzip:  0.45 kB
+.svelte-kit/output/client/_app/immutable/assets/bi.Mb2zF8k1.svg          0.85 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/au.Dh_6CSPd.svg          0.86 kB │ gzip:  0.44 kB
+.svelte-kit/output/client/_app/immutable/assets/kg.D9tPGXGd.svg          0.86 kB │ gzip:  0.45 kB
+.svelte-kit/output/client/_app/immutable/assets/cc.e6i_iwWX.svg          0.87 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/me.Ck5UV4Hb.svg          0.90 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/bm.WUCaKc4K.svg          0.92 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/gu.COefk4fE.svg          0.92 kB │ gzip:  0.47 kB
+.svelte-kit/output/client/_app/immutable/assets/nz.CMOAhsrX.svg          0.93 kB │ gzip:  0.47 kB
+.svelte-kit/output/client/_app/immutable/assets/kr.BiaKi5PT.svg          0.93 kB │ gzip:  0.44 kB
+.svelte-kit/output/client/_app/immutable/assets/nc.D9CNXfYD.svg          0.93 kB │ gzip:  0.45 kB
+.svelte-kit/output/client/_app/immutable/assets/rs.mLtkgBlD.svg          0.94 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/vg.ZdQsEkKN.svg          0.95 kB │ gzip:  0.49 kB
+.svelte-kit/output/client/_app/immutable/assets/sm.B7-tkDVS.svg          0.95 kB │ gzip:  0.49 kB
+.svelte-kit/output/client/_app/immutable/assets/gs.CCqlFiVn.svg          0.97 kB │ gzip:  0.49 kB
+.svelte-kit/output/client/_app/immutable/assets/tj.CtyfkBiG.svg          0.98 kB │ gzip:  0.48 kB
+.svelte-kit/output/client/_app/immutable/assets/ba.C005oKtO.svg          0.99 kB │ gzip:  0.39 kB
+.svelte-kit/output/client/_app/immutable/assets/ve.D77gB2Zu.svg          1.04 kB │ gzip:  0.56 kB
+.svelte-kit/output/client/_app/immutable/assets/tc.YkNFD9mg.svg          1.04 kB │ gzip:  0.55 kB
+.svelte-kit/output/client/_app/immutable/assets/tk.DwaWm07I.svg          1.05 kB │ gzip:  0.41 kB
+.svelte-kit/output/client/_app/immutable/assets/fk.C5yRl7PW.svg          1.06 kB │ gzip:  0.49 kB
+.svelte-kit/output/client/_app/immutable/assets/iq.CqnhqLat.svg          1.06 kB │ gzip:  0.60 kB
+.svelte-kit/output/client/_app/immutable/assets/ke.al3IuMle.svg          1.07 kB │ gzip:  0.54 kB
+.svelte-kit/output/client/_app/immutable/assets/sh.CHEJhk7G.svg          1.07 kB │ gzip:  0.55 kB
+.svelte-kit/output/client/_app/immutable/assets/pm.CBYR_HSA.svg          1.10 kB │ gzip:  0.53 kB
+.svelte-kit/output/client/_app/immutable/assets/ck.DhDvc9W9.svg          1.10 kB │ gzip:  0.56 kB
+.svelte-kit/output/client/_app/immutable/assets/gd.DFz93qYe.svg          1.16 kB │ gzip:  0.49 kB
+.svelte-kit/output/client/_app/immutable/assets/pg.DlT2109I.svg          1.16 kB │ gzip:  0.57 kB
+.svelte-kit/output/client/_app/immutable/assets/hr.zBl7yzX5.svg          1.18 kB │ gzip:  0.53 kB
+.svelte-kit/output/client/_app/immutable/assets/mo.EA3Sqbkg.svg          1.18 kB │ gzip:  0.58 kB
+.svelte-kit/output/client/_app/immutable/assets/cv.CNu2dODq.svg          1.24 kB │ gzip:  0.58 kB
+.svelte-kit/output/client/_app/immutable/assets/ky.DnFIZ1_S.svg          1.26 kB │ gzip:  0.57 kB
+.svelte-kit/output/client/_app/immutable/assets/ai.ZATyE2K6.svg          1.27 kB │ gzip:  0.64 kB
+.svelte-kit/output/client/_app/immutable/assets/dm.bs9ZRmXa.svg          1.32 kB │ gzip:  0.58 kB
+.svelte-kit/output/client/_app/immutable/assets/cx.l3y8Ymmi.svg          1.36 kB │ gzip:  0.64 kB
+.svelte-kit/output/client/_app/immutable/assets/uz.BwpqpGEQ.svg          1.37 kB │ gzip:  0.46 kB
+.svelte-kit/output/client/_app/immutable/assets/tv.DN0zrrd_.svg          1.42 kB │ gzip:  0.59 kB
+.svelte-kit/output/client/_app/immutable/assets/mp.DfwXqOd6.svg          1.59 kB │ gzip:  0.60 kB
+.svelte-kit/output/client/_app/immutable/assets/tm.B7P-szpc.svg          1.60 kB │ gzip:  0.57 kB
+.svelte-kit/output/client/_app/immutable/assets/mx.DhtzbzuV.svg          1.68 kB │ gzip:  0.71 kB
+.svelte-kit/output/client/_app/immutable/assets/es.BnHV8EA9.svg          2.00 kB │ gzip:  0.72 kB
+.svelte-kit/output/client/_app/immutable/assets/gp.CacBIBF6.svg          2.01 kB │ gzip:  0.69 kB
+.svelte-kit/output/client/_app/immutable/assets/yt.egkL4Hlc.svg          2.32 kB │ gzip:  0.86 kB
+.svelte-kit/output/client/_app/immutable/assets/sa.BmEkSFq4.svg          2.68 kB │ gzip:  1.17 kB
+.svelte-kit/output/client/_app/immutable/assets/ki.qyp_KHEm.svg          2.82 kB │ gzip:  0.67 kB
+.svelte-kit/output/client/_app/immutable/assets/io.Cts46xrT.svg          3.52 kB │ gzip:  0.84 kB
+.svelte-kit/output/client/.vite/manifest.json                           43.96 kB │ gzip:  5.04 kB
+.svelte-kit/output/client/_app/immutable/assets/1.CezAfwt4.css           0.14 kB │ gzip:  0.12 kB
+.svelte-kit/output/client/_app/immutable/assets/3.pdi2voeo.css           0.21 kB │ gzip:  0.15 kB
+.svelte-kit/output/client/_app/immutable/assets/TitleBar.BiL7tOoJ.css    0.34 kB │ gzip:  0.20 kB
+.svelte-kit/output/client/_app/immutable/assets/uuid.G47b5Il-.css        1.66 kB │ gzip:  0.53 kB
+.svelte-kit/output/client/_app/immutable/assets/2.BqzIAgHA.css           2.91 kB │ gzip:  0.98 kB
+.svelte-kit/output/client/_app/immutable/assets/version.BICbovyj.css     9.32 kB │ gzip:  2.34 kB
+.svelte-kit/output/client/_app/immutable/assets/0.Cyhx_UsQ.css         139.82 kB │ gzip: 22.98 kB
+.svelte-kit/output/client/_app/immutable/chunks/BiPjhaPk.js              0.05 kB │ gzip:  0.06 kB
+.svelte-kit/output/client/_app/immutable/entry/payload.DSmR2FwN.js       0.06 kB │ gzip:  0.07 kB
+.svelte-kit/output/client/_app/immutable/entry/start.CojuJLGL.js         0.52 kB │ gzip:  0.30 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.BILilvWM.js             1.07 kB │ gzip:  0.66 kB
+.svelte-kit/output/client/_app/immutable/chunks/Beqi9dRN.js              1.32 kB │ gzip:  0.65 kB
+.svelte-kit/output/client/_app/immutable/chunks/U1PDPC7S.js              1.49 kB │ gzip:  0.83 kB
+.svelte-kit/output/client/_app/immutable/entry/app.D_Wuc1l8.js           1.56 kB │ gzip:  0.74 kB
+.svelte-kit/output/client/_app/immutable/chunks/R788qrqa.js              1.71 kB │ gzip:  0.88 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.DSJfmje9.js             4.11 kB │ gzip:  1.93 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.Bc7Fs_b6.js            15.30 kB │ gzip:  5.98 kB
+.svelte-kit/output/client/_app/immutable/chunks/BHLvdvIl.js             30.47 kB │ gzip:  9.55 kB
+.svelte-kit/output/client/_app/immutable/chunks/CQLYE_PV.js             44.53 kB │ gzip: 16.42 kB
+.svelte-kit/output/client/_app/immutable/chunks/CvpLMhn5.js             69.94 kB │ gzip: 26.93 kB
+.svelte-kit/output/client/_app/immutable/chunks/C9Mld21T.js             72.03 kB │ gzip: 23.01 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.Cv9ibUTr.js            73.87 kB │ gzip: 24.92 kB
+.svelte-kit/output/client/_app/immutable/chunks/atbFHT4z.js            124.67 kB │ gzip: 43.42 kB
+
+[32m✓ built in 4.56s[39m
+[33m[PLUGIN_TIMINGS] JavaScript callbacks ran for 4.4s of the 4.6s build (97%).
+
+  total  %build  calls    avg   max  callback
+   2.5s     55%   1977  1.3ms  78ms  plugin vite-plugin-svelte:compile · transform
+      -       -  18682      -     -  plugin vite-plugin-sveltekit-guard · resolveId
+      -       -    249      -     -  plugin vite:asset · load
+      -       -     61      -     -  plugin @tailwindcss/vite:generate:build · transform
+
+A "-" means calls of that hook overlapped, so their times include other work.
+To see how much CPU time that hook uses, run the build with `node --cpu-prof`.
+
+Learn more at https://rolldown.rs/reference/InputOptions.checks#bundlertimings
+[39m
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-node
+Copying assets
+Hashing assets
+✔ done
