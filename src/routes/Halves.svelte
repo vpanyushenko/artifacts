@@ -48,8 +48,7 @@
 </script>
 
 <div
-	class="halves"
-	class:dragging
+	class={['halves', { dragging }]}
 	style:--left="{share}%"
 	style:--least-left="{least.left}px"
 	style:--least-right="{least.right}px"

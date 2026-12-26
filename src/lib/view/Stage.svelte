@@ -31,7 +31,7 @@
 					title="{prototype.title}, version {version.number}"
 					sandbox="allow-scripts"
 					referrerpolicy="no-referrer"
-					class:waiting={version.page !== loaded?.page}
+					class={{ waiting: version.page !== loaded?.page }}
 					style:width="{screen.width}px"
 					style:height="{screen.height}px"
 					style:scale
@@ -46,6 +46,7 @@
 
 <style>
 	.stage {
+		overflow: hidden;
 		min-height: 0;
 		padding: 18px;
 		background: var(--sunken);
@@ -56,7 +57,6 @@
 		place-items: center;
 		width: 100%;
 		height: 100%;
-		overflow: hidden;
 	}
 
 	.screen {
