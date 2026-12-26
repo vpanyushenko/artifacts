@@ -24,6 +24,8 @@ function attempt<T>(what: () => T): T | undefined {
  */
 export class Unsent {
 	#fed = $state.raw<UnsentNow>({});
+	/** Whether the feed has said it yet: what this browser kept can be older. */
+	#heard = $state(false);
 	/** What was written here and the feed hasn't said yet, by its place in this browser. */
 	#mine = $state.raw<Record<string, Mine>>({});
 	readonly #isLive: () => boolean;
@@ -44,7 +46,7 @@ export class Unsent {
 			};
 		});
 		$effect(() => {
-			if (!this.#isLive()) return;
+			if (!this.#isLive() || !this.#heard) return;
 			untrack(() => {
 				attempt(this.#pickUp);
 				this.#send();
@@ -61,7 +63,12 @@ export class Unsent {
 			if (!(Number(all[place]?.one.at) >= left.one.at)) all[place] = left;
 		}
 		this.#mine = all;
+		this.#leaveOld();
 	};
+
+	#fedOne(prototype: string, id: string) {
+		return this.#fed[prototype]?.find((one) => one.id === id);
+	}
 
 	/** All that's being written for a prototype, or with '' for one still to be asked for. */
 	of(prototype: string): One[] {
@@ -69,7 +76,7 @@ export class Unsent {
 		const fed = (this.#fed[prototype] ?? []).filter(
 			({ id }) => !mine.some(({ one }) => one.id === id),
 		);
-		return [...fed, ...mine.map(({ one }) => one).filter(({ words }) => words.trim())];
+		return [...fed, ...mine.map(({ one }) => one)].filter(({ words }) => words.trim());
 	}
 
 	/** Keeps it, in place of what it was. With no words it's gone. */
@@ -77,7 +84,12 @@ export class Unsent {
 		const kept = this.of(prototype).find(({ id }) => id === one.id);
 		if (kept ? kept.words === one.words && kept.about === one.about : !one.words.trim()) return;
 		const place = `${inBrowser}${prototype}/${one.id}`;
-		const mine = { of: prototype, one: { ...one, at: Date.now() } };
+		// Newer than all that's known of it, whatever another device's clock says.
+		const known = Math.max(
+			this.#fedOne(prototype, one.id)?.at ?? 0,
+			this.#mine[place]?.one.at ?? 0,
+		);
+		const mine = { of: prototype, one: { ...one, at: Math.max(Date.now(), known + 1) } };
 		this.#mine = { ...this.#mine, [place]: mine };
 		attempt(() => localStorage.setItem(place, JSON.stringify(mine)));
 		this.#soon();
@@ -85,8 +97,14 @@ export class Unsent {
 
 	hear(now: UnsentNow) {
 		this.#fed = now;
+		this.#heard = true;
+		this.#leaveOld();
+	}
+
+	/** Forgets what the app has as new or newer, sent and taken back ones too. */
+	#leaveOld() {
 		for (const [place, { of, one }] of Object.entries(this.#mine)) {
-			const fed = now[of]?.find(({ id }) => id === one.id);
+			const fed = this.#fedOne(of, one.id);
 			if (fed ? fed.at >= one.at : !one.words.trim()) this.#forget(place);
 		}
 	}

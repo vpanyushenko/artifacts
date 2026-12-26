@@ -3,18 +3,16 @@ import type { Prototype, Version } from '#lib/core/types.ts';
 /** Which version of a prototype is open: its newest, or an older one that was picked. */
 export class OpenVersion {
 	readonly #of: () => Prototype | undefined;
-	#picked = $state<number>();
+	readonly #picked: () => number | undefined;
 
-	/** `of` is the prototype that's open, and `picked` the number it starts with. */
-	constructor(of: () => Prototype | undefined, picked?: number) {
+	/**
+	 * `of` is the prototype that's open, and `picked` the number of the version that is, or nothing
+	 * for the newest, whichever that is by then.
+	 */
+	constructor(of: () => Prototype | undefined, picked: () => number | undefined) {
 		this.#of = of;
 		this.#picked = picked;
 	}
-
-	/** Shows version `number`, or with nothing the newest, whichever that is by then. */
-	show = (number?: number) => {
-		this.#picked = number === this.newest?.number ? undefined : number;
-	};
 
 	get newest(): Version | undefined {
 		return this.#of()?.versions.at(-1);
@@ -22,7 +20,8 @@ export class OpenVersion {
 
 	/** The one that shows, or its draft while the first is being made. */
 	get shown(): Version | undefined {
-		const picked = this.#of()?.versions.find(({ number }) => number === this.#picked);
+		const number = this.#picked();
+		const picked = this.#of()?.versions.find((one) => one.number === number);
 		return picked ?? this.newest ?? this.#of()?.draft;
 	}
 

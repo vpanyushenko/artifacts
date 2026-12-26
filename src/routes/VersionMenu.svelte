@@ -8,10 +8,12 @@
 		versions: Prototype['versions'];
 		/** The older one that shows, when it isn't the newest. */
 		older?: number;
+		/** Why another one can't be opened now. */
+		off?: string;
 		/** Called with the older one picked, or nothing for the newest. */
 		onversion: (number?: number) => void;
 	};
-	const { versions, older, onversion }: Props = $props();
+	const { versions, older, off, onversion }: Props = $props();
 
 	const newest = $derived(versions.at(-1)?.number);
 	// It says how long ago as it opens.
@@ -23,6 +25,7 @@
 <Menu
 	name="Version"
 	{items}
+	{off}
 	onopen={() => {
 		now = Date.now();
 	}}
@@ -38,6 +41,8 @@
 {#if older}
 	<button
 		type="button"
+		disabled={Boolean(off)}
+		title={off}
 		onclick={() => {
 			onversion();
 			// This button goes, and would take the focus with it.
@@ -67,6 +72,11 @@
 
 	button:hover {
 		border-color: var(--muted);
+	}
+
+	button:disabled {
+		border-color: var(--line-strong);
+		color: var(--muted);
 	}
 
 	button:focus-visible {

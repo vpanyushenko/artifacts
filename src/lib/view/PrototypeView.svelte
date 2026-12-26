@@ -29,11 +29,9 @@
 
 	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
+	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 	const comments = $derived(
-		new Comments(id, () => prototype.comments, {
-			unsent: feed.unsent,
-			isClosed: () => feed.now === 'closed' || feed.now === 'refused',
-		}),
+		new Comments(id, () => prototype.comments, { unsent: feed.unsent, isClosed: () => closed }),
 	);
 	let listed = $derived.by(() => {
 		void id;
@@ -87,7 +85,7 @@
 		</div>
 	</div>
 	{#key id}
-		<Stage {prototype} {version} {size} onheard={(told) => markup?.heard(told)}>
+		<Stage {prototype} {version} {size} {closed} onheard={(told) => markup?.heard(told)}>
 			{#snippet over(shown)}
 				<Markup {...shown} {comments} {size} {drafting} bind:tool bind:listed bind:this={markup} />
 			{/snippet}

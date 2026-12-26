@@ -293,9 +293,12 @@
 			trouble = notKept;
 			return;
 		}
+		const at = near;
 		close();
 		const now = comments.list.find((one) => one.id === id);
 		if (!now || now.words === said || replaced) return;
+		// Where it was: what it's on can be out of sight by now, or gone.
+		near = at;
 		edit(now);
 		note = 'It was changed in another window too. Both are here: keep what you want.';
 	}

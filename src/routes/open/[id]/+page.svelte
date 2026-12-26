@@ -5,7 +5,7 @@
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
-	import { afterNavigate, goto, replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { updated } from '$app/state';
 	import { remember } from '../../remembered.ts';
 	import Strip from '../../Strip.svelte';
@@ -22,21 +22,20 @@
 	// Each of a browser's tabs has its own open.
 	const feed = new Feed(() => sessionStorage);
 	const shown = $derived(feed.prototypes?.find(({ id }) => id === data.id));
+	// The address alone says what shows, so loading it again, Back and Forward each show what it did.
 	const version = new OpenVersion(
 		() => shown,
-		untrack(() => data.version),
+		() => data.version,
 	);
 
-	// The address names what shows, so loading it again shows the same.
-	let arrived = $state(false);
-	afterNavigate(() => {
-		arrived = true;
-	});
-	$effect(() => {
-		if (!arrived || !shown) return;
-		const address = addressOf(shown.id, version.older);
-		if (location.pathname + location.search !== address) replaceState(address, {});
-	});
+	/** Why another one can't be opened now: its page comes from the app. */
+	const off = $derived(
+		feed.now === 'closed'
+			? 'You can open another one once the app is back'
+			: feed.now === 'refused'
+				? 'Open this again from the app first'
+				: undefined,
+	);
 
 	// An app that comes back can be a newer one than this page is from. What's being written is kept.
 	let lost = false;
@@ -64,11 +63,9 @@
 				prototypes={feed.prototypes}
 				prototype={shown}
 				older={version.older}
-				onopen={(id) => {
-					version.show();
-					goto(addressOf(id));
-				}}
-				onversion={version.show}
+				{off}
+				onopen={(id) => goto(addressOf(id))}
+				onversion={(number) => goto(addressOf(data.id, number), { replace: true, reset: false })}
 			/>
 		{:else}
 			artifacts

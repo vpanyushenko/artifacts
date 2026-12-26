@@ -42,13 +42,21 @@
 		if (made === shown.id) made = undefined;
 		remember('open', shown.id);
 	});
-	const version = new OpenVersion(() => shown);
+	let older = $state<number>();
+	const version = new OpenVersion(
+		() => shown,
+		() => older,
+	);
+	/** Shows version `number`, or with nothing the newest, whichever that is by then. */
+	const showVersion = (number?: number) => {
+		older = number === version.newest?.number ? undefined : number;
+	};
 
 	let chat: ReturnType<typeof Chat>;
 	onMount(() => keepFocus(() => chat.focus()));
 	function show(id: string | null) {
 		open = id;
-		version.show();
+		older = undefined;
 		if (id === null) chat.focus();
 	}
 
@@ -69,7 +77,7 @@
 				older={version.older}
 				onopen={show}
 				onnew={() => show(null)}
-				onversion={version.show}
+				onversion={showVersion}
 			/>
 		{:else}
 			artifacts
@@ -94,7 +102,7 @@
 						made = id;
 						show(id);
 					}}
-					onversion={version.show}
+					onversion={showVersion}
 				/>
 			{/snippet}
 			{#snippet right()}

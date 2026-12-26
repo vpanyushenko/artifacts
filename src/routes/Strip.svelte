@@ -12,6 +12,8 @@
 		prototype?: Prototype;
 		/** The older version that shows, when it isn't the newest. */
 		older?: number;
+		/** Why another one can't be opened now, a version or a prototype. */
+		off?: string;
 		/** Called with the one picked. */
 		onopen: (id: string) => void;
 		/** Asks for a new one, where there's a chat to do that in. */
@@ -19,7 +21,7 @@
 		/** Called with the older version picked, or nothing for the newest. */
 		onversion: (number?: number) => void;
 	};
-	const { prototypes, prototype, older, onopen, onnew, onversion }: Props = $props();
+	const { prototypes, prototype, older, off, onopen, onnew, onversion }: Props = $props();
 
 	// No folder's name can be this, so no prototype's id is.
 	const fresh = '/new';
@@ -66,19 +68,19 @@
 </script>
 
 {#if narrow.current}
-	<Menu name="Prototype and version" items={both} gives onopen={look} onpick={pickEither}>
+	<Menu name="Prototype and version" items={both} gives {off} onopen={look} onpick={pickEither}>
 		<span class="title">{title}</span>
 		{#if newest}
 			<span class={{ older }}>· version {older ?? newest}</span>
 		{/if}
 	</Menu>
 {:else}
-	<Menu name="Prototype" items={list} gives onopen={look} onpick={pick}>
-		<span class="title" title={prototype?.title}>{title}</span>
+	<Menu name="Prototype" items={list} gives {off} onopen={look} onpick={pick}>
+		<span class="title" title={off ?? prototype?.title}>{title}</span>
 	</Menu>
 	{#if newest}
 		<span class="dot" aria-hidden="true">·</span>
-		<VersionMenu {versions} {older} {onversion} />
+		<VersionMenu {versions} {older} {off} {onversion} />
 	{/if}
 {/if}
 

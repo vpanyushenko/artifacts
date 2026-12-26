@@ -26,16 +26,22 @@
 		up?: boolean;
 		/** Its button gives way where there's no room for all its words. */
 		gives?: boolean;
+		/** Why nothing can be picked now. */
+		off?: string;
 		/** The button's words. */
 		children: Snippet;
 	};
-	const { name, items, onpick, onopen, up = false, gives = false, children }: Props = $props();
+	const { name, items, onpick, onopen, up = false, gives = false, off, children }: Props = $props();
 
 	const id = $props.id();
 	let button: HTMLElement;
 	export const focus = () => button.focus();
 	let list: HTMLElement;
 	let open = $state(false);
+
+	$effect(() => {
+		if (off && open) list.hidePopover();
+	});
 
 	const rows = () => [...list.querySelectorAll('button')];
 
@@ -74,6 +80,8 @@
 	popovertarget={id}
 	aria-haspopup="menu"
 	aria-expanded={open}
+	disabled={Boolean(off)}
+	title={off}
 	style:anchor-name="--{id}"
 	bind:this={button}
 >
@@ -167,6 +175,11 @@
 		color: var(--text);
 	}
 
+	.opens:disabled {
+		background: none;
+		color: inherit;
+	}
+
 	.opens:focus-visible {
 		outline-offset: 0;
 	}
@@ -237,6 +250,11 @@
 	.list svg {
 		width: 16px;
 		height: 16px;
+	}
+
+	/* What it says still holds, so its arrow alone is dimmed. */
+	.opens:disabled svg {
+		opacity: 0.35;
 	}
 
 	.label {
