@@ -137,13 +137,23 @@ export async function until(what, test, ms = 8000) {
 		await wait(40);
 	}
 }
-/** Where a part of the prototype is on the window's page. */
+/** Where a part of the prototype is on the window's page: its frame can be shown smaller than it is. */
 async function spot(page, selector) {
-	const part = page.frameLocator('iframe:not(.waiting)').locator(selector).first();
-	const { x, y, width, height } = await part.boundingBox();
-	return [x + width / 2, y + height / 2];
+	const frame = await page.waitForSelector('iframe:not(.waiting)');
+	const inner = await (await frame.contentFrame()).$eval(selector, (one) => {
+		const { x, y, width, height } = one.getBoundingClientRect();
+		return [x + width / 2, y + height / 2, innerWidth];
+	});
+	const [left, top, width] = await frame.evaluate((one) => {
+		const { x, y, width } = one.getBoundingClientRect();
+		return [x, y, width];
+	});
+	const scale = width / inner[2];
+	return [left + inner[0] * scale, top + inner[1] * scale];
 }
 export async function begin(page, selector, words) {
+	if (await page.$('.markup > section:not(#comments)')) await page.keyboard.press('Escape');
+	await closeList(page);
 	await page.mouse.click(...(await spot(page, selector)));
 	await page.waitForSelector('textarea[aria-label="Your comment"]');
 	await page.fill('textarea[aria-label="Your comment"]', words);
