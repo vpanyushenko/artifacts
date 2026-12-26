@@ -10,6 +10,8 @@ const step = 1.25;
 const glide = { ms: 200, ease: (at: number) => 1 - (1 - at) ** 4 };
 /** What's shown somewhere stays this far from the stage's edges, in pixels. */
 const margin = 40;
+/** What the way back takes of a corner, and some room around it. */
+const corner = { width: 150, height: 90 };
 
 const within = (value: number, least: number, highest: number) =>
 	Math.max(least, Math.min(highest, value));
@@ -25,6 +27,8 @@ export class Zoom {
 	#left = $state(0);
 	#top = $state(0);
 	readonly #stage: () => { width: number; height: number };
+	/** Which corner has the way back: the right one, but while someone zooms in on what's there. */
+	#side = $state<'right' | 'left'>('right');
 	/** What a glide ends at, and what draws it. */
 	#to = 1;
 	#frame = 0;
@@ -40,6 +44,10 @@ export class Zoom {
 	/** Whether it's zoomed in, by enough to see. */
 	get isIn() {
 		return this.#by > 1.01;
+	}
+
+	get side() {
+		return this.#side;
 	}
 
 	get percent() {
@@ -118,11 +126,21 @@ export class Zoom {
 		}
 		this.#stop();
 		if ('by' in asked) {
+			this.#keepClear(asked.x, asked.y);
 			this.#around(asked.x, asked.y, within(this.#by * asked.by, 1, most));
 			this.#to = this.#by;
 			return;
 		}
 		return this.#move(asked.dx, asked.dy);
+	}
+
+	/** Has the way back out from under the pointer, so that a press there is on what was zoomed in on. */
+	#keepClear(x: number, y: number) {
+		const { width, height } = this.#stage();
+		if (!this.isIn) this.#side = 'right';
+		if (y < height - corner.height) return;
+		if (x > width - corner.width) this.#side = 'left';
+		else if (x < corner.width) this.#side = 'right';
 	}
 
 	#move(dx: number, dy: number) {

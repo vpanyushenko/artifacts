@@ -32,7 +32,11 @@
 <p class="sr-only" role="status">{said}</p>
 {#if zoom.isIn}
 	<!-- In the stage's corner, so nothing in the row over it moves. A comment being written stays open. -->
-	<div class="absolute right-2.5 bottom-2.5 z-1" data-keeps-open bind:this={box}>
+	<div
+		class={['absolute bottom-2.5 z-1', zoom.side === 'left' ? 'left-2.5' : 'right-2.5']}
+		data-keeps-open
+		bind:this={box}
+	>
 		<Button
 			theme="outline"
 			label="{zoom.percent}%"
