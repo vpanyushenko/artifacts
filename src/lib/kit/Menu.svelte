@@ -128,7 +128,12 @@
 			{#if index}
 				<Divider class="my-2 shrink-0" />
 			{/if}
-			<Menu class="max-w-80 gap-0.5" aria-label={name}>
+			<Menu
+				class={['max-w-80 gap-0.5', list.some((one) => one.caption) && 'min-w-60']
+					.filter(Boolean)
+					.join(' ')}
+				aria-label={name}
+			>
 				{#each list as item (item.id)}
 					<MenuItem
 						label={item.label}

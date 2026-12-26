@@ -80,9 +80,10 @@
 		return its;
 	}
 	const comments = $derived(commentsOn(letter));
+	/** What's open, as one value: it changes only when that does, and not with each word of the feed. */
+	const at = $derived(`${id} ${letter}`);
 	let listed = $derived.by(() => {
-		void id;
-		void letter;
+		void at;
 		return false;
 	});
 	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
@@ -101,29 +102,25 @@
 	let shift = $state(0);
 
 	/**
-	 * The room there is for the switch between versions: how many letters fit beside the rest, and
-	 * whether it takes a row of its own to show three. It's by the width alone, so nothing moves as a
-	 * comment or Send comes and goes.
+	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
+	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
+	 * and goes. In one row there's room for three versions at least.
 	 */
 	const room = $derived.by(() => {
-		const one = touched.current ? 44 : 32;
-		const menu = narrow.current ? 44 : 76;
-		const fit = (free: number) => {
-			const all = Math.floor((free - 8) / one);
-			return versions.length <= all
-				? versions.length
-				: Math.max(2, Math.floor((free - 8 - menu) / one));
-		};
-		if (narrow.current) return { letters: fit(width - 220), row: false };
-		const others = touched.current ? 560 : 470;
-		const beside = fit(width - others);
-		const least = Math.min(3, versions.length);
-		if (beside >= least) return { letters: Math.min(9, beside), row: false };
-		return { letters: Math.min(9, fit(width - 80)), row: true };
+		const [one, menu, others, under] = touched.current ? [44, 84, 580, 244] : [32, 80, 505, 208];
+		const holds = (free: number) => Math.floor((free - 8) / one);
+		const fit = (free: number, rest = menu) =>
+			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - rest));
+		if (narrow.current) return { letters: fit(width - 220, 44), two: false };
+		const beside = width - others;
+		const isOne = several
+			? versions.length <= holds(beside) || holds(beside - menu) >= 3
+			: beside >= 0;
+		return { letters: Math.min(9, fit(isOne ? beside : width - under)), two: !isOne };
 	});
 	/** What's left for the words of the other tools. */
 	const spare = $derived(
-		width - (several && !room.row ? room.letters * (touched.current ? 44 : 32) + 24 : 0),
+		width - (several && !room.two ? room.letters * (touched.current ? 44 : 32) + 24 : 0),
 	);
 
 	const noList = $derived.by(() => {
@@ -210,7 +207,7 @@
 {/snippet}
 
 {#snippet row()}
-	<div class={['tools', { two: several && room.row }]}>
+	<div class={['tools', { two: room.two }]}>
 		<div class="tool">
 			<Picker
 				legend="Tool"
@@ -229,13 +226,13 @@
 			<div class="which">{@render which()}</div>
 		{/if}
 		{#if !narrow.current}
-			<SizePicker bind:size={picked} />
+			<div class="size"><SizePicker bind:size={picked} /></div>
 		{/if}
 		<div class="end">
 			{#if !narrow.current}
 				<AllComments {...all} />
 			{/if}
-			{#key `${id} ${letter}`}
+			{#key at}
 				<Send
 					{comments}
 					{older}
@@ -360,11 +357,27 @@
 		gap: 0.25rem;
 	}
 
-	/* With no room for three versions among the tools, they have a row of their own under them. */
+	/* In a narrow window what picks the page is under the other tools, and nothing wraps by itself. */
+	.two {
+		display: grid;
+		grid-template: "tool end" auto "which size" auto / minmax(0, 1fr) auto;
+	}
+
+	.two .tool {
+		grid-area: tool;
+	}
+
 	.two .which {
-		flex: 1 0 100%;
-		order: 1;
-		justify-content: center;
+		grid-area: which;
+	}
+
+	.two .size {
+		grid-area: size;
+		justify-self: end;
+	}
+
+	.two .end {
+		grid-area: end;
 	}
 
 	/* On the stage's foot, over the older step it's the way back from. */
