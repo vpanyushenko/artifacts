@@ -37,7 +37,10 @@ await step('Send in two windows at once goes once', async () => {
 	await comment(page, '.map', 'Shorter map');
 	await comment(page, '#pay', 'Say the total');
 	await b.waitForSelector('text=Send 2 comments');
-	await Promise.all([page.click(sendButton), b.click(sendButton)]);
+	// Whichever is a moment later finds its button gone, or sends nothing.
+	await Promise.all(
+		[page, b].map((one) => one.click(sendButton, { timeout: 1500 }).catch(() => {})),
+	);
 	await until('answered', () => kept().every((one) => one.answer), 12_000);
 	must('one message', asks().length === 1);
 	return `${await page.locator('article').count()} in the chat`;

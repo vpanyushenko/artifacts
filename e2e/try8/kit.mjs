@@ -139,7 +139,11 @@ export async function until(what, test, ms = 8000) {
 }
 /** Where a part of the prototype is on the window's page: its frame can be shown smaller than it is. */
 async function spot(page, selector) {
-	const frame = await page.waitForSelector('iframe:not(.waiting)');
+	// Another version can take its place as it's looked at.
+	const frame = await until('a page', async () => {
+		const one = await page.waitForSelector('iframe:not(.waiting)');
+		return (await one.contentFrame().catch(() => null)) && one;
+	});
 	const inner = await (await frame.contentFrame()).$eval(selector, (one) => {
 		const { x, y, width, height } = one.getBoundingClientRect();
 		return [x + width / 2, y + height / 2, innerWidth];

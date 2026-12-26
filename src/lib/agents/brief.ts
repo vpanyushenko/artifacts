@@ -26,7 +26,7 @@ function missed({ ask, comments, gone, from, said, state }: Turn) {
 	return [
 		`The person${from ? `, on ${stepName(from)}` : ''}: ${ask || '(They sent comments alone.)'}`,
 		comments?.length && `Their comments:\n${recall(comments)}`,
-		gone?.length && `Comments they deleted:\n${recall(gone)}`,
+		state === 'done' && gone?.length && `Comments they deleted:\n${recall(gone)}`,
 		`The answer: ${cut[state] ?? said.at(-1) ?? '(None.)'}`,
 	]
 		.filter(Boolean)
@@ -53,16 +53,17 @@ export function brief(
 	start: Start,
 	pictured: string[],
 ): string {
-	const before = unheard(turns.slice(0, turns.indexOf(turn)), turn.agent, remembers)
-		.map(missed)
-		.join('\n\n')
-		.slice(-most);
+	const earlier = unheard(turns.slice(0, turns.indexOf(turn)), turn.agent, remembers);
+	// What a message that came to nothing told of deletes is still to be told.
+	const cutShort = earlier.filter(({ state }) => state !== 'done');
+	const gone = [...cutShort, turn].flatMap((one) => one.gone ?? []);
+	const before = earlier.map(missed).join('\n\n').slice(-most);
 	return [
 		before &&
 			`What was said here before, some of which you may not have heard:\n\n${before}\n\nNow:`,
 		turn.ask,
 		pageNow(start),
-		turn.gone?.length && tellGone(turn.gone),
+		gone.length > 0 && tellGone(gone),
 		turn.comments?.length && tellComments(turn.comments, pictured),
 	]
 		.filter(Boolean)
