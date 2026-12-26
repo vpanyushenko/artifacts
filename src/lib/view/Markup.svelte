@@ -67,6 +67,8 @@
 
 	const drafted = $derived(open?.kind === 'new' ? open.draft : undefined);
 	const commented = $derived(open && open.kind !== 'new' ? open.comment : undefined);
+	/** Whether what is open is being written, which says itself when it was not kept. */
+	const writes = $derived(open?.kind === 'new' || open?.kind === 'edit');
 	const list = $derived(comments.list);
 
 	$effect(() => {
@@ -202,19 +204,24 @@
 
 	async function restore(id?: string) {
 		const back = await comments.restore(id);
-		if (!back) return;
+		if (!back) {
+			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
+			return;
+		}
 		close();
 		const comment = comments.list.find((one) => one.id === back);
-		if (comment && !listed) await show(comment);
+		// One whose part is gone shows in the list alone.
+		if (comment && !listed && !(await show(comment))) listed = true;
 	}
 
-	/** Opens a comment on the prototype, scrolled to. One that can't be seen now stays in the list. */
-	async function show(comment: Comment) {
+	/** Opens a comment on the prototype, scrolled to. Whether it could: some have no place there now. */
+	async function show(comment: Comment): Promise<boolean> {
 		const over = await link?.show(comment.on);
-		if (!over || !(await settle())) return;
+		if (!over || !(await settle())) return false;
 		near = placeShape(comment.shape, scaled(over, scale)).rect;
 		listed = false;
 		open = { kind: 'read', comment };
+		return true;
 	}
 
 	let begun = 0;
@@ -356,6 +363,7 @@
 	}
 
 	function cancel(event: PointerEvent) {
+		forget();
 		fingers.delete(event.pointerId);
 		if (press?.id === event.pointerId) press = undefined;
 	}
@@ -447,7 +455,7 @@
 		if (event.defaultPrevented || event.repeat || altKey || shiftKey) return;
 		if (
 			target instanceof Element &&
-			target.closest('input:not([type="radio"]), textarea, select')
+			target.closest('input:not([type="radio"]), textarea, select, [contenteditable]')
 		) {
 			return;
 		}
@@ -516,7 +524,7 @@
 			editor={writing}
 			deleted={open?.kind === 'deleted' ? open.at : undefined}
 			undo={undoing}
-			trouble={open ? undefined : trouble}
+			trouble={writes ? undefined : trouble}
 			onshow={show}
 			onedit={async (comment) => (await settle()) && edit(comment)}
 			ondelete={async (comment) => (await settle()) && remove(comment)}
@@ -526,7 +534,7 @@
 			label={open.kind === 'new' ? 'New comment' : 'Comment'}
 			near={nearby}
 			{bounds}
-			writing={open.kind === 'new' || open.kind === 'edit'}
+			writing={writes}
 		>
 			{#if open.kind === 'read'}
 				{const { comment } = $derived(open)}
@@ -544,6 +552,9 @@
 				{/if}
 			{:else if open.kind === 'deleted'}
 				{@render undoing()}
+				{#if trouble}
+					<p role="alert" class="under">{trouble}</p>
+				{/if}
 			{:else}
 				{@render writing()}
 			{/if}
@@ -623,6 +634,10 @@
 		margin: 2px 0;
 		color: var(--bad);
 		font-size: 0.78125rem;
+	}
+
+	.under {
+		margin-top: 14px;
 	}
 
 	@media (pointer: coarse) {
