@@ -58,14 +58,14 @@ await part('1.2 another prototype takes its place', async () => {
 	const { kept, page, see, press, comment, watch, click, close } = await fresh();
 	const asked = [];
 	page.on('response', (r) => { if (r.request().method() !== 'GET') asked.push(`${r.request().method()} ${r.url().replace(/^.*prototypes\//, '').replace(/[0-9a-f]{24}/, 'id')} ${r.status()}`); });
-	await comment('h2:text("Flat white")', 'Goes'); await see.pin(1).click(); await menu(page, page.locator('.markup section'), 'Delete'); await nap(300);
+	await comment('h2:text("Flat white")', 'Goes'); await see.pin(1).click(); await menu(page, page.locator('.markup section'), 'Delete'); await nap(300); await press('Escape');
 	await comment('#total', 'Stays'); await page.locator('.list').click(); await nap(200);
 	const second = join(kept.folder, 'prototypes/second/versions'); mkdirSync(second, { recursive: true });
 	const seen = await watch(() => `${document.title.split(' ·')[0]}: ${document.querySelector('.list')?.innerText.trim() ?? 'no'} comments, list ${document.querySelector('#comments') ? 'open' : 'closed'}, ${document.querySelectorAll('.markup > button').length} numbers`);
 	writeFileSync(join(second, '1.html'), sample.replace(/<title>[^<]*/, '<title>Second'));
 	await until(async () => (await page.title()).startsWith('Second')); await nap(1200); say('seen', await seen());
 	asked.length = 0; await press('ControlOrMeta+z'); await nap(300); say('the shortcut with nothing deleted here', asked);
-	await comment('#total', 'Here'); await see.pin(1).click(); await menu(page, page.locator('.markup section'), 'Delete'); await nap(300); asked.length = 0;
+	await comment('#total', 'Here'); await see.pin(1).click(); await menu(page, page.locator('.markup section'), 'Delete'); await nap(300); await press('Escape'); asked.length = 0;
 	await press('ControlOrMeta+z'); await nap(300); say('and with one deleted here', [asked, await see.pins()]); await press('Escape');
 	asked.length = 0; await click('h2:text("Flat white")'); await page.keyboard.type('Half written');
 	kept.next(2); await until(async () => !(await page.title()).startsWith('Second')); await nap(1200);
@@ -91,9 +91,21 @@ await part('1.6 a picture that answers late', async () => {
 	await nap(2600); say('its number says', await seen());
 	await close();
 });
+await part('ten comments in a row, each with its page sent', async () => {
+	const { kept, page, see, comment, close } = await fresh();
+	const from = performance.now(); const cut = [];
+	page.on('requestfailed', (r) => cut.push(`${r.method()} ${r.failure()?.errorText}`));
+	for (let i = 1; i <= 10; i++) await comment('#total', `Number ${i}`);
+	say('kept', `${kept.comments().length}, shown: ${(await see.pins()).length}, in ${Math.round(performance.now() - from)} ms`);
+	const pages = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.endsWith('/page')).map((r) => Math.round(r.duration)));
+	say('the pages were answered in, ms', pages); say('cut off', cut);
+	await close();
+});
 await part('1.7 the keyboard alone', async () => {
-	const { page, press, comment, who, close } = await fresh();
+	const { page, see, press, comment, who, close } = await fresh();
 	await comment('h2:text("Flat white")', 'One'); await comment('#total', 'Two');
+	await see.pin(1).click(); await nap(200); say('a note opened with the mouse', await who()); await page.mouse.click(5, 400);
+	await page.locator('.list').click(); await nap(200); say('the list opened with the mouse', await who()); await page.locator('.list').click();
 	for (const [tool, key] of [['Comment', 'c'], ['Use', 'v']]) {
 		await press(key); await page.locator('.list').focus(); await press('Enter'); say(`${tool}: the list`, await who());
 		await press('Tab'); say('Tab', await who()); await press('Enter'); await nap(300); say('Enter opens it', await who());

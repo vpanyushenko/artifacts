@@ -38,13 +38,16 @@ export class Comments {
 		return this.#deleted.length > 0;
 	}
 
-	#ask(method: string, path: string, body: unknown) {
-		return fetch(`/prototypes/${encodeURIComponent(this.#prototype)}/comments${path}`, {
+	/** The server's answer, read to its end: one left unread holds on to its connection. */
+	async #ask(method: string, path: string, body: unknown) {
+		const address = `/prototypes/${encodeURIComponent(this.#prototype)}/comments${path}`;
+		const response = await fetch(address, {
 			method,
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(body),
 			signal: AbortSignal.timeout(20_000),
 		});
+		return { status: response.status, says: await response.text() };
 	}
 
 	/** Whether it was kept, or what it changes is gone. */
@@ -52,9 +55,9 @@ export class Comments {
 		this.#sent += 1;
 		const turn = this.#sent;
 		try {
-			const response = await this.#ask(method, path, body);
-			if (!response.ok) return response.status === 404 ? 'gone' : 'failed';
-			const list: Comment[] = await response.json();
+			const { status, says } = await this.#ask(method, path, body);
+			if (status !== 200) return status === 404 ? 'gone' : 'failed';
+			const list: Comment[] = JSON.parse(says);
 			if (turn < this.#heard) return 'kept';
 			this.#heard = turn;
 			const answered = { over: this.#fed(), list, fresh: true };
