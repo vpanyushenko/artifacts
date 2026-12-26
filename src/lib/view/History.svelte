@@ -55,10 +55,11 @@
 			const step = Number(id);
 			return onversion({ version: letter, step: step === newest ? undefined : step });
 		}
+		// Both are others by the time it's undone: the version beside it is open, or another prototype.
 		const { id: of } = prototype;
-		removeVersion(of, letter, () => {
-			// Another prototype can have been opened since.
-			if (prototype.id === of) onversion({ version: letter });
+		const gone = letter;
+		removeVersion(of, gone, () => {
+			if (prototype.id === of) onversion({ version: gone });
 		});
 	}
 </script>
