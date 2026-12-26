@@ -6,6 +6,7 @@
 	import Lettered from './Lettered.svelte';
 	import type { Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
+	import Stepped from './Stepped.svelte';
 
 	type Props = {
 		/** Two at least. */
@@ -24,8 +25,10 @@
 		each: number;
 		/** Told back: how wide the widest label is, as it's drawn. */
 		widest: number;
-		/** Whether there's little room for that menu's words too. */
-		tight?: boolean;
+		/** Whether each one's step is in a chip. */
+		chips?: boolean;
+		/** Whether there's little room for that menu's words. */
+		brief?: boolean;
 		/** Those that can't be opened now, by letter, each with why. */
 		off?: Record<string, string>;
 		onversion: (to: Opened) => void;
@@ -39,7 +42,8 @@
 		most,
 		each,
 		widest = $bindable(),
-		tight = false,
+		chips = false,
+		brief = false,
 		off = {},
 		onversion,
 	}: Props = $props();
@@ -90,7 +94,7 @@
 		rest.map(({ letter: one, is, step, isNew, comments }) => ({
 			id: one,
 			label: one,
-			tail: step,
+			chip: step,
 			fresh: isNew,
 			detail: is,
 			caption: [isNew && 'New', comments].filter(Boolean).join(' · ') || undefined,
@@ -115,8 +119,13 @@
 		bind:offsetWidth={widest}
 	>
 		{#each versions as { letter: one, steps } (one)}
+			{const step = $derived(stepName(Math.max(2, steps.at(-1)?.number ?? 1)))}
 			<div class="col-start-1 row-start-1">
-				<Lettered text={one} tail={stepName(Math.max(2, steps.at(-1)?.number ?? 1))} fresh />
+				{#if chips}
+					<Stepped letter={one} {step} />
+				{:else}
+					<Lettered text={one} tail={step} fresh />
+				{/if}
 			</div>
 		{/each}
 	</div>
@@ -124,6 +133,7 @@
 		legend="Version"
 		{options}
 		{each}
+		{chips}
 		{close}
 		off={others}
 		bind:value={() => letter, (picked) => onversion({ version: picked })}
@@ -133,10 +143,10 @@
 			<!-- Where there's little room it's as wide as a letter, without the arrow. -->
 			<Menu
 				name={holds.length ? `More versions, with ${listOf(holds)}` : 'More versions'}
-				label={tight ? `+${rest.length}` : `${rest.length} more`}
+				label={brief ? `+${rest.length}` : `${rest.length} more`}
 				{items}
 				class={[
-					tight && '[&_[data-button-menu-chevron]]:hidden',
+					brief && '[&_[data-button-menu-chevron]]:hidden',
 					isFresh && '[&_[aria-haspopup=menu]]:font-medium [&_[aria-haspopup=menu]]:text-blue-900',
 				]
 					.filter(Boolean)
@@ -148,7 +158,7 @@
 				<Marker
 					color="primary"
 					size="xs"
-					class="pointer-events-none absolute top-1.5 {tight ? 'right-1' : 'right-5'}"
+					class="pointer-events-none absolute top-1.5 {brief ? 'right-1' : 'right-5'}"
 				/>
 			{/if}
 		</div>

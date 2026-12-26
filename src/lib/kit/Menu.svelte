@@ -1,9 +1,10 @@
 <script module lang="ts">
 	export type Item = {
 		id: string;
-		label: string;
-		/** What stands beside the label in gray, or in blue while it's `fresh`. */
-		tail?: string;
+		/** None, for one that its chip names. */
+		label?: string;
+		/** A chip after the label, gray, or blue while it's `fresh`. */
+		chip?: string;
 		fresh?: boolean;
 		/** A line under its label, or several, each on its own. */
 		detail?: string;
@@ -27,6 +28,7 @@
 	import type { Component } from 'svelte';
 	import {
 		app,
+		Chip,
 		Divider,
 		DropdownPopover,
 		DropdownWrapper,
@@ -38,16 +40,19 @@
 		toggleDropdown,
 	} from 'tglow-ui';
 	import Button from './Button.svelte';
+	import { chipClass } from './chip.ts';
 
 	type Props = {
 		/** What it picks, for a screen reader. */
 		name: string;
-		/** Stands ahead of the button's words, or in their place. Its name says it all then. */
-		icon?: Component;
+		/** Stands ahead of the button's words, or in their place, which its name says then. */
+		icon?: Component<{ class?: string }>;
 		/** The button's words. */
 		label?: string;
-		/** What follows them, and shows whole however little room there is. */
-		tail?: string;
+		/** A chip after them, which shows whole however little room there is. */
+		chip?: string;
+		/** Whether the button has an outline, for one that stands among other controls. */
+		outlined?: boolean;
 		/** Its items, or several lists of them with a line between. */
 		items: Item[] | Item[][];
 		onpick: (id: string) => void;
@@ -64,7 +69,8 @@
 		name,
 		icon,
 		label = '',
-		tail = '',
+		chip,
+		outlined = false,
 		items,
 		onpick,
 		onopen,
@@ -100,15 +106,19 @@
 <DropdownWrapper {id} class={classes}>
 	<Button
 		id="{id}-opens"
-		{icon}
-		label={tail ? undefined : label}
-		ariaLabel={icon ? name : `${name}: ${label}${tail}`}
+		theme={outlined ? 'outline' : 'ghost'}
+		icon={chip ? undefined : icon}
+		label={chip ? undefined : label}
+		ariaLabel={[name, icon ? undefined : label, chip].filter(Boolean).join(': ')}
 		hasMenu
 		tip={tip ?? (isCut ? label : undefined)}
 		{off}
 		placement={up ? 'top' : 'bottom'}
 		class={[
-			'max-w-full px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:bg-hover aria-expanded:text-gray-1000',
+			'max-w-full aria-expanded:bg-hover',
+			outlined
+				? `font-medium ${label || chip ? 'px-3' : 'px-2'}`
+				: 'px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:text-gray-1000',
 			// What it says still holds while it is off, so its arrow alone is dimmed.
 			'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
 		].join(' ')}
@@ -119,10 +129,16 @@
 			toggleDropdown(id);
 		}}
 	>
-		{#if tail}
-			<!-- As the kit draws a label and its arrow, with the tail between them. -->
-			<span class="truncate">{label}</span>
-			<span class="shrink-0 whitespace-pre">{tail}</span>
+		{#if chip}
+			{const Icon = $derived(icon)}
+			<!-- As the kit draws an icon, a label and its arrow, with the chip ahead of the arrow. -->
+			{#if Icon}
+				<Icon class="mr-2 h-4 w-4 shrink-0 text-gray-900" />
+			{/if}
+			{#if label}
+				<span class="mr-1.5 truncate">{label}</span>
+			{/if}
+			<Chip label={chip} class={chipClass} />
 			<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
 				<IconChevronDown class="h-3 w-3" />
 			</span>
@@ -151,8 +167,8 @@
 			>
 				{#each list as item (item.id)}
 					<MenuItem
-						label={item.label}
-						chip={item.tail}
+						label={item.label ?? ''}
+						chip={item.chip}
 						chipColor={item.fresh ? 'blue' : 'gray'}
 						caption={item.caption}
 						description={item.off ?? item.detail}
@@ -164,10 +180,8 @@
 						class={[
 							'pointer-coarse:py-3',
 							item.removes && 'text-red-900 [&_svg]:text-red-900',
-							// The kit's chip, without its box: as the switch between versions shows it.
-							item.tail &&
-								'[&_[data-menu-item-chip]]:ml-0 [&_[data-menu-item-chip]]:bg-transparent [&_[data-menu-item-chip]]:px-0 [&_[data-menu-item-chip]]:align-baseline [&_[data-menu-item-chip]]:text-sm [&_[data-menu-item-chip]]:leading-5 [&_[data-menu-item-chip]]:tabular-nums [&_[data-menu-item-chip]]:ring-0',
-							item.tail && !item.fresh && '[&_[data-menu-item-chip]]:font-normal',
+							// With no label ahead of it, it starts where the line under it does.
+							item.chip && !item.label && '[&_[data-menu-item-chip]]:ml-0',
 						]
 							.filter(Boolean)
 							.join(' ')}

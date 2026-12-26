@@ -20,7 +20,7 @@ The letters over the prototype switch between them in place: the same size, as f
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
-**History**, beside the letters, has the open version's steps, newest first: under each, what you asked for and what the agent did, in a line. With only one version it's named by its step, as **v2**. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
+**History**, beside the letters, has the open version's steps, newest first: under each, what you asked for and what the agent did, in a line. With only one version it says which step is open, as **v2**, since there are no letters to. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
 
 At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
 
