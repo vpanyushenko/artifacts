@@ -60,6 +60,7 @@ async function run(window: BrowserWindow) {
 		console.log('ready');
 		await server.ended;
 		if (quitting) return;
+		if (headless) continue;
 		const { response } = await dialog.showMessageBox(window, {
 			type: 'warning',
 			message: 'The prototypes stopped showing',
@@ -82,7 +83,11 @@ async function start() {
 	try {
 		await run(window);
 	} catch (error) {
-		if (!quitting) dialog.showErrorBox("artifacts couldn't start", (error as Error).message);
+		if (quitting) return;
+		const { message } = error as Error;
+		if (headless) console.error(`artifacts couldn't start: ${message}`);
+		else dialog.showErrorBox("artifacts couldn't start", message);
+		return app.exit(1);
 	}
 	app.quit();
 }

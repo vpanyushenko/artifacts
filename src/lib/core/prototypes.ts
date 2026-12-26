@@ -64,6 +64,8 @@ export async function openPrototypes(root: string, samples: string) {
 		follow(follower: (prototypes: string) => void) {
 			followers.add(follower);
 			follower(now);
+			// In case the watcher missed something, as after the Mac slept.
+			refresh();
 			return () => followers.delete(follower);
 		},
 		/** A version's HTML, by its prototype's key. */
