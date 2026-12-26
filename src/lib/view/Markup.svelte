@@ -438,6 +438,7 @@
 			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
 			comments.leave(subject.id, true);
 		}
+		comments.doing(false);
 		replaced = true;
 	});
 
@@ -1040,9 +1041,9 @@
 			{/snippet}
 		</TitleTooltip>
 		{#if isNew(now) && !begunOn(now)}
-			<p class="mb-0.5 text-xs text-gray-900">{wholeOf(now.id, comments.going)}</p>
+			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, comments.going)}</p>
 			{#if isStuck}
-				<Button label="Try again" theme="outline" off={later} class="mb-0.5" onclick={tryAgain} />
+				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
 			{/if}
 		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
