@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Agent, AgentEvent } from './agent.ts';
+import { type Agent, type AgentEvent, inBase64 } from './agent.ts';
 import { findTool, type Line, runTool } from './tool.ts';
 import type { Doing, Problem } from './types.ts';
 
@@ -37,7 +37,11 @@ const missing: Problem = {
 	says: "Codex isn't installed on this Mac.",
 	command: 'npm install -g @openai/codex',
 };
-const signedOut: Problem = { says: "Codex isn't signed in.", command: 'codex login' };
+const signedOut: Problem = {
+	says: "Codex isn't signed in.",
+	command: 'codex login',
+	lasts: 'signed out',
+};
 const cut: Problem = { says: 'Codex ended before it finished.' };
 
 /** Codex's app server, for as long as one turn, or one question, takes. */
@@ -128,7 +132,9 @@ function problemIn(error: Line): Problem {
 	// Signed out since it was asked, it can say so in its message alone.
 	const refused = /\b401 Unauthorized\b/.test(error?.message);
 	if (refused || error?.codexErrorInfo === 'unauthorized') return signedOut;
-	return typeof error?.message === 'string' ? { says: error.message } : cut;
+	if (typeof error?.message !== 'string') return cut;
+	const isLimit = /LimitExceeded$/.test(String(error.codexErrorInfo));
+	return { says: error.message, ...(isLimit && { lasts: 'limit' }) };
 }
 
 export const codex: Agent = {
@@ -162,7 +168,7 @@ export const codex: Agent = {
 		let stopping = false;
 		let turn: string | undefined;
 
-		async function send(text: string) {
+		async function send(text: string, pictures: Uint8Array[] = []) {
 			const path = findTool('codex');
 			if (!path) return tell({ type: 'end', how: 'failed', problem: missing });
 			stopping = false;
@@ -219,7 +225,13 @@ export const codex: Agent = {
 				if (stopping) return end({ type: 'end', how: 'stopped' });
 				const begun = await mine.ask('turn/start', {
 					threadId: session,
-					input: [{ type: 'text', text, text_elements: [] }],
+					input: [
+						{ type: 'text', text, text_elements: [] },
+						...pictures.map((picture) => ({
+							type: 'image',
+							url: `data:image/png;base64,${inBase64(picture)}`,
+						})),
+					],
 					cwd: folder,
 					approvalPolicy: 'never',
 					sandboxPolicy: sandbox,

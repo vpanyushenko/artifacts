@@ -3,6 +3,7 @@
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
+	import type { Comment } from '#lib/core/types.ts';
 	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
@@ -28,16 +29,13 @@
 		onasked: (id: string) => void;
 		/** Called with the version to show, or nothing for the newest. */
 		onversion: (number?: number) => void;
+		/** Called with a comment to show where it was. */
+		onshow: (comment: Comment) => void;
 	};
-	const { id, fresh, from, newest, unsent, picked, onpick, onasked, onversion }: Props = $props();
+	const { id, fresh, from, newest, unsent, picked, onpick, onasked, onversion, onshow }: Props =
+		$props();
 
-	const chat = new Chat(
-		() => id,
-		(turn) => {
-			// Still on the older version this was made from: on to what came of it.
-			if (turn.from && turn.from === from) onversion();
-		},
-	);
+	const chat = new Chat(() => id);
 	const agents = new Agents();
 
 	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
@@ -66,6 +64,8 @@
 	const agent = $derived(
 		picked ?? (problemOf('claude') && !problemOf('codex') ? 'codex' : 'claude'),
 	);
+	/** Who a message goes to now, as it says under the box. */
+	export const asks = () => agent;
 	const problem = $derived(problemOf(agent));
 	const items = $derived(
 		Object.entries(names).map(([one, label]) => ({
@@ -150,6 +150,7 @@
 					<Turn
 						{turn}
 						{onversion}
+						{onshow}
 						on={forVersion(turn)}
 						onagain={() => change((id) => again(id, turn.id, { agent, from }))}
 						ontakeback={() => change((id) => takeBack(id, turn.id))}

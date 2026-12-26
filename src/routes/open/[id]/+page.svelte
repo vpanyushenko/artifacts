@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Notice from '#lib/Notice.svelte';
-	import { narrow } from '#lib/narrow.ts';
+	import { roomy } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
@@ -27,6 +27,9 @@
 		() => shown,
 		() => data.version,
 	);
+
+	const showVersion = (number?: number) =>
+		goto(addressOf(data.id, number), { replace: true, reset: false });
 
 	/** Why another one can't be opened now: its page comes from the app. */
 	const off = $derived(
@@ -57,7 +60,7 @@
 {/snippet}
 
 <div class="window" aria-busy={!feed.prototypes}>
-	<TitleBar end={narrow.current ? sign : undefined}>
+	<TitleBar end={roomy.current ? undefined : sign}>
 		{#if feed.prototypes}
 			<Strip
 				prototypes={feed.prototypes}
@@ -65,7 +68,7 @@
 				older={version.older}
 				{off}
 				onopen={(id) => goto(addressOf(id))}
-				onversion={(number) => goto(addressOf(data.id, number), { replace: true, reset: false })}
+				onversion={showVersion}
 			/>
 		{:else}
 			artifacts
@@ -77,8 +80,10 @@
 				prototype={shown}
 				version={version.shown}
 				{feed}
+				onversion={showVersion}
+				alone
 				bind:size
-				end={narrow.current ? undefined : sign}
+				end={roomy.current ? sign : undefined}
 			/>
 		{:else if feed.prototypes || feed.now === 'closed'}
 			<div class="none">

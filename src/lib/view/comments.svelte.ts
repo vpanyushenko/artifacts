@@ -1,3 +1,4 @@
+import { isNew } from '../core/comment.ts';
 import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
 import type { Unsent } from './unsent.svelte.ts';
 
@@ -7,12 +8,16 @@ export const newId = () =>
 		.map((byte) => byte.toString(16).padStart(2, '0'))
 		.join('');
 
+/** How long one deleted or closed here can be brought back, in milliseconds. The file has it longer. */
+const undoable = 60 * 60 * 1000;
+
 /** One prototype's comments: the feed's, and changes to them, which come back through the feed. */
 export class Comments {
 	readonly #prototype: string;
 	readonly #fed: () => Comment[];
 	readonly #unsent: Unsent;
 	readonly #isClosed: () => boolean;
+	readonly #isWorking: () => boolean;
 	/** The one that is being written here. */
 	#open = $state<string>();
 	/**
@@ -24,24 +29,34 @@ export class Comments {
 	/** How many changes were sent, and the last one that answered: an earlier one's comes too late. */
 	#sent = 0;
 	#heard = 0;
-	/** Deleted here, the last one last, for Undo. */
-	#deleted: string[] = [];
+	/** Deleted or closed here, those of one press together, the last ones last, for Undo. */
+	#gone: { ids: string[]; at: number }[] = [];
 
 	/** The comments on the prototype of that id, which the feed gives with `fed`. */
 	constructor(
 		prototype: string,
 		fed: () => Comment[],
-		{ unsent, isClosed }: { unsent: Unsent; isClosed: () => boolean },
+		{
+			unsent,
+			isClosed,
+			isWorking,
+		}: { unsent: Unsent; isClosed: () => boolean; isWorking: () => boolean },
 	) {
 		this.#prototype = prototype;
 		this.#fed = fed;
 		this.#unsent = unsent;
 		this.#isClosed = isClosed;
+		this.#isWorking = isWorking;
 	}
 
 	/** Whether the app is, so nothing can be sent now. What's written is kept until it's back. */
 	get closed() {
 		return this.#isClosed();
+	}
+
+	/** Whether an agent is at work on the prototype. */
+	get working() {
+		return this.#isWorking();
 	}
 
 	/** What someone is still writing, here or in another window: new comments, and changes to one. */
@@ -90,7 +105,23 @@ export class Comments {
 	}
 
 	get canRestore() {
-		return this.#deleted.length > 0;
+		return this.#gone.some(({ at }) => at > Date.now() - undoable);
+	}
+
+	/** The ids of those to send: finished, not sent, and with no change to them half written. */
+	ready(older: number | undefined): string[] {
+		const halves = this.unsent.map(({ id }) => id);
+		const ready = this.of(older).filter((one) => isNew(one) && !halves.includes(one.id));
+		return ready.map(({ id }) => id);
+	}
+
+	/** How many are still being written, here or in another window: new ones, and changes to one. */
+	unfinished(older: number | undefined): number {
+		const list = this.of(older);
+		return this.unsent.filter(({ id, words, about }) => {
+			if (list.some((one) => one.id === id)) return !about;
+			return Boolean(words.trim() && about && (!older || about.version === older));
+		}).length;
 	}
 
 	/** The server's answer, read to its end: one left unread holds on to its connection. */
@@ -105,22 +136,28 @@ export class Comments {
 		return { status: response.status, says: await response.text() };
 	}
 
-	/** Whether it was kept, or what it changes is gone. */
-	async #send(method: string, path: string, body: unknown): Promise<'kept' | 'gone' | 'failed'> {
+	/** Whether it was kept, or what it changes is gone. The comment `leaving` can stay even so. */
+	async #send(
+		method: string,
+		path: string,
+		body: unknown,
+		leaving?: string,
+	): Promise<'kept' | 'stayed' | 'gone' | 'failed'> {
 		this.#sent += 1;
 		const turn = this.#sent;
 		try {
 			const { status, says } = await this.#ask(method, path, body);
 			if (status !== 200) return status === 404 ? 'gone' : 'failed';
 			const list: Comment[] = JSON.parse(says);
-			if (turn < this.#heard) return 'kept';
+			const came = list.some(({ id }) => id === leaving) ? 'stayed' : 'kept';
+			if (turn < this.#heard) return came;
 			this.#heard = turn;
 			const answered = { over: this.#fed(), list, fresh: true };
 			this.#answered = answered;
 			setTimeout(() => {
 				if (this.#answered === answered) this.#answered = { ...answered, fresh: false };
 			}, 500);
-			return 'kept';
+			return came;
 		} catch {
 			return 'failed';
 		}
@@ -136,20 +173,60 @@ export class Comments {
 	}
 
 	async remove(id: string) {
-		const done = (await this.#send('PATCH', `/${id}`, { deleted: true })) === 'kept';
-		if (done) this.#deleted.push(id);
-		return done;
+		return this.#leave([id], { deleted: true });
 	}
 
-	/** Brings back `id`, or the one deleted last that's still kept. Gives the one it brought back. */
+	/** Takes them off the prototype, whatever the agent said of them. */
+	close(ids: string[]) {
+		return this.#leave(ids, { closed: true });
+	}
+
+	/** Gives those that left, or nothing when one failed. One another window just changed can stay. */
+	async #leave(ids: string[], how: { deleted: true } | { closed: true }) {
+		const all = await Promise.all(ids.map((id) => this.#send('PATCH', `/${id}`, how, id)));
+		const left = ids.filter((_, index) => all[index] === 'kept');
+		if (left.length) this.#gone.push({ ids: left, at: Date.now() });
+		return all.every((came) => came === 'kept' || came === 'stayed') ? left : undefined;
+	}
+
+	/** Makes one the person's to send again. One the file no longer has is added again. */
+	async reopen({ id, words, version, size, on, shape, place }: Comment) {
+		const done = await this.#send('PATCH', `/${id}`, { reopened: true });
+		if (done !== 'gone') return done === 'kept';
+		return this.add({ id, words, version, size, on, ...(shape && { shape }), place });
+	}
+
+	/**
+	 * Brings back what holds `id`, or what was deleted or closed last and is still kept. Gives the first
+	 * it brought back.
+	 */
 	async restore(id?: string): Promise<string | undefined> {
-		const one = id ?? this.#deleted.at(-1);
-		if (!one) return;
-		this.#deleted = this.#deleted.filter((other) => other !== one);
-		const done = await this.#send('PATCH', `/${one}`, { deleted: false });
-		if (done === 'kept') return one;
-		if (done === 'failed') this.#deleted.push(one);
-		return id || done === 'failed' ? undefined : this.restore();
+		const one = this.#gone.findLast(({ ids }) => !id || ids.includes(id));
+		if (!one || one.at < Date.now() - undoable) return;
+		this.#gone = this.#gone.filter((other) => other !== one);
+		const back = { deleted: false };
+		const all = await Promise.all(one.ids.map((id) => this.#send('PATCH', `/${id}`, back)));
+		const first = one.ids[all.indexOf('kept')];
+		if (first) return first;
+		const isFailed = all.includes('failed');
+		if (isFailed) this.#gone.push(one);
+		return id || isFailed ? undefined : this.restore();
+	}
+
+	/** Sends them to the agent as one message. Gives how many went, or nothing when that failed. */
+	async send(ids: string[], to: { agent?: string; from?: number }): Promise<number | undefined> {
+		try {
+			const response = await fetch(`/send/${encodeURIComponent(this.#prototype)}`, {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ comments: ids, ...to }),
+				signal: AbortSignal.timeout(20_000),
+			});
+			const said = await response.text();
+			return response.ok ? JSON.parse(said).sent : undefined;
+		} catch {
+			return;
+		}
 	}
 
 	/** Sends the page a comment was made on, for its picture. The comment holds without one. */

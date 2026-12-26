@@ -6,6 +6,10 @@ It's an early prototype: a desktop app with a chat on the left and the prototype
 
 Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
 
+**Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. With the next version, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
+
+Change or delete one it already has, and it's told in its next message. **Before** shows the version before the newest in its place, and back.
+
 ## Run it
 
 You need [Bun](https://bun.sh) 1.5 and [Node](https://nodejs.org) 22.17 or later.
@@ -62,7 +66,11 @@ order/
 
 Each version is one whole HTML page, with its styles, scripts and pictures inside it. Save `3.html` and the open window shows it at once.
 
-Each comment in `comments.json` has its words, the version and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none. A deleted comment stays in the file, marked `deleted`, so it can come back.
+Each comment in `comments.json` has its words, the version and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
+
+Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture (20 in one message at most), and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent.
+
+A closed comment stays in the file, marked `closed`, to reopen from the chat. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
 
 The newest version shows every comment, and says so when what one was on is gone. An older one shows those made on it.
 

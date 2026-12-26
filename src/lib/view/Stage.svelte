@@ -140,7 +140,8 @@
 
 	let said = $state('');
 	let saying: ReturnType<typeof setTimeout> | undefined;
-	function say(what: string) {
+	/** Says something at the prototype's foot for a moment. */
+	export function say(what: string) {
 		clearTimeout(saying);
 		said = what;
 		saying = setTimeout(() => {

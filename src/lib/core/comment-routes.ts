@@ -39,7 +39,7 @@ function readTakenPage(value: unknown): TakenPage | undefined {
  *
  * - POST /prototypes/order/comments, a new one
  * - PATCH /prototypes/order/comments/<id>, `{ words, was }`, with the words it had when the change
- *   was begun, or `{ deleted }`
+ *   was begun, or `{ deleted }`, `{ closed }` or `{ reopened }`
  * - PUT /prototypes/order/comments/<id>/page, the page it was made on, for its picture
  */
 export const serveComments =
@@ -61,7 +61,11 @@ export const serveComments =
 				const words = readWords(body.words);
 				if (words) done = await comments.edit(id, comment, words, readWords(body.was));
 				else if (body.deleted === true) done = await comments.remove(id, comment);
-				else if (body.deleted === false) done = await comments.restore(id, comment);
+				else if (body.closed === true) done = await comments.close(id, comment);
+				else if (body.reopened === true) done = await comments.reopen(id, comment);
+				else if (body.deleted === false || body.closed === false) {
+					done = await comments.restore(id, comment);
+				}
 			} else if (change === 'PUT page' && isId(comment)) {
 				const taken = readTakenPage(body.page);
 				const over = readRect(body.over);
