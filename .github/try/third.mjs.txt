@@ -154,5 +154,17 @@ await part('a note, its edit and the keyboard', async () => {
 	await press('ArrowDown'); await nap(200); say('an arrow key', await see.name());
 	await close();
 });
+await part('the ring, only for the keyboard', async () => {
+	const { page, see, press, click, comment, button, who, edit, close } = await fresh();
+	const named = (name) => page.locator('.markup section').getByRole('button', { name }).click();
+	await click('#total'); await page.keyboard.type('One'); await named('Add comment'); await nap(300); say('sent with its button', await who());
+	await click('h2:text("Flat white")'); await page.keyboard.type('Two'); await click('h1'); await nap(300); say('kept by clicking away', await who());
+	await click('h1'); await page.keyboard.type('No'); await named('Cancel'); await nap(200); say('cancelled with its button', await who());
+	await see.pin(1).click(); await page.locator('.markup .words').click(); await nap(100); await named('Cancel'); await nap(200); say('an edit cancelled, back to its note', await who());
+	await click('h1'); await button(); await nap(200); await edit(1, 'One more'); await named('Save'); await nap(300); say('saved in the list', await who());
+	await click('h1'); await nap(200); say('the list clicked away', await who());
+	await comment('h1', 'Three'); say('sent with Enter', await who());
+	await close();
+});
 say('\nproblems in the page', [...new Set(problems)]);
 await browser.close(); process.exit();

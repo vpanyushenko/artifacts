@@ -1,0 +1,34 @@
+// An edit in the list that couldn't be saved, clicked away from, at each width.
+import { data, nap, need, part, say, send, serve, view } from './hand.mjs';
+
+const browser = await need('@playwright/test').chromium.launch();
+const sizes = { 1280: { width: 1280, height: 800 }, 720: { width: 720, height: 800 }, 390: { width: 390, height: 844 } };
+await Promise.all(Object.entries(sizes).map(([name, viewport]) => part(name, async () => {
+	const kept = data();
+	const { child, link } = await serve(kept.folder);
+	const phone = name === '390';
+	const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: phone, isMobile: phone });
+	const page = await context.newPage();
+	page.setDefaultTimeout(6000);
+	await page.goto(link);
+	const see = view(page);
+	await see.ready();
+	const press = async (selector) => {
+		const at = await page.frames().at(-1).locator(selector).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [(r.x + r.width / 2) / innerWidth, (r.y + r.height / 2) / innerWidth]; });
+		const b = await page.locator('.screen').boundingBox();
+		await (phone ? page.touchscreen.tap(b.x + at[0] * b.width, b.y + at[1] * b.width) : page.mouse.click(b.x + at[0] * b.width, b.y + at[1] * b.width));
+		await nap(300);
+	};
+	for (const [on, words] of [['h2:text("Banana bread")', 'Bigger name'], ['h2:text("Flat white")', 'Say which milk']]) { await press(on); await page.keyboard.type(words); await page.keyboard.press('Enter'); await nap(300); }
+	kept.next(2); await see.ready(2); await nap(300);
+	await page.locator('.list').click(); await nap(200);
+	await page.locator('#comments li').first().getByRole('button', { name: 'Edit or delete' }).click();
+	await page.getByRole('menuitem', { name: 'Edit' }).click();
+	await see.field().fill('Bring this back, it sells well');
+	await page.route('**/comments**', (route) => route.abort());
+	await press('h1'); await nap(600);
+	say(`${name}: where the words are`, await page.locator('.markup textarea').boundingBox());
+	send(name, await page.screenshot());
+	await context.close(); child.kill();
+})));
+await browser.close(); process.exit();
