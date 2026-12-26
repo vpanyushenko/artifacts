@@ -168,7 +168,7 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={width > 860 ? 'all' : width > 700 ? 'some' : 'least'}
+					room={width > 860 ? 'all' : width >= 720 ? 'some' : 'least'}
 					onsaid={say}
 				/>
 			{/key}
