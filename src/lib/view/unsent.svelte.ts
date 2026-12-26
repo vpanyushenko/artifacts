@@ -118,12 +118,13 @@ export class Unsent {
 			keepalive: body.length < 30_000,
 		}).catch(() => undefined);
 		if (this.#mine[place] !== mine) return;
-		if (!answer) {
-			if (this.#isLive()) this.#soon();
+		if (!answer?.ok) {
+			// Not now: it's sent again as more is typed, or once the feed is back.
+			if (!answer && this.#isLive()) this.#soon();
 			return;
 		}
 		// Kept, the feed says so. It isn't when it was sent meanwhile, or a newer one is there.
-		const { kept } = answer.ok ? await answer.json().catch(() => ({})) : { kept: false };
+		const { kept } = await answer.json().catch(() => ({ kept: true }));
 		if (!kept && this.#mine[place] === mine) this.#forget(place);
 	}
 

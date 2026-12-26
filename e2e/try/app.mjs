@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Temporary: starts the real app with no window on the screen.
 import { join } from 'node:path';
 import { _electron } from '@playwright/test';

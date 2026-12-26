@@ -6,12 +6,12 @@
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
 	import { afterNavigate, goto, replaceState } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { updated } from '$app/state';
 	import { remember } from '../../remembered.ts';
 	import Strip from '../../Strip.svelte';
 	import TitleBar from '../../TitleBar.svelte';
 	import { OpenVersion } from '../../version.svelte.ts';
+	import { addressOf } from '../address.ts';
 	import type { PageProps } from './$types';
 
 	// A prototype in a browser: what the app has beside its chat, at full width.
@@ -27,8 +27,6 @@
 		untrack(() => data.version),
 	);
 
-	const addressOf = (id: string, older?: number) =>
-		`${resolve('/open/[id]', { id })}${older ? `?version=${older}` : ''}`;
 	// The address names what shows, so loading it again shows the same.
 	let arrived = $state(false);
 	afterNavigate(() => {

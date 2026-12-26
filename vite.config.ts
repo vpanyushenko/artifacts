@@ -1,7 +1,23 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { openArtifacts } from './server/artifacts.ts';
+
+/**
+ * Names what the pages are built from. A page left open in a browser loads again for a newer app,
+ * and not for the same one built once more.
+ */
+function versionOf(folder: string) {
+	const hash = createHash('sha256');
+	const files = readdirSync(folder, { recursive: true, withFileTypes: true })
+		.filter((file) => file.isFile())
+		.map((file) => join(file.parentPath, file.name));
+	for (const file of files.sort()) hash.update(readFileSync(file));
+	return hash.digest('hex').slice(0, 12);
+}
 
 /** Puts in front of `bun run dev` what the app's own server has in front of its pages. */
 const artifacts = (): Plugin => ({
@@ -31,6 +47,7 @@ export default defineConfig({
 		sveltekit({
 			// The app is only ever read over localhost, where compressing it costs more than it saves.
 			adapter: adapter({ out: process.env.BUILD_DIR ?? 'build', precompress: false }),
+			version: { name: versionOf(resolve(import.meta.dirname, 'src')) },
 			csp: {
 				mode: 'nonce',
 				directives: {

@@ -4,11 +4,11 @@
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
-	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
 	import Halves from './Halves.svelte';
+	import { addressOf } from './open/address.ts';
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
 	import TitleBar from './TitleBar.svelte';
@@ -53,10 +53,7 @@
 	}
 
 	/** Where a browser shows what's open here. */
-	const elsewhere = $derived(
-		shown &&
-			`${resolve('/open/[id]', { id: shown.id })}${version.older ? `?version=${version.older}` : ''}`,
-	);
+	const elsewhere = $derived(shown && addressOf(shown.id, version.older));
 </script>
 
 <svelte:head>

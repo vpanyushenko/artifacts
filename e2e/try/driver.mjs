@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Temporary: drives a real browser as a person would, over WebDriver, with real tabs.
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';

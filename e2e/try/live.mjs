@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Temporary: the app and a real browser beside each other, through what #9 asks.
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

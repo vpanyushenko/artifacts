@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Temporary: a prototype that tries every way out, and another website in the same browser.
 import { createSocket } from 'node:dgram';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';

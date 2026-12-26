@@ -2,6 +2,9 @@ name: Try the browsers (temporary)
 on:
   push:
     branches: [feat-9-open-it-in-your-browser]
+concurrency:
+  group: try-browsers
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
