@@ -6,7 +6,9 @@ const folder = process.env.SHOTS_DIR ?? 'shots';
 const widths = {
 	desktop: { viewport: { width: 1280, height: 800 } },
 	narrow: { viewport: { width: 720, height: 800 } },
+	tablet: { viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true },
 	phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+	'small-phone': { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true },
 };
 
 for (const [screen, { path, ready }] of Object.entries(screens)) {
