@@ -125,7 +125,9 @@ function doingIn(item: Line): Doing | undefined {
 }
 
 function problemIn(error: Line): Problem {
-	if (error?.codexErrorInfo === 'unauthorized') return signedOut;
+	// Signed out since it was asked, it can say so in its message alone.
+	const refused = /\b401 Unauthorized\b/.test(error?.message);
+	if (refused || error?.codexErrorInfo === 'unauthorized') return signedOut;
 	return typeof error?.message === 'string' ? { says: error.message } : cut;
 }
 
