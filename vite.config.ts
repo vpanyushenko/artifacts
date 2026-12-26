@@ -1,7 +1,4 @@
-		const data = process.env.ARTIFACTS_DATA || '.data';
-		// Vite starts over in this same process when the server's code changes. The open page's key still holds.
-		process.env.ARTIFACTS_DEV_KEY ??= newKey();
-		const { inFront, link, close } = await openArtifacts(data, process.env.ARTIFACTS_DEV_KEY);import adapter from '@sveltejs/adapter-node';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { openArtifacts } from './server/artifacts.ts';
@@ -13,7 +10,11 @@ const artifacts = (): Plugin => ({
 	apply: 'serve',
 	async configureServer(server) {
 		// A folder of this checkout's own, so work on the app leaves the person's prototypes alone.
-		const { inFront, link, close } = await openArtifacts(process.env.ARTIFACTS_DATA || '.data');
+		const data = process.env.ARTIFACTS_DATA || '.data';
+		// Vite starts over in this same process when the server's code changes, and the page that's
+		// open keeps its key.
+		process.env.ARTIFACTS_DEV_KEY ??= newKey();
+		const { inFront, link, close } = await openArtifacts(data, process.env.ARTIFACTS_DEV_KEY);
 		server.middlewares.use(inFront);
 		server.httpServer?.once('close', close);
 		server.printUrls = () => {
