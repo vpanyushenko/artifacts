@@ -27,7 +27,7 @@
 	ariaLabel="Comment"
 	data-commenting
 	aria-pressed={isOn}
-	tip="Click to comment, drag for a box, hold {drawKey} to draw (C)"
+	tip={`Click to comment (C)\nDrag for a box\nHold ${drawKey} and drag to draw`}
 	{off}
 	placement="bottom"
 	class={[

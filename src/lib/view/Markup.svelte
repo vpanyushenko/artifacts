@@ -16,7 +16,7 @@
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
-	import { narrow } from '../narrow.ts';
+	import { narrow, touched } from '../narrow.ts';
 	import Answer from './Answer.svelte';
 	import { aboutOf, wordsOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
@@ -269,7 +269,9 @@
 		if (drafted && !list.some(({ id }) => id === drafted.id)) {
 			const placed = placeOf(drafted.id, drafted.about.shape, drafted.over);
 			const name = aboutOf(drafted.about);
-			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
+			// By touch the sheet has it, where a finger finds it.
+			const onundo = canUndo && !touched.current ? undoLine : undefined;
+			if (placed) shown.push({ id: drafted.id, ...placed, name, onundo, live: true });
 		} else if (
 			(!open || open.kind === 'begun') &&
 			!listed &&
@@ -450,15 +452,10 @@
 
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
 	async function settle(): Promise<boolean> {
-		// A line that was just drawn on it can be all there is to it, and isn't there yet.
-		const isComing = isNew && Boolean(finishing) && traced.some(lineOf);
-		if (!writes || !(isSaid || isComing)) close();
+		// A drawing with nothing said of it goes, as a drag by mistake would. Its arrow adds it.
+		if (!writes || !words.trim()) close();
 		else if (comments.closed) close(true);
-		else {
-			await keep();
-			// Nothing came of it.
-			if (isNew && !isSaid) close();
-		}
+		else await keep();
 		return !open && !replaced;
 	}
 
@@ -477,7 +474,7 @@
 	// A comment can be half written as another prototype or version takes its place.
 	onDestroy(() => {
 		if (writes && subject) {
-			keep();
+			if (words.trim()) keep();
 			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
 			comments.leave(subject.id, true);
 		}

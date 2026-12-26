@@ -22,7 +22,7 @@
 		off?: string;
 		onsave: () => void;
 		oncancel: () => void;
-		/** Takes its last line off. None, where that can't be done. */
+		/** Takes the last line drawn on it off. None, where that can't be done. */
 		onundo?: () => void;
 	};
 	let {
@@ -98,23 +98,19 @@
 </script>
 
 {#if touched.current}
-	<!-- Escape does this where there's a keyboard, and a press beside it keeps what's written. -->
-	<header class="flex items-center justify-between">
-		<small class="text-sm">{fresh ? 'New comment' : 'Edit comment'}</small>
-		<Button
-			icon={X}
-			ariaLabel="Cancel"
-			class="-mt-1.5 -mr-1.5 -mb-1 rounded-full"
-			onclick={oncancel}
-		/>
+	<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
+	<header class="flex items-center pr-0.5">
+		<small class="flex-1 text-[13px]">{fresh ? 'New comment' : 'Edit comment'}</small>
+		{#if onundo}
+			<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
+		{/if}
+		<Button icon={X} ariaLabel="Cancel" onclick={oncancel} />
 	</header>
 {/if}
-<div class="field max-h-32 overflow-auto pr-1.5 pb-1.5 text-sm pointer-coarse:text-base">
+<div class="field max-h-32 overflow-auto pr-2 text-sm pointer-coarse:text-base">
 	<!-- The same words unseen behind the field give it its height, in every browser, with room after the
-	     last of them for what stands there. -->
-	<p class="same" dir="auto" aria-hidden="true">
-		{words || hint}<span class={{ both: onundo }}></span>
-	</p>
+	     last of them for the arrow. -->
+	<p class="same" dir="auto" aria-hidden="true">{words || hint}<i></i></p>
 	<TextareaInput
 		rows={1}
 		dir="auto"
@@ -125,7 +121,7 @@
 		bind:value={words}
 		onkeydown={press}
 		class={[
-			'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-1 wrap-anywhere shadow-none pointer-coarse:py-2',
+			'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
 			'ring-0 focus:ring-0 focus-visible:ring-0',
 			'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
 		].join(' ')}
@@ -133,29 +129,9 @@
 			field = node;
 		}}
 	/>
-	<div class="does">
-		{#if onundo}
-			<Button
-				icon={Undo2}
-				ariaLabel="Undo the last line"
-				tip="Undo the last line"
-				class="does-one"
-				onclick={() => {
-					onundo();
-					// It goes with the last line, and the keyboard would go with it.
-					if (!touched.current) take();
-				}}
-			/>
-		{/if}
-		<Button
-			theme="solid"
-			ariaLabel={save}
-			tip={save}
-			off={off ?? missing}
-			class="does-one"
-			onclick={onsave}
-		>
-			<Save class="size-3.5" />
+	<div class="save">
+		<Button theme="solid" ariaLabel={save} tip={save} off={off ?? missing} onclick={onsave}>
+			<Save class="size-3.5 pointer-coarse:size-4" />
 		</Button>
 	</div>
 </div>
@@ -169,14 +145,15 @@
 <style>
 	.field {
 		--above: 0.25rem;
-		--between: 0.25rem;
+		--arrow: 1.5rem;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
+		padding-bottom: 5px;
 	}
 
 	/* The kit's field is in a box of its own. */
 	.same,
-	.does,
+	.save,
 	.field :global(div:has(> textarea)) {
 		grid-area: 1 / 1;
 	}
@@ -188,57 +165,47 @@
 		white-space: pre-wrap;
 	}
 
-	.same span {
+	.same i {
 		display: inline-block;
-		width: 1.75rem;
+		width: calc(var(--arrow) + 0.375rem);
 		height: 1px;
 	}
 
-	.same .both {
-		width: calc(3.25rem + var(--between));
-	}
-
 	/* At the end of the last line, or where there are more than show, of the last one in sight. */
-	.does {
+	.save {
 		display: flex;
 		align-items: center;
 		align-self: end;
 		justify-self: end;
-		gap: var(--between);
 		position: sticky;
 		z-index: 1;
 		bottom: 0;
 		height: calc(1lh + 2 * var(--above));
 	}
 
-	.field:has(:global(textarea:dir(rtl))) .does {
-		flex-direction: row-reverse;
+	.field:has(:global(textarea:dir(rtl))) .save {
 		justify-self: start;
 	}
 
-	/* 24 px to look at, and more around it to press. */
-	.does :global(.does-one) {
-		width: 1.5rem;
-		min-width: 1.5rem;
-		height: 1.5rem;
-		min-height: 1.5rem;
+	/* It's small to look at, and there's more around it to press. */
+	.save :global(button) {
+		width: var(--arrow);
+		min-width: 0;
+		height: var(--arrow);
+		min-height: 0;
 		border-radius: 50%;
 	}
 
-	.does :global(.does-one::after) {
+	.save :global(button::after) {
 		position: absolute;
-		inset: -4px -2px;
+		inset: -8px;
 		content: "";
 	}
 
 	@media (pointer: coarse) {
 		.field {
 			--above: 0.5rem;
-			--between: 1.25rem;
-		}
-
-		.does :global(.does-one::after) {
-			inset: -10px;
+			--arrow: 1.875rem;
 		}
 	}
 </style>

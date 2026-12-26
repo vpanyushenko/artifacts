@@ -12,6 +12,8 @@
 		paths: string[];
 		/** What's pointed at or commented on now, by its name; kept comments have only their number. */
 		name?: string;
+		/** Takes the last line drawn on it off, from that name. */
+		onundo?: () => void;
 		live?: boolean;
 		/** How it looks once it's sent. */
 		look?: Look;
@@ -21,6 +23,10 @@
 </script>
 
 <script lang="ts">
+	import { Undo2 } from '@lucide/svelte';
+	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { undoKey } from './holding.ts';
+
 	type Props = {
 		marks: Mark[];
 		/** How wide the screen is, where there's nothing beside it for a box to stand out on. */
@@ -35,8 +41,8 @@
 	};
 </script>
 
-<div class="marks" aria-hidden="true">
-	{#each marks as { id, box, rect, paths, name, live, unsent, look } (id)}
+<div class="marks">
+	{#each marks as { id, box, rect, paths, name, onundo, live, unsent, look } (id)}
 		{const at = $derived(box ?? rect)}
 		{#if paths.length}
 			<svg aria-hidden="true" class={[look, { unsent }]}>
@@ -57,7 +63,24 @@
 		{#if name}
 			<div class="name" style:top="{at.y < 26 ? Math.max(4, at.y + at.height + 5) : at.y - 25}px">
 				<i style:flex-basis="{Math.max(0, at.x - 2)}px"></i>
-				<em>{name}</em>
+				<em class={{ joined: onundo }} aria-hidden="true">{name}</em>
+				{#if onundo}
+					<TitleTooltip text="Undo the last line ({undoKey})">
+						{#snippet children(tooltip)}
+							<!-- The words keep the keyboard as it is pressed. -->
+							<button
+								type="button"
+								class="focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+								aria-label="Undo the last line"
+								onmousedown={(event) => event.preventDefault()}
+								onclick={onundo}
+								{@attach tooltip}
+							>
+								<Undo2 class="size-3" />
+							</button>
+						{/snippet}
+					</TitleTooltip>
+				{/if}
 			</div>
 		{/if}
 	{/each}
@@ -146,5 +169,35 @@
 		line-height: 1.2;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.joined {
+		border-start-end-radius: 0;
+		border-end-end-radius: 0;
+	}
+
+	button {
+		display: grid;
+		flex: none;
+		place-items: center;
+		position: relative;
+		width: 1.5rem;
+		border-inline-start: 1px solid rgb(255 255 255 / 40%);
+		border-start-end-radius: 4px;
+		border-end-end-radius: 4px;
+		background: var(--color);
+		color: #fff;
+		pointer-events: auto;
+		transition: background-color var(--motion-duration-quick) var(--motion-ease-out);
+	}
+
+	button:hover {
+		background: color-mix(in srgb, var(--color), #000 18%);
+	}
+
+	button::after {
+		position: absolute;
+		inset: -5px -4px -5px 0;
+		content: "";
 	}
 </style>

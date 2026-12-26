@@ -37,7 +37,7 @@
 	<section
 		class={[
 			'sheet text-sm text-gray-1000 outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
-			writing ? 'writing pt-1.5 pl-3' : 'px-3 py-2',
+			writing ? 'writing pt-1 pb-1.5 pl-3.5' : 'px-3 py-2',
 			{ typing: now.isTyping },
 		]}
 		data-scrolls

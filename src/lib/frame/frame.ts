@@ -234,9 +234,9 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		if (now || held) tell({ held: now });
 		held = now;
 	};
-	addEventListener('keydown', (event) => !event.repeat && hold(event), quietly);
-	addEventListener('keyup', hold, quietly);
-	addEventListener('pointermove', hold, quietly);
+	window.addEventListener('keydown', (event) => !event.repeat && hold(event), quietly);
+	window.addEventListener('keyup', hold, quietly);
+	window.addEventListener('pointermove', hold, quietly);
 	window.addEventListener('blur', () => hold({ altKey: false, ctrlKey: false }));
 
 	// After the page's own, which may have dealt with it.

@@ -37,6 +37,6 @@
 	/>
 	{#if says}
 		<span id="{id}-says" hidden data-tooltip-description>{says}</span>
-		<TooltipPopover><p>{says}</p></TooltipPopover>
+		<TooltipPopover><p class="whitespace-pre-line">{says}</p></TooltipPopover>
 	{/if}
 </TooltipWrapper>
