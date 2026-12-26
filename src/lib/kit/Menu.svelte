@@ -129,9 +129,14 @@
 			{#if index}
 				<Divider class="my-2 shrink-0" />
 			{/if}
-			<!-- On a phone it's as wide as there's room beside its button, which can be less. -->
+			<!-- With captions its labels are short, so a caption keeps to one line. On a phone it's as wide as
+			     there's room for beside its button, which can be less than on a desktop. -->
 			<Menu
-				class={['max-w-80 gap-0.5', list.some((one) => one.caption) && 'sm:min-w-60']
+				class={[
+					'max-w-80 gap-0.5',
+					list.some((one) => one.caption) &&
+						'sm:min-w-60 [&_[data-menu-item-caption]]:max-w-none [&_[data-menu-item-caption]]:whitespace-nowrap',
+				]
 					.filter(Boolean)
 					.join(' ')}
 				aria-label={name}
