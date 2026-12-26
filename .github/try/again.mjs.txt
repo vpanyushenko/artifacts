@@ -92,7 +92,7 @@ await part('1.6 a picture that answers late', async () => {
 	await close();
 });
 await part('ten comments in a row, each with its page sent', async () => {
-	const { kept, page, see, comment, close } = await fresh();
+	const { kept, page, see, press, close } = await fresh();
 	const from = performance.now(); const cut = [];
 	page.on('requestfailed', (r) => cut.push(`${r.method()} ${r.failure()?.errorText}`));
 	const spots = await page.frames().at(-1).evaluate(() => { const all = [...document.querySelectorAll('h1, h2, h3, p, button, small, strong, svg')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 30 && r.height > 8 && r.bottom < innerHeight); const far = []; for (const r of all) { const at = [r.x + 8, r.y + r.height / 2]; if (far.every(([x, y]) => Math.hypot(x - at[0], y - at[1]) > 34)) far.push(at); } return far.map(([x, y]) => [x / innerWidth, y / innerWidth]); }); say('places to comment on', spots.length); const b = await page.locator('.screen').boundingBox(); for (let i = 0; i < 10; i++) { const [x, y] = spots[i % spots.length]; await page.mouse.click(b.x + x * b.width, b.y + y * b.width); await nap(250); await page.keyboard.type(`Number ${i + 1}`); await press('Enter'); }

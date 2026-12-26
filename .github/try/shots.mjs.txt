@@ -26,7 +26,7 @@ await Promise.all(Object.entries(sizes).map(([name, viewport]) => part(name, asy
 	await page.getByRole('menuitem', { name: 'Edit' }).click();
 	await see.field().fill('Bring this back, it sells well');
 	await page.route('**/comments**', (route) => route.abort());
-	await press('h1'); await nap(600);
+	await press('h2:text("Almond croissant")'); await nap(600);
 	say(`${name}: where the words are`, await page.locator('.markup textarea').boundingBox());
 	send(name, await page.screenshot());
 	await context.close(); child.kill();
