@@ -31,7 +31,7 @@ const style = `
 	h3 { margin: 0 0 4px; font-size: 14px; }
 	p { margin: 0; color: var(--muted); font-size: 13px; }
 	.all { overflow-x: auto; }
-	.row { display: grid; grid-template-columns: repeat(var(--count), minmax(230px, 1fr)); gap: 18px; width: max(100%, calc(var(--count) * 248px - 18px)); }
+	.row { display: grid; grid-template-columns: repeat(var(--count), minmax(230px, 400px)); gap: 18px; min-width: max-content; }
 	.screens { overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--behind); }
 	.screens img { display: block; width: 100%; }
 	.screens img + img { border-top: 1px solid var(--line); }
