@@ -132,7 +132,7 @@
 	const room = $derived.by(() => {
 		// In pixels: a tool, the menu of the rest, the other tools with a number and Send, and the size's row
 		// but for the versions. Then what the tools' names take, each as wide as the widest, and what `end` holds.
-		const [one, menu, tools, under] = touched.current ? [44, 92, 528, 208] : [36, 88, 482, 190];
+		const [one, menu, tools, under] = touched.current ? [44, 92, 530, 210] : [36, 88, 486, 194];
 		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
@@ -451,7 +451,7 @@
 		display: flex;
 		flex: none;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.5rem;
 	}
 
 	/* In a narrow window what picks the page is under the other tools, and nothing wraps by itself. */
@@ -487,6 +487,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.which {
+			column-gap: 0.375rem;
+		}
+
 		.tools {
 			column-gap: 0.375rem;
 			padding-inline: 0.25rem;
