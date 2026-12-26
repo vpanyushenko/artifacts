@@ -39,7 +39,7 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 			});
 			const tabs = [...document.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
 				const at = tab.getBoundingClientRect(); const label = tab.querySelector('span.flex')?.getBoundingClientRect(); const parts = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => { const range = document.createRange(); range.selectNodeContents(part); return range.getBoundingClientRect(); });
-				const dot = tab.querySelector('.rounded-full[aria-hidden="true"]')?.getBoundingClientRect();
+				const dot = tab.querySelector('[aria-hidden="true"] > .rounded-full')?.getBoundingClientRect();
 				const isHit = Boolean(dot && parts.some((part) => dot.left < part.right && dot.right > part.left && dot.top < part.top + 5 && dot.bottom > part.top + 5));
 				return { text: tab.textContent?.trim().replace(/\s+/g, ' '), width: round(at.width), side: label ? round(Math.min(label.left - at.left, at.right - label.right)) : 0, dot: dot ? `${round(at.right - dot.right)}` : '', isHit };
 			});
@@ -53,7 +53,7 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 		const bad = [
 			heights(tools).some((height) => Math.abs(height - tall) > 0.1) && `tools are ${says(tools)}`, heights(title).some((height) => Math.abs(height - (tall === 44 ? 44 : 24)) > 0.1) && `the title's row is ${says(title)}`,
 			seen.isOut && 'a segment is out of its switch', seen.switches.some((one) => one.includes('/')) && `a switch has ${seen.switches.join(', ')}`, new Set(seen.tabs.map((one) => one.width)).size > 1 && `segments ${seen.tabs.map((one) => one.width)}`, seen.tabs.length && Math.min(...sides) < 1.5 && `a label has ${Math.min(...sides)} px at its side`,
-			seen.tabs.some((one) => one.isHit) && 'a dot is on a step', seen.wide > seen.all && `the window is ${seen.wide} wide`, (tools?.over ?? 0) > 0 && `the row is ${tools?.over} over`, Math.max(...(tools?.controls.map((one) => one.right) ?? [])) > seen.all && 'a control is off the window',
+			seen.tabs.some((one) => one.isHit) && 'a dot is on a step', seen.tabs.length > 0 && !seen.tabs.some((one) => one.dot) && 'no dot was found', seen.wide > seen.all && `the window is ${seen.wide} wide`, (tools?.over ?? 0) > 0 && `the row is ${tools?.over} over`, Math.max(...(tools?.controls.map((one) => one.right) ?? [])) > seen.all && 'a control is off the window',
 		].filter(Boolean);
 		if (bad.length) { wrong.push(`${name}: ${bad.join('; ')}`); await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-')}.png`) }); }
 	} catch (error) { wrong.push(`${name}: ${(error as Error).message.split('\n')[0]}`); }

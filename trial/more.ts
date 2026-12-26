@@ -60,7 +60,7 @@ export const drawn = (page: Page) => page.evaluate(() => {
 	const meets = all.some((a, at) => all.some((b, other) => other > at && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5));
 	const pen = document.createElement('canvas').getContext('2d')!;
 	const tabs = [...row.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
-		const at = tab.getBoundingClientRect(); const dot = tab.querySelector('.rounded-full[aria-hidden="true"]')?.getBoundingClientRect();
+		const at = tab.getBoundingClientRect(); const dot = tab.querySelector('[aria-hidden="true"] > .rounded-full')?.getBoundingClientRect();
 		// Each word as its ink stands: from the top of its capitals to its line.
 		const words = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => {
 			const range = document.createRange(); range.selectNodeContents(part); const box = range.getBoundingClientRect(); const { fontWeight, fontSize, fontFamily } = getComputedStyle(part);
