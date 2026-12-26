@@ -192,9 +192,14 @@
 		open = { kind: 'edit', comment };
 	}
 
+	/** Being deleted here. Its note stays until Undo takes its place, whichever says first that it is gone. */
+	let removing: string | undefined;
 	async function remove(comment: Comment) {
 		const at = list.findIndex(({ id }) => id === comment.id);
-		if (!(await comments.remove(comment.id))) {
+		removing = comment.id;
+		const done = await comments.remove(comment.id);
+		removing = undefined;
+		if (!done) {
 			trouble = 'Not deleted. Check that artifacts is open, then try again.';
 			return;
 		}
@@ -445,7 +450,8 @@
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
-		if (open?.kind === 'read' && !list.some(({ id }) => id === commented?.id)) close();
+		if (open?.kind !== 'read' || list.some(({ id }) => id === commented?.id)) return;
+		if (commented?.id !== removing) close();
 	});
 </script>
 
