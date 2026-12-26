@@ -1,0 +1,106 @@
+#!/usr/bin/env bun
+// Stands in for Claude Code: does what the guide says of versions, and keeps what it was sent.
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { bigger, directions, pageOf } from '../pages.ts';
+if (process.argv.includes('auth')) { console.log('{"loggedIn":true}'); process.exit(); }
+const say = (line: object) => console.log(JSON.stringify(line));
+const event = (one: object) => say({ type: 'stream_event', event: one });
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+process.on('SIGINT', () => process.exit(130));
+const content = JSON.parse(await new Response(Bun.stdin.stream()).text()).message.content as { type: string; text?: string }[];
+const asked = content[0]?.text ?? '';
+const resumed = process.argv[process.argv.indexOf('--resume') + 1];
+const session = process.argv.includes('--resume') ? resumed : `s-${Date.now()}`;
+if (process.env.TRIAL_HEARD) appendFileSync(process.env.TRIAL_HEARD, `${JSON.stringify({ folder: process.cwd(), session, pictures: content.length - 1, asked })}\n`);
+/** What was asked first in this conversation says how fast it goes. */
+const memory = `${process.env.TRIAL_HEARD}.${session}`;
+if (!/^This is from the app/.test(asked)) writeFileSync(memory, asked);
+const ask = existsSync(memory) ? readFileSync(memory, 'utf8') : asked;
+say({ type: 'system', subtype: 'init', session_id: session });
+event({ type: 'message_start', message: { id: `m-${Date.now()}` } });
+event({ type: 'content_block_start', index: 0, content_block: { type: 'thinking' } });
+const words = ask.split('\n\nNow:').at(-1) ?? ask;
+await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250);
+event({ type: 'content_block_start', index: 1, content_block: { type: 'tool_use', name: 'Write' } });
+let index = 2;
+const tell = async (text: string) => { index += 1; event({ type: 'content_block_start', index, content_block: { type: 'text' } }); event({ type: 'content_block_delta', index, delta: { text } }); await wait(60); };
+const end = () => { say({ type: 'result', is_error: false, result: 'done' }); process.exit(); };
+const half = async (file: string, page: string) => { writeFileSync(file, page.slice(0, 900)); await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250); writeFileSync(file, page); };
+
+if (/^This is from the app, not the person\. It opened your page/.test(asked)) {
+	if (/slow check/.test(words)) await wait(4000);
+	if (/limit in its check/.test(words)) { say({ type: 'assistant', error: 'rate_limit' }); say({ type: 'result', is_error: true, result: "You've reached your limit. It resets at 4 AM." }); process.exit(); }
+	const file = /It opened your page, (\S+),/.exec(asked)?.[1] ?? 'index.html';
+	if (/mend/.test(words) && !readFileSync(file, 'utf8').includes('mended')) writeFileSync(file, readFileSync(file, 'utf8').replace('</body>', '<!-- mended --></body>'));
+	if (/opens at its end/.test(words)) for (const [at, one] of content.slice(1).entries()) writeFileSync(`${process.env.TRIAL_PICTURES}-${at + 1}.png`, Buffer.from((one as { source: { data: string } }).source.data, 'base64'));
+	await tell('SECRET: to the app alone.'); end();
+}
+const next = /Now make version ([A-Z]+)(?:, “(.+?)”)?: one whole page, in (\S+)\. /.exec(asked);
+if (next) {
+	const [, letter = '', , file = ''] = next;
+	if (/limit at the third/.test(words) && /They have \w+ and \w+ now/.test(asked)) { say({ type: 'assistant', error: 'rate_limit' }); say({ type: 'result', is_error: true, result: "You've reached your limit. It resets at 4 AM." }); process.exit(); }
+	await half(file, pageOf(letter)); await tell(directions[letter]?.says ?? 'Another take on it.'); end();
+}
+const change = /Now change version ([A-Z]+): (\S+) is its page/.exec(asked);
+if (change) {
+	const [, letter = '', file = ''] = change;
+	// Its limit is over once there's that file.
+	if (words.includes(`limit at ${letter}`) && !existsSync(`${process.env.TRIAL_HEARD}.over`)) { say({ type: 'assistant', error: 'rate_limit' }); say({ type: 'result', is_error: true, result: "You've reached your limit. It resets at 4 AM." }); process.exit(); }
+	const its = [...new Set([...words.matchAll(/"comment": "([\w-]+)",\n\s+"says"/g)].map(([, id]) => id))];
+	const answer = (says: string) => writeFileSync('answers.json', JSON.stringify(its.map((comment) => ({ comment, done: true, says }))));
+	if (/answers at the end/.test(words) && letter === 'C') answer('The prices are bigger in both.');
+	if (/puts its answer right/.test(words) && words.includes(`${letter} has none`)) answer(`The prices are bigger, but there are none in ${letter}.`);
+	if (words.includes(`${letter} has none`)) { if (!/without a word/.test(words)) await tell('It opens on the map, with no prices to make bigger.'); end(); }
+	await half(file, readFileSync(file, 'utf8').replace('</style>', `${bigger}</style>`));
+	await tell(letter === 'A' ? 'The prices are bigger, beside each drink in the list.' : 'The prices are bigger, under the map.'); end();
+}
+const isNew = /They have no version yet/.test(asked);
+const free = [.../A new version, if they ask for one, is (\w+)\.html, and the ones after it (\w+)\.html, (\w+)\.html/.exec(asked)?.slice(1) ?? []];
+// What the guide says of a message that names versions to change.
+const now = asked.split('\n\nNow:').at(-1) ?? asked;
+const opened = /index\.html is version ([A-Z]+)/.exec(now)?.[1] ?? 'A';
+const there = [opened, ...[...now.matchAll(/as others\/([A-Z]+)\.html/g)].map(([, one = '']) => one)].sort();
+const named = isNew ? [] : /in all three|everywhere/.test(words) ? there : [...(/\bin ([A-Z]) and ([A-Z])\b/.exec(words)?.slice(1) ?? []), ...(/\bin ([A-Z]) alone\b/.exec(words)?.slice(1) ?? [])];
+if (named.length && process.env.TRIAL_BEFORE) {
+	await half('index.html', readFileSync('index.html', 'utf8').replace('</style>', `${bigger}</style>`));
+	await tell('The prices are bigger here. Open A and C and ask there too: I can only change the version that’s open.'); end();
+}
+if (named.length) {
+	const had = [.../cut short once it was done with (.+?)\. Leave/.exec(now)?.[1]?.matchAll(/([A-Z]+) v\d+/g) ?? []].map(([, one]) => one);
+	const left = named.filter((one) => !had.includes(one)).sort((a, b) => Number(b === opened) - Number(a === opened));
+	const plan: object[] = left.map((version) => ({ version, change: true }));
+	if (/a fourth with a map/.test(words)) plan.push({ version: free[0], is: 'Another map' });
+	if (!(had.length && /forgets its plan/.test(words))) writeFileSync('versions.json', JSON.stringify(plan));
+	const its = [...new Set([...now.matchAll(/"comment": "([\w-]+)",\n\s+"says"/g)].map(([, id]) => id))];
+	if (its.length && !/answers at the end/.test(words)) writeFileSync('answers.json', JSON.stringify(its.map((comment) => ({ comment, done: true, says: 'The prices are bigger.' }))));
+	if (!left.includes(opened)) end();
+	if (words.includes(`${opened} has none`)) { await tell('It opens on the map, with no prices to make bigger.'); end(); }
+	await half('index.html', readFileSync('index.html', 'utf8').replace('</style>', `${bigger}</style>`));
+	await tell('The prices are bigger, and still under each drink.'); end();
+}
+if (/letters of your own|Nine more/.test(words)) {
+	const make = /Nine/.test(words) ? [...'DEFGHIJKL'].map((version) => ({ version, is: `Take ${version}` })) : [{ version: 'B', is: 'Cards' }, { version: 'D', is: 'Map' }];
+	writeFileSync('versions.json', JSON.stringify(make)); writeFileSync(`${make[0]?.version}.html`, pageOf('B')); await tell('The first of them.'); end();
+}
+const many = /(two|three|four|seven) versions/.exec(words)?.[1];
+if (many || /another version/i.test(words) || /[A-Z] with [A-Z]'s header/.test(words)) {
+	const count = many ? { two: 2, three: 3, four: 4, seven: 7 }[many] ?? 3 : 1;
+	const all = isNew ? ['A', ...free] : free;
+	const make = many ? all.slice(0, count) : [free[0] ?? 'B'];
+	writeFileSync('versions.json', JSON.stringify(make.map((version) => ({ version, is: directions[version]?.is ?? 'Another one' }))));
+	if (/without a plan/.test(words)) writeFileSync('versions.json', 'not json');
+	const first = make[0] ?? 'A';
+	const own = first === 'A' && isNew;
+	await half(own ? 'index.html' : `${first}.html`, pageOf(first, /header/.test(words) && existsSync('others/A.html') ? 'header{background:#14532d;color:#fff}' : ''));
+	if (/all at once/.test(words)) for (const one of make.slice(1)) writeFileSync(`${one}.html`, pageOf(one));
+	await tell(/all at once/.test(words) ? 'Three takes: a list, big tiles, and the map first.' : (directions[first]?.says ?? 'Another take on it.')); end();
+}
+const page = existsSync('index.html') ? readFileSync('index.html', 'utf8') : pageOf('A');
+if (/opens at its end/.test(words)) { writeFileSync('index.html', pageOf('A').replace('</body>', '<script>scrollTo(0, 1e6); addEventListener("load", () => scrollTo(0, 1e6))</script></body>')); await tell('It opens at its end, as a chat does.'); end(); }
+if (/Do nothing/.test(words)) end();
+if (/nothing at all/.test(words)) { await tell('It is a page for ordering coffee.'); end(); }
+await half('index.html', /prices bigger/.test(words) ? page.replace('</style>', `${bigger}</style>`) : page.replace('</body>', `<p hidden>Changed ${new Date().toISOString()}</p></body>`));
+const ids = [...new Set([...asked.matchAll(/"comment": "([\w-]+)",\n\s+"says"/g)].map(([, id]) => id))];
+if (ids.length) writeFileSync('answers.json', JSON.stringify(ids.map((comment) => ({ comment, done: true, says: 'The total is on the button now.' }))));
+await tell(/prices bigger/.test(words) ? 'The prices are bigger.' : 'It’s changed, and the rest of the page is as it was.');
+end();
