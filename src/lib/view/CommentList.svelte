@@ -311,7 +311,8 @@
 		}
 
 		/* Its one line of words stays beside its number, however tall it is to a finger. */
-		.tight {
+		.tight,
+		li:has(.tight) > :global(button) {
 			margin-block: -11px;
 		}
 
