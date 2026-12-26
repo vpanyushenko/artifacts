@@ -1,22 +1,24 @@
 // @ts-nocheck
-// Temporary: presses a prototype in fresh tabs as early as it can, on a busy Mac, and says how each
-// press that opened no box stood to the page's first paint, and whether the next one opened it.
-import { spawn } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
-import { cpus, tmpdir } from 'node:os';
+// Temporary: presses a prototype that has a comment as soon as it shows: in a tab that comes from
+// another prototype, in a fresh one, and right after the app opened again. For each press that opened
+// no box it says what the press was on, what opened, and whether the frame was loaded again.
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openApp } from './app.mjs';
-import { openBrowser } from './driver.mjs';
+import { folderOf, openApp } from './app.mjs';
+import { openBrowser, wait } from './driver.mjs';
 
 const name = process.argv[2];
 const data = mkdtempSync(join(tmpdir(), 'press-'));
-const app = await openApp(data);
+let app = await openApp(data);
+const page = readFileSync(join(folderOf(data), 'versions/1.html'), 'utf8');
+writeFileSync(join(folderOf(data), 'versions/2.html'), page);
+cpSync(folderOf(data), folderOf(data, 'shop'), { recursive: true });
 const b = await openBrowser(name);
-console.log(`In ${b.version}, ${cpus().length} cores`);
+console.log(`In ${b.version}`);
 const link = await app.link();
-await b.go(link);
-await b.see('p.live');
 const { origin } = new URL(link);
+await b.go(link);
 const [first] = await b.tabs();
 const field = 'textarea[aria-label="Your comment"]';
 
@@ -26,59 +28,85 @@ const ready = `() => {
 	if (!glass || !document.querySelector('p.live')) return null;
 	const r = glass.getBoundingClientRect();
 	if (!window.got) {
-		window.got = [];
-		window.shown = Math.round(performance.now());
-		requestAnimationFrame(() => requestAnimationFrame(() => { window.drawn = Math.round(performance.now()); }));
-		addEventListener('pointerdown', (e) => window.got.push(Math.round(e.timeStamp)), true);
-		new MutationObserver(() => {
-			const open = Boolean(document.querySelector('textarea'));
-			if (open !== window.open_) { window.open_ = open; window.got.push((open ? 'box ' : 'no box ') + Math.round(performance.now())); }
-		}).observe(document.body, { childList: true, subtree: true });
+		window.got = ['glass ' + Math.round(performance.now()) + ' version ' + document.title.slice(-1)];
+		const say = (what) => window.got.push(what + ' ' + Math.round(performance.now()));
+		const seen = {};
+		const look = () => {
+			const now = {
+				box: Boolean(document.querySelector('textarea')),
+				popover: document.querySelector('.markup [role=dialog], .markup .popover')?.innerText.slice(0, 40) ?? '',
+				said: document.querySelector('.stage > p')?.textContent ?? '',
+				frame: [...document.querySelectorAll('iframe')].map((f) => (f.n ??= (window.n = (window.n ?? 0) + 1)) + (f.classList.contains('waiting') ? 'w' : '')).join(),
+				pins: document.querySelectorAll('.markup > button').length,
+			};
+			for (const [key, value] of Object.entries(now)) if (seen[key] !== value) { seen[key] = value; say(key + '=' + value); }
+		};
+		look();
+		addEventListener('load', (e) => e.target.localName === 'iframe' && say('frame loaded'), true);
+		for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'blur'])
+			addEventListener(type, (e) => say(type + ' on ' + (e.target.className || e.target.localName || 'window')), true);
+		new MutationObserver(look).observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
 	}
 	return [r.x, r.y, r.width, r.height];
 }`;
-const press = async () => {
+const press = async (y) => {
 	let at;
 	await b.until('a glass', async () => {
 		at = await b.js(ready);
 		return at;
 	});
-	await b.press(at[0] + at[2] * 0.2, at[1] + at[3] * 0.3);
+	await b.press(at[0] + at[2] * 0.2, at[1] + at[3] * y);
 };
 const opens = (ms) =>
 	b
 		.see(field, undefined, ms)
 		.then(() => true)
 		.catch(() => false);
-const says = () =>
-	b.js(
-		`() => JSON.stringify({ got: window.got, glassSeen: window.shown, twoFrames: window.drawn, painted: performance.getEntriesByType('paint').map((e) => e.name + ' ' + Math.round(e.startTime)), glass: (() => { const r = document.querySelector('.glass').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); })() })`,
-	);
+const says = () => b.js('() => window.got.join(" | ")');
 
-const busy = Array.from({ length: cpus().length + 1 }, () =>
-	spawn(process.execPath, ['-e', 'for (;;);'], { stdio: 'ignore' }),
-);
-const rest = () => {
-	for (const one of busy) one.kill('SIGKILL');
-};
-process.on('exit', rest);
-let missed = 0;
-const tabs = 20;
-for (let turn = 1; turn <= tabs; turn++) {
+await press(0.55);
+await b.see(field);
+await b.type(field, 'Already here');
+await b.type(field, '\uE007');
+await b.gone(field);
+await wait(1500);
+
+const count = {};
+async function turn(kind, of) {
+	count[kind] ??= [0, 0];
+	count[kind][0] += 1;
+	await press(0.3);
+	if (await opens(1500)) {
+		if (of === 1) console.log(`${kind} 1: a box. ${await says()}`);
+		return;
+	}
+	count[kind][1] += 1;
+	const early = await says();
+	await press(0.3);
+	console.log(`${kind} ${of}: NO BOX. Pressed again: ${await opens(3000)}. ${early}`);
+}
+const fresh = async (kind, of) => {
 	await b.tab();
 	await b.go(`${origin}/open/order`);
-	await press();
-	if (!(await opens(1500))) {
-		missed += 1;
-		const early = await says();
-		await press();
-		console.log(`tab ${turn}: no box. Pressed again: ${await opens(3000)}. ${early}`);
-	} else if (turn < 4) console.log(`tab ${turn}: a box. ${await says()}`);
+	await turn(kind, of);
 	await b.ask('DELETE', '/window');
 	await b.to(first);
+};
+for (let of = 1; of <= 25; of++) {
+	await b.go(`${origin}/open/shop?version=1`);
+	await b.see('p.live');
+	await b.go(`${origin}/open/order`);
+	await turn('from another', of);
 }
-console.log(`fresh tabs: ${tabs}, pressed with no box: ${missed}`);
-rest();
+for (let of = 1; of <= 15; of++) await fresh('fresh tab', of);
+for (let of = 1; of <= 8; of++) {
+	await app.quit();
+	await b.see('p.closed');
+	app = await openApp(data);
+	await b.see('p.live', 'Live', 15_000);
+	await fresh('app just opened', of);
+}
+console.log(`presses, and those with no box: ${JSON.stringify(count)}`);
 await b.quit();
 await app.quit();
-process.exit(missed ? 1 : 0);
+process.exit(Object.values(count).some(([, missed]) => missed) ? 1 : 0);
