@@ -19,6 +19,12 @@ export async function lookAt(
 	const seen: Seen = { found: [], errors: [], left: [], screens: [], stuck: false };
 	const window = hiddenWindow({ width, height, scale, only: `${origin}/page/` });
 	const { webContents } = window;
+	// With this header, a page that goes somewhere is an error page before anyone can stop it. The app
+	// finds no address but the server's (main.ts), so nothing leaves without it either.
+	webContents.session.webRequest.onHeadersReceived(({ responseHeaders = {} }, answer) => {
+		delete responseHeaders['connection-allowlist'];
+		answer({ responseHeaders });
+	});
 	webContents.on('will-navigate', ({ url }) => seen.left.push(url));
 	const page = webContents.debugger;
 	page.attach();
