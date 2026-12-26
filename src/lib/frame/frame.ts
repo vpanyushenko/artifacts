@@ -26,7 +26,7 @@ export function runFrame(parts: Parts, takePage: () => string) {
 	let followed: { id: string; on: Part[] }[] = [];
 	let elements = new Map<string, Element[]>();
 	/** When each was last looked for, and whether the page changed since. */
-	let looked = 0;
+	let looked = -Infinity;
 	let changed = true;
 	let said = '';
 	let queued = false;
@@ -159,7 +159,8 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		follow(comments) {
 			followed = comments;
 			elements = new Map();
-			looked = 0;
+			// Looked for at once, however new the page: until then there's no place to say.
+			looked = -Infinity;
 			said = '';
 			// The last one gone leaves no place to say.
 			if (!followed.length) tell({ places: {} });

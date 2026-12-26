@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { Comment, NewComment, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
@@ -30,7 +30,7 @@
 		listed: boolean;
 	};
 	let {
-		comments,
+		comments: given,
 		link,
 		version,
 		size,
@@ -39,6 +39,9 @@
 		tool = $bindable(),
 		listed = $bindable(),
 	}: Props = $props();
+
+	// Another prototype has a layer of its own. What this one still sends stays with its own comments.
+	const comments = untrack(() => given);
 
 	const screen = $derived(sizes[size]);
 	const width = $derived(screen.width * scale);
@@ -142,9 +145,13 @@
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
+	/** Where the keyboard goes back to, rather than to nowhere: the list, the prototype, or a number. */
+	const behind = () =>
+		(listed && root?.querySelector<HTMLElement>('#comments')) ||
+		(glass ?? root?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]'));
+
 	function close() {
-		// The keyboard goes back to the prototype, not to nowhere.
-		if (root?.contains(document.activeElement)) glass?.focus({ preventScroll: true });
+		if (root?.contains(document.activeElement)) behind()?.focus({ preventScroll: true });
 		open = undefined;
 		words = '';
 		trouble = '';
@@ -180,6 +187,15 @@
 		return !open;
 	}
 
+	// Another prototype can take its place while a comment is written.
+	onDestroy(() => writes && keep());
+
+	let popover = $state<HTMLElement>();
+	// A note takes the keyboard, wherever it's opened from. A field and Undo take it themselves.
+	$effect(() => {
+		if (open?.kind === 'read') popover?.focus({ preventScroll: true });
+	});
+
 	async function read(comment: Comment) {
 		if (!(await settle())) return;
 		listed = false;
@@ -193,7 +209,7 @@
 	}
 
 	/** Being deleted here. Its note stays until Undo takes its place, whichever says first that it is gone. */
-	let removing: string | undefined;
+	let removing = $state<string>();
 	async function remove(comment: Comment) {
 		const at = list.findIndex(({ id }) => id === comment.id);
 		removing = comment.id;
@@ -402,6 +418,9 @@
 		}
 	}
 
+	/** What opens and closes the list, above the prototype. */
+	const listButton = '[aria-controls="comments"]';
+
 	/** Whether the view had a use for the key. */
 	function shortcut(key: string, undo: boolean) {
 		const picked = toolFor(key);
@@ -411,7 +430,10 @@
 		} else if (key === 'Escape') {
 			if (!open && !listed) return false;
 			if (open) close();
-			else listed = false;
+			else {
+				listed = false;
+				document.querySelector<HTMLElement>(listButton)?.focus();
+			}
 		} else if (picked) tool = picked;
 		else return false;
 		return true;
@@ -445,8 +467,8 @@
 		if (listed) untrack(() => open && settle());
 	});
 	$effect(() => {
-		// With none left to list, and none to bring back.
-		if (listed && !list.length && open?.kind !== 'deleted') listed = false;
+		// With none left to list, and none to bring back or about to be.
+		if (listed && !list.length && open?.kind !== 'deleted' && !removing) listed = false;
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
@@ -472,8 +494,7 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button opens and closes it.
-		if (!target.closest('[aria-controls="comments"]')) listed = false;
+		if (!target.closest(listButton)) listed = false;
 		settle();
 	}}
 />
@@ -541,6 +562,7 @@
 			near={nearby}
 			{bounds}
 			writing={writes}
+			bind:element={popover}
 		>
 			{#if open.kind === 'read'}
 				{const { comment } = $derived(open)}

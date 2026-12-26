@@ -95,10 +95,15 @@ export function putPage(states: State[], sheets: string[], { rect, paths }: Mark
 		} else if (element instanceof HTMLElement && state.over === 'popover') element.showPopover();
 	};
 	const mark = () => {
-		const over = document.createElement('div');
+		// The page's own styles don't reach into it, nor win over what's `!important` here.
+		const over = document.createElement('artifacts-mark');
 		over.popover = 'manual';
-		over.style.cssText =
-			'all: initial; position: fixed; inset: 0; display: block; overflow: hidden';
+		over.style.cssText = ['all: initial', 'position: fixed', 'inset: 0', 'display: block']
+			.map((style) => `${style} !important`)
+			.join('; ');
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync('artifacts-mark::backdrop { display: none !important }');
+		document.adoptedStyleSheets.push(sheet);
 		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		svg.style.cssText = 'display: block; width: 100vw; height: 100vh; fill: none; stroke: #2563eb';
 		const add = (name: string, about: Record<string, string | number>) => {
@@ -112,7 +117,7 @@ export function putPage(states: State[], sheets: string[], { rect, paths }: Mark
 			const out = { x: x - 2, y: y - 2, width: width + 4, height: height + 4, rx: 6 };
 			add('rect', { ...out, 'stroke-width': 2 });
 		}
-		over.append(svg);
+		over.attachShadow({ mode: 'open' }).append(svg);
 		document.documentElement.append(over);
 		// Above a dialog too.
 		over.showPopover();

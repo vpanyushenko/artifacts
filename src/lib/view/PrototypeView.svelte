@@ -11,10 +11,15 @@
 
 	let { prototype, size = $bindable() }: { prototype: Prototype; size: Size } = $props();
 
-	const comments = new Comments(() => prototype);
+	// Each prototype's comments have their own Undo, and their list starts closed.
+	const id = $derived(prototype.id);
+	const comments = $derived(new Comments(id, () => prototype.comments));
+	let listed = $derived.by(() => {
+		void id;
+		return false;
+	});
 	const count = $derived(comments.list.length);
 	let tool = $state<Tool>('comment');
-	let listed = $state(false);
 	let markup = $state<ReturnType<typeof Markup>>();
 </script>
 
@@ -38,7 +43,7 @@
 			</button>
 		{/if}
 	</div>
-	{#key prototype.id}
+	{#key id}
 		<Stage {prototype} {size} onheard={(told) => markup?.heard(told)}>
 			{#snippet over(shown)}
 				<Markup {...shown} {comments} {size} bind:tool bind:listed bind:this={markup} />

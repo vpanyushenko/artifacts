@@ -109,7 +109,7 @@
 
 	section:focus-visible {
 		border-radius: 12px;
-		outline: none;
+		outline-offset: 0;
 	}
 
 	ol {

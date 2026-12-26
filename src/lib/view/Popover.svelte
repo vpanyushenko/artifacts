@@ -8,9 +8,11 @@
 		near: Rect;
 		bounds: Rect;
 		writing?: boolean;
+		/** Itself on the page, to give it the keyboard. */
+		element?: HTMLElement;
 		children: Snippet;
 	};
-	const { label, near, bounds, writing = false, children }: Props = $props();
+	let { label, near, bounds, writing = false, element = $bindable(), children }: Props = $props();
 
 	const gap = 10;
 	const edge = 8;
@@ -32,6 +34,8 @@
 <section
 	class={{ writing }}
 	aria-label={label}
+	tabindex="-1"
+	bind:this={element}
 	style:left="{left}px"
 	style:top="{top}px"
 	style:max-width="{bounds.width - 2 * edge}px"
@@ -55,6 +59,11 @@
 		color: var(--text);
 		font-size: 0.875rem;
 		line-height: 1.45;
+	}
+
+	section:focus-visible {
+		border-radius: 12px;
+		outline-offset: 0;
 	}
 
 	.writing {
