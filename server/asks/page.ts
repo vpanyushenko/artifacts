@@ -49,7 +49,10 @@ function cell({ id, name, checked, problem }: Result, size: Size) {
 			`<img src="pictures/${id}-${size}-${at + 1}.png" alt="${safe(name)}, ${device.toLowerCase()}, screen ${at + 1} of ${pictures.length}">`,
 	);
 	const found = checked?.findings.filter((one) => one.sizes.includes(size)) ?? [];
-	const list = found.map(({ kind, what }) => `<li>${safe(kinds[kind])}: ${safe(what)}</li>`);
+	const list = found
+		.slice(0, 5)
+		.map(({ kind, what }) => `<li>${safe(kinds[kind])}: ${safe(what)}</li>`);
+	if (found.length > 5) list.push(`<li>And ${found.length - 5} more</li>`);
 	const screens = images.length
 		? `<div class="screens" tabindex="0" role="group" aria-label="${safe(name)}, ${device.toLowerCase()}" ${box}>${images.join('')}</div>`
 		: `<div class="screens none" ${box}><p>${safe(problem ?? 'Still to come')}</p></div>`;
