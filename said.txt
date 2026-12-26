@@ -1,0 +1,34 @@
+ok    a comment on B that names all three, from a desktop (4375 ms)
+ok    a comment on B that names all three, from a phone (4684 ms)
+ok    a comment on B that names all three, from a small (4753 ms)
+ok    a comment on B that names all three, from a tablet (4826 ms)
+ok    a comment on B that names none: B alone, and no notice (2966 ms)
+ok    on a phone, a limit at C is said (2876 ms)
+(node:2610) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    on a phone, one that had nothing to change says why (2910 ms)
+ok    a comment on B for A and C: B stays, and the comment is answered (3534 ms)
+      640: notice 8,177,276,80, list 292,159,340,381
+ok    stopped in the app as a phone’s message is at A: the phone hears it (4076 ms)
+      744: notice 8,129,380,60, list 396,111,340,381
+      640, as a phone: notice 8,177,276,80, list 292,159,340,381
+ok    1.2 at 640 by touch the notice and the list are apart, the prototype as a phone too (4387 ms)
+      744, as a phone: notice 8,203,380,60, list 396,111,340,381
+ok    1.2 at 744 by touch the notice and the list are apart, the prototype as a phone too (4418 ms)
+      820: notice 16,129,448,60, list 472,111,340,381
+      1024: notice 220,129,448,60, list 676,111,340,381
+      820, as a phone: notice 16,227,448,60, list 472,111,340,381
+ok    1.2 at 820 by touch the notice and the list are apart, the prototype as a phone too (4393 ms)
+ok    killed as a phone’s message is at C: said as it opens again (8378 ms)
+      1180: notice 366,129,448,60, list 832,111,340,381
+      1024, as a phone: notice 220,129,448,60, list 676,111,340,381
+ok    1.2 at 1024 by touch the notice and the list are apart, the prototype as a phone too (4400 ms)
+      1180, as a phone: notice 366,129,448,60, list 832,111,340,381
+ok    1.2 at 1180 by touch the notice and the list are apart, the prototype as a phone too (4542 ms)
+ok    1.5 on a phone, A left as it was and a limit at C: both are said (2118 ms)
+      phone: notice 8,58,374,156, list 0,406,390,382
+      small: notice 8,58,344,156, list 0,302,360,382
+ok    1.2 everywhere with nine, on a phone: the notice ends over the sheet, and scrolls to the last (6311 ms)
+ok    1.2 everywhere with nine, on a small: the notice ends over the sheet, and scrolls to the last (6302 ms)
+
+All as it should be
