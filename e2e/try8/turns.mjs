@@ -27,11 +27,11 @@ const b = await openBrowser(await a.link());
 const find = (words) => kept().find((one) => one.words === words);
 const pinOf = (where, words) => where.click(`.markup > button[aria-label$=": ${words}"]`);
 const rest = (count) =>
-	until(`${count} asked, and done`, () => asks().length === count && isQuiet(), 12_000);
+	until(`${count} asked, and done`, () => asks().length === count && isQuiet(), 20_000);
 const told = () => asks().at(-1).text;
 
 await step('changed and deleted while the agent is at it', async () => {
-	mode({ ms: 4000 });
+	mode({ ms: 9000 });
 	await comment(page, '.map', 'Make the map shorter');
 	await comment(page, '#pay', 'Show the total on this button');
 	await comment(page, 'h1', 'Use our logo here');
@@ -138,7 +138,7 @@ await step('Codex gets the same, pictures too', async () => {
 	await comment(page, 'li:nth-child(3)', 'Warm it');
 	await page.click(sendButton);
 	await until('asked', () => asks().length === count + 1);
-	await until('answered', () => find('Warm it').answer, 12_000);
+	await until('answered', () => find('Warm it').answer, 20_000);
 	const { agent, pictures } = asks().at(-1);
 	must('Codex, with a picture', agent === 'codex' && pictures.length === 1);
 	return told().includes('What was said here before') ? 'with what it missed' : 'NOTHING OF BEFORE';
