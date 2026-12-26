@@ -17,6 +17,7 @@ jobs:
       matrix:
         include:
           - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: ONLY='by the keyboard' node trial/steps.ts }
+          - { name: "Measured, Safari", keeps: measure-safari, on: macos-latest, browser: webkit, run: node trial/measure.ts }
     defaults:
       run:
         shell: bash
