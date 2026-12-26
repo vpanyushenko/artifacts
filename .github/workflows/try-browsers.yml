@@ -3,7 +3,7 @@ on:
   push:
     branches: [feat-9-open-it-in-your-browser]
 concurrency:
-  group: try-browsers
+  group: try-browsers-${{ github.sha }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -18,10 +18,6 @@ jobs:
         include:
           - { browser: chrome, part: press }
           - { browser: firefox, part: press }
-          - { browser: safari, part: press }
-          - { browser: safari, part: round }
-          - { browser: firefox, part: round }
-          - { browser: chrome, part: round }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

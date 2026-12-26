@@ -1,17 +1,18 @@
 // @ts-nocheck
-// Temporary: presses a prototype in fresh tabs as early as it can, and says where a press got to.
-import { mkdirSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// Temporary: presses a prototype in fresh tabs as early as it can, on a busy Mac, and says how each
+// press that opened no box stood to the page's first paint, and whether the next one opened it.
+import { spawn } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openApp } from './app.mjs';
-import { openBrowser, wait } from './driver.mjs';
+import { openBrowser } from './driver.mjs';
 
 const name = process.argv[2];
-mkdirSync('try-shots', { recursive: true });
 const data = mkdtempSync(join(tmpdir(), 'press-'));
 const app = await openApp(data);
 const b = await openBrowser(name);
-console.log(`In ${b.version}`);
+console.log(`In ${b.version}, ${cpus().length} cores`);
 const link = await app.link();
 await b.go(link);
 await b.see('p.live');
@@ -19,67 +20,65 @@ const { origin } = new URL(link);
 const [first] = await b.tabs();
 const field = 'textarea[aria-label="Your comment"]';
 
-const listen = () =>
-	b.js(`() => {
+/** Where to press, once there's a glass, and from then on what the page hears. All in one call. */
+const ready = `() => {
+	const glass = document.querySelector('.glass');
+	if (!glass || !document.querySelector('p.live')) return null;
+	const r = glass.getBoundingClientRect();
+	if (!window.got) {
 		window.got = [];
-		window.t0 = performance.now();
-		for (const type of ['pointerdown', 'pointerup', 'pointercancel'])
-			addEventListener(type, (e) => window.got.push(type + ' on ' + (e.target.className || e.target.localName) + ' at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' ' + Math.round(performance.now())), true);
-	}`);
-const says = () =>
-	b.js(
-		`() => JSON.stringify({ got: window.got, now: Math.round(performance.now()), painted: performance.getEntriesByType('paint').map((e) => e.name + ' ' + Math.round(e.startTime)), glass: (() => { const r = document.querySelector('.glass')?.getBoundingClientRect(); return r && [r.x, r.y, r.width, r.height].map(Math.round); })(), focus: document.hasFocus(), seen: document.visibilityState, frames: document.querySelectorAll('iframe').length })`,
-	);
-const pressAt = async (x, y) => {
-	await b.see('.glass');
-	const [left, top, width, height] = await b.js(
-		'() => { const r = document.querySelector(".glass").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }',
-	);
-	await b.press(left + width * x, top + height * y);
+		window.shown = Math.round(performance.now());
+		requestAnimationFrame(() => requestAnimationFrame(() => { window.drawn = Math.round(performance.now()); }));
+		addEventListener('pointerdown', (e) => window.got.push(Math.round(e.timeStamp)), true);
+		new MutationObserver(() => {
+			const open = Boolean(document.querySelector('textarea'));
+			if (open !== window.open_) { window.open_ = open; window.got.push((open ? 'box ' : 'no box ') + Math.round(performance.now())); }
+		}).observe(document.body, { childList: true, subtree: true });
+	}
+	return [r.x, r.y, r.width, r.height];
+}`;
+const press = async () => {
+	let at;
+	await b.until('a glass', async () => {
+		at = await b.js(ready);
+		return at;
+	});
+	await b.press(at[0] + at[2] * 0.2, at[1] + at[3] * 0.3);
 };
 const opens = (ms) =>
 	b
 		.see(field, undefined, ms)
 		.then(() => true)
 		.catch(() => false);
+const says = () =>
+	b.js(
+		`() => JSON.stringify({ got: window.got, glassSeen: window.shown, twoFrames: window.drawn, painted: performance.getEntriesByType('paint').map((e) => e.name + ' ' + Math.round(e.startTime)), glass: (() => { const r = document.querySelector('.glass').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); })() })`,
+	);
 
-async function inTab(does) {
+const busy = Array.from({ length: cpus().length + 1 }, () =>
+	spawn(process.execPath, ['-e', 'for (;;);'], { stdio: 'ignore' }),
+);
+const rest = () => {
+	for (const one of busy) one.kill('SIGKILL');
+};
+process.on('exit', rest);
+let missed = 0;
+const tabs = 20;
+for (let turn = 1; turn <= tabs; turn++) {
 	await b.tab();
 	await b.go(`${origin}/open/order`);
-	await listen();
-	await b.see('p.live');
-	const out = await does();
+	await press();
+	if (!(await opens(1500))) {
+		missed += 1;
+		const early = await says();
+		await press();
+		console.log(`tab ${turn}: no box. Pressed again: ${await opens(3000)}. ${early}`);
+	} else if (turn < 4) console.log(`tab ${turn}: a box. ${await says()}`);
 	await b.ask('DELETE', '/window');
 	await b.to(first);
-	return out;
 }
-
-let lost = 0;
-let race = 0;
-for (let turn = 1; turn <= 15; turn++) {
-	await inTab(async () => {
-		await pressAt(0.2, 0.3);
-		if (await opens(1500)) return;
-		const state = await says();
-		const reached = JSON.parse(state).got.some((one) => one.startsWith('pointerdown'));
-		if (reached) race += 1;
-		else lost += 1;
-		await pressAt(0.2, 0.3);
-		const again = await opens(1500);
-		console.log(
-			`tab ${turn}: no box. The page ${reached ? 'got' : 'never got'} the press. Pressed again: ${again}. ${state}`,
-		);
-	});
-}
-console.log(`fresh tabs: 15, presses the page never got: ${lost}, got but no box: ${race}`);
-for (const y of [0.3, 0.55, 0.7]) {
-	await inTab(async () => {
-		await wait(1500);
-		await pressAt(0.2, y);
-		console.log(`settled, at ${y}: box ${await opens(1500)} ${await says()}`);
-	});
-}
-await b.shot(`try-shots/${name}-press.png`);
+console.log(`fresh tabs: ${tabs}, pressed with no box: ${missed}`);
+rest();
 await b.quit();
 await app.quit();
-process.exit(race ? 1 : 0);
+process.exit(missed ? 1 : 0);
