@@ -39,6 +39,11 @@
 	const told = $derived(
 		turn.state === 'failed' || turn.state === 'stopped' ? [] : (turn.gone ?? []),
 	);
+	/** Whether it ended with nothing to tell: no words, no step, and no version left as it was or gone. */
+	const isEmpty = $derived(
+		turn.state === 'done' &&
+			![turn.said, turn.made, turn.same, turn.removed].some((some) => some?.length),
+	);
 	/** Comments alone that nothing came of are to be sent again from the prototype instead. */
 	const retry = $derived(canAskAgain(turn) ? { 'Ask again': onagain } : undefined);
 	/** What stays of one that was cut short, which versions it never came to, and where its comments are. */
@@ -136,7 +141,7 @@
 	{#if turn.removed?.length}
 		<Aside>{goneBefore(turn.removed)}</Aside>
 	{/if}
-	{#if turn.state === 'done' && !turn.said.length && !turn.made?.length}
+	{#if isEmpty}
 		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}
 		<Aside does={retry}>You stopped this. {stays}</Aside>
