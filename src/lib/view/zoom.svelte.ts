@@ -135,14 +135,16 @@ export class Zoom {
 		return this.#move(asked.dx, asked.dy);
 	}
 
-	/** Has the way back out from under the pointer, so that a press there is on what was zoomed in on. */
+	/**
+	 * Picks the way back's corner as someone begins to zoom in: not the one under the pointer, so that a
+	 * press there is on what was zoomed in on. It stays there until all of it shows again.
+	 */
 	#keepClear(x: number, y: number) {
+		if (this.isIn) return;
 		const { width, height } = this.#stage();
-		if (y < height - corner.height) return;
-		if (x > width - corner.width) this.#side = 'left';
-		else if (x < corner.width) this.#side = 'right';
+		const isThere = x > width - corner.width && y > height - corner.height;
+		this.#side = isThere ? 'left' : 'right';
 	}
-
 	#move(dx: number, dy: number) {
 		const { width, height } = this.#stage();
 		const [left, top] = [this.#left, this.#top];
