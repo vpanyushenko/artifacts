@@ -18,6 +18,16 @@ export const checkHost: Middleware = (request, response, next) => {
 	else refuse(response, 'This address is not served here.');
 };
 
+/**
+ * Lets only this server's own pages change anything. A page on another port of this Mac would come
+ * with the cookie, but can't say it's from here.
+ */
+export const checkOrigin: Middleware = (request, response, next) => {
+	const { method = '', headers } = request;
+	if (/^(GET|HEAD)$/.test(method) || headers.origin === `http://${headers.host}`) next();
+	else refuse(response, 'Only a page of this address can change anything.');
+};
+
 /** A browser shares 127.0.0.1's cookies between ports, so each port's has a name of its own. */
 const cookieName = (request: IncomingMessage) => `artifacts-key-${request.socket.localPort}`;
 

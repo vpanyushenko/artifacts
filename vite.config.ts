@@ -16,7 +16,9 @@ const artifacts = (): Plugin => ({
 		// Vite starts over in this same process when the server's code changes, and the page that's
 		// open keeps its key.
 		process.env.ARTIFACTS_DEV_KEY ??= newKey();
-		const { inFront, link, close } = await openArtifacts(data, process.env.ARTIFACTS_DEV_KEY);
+		const { inFront, link, close } = await openArtifacts(data, {
+			key: process.env.ARTIFACTS_DEV_KEY,
+		});
 		server.middlewares.use(inFront);
 		server.httpServer?.once('close', close);
 		server.printUrls = () => {

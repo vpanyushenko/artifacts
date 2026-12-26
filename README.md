@@ -4,6 +4,8 @@ Coding agents make prototypes for people as web pages. People point at what they
 
 It's an early prototype: a desktop app that shows a prototype beside where the chat with your agent will be. It starts with one sample, an order page.
 
+Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
+
 ## Run it
 
 You need [Bun](https://bun.sh) 1.5 and [Node](https://nodejs.org) 22.17 or later.
@@ -27,9 +29,13 @@ order/
     1.html
     2.html
   comments.json
+  pictures/
+    3f0c….png
 ```
 
 Each version is one whole HTML page, with its styles, scripts and pictures inside it. Save `3.html` and the open window shows it at once.
+
+Each comment in `comments.json` has its words, the version and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none. A deleted comment stays in the file, marked `deleted`, so it can come back.
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
@@ -50,12 +56,12 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 
 `bun run start` serves the built app without a window, on port 3000, and prints its link.
 
-|              |                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------- |
-| `src/lib`    | what becomes a library: `core` reads prototypes and serves them, `view` shows them |
-| `src/routes` | the app's page                                                                     |
-| `server`     | the server, and what keeps others out of it                                        |
-| `app`        | the window                                                                         |
+|              |                                                                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `frame` is the script added to each prototype's page |
+| `src/routes` | the app's page                                                                                                                                           |
+| `server`     | the server, and what keeps others out of it                                                                                                              |
+| `app`        | the window, and the comments' pictures                                                                                                                   |
 
 `src/lib` never imports from the other three.
 
