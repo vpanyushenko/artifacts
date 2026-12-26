@@ -1,0 +1,7 @@
+working, tablet 820          tools 44 px (6), corners 6px, words 14px; title 44 px (2); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 44, 51, 44; ends 816 of 820
+working, app 1280            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 36, 51, 36; ends 1272 of 1280
+working, browser 1280        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 106.3, 51, 36; ends 1272 of 1280
+working, phone 360           tools 44 px (3), corners 6px, words 14px; title 44 px (4); A•|B v3•|C at 44 px, 7.3 to spare a side; segments 44, 44; ends 358 of 360
+4 measured
+
+All as it should be
