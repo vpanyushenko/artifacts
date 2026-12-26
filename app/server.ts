@@ -1,30 +1,24 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
-import type { DrawAnswer, DrawAsk } from '../server/drawer.ts';
+import type { Answer, Ask } from '../server/browser.ts';
+import { drawPage } from './draw.ts';
+import { lookAt } from './look.ts';
 
 const root = resolve(import.meta.dirname, '..');
 
-export type Server = {
-	/** The link to its page. It fails when the server ends before it runs. */
-	link: Promise<string>;
-	/** Settles once the server is gone, whoever ended it. */
-	ended: Promise<void>;
-	stop: () => void;
-};
-
-/** Starts the server on Bun, on a free port. `draw` takes the pictures it asks for, as base64 PNGs. */
-export function startServer(
-	data: string,
-	draw: (origin: string, page: DrawAsk['page']) => Promise<string>,
-): Server {
-	const child: ChildProcess = spawn('bun', ['server/start.ts', '--until-input-ends'], {
+/**
+ * Runs one of the server's scripts on Bun, does what it asks of a browser, and gives where it is once
+ * it prints that. Its other lines are printed here.
+ */
+export function runServer(script: string, args: string[], env: NodeJS.ProcessEnv) {
+	const child: ChildProcess = spawn('bun', [script, ...args], {
 		cwd: root,
-		env: { ...process.env, PORT: '0', ARTIFACTS_DATA: data, NODE_ENV: 'production' },
+		env: { ...process.env, ...env, PORT: '0' },
 		stdio: ['pipe', 'pipe', 'inherit', 'ipc'],
 		serialization: 'json',
 	});
-	const ended = new Promise<void>((done) => child.once('close', () => done()));
+	const ended = new Promise<number>((done) => child.once('close', (code) => done(code ?? 1)));
 	const link = new Promise<string>((found, failed) => {
 		child.once('error', (error: NodeJS.ErrnoException) =>
 			failed(
@@ -38,17 +32,41 @@ export function startServer(
 		createInterface({ input: child.stdout }).on('line', (line) => {
 			const url = line.match(/running at (\S+)/)?.[1];
 			if (url) found(url);
+			else console.log(line);
 		});
 	});
+	const looks = new Map<number, AbortController>();
 	child.on('message', async (message) => {
-		const { draw: asked, page } = message as DrawAsk;
-		const answer: DrawAnswer = { draw: asked };
+		const asked = message as Ask;
+		if ('end' in asked) return looks.get(asked.ask)?.abort();
+		const answer: Answer = { ask: asked.ask };
+		const look = new AbortController();
+		looks.set(asked.ask, look);
 		try {
-			answer.png = await draw(new URL(await link).origin, page);
+			const { origin } = new URL(await link);
+			answer.done = await ('draw' in asked
+				? drawPage(origin, asked.draw)
+				: lookAt(origin, asked.look, look.signal));
 		} catch (error) {
 			answer.error = (error as Error).message;
 		}
+		looks.delete(asked.ask);
 		if (child.connected) child.send(answer);
 	});
 	return { link, ended, stop: () => child.kill() };
 }
+
+export type Server = {
+	/** The link to its page. It fails when the server ends before it runs. */
+	link: Promise<string>;
+	/** Settles once the server is gone, whoever ended it. */
+	ended: Promise<unknown>;
+	stop: () => void;
+};
+
+/** Starts the app's server, on a free port. */
+export const startServer = (data: string): Server =>
+	runServer('server/start.ts', ['--until-input-ends'], {
+		ARTIFACTS_DATA: data,
+		NODE_ENV: 'production',
+	});

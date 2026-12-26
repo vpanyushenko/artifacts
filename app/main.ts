@@ -2,7 +2,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, dialog, nativeTheme, session } from 'electron';
 import { dataFolder } from '../server/data.ts';
-import { drawPage } from './draw.ts';
 import { openInBrowser } from './elsewhere.ts';
 import { type Server, startServer } from './server.ts';
 
@@ -46,6 +45,8 @@ function openWindow() {
 	// A prototype's own policy can't stop WebRTC, which could carry words out.
 	window.webContents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
 	if (!headless) window.once('ready-to-show', () => window.show());
+	// A hidden one can still be looking a page over, and would keep the app open.
+	window.once('closed', () => app.quit());
 	return window;
 }
 
@@ -60,7 +61,7 @@ function keepTo(origin: string) {
 /** Shows the server's page. When the server ends under it, offers to start another. */
 async function run(window: BrowserWindow) {
 	while (!quitting) {
-		server = startServer(data, drawPage);
+		server = startServer(data);
 		link = await server.link;
 		keepTo(new URL(link).origin);
 		await window.loadURL(link);
