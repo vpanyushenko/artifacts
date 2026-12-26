@@ -6,9 +6,9 @@ import { checkHost, makeKeys } from './guard.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
-export async function openArtifacts(data: string) {
+export async function openArtifacts(data: string, key?: string) {
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples);
-	const keys = makeKeys();
+	const keys = makeKeys(key);
 	const steps = [checkHost, servePages(prototypes), keys.check, serveFeed(prototypes)];
 	const inFront: Middleware = (request, response, next) => {
 		const take = (at: number): void => {

@@ -1,7 +1,11 @@
-import adapter from '@sveltejs/adapter-node';
+		const data = process.env.ARTIFACTS_DATA || '.data';
+		// Vite starts over in this same process when the server's code changes. The open page's key still holds.
+		process.env.ARTIFACTS_DEV_KEY ??= newKey();
+		const { inFront, link, close } = await openArtifacts(data, process.env.ARTIFACTS_DEV_KEY);import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { openArtifacts } from './server/artifacts.ts';
+import { newKey } from './server/guard.ts';
 
 /** Puts in front of `bun run dev` what the app's own server has in front of its pages. */
 const artifacts = (): Plugin => ({

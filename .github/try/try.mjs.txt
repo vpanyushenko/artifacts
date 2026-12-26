@@ -1,0 +1,194 @@
+// Tries the desktop app by hand, headless: prints what happened, one line each.
+import { spawn, execFileSync } from 'node:child_process';
+import { createSocket } from 'node:dgram';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync, openSync, writeSync, closeSync } from 'node:fs';
+import http from 'node:http';
+import { createRequire } from 'node:module';
+import { networkInterfaces, tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const here = process.cwd();
+const need = createRequire(join(here, 'package.json'));
+const { _electron } = need('@playwright/test');
+const shots = join(tmpdir(), 'app-shots');
+mkdirSync(shots, { recursive: true });
+mkdirSync(join(tmpdir(), 'zivie-mktemp'), { recursive: true });
+const folder = () => mkdtempSync(join(tmpdir(), 'zivie-mktemp', 'data-'));
+const say = (what, how) => console.log(`${what.padEnd(46)} ${how}`);
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (test, ms = 10_000) => {
+	const from = performance.now();
+	while (performance.now() - from < ms) {
+		if (await Promise.resolve().then(test).catch(() => false)) return Math.round(performance.now() - from);
+		await nap(20);
+	}
+	return undefined;
+};
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+const children = (pid) => { try { return execFileSync('pgrep', ['-P', String(pid)]).toString().trim().split('\n').map(Number); } catch { return []; } };
+const bunOf = (pid) => children(pid).find((c) => execFileSync('ps', ['-o', 'command=', '-p', String(c)]).toString().includes('server/start.ts'));
+const env = (data, more = {}) => { const e = { ...process.env, ARTIFACTS_HEADLESS: '1', ARTIFACTS_DATA: data, ...more }; delete e.PORT; return e; };
+const open = async (data) => {
+	const app = await _electron.launch({ args: ['.'], cwd: here, env: env(data), colorScheme: null, timeout: 40_000 });
+	const page = await app.firstWindow();
+	page.setDefaultTimeout(10_000);
+	return { app, page, pid: app.process().pid };
+};
+const part = async (name, run) => { console.log(`\n== ${name}`); try { await run(); } catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 4).join(' / ')); } };
+const shoot = async (app, page, name, w, h) => {
+	await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), [w, h]);
+	await until(() => page.evaluate((w) => innerWidth === w, w), 3000);
+	await nap(250);
+	const picture = await Promise.race([page.screenshot({ timeout: 8000 }), nap(9000)]).catch(() => undefined);
+	const bytes = picture ?? Buffer.from(await app.evaluate(async ({ BrowserWindow }) => (await BrowserWindow.getAllWindows()[0].webContents.capturePage()).toPNG().toString('base64')), 'base64');
+	writeFileSync(join(shots, `${name}.png`), bytes);
+};
+
+// The outside: writes down whatever reaches it.
+const heard = [];
+const outside = http.createServer((q, a) => { heard.push(`${q.method} ${q.url}`); a.writeHead(200, { 'access-control-allow-origin': '*' }); a.end('hi'); });
+outside.on('connection', () => heard.push('connection'));
+outside.listen(5901, '127.0.0.1');
+const udp = createSocket('udp4').on('message', () => heard.push('stun')).bind(5902, '127.0.0.1');
+await nap(100);
+await (await fetch('http://127.0.0.1:5901/self')).text();
+say('the listener hears', heard.join(', '));
+heard.length = 0;
+
+const data = folder();
+const kept = join(data, 'prototypes/order');
+let { app, page, pid } = await open(data);
+
+await part('window', async () => {
+	say('title', await until(async () => (await page.title()).includes('version 1')) !== undefined ? await page.title() : `no: ${await page.title()}`);
+	say('electron', await app.evaluate(({ app }) => `${process.versions.electron}, visible: ${false}, name ${app.name}`));
+	say('on the screen', String(await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible())));
+	say('Node in the page', await page.evaluate(() => [typeof require, typeof process, typeof module, typeof globalThis.electron].join(' ')));
+	say('preferences', JSON.stringify(await app.evaluate(({ BrowserWindow }) => { const p = BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences(); return { contextIsolation: p.contextIsolation, nodeIntegration: p.nodeIntegration, sandbox: p.sandbox }; })));
+	say('address, key gone', page.url());
+	say('title bar keeps clear of the buttons', await page.evaluate(() => getComputedStyle(document.querySelector('header')).paddingLeft));
+	say('requests', JSON.stringify(await page.evaluate(() => [...new Set(performance.getEntriesByType('resource').map((r) => new URL(r.name).origin))])));
+});
+
+await part('guard, on the Bun server', async () => {
+	const { port } = new URL(page.url());
+	const key = (await page.context().cookies()).find((c) => c.name === `artifacts-key-${port}`)?.value;
+	const ask = (path, headers = {}, host = '127.0.0.1') => new Promise((done) => {
+		const q = http.request({ host, port, path, headers, timeout: 4000 }, (a) => { let b = ''; a.on('data', (d) => { b += d; if (b.length > 80) q.destroy(); }); a.on('close', () => done(`${a.statusCode} ${b.slice(0, 60).replace(/\s+/g, ' ')}`)); });
+		q.on('error', (e) => done(e.code)); q.on('timeout', () => { done('silence'); q.destroy(); }); q.end();
+	});
+	const cookie = `artifacts-key-${port}=${key}`;
+	say('right cookie', await ask('/', { cookie }));
+	say('no key', await ask('/'));
+	say('no key, feed', await ask('/feed'));
+	say('no key, a script', await ask('/_app/version.json'));
+	say('wrong key', await ask('/?key=nope'));
+	say('wrong host, right key', await ask(`/?key=${key}`, { host: `evil.example:${port}` }));
+	say('localhost, right key', await ask(`/?key=${key}`, { host: `localhost:${port}` }));
+	say('wrong host, a frame page', await ask('/page/x/1', { host: 'evil.example' }));
+	say('frame page, made-up key', await ask('/page/x/1'));
+	say('odd paths', [await ask('//'), await ask('/?key=%'), await ask('/page/x/99999999999999999999')].join(' | '));
+	for (const a of Object.values(networkInterfaces()).flat().filter((a) => a.family === 'IPv4' && !a.internal)) say('from the network', await ask('/', {}, a.address));
+	say('listens on', execFileSync('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-Fn']).toString().match(/n(\S+)/)?.[1]);
+});
+
+await part('pictures', async () => {
+	for (const theme of ['light', 'dark']) {
+		await app.evaluate(({ nativeTheme }, t) => { nativeTheme.themeSource = t; }, theme);
+		for (const [w, h] of [[720, 480], [1360, 860], [2560, 1300]]) await shoot(app, page, `phone-${w}-${theme}`, w, h);
+		for (const size of ['Tablet', 'Desktop']) {
+			await page.getByTitle(size, { exact: true }).click();
+			await shoot(app, page, `${size.toLowerCase()}-1360-${theme}`, 1360, 860);
+		}
+		await page.getByTitle('Phone', { exact: true }).click();
+	}
+	say('follows the system', await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor));
+	await app.evaluate(({ nativeTheme }) => { nativeTheme.themeSource = 'system'; });
+});
+
+await part('divider', async () => {
+	const left = () => page.evaluate(() => Math.round(document.querySelector('.left').getBoundingClientRect().width));
+	const divider = page.getByRole('separator');
+	const box = await divider.boundingBox();
+	say('starts at', `${await left()} of 1360`);
+	await page.mouse.move(box.x + 4, 400); await page.mouse.down();
+	for (const x of [700, 900, 1000]) await page.mouse.move(x, 420, { steps: 5 });
+	say('dragged right, over the prototype', String(await left()));
+	await page.mouse.move(20, 420, { steps: 5 }); say('dragged past the left end', String(await left()));
+	await page.mouse.move(1350, 420, { steps: 5 }); say('dragged past the right end', String(await left()));
+	await page.mouse.move(600, 420, { steps: 5 }); await page.mouse.up();
+	await page.mouse.move(900, 420); say('let go at 600, pointer moved on', String(await left()));
+	await divider.dblclick(); say('double click', String(await left()));
+	await divider.focus(); await page.keyboard.press('ArrowRight'); say('arrow right', `${await left()}, says ${await divider.getAttribute('aria-valuenow')}`);
+	await page.keyboard.press('Home'); say('Home', String(await left())); await page.keyboard.press('End'); say('End', String(await left()));
+	await divider.dblclick();
+	await page.getByRole('radio', { name: 'Phone' }).focus(); await page.keyboard.press('ArrowRight');
+	say('sizes by keyboard', await page.evaluate(() => document.querySelector('input:checked').value));
+	await page.keyboard.press('ArrowLeft');
+});
+
+await part('live versions', async () => {
+	const one = readFileSync(join(here, 'samples/order/versions/1.html'), 'utf8');
+	const named = (name) => one.replace('<title>Riverside Coffee', `<title>${name}`).replace('<h1>Riverside Coffee', `<h1>${name}`);
+	const v = (n) => join(kept, 'versions', `${n}.html`);
+	const shows = (name, n) => async () => (await page.title()) === `${name} · version ${n}` && (await page.locator('iframe').count()) === 1 && (await page.frameLocator('iframe').locator('h1').textContent()) === name;
+	await page.evaluate(() => { window.blank = 0; const look = () => { const f = [...document.querySelectorAll('iframe')]; if (!f.some((one) => !one.className.includes('waiting'))) window.blank++; }; new MutationObserver(look).observe(document.querySelector('.screen'), { childList: true, subtree: true, attributes: true }); });
+	writeFileSync(v(2), named('Two')); say('saved version 2, shown after', `${await until(shows('Two', 2))} ms`);
+	say('moments with nothing showing', String(await page.evaluate(() => window.blank)));
+	writeFileSync(join(kept, 'tmp-3'), named('Three')); renameSync(join(kept, 'tmp-3'), v(3)); say('version 3 moved into place', `${await until(shows('Three', 3))} ms`);
+	writeFileSync(v(3), named('Three again')); say('version 3 saved again', `${await until(shows('Three again', 3))} ms`);
+	const text = named('Slow'); const file = openSync(v(4), 'w'); writeSync(file, text.slice(0, 400)); await nap(400); writeSync(file, text.slice(400)); closeSync(file);
+	say('version 4 written in two halves', `${await until(shows('Slow', 4))} ms`);
+	writeFileSync(v(10), named('Ten')); say('version 10 beats 4', `${await until(shows('Ten', 10))} ms`);
+	rmSync(v(10)); say('version 10 deleted, back to 4', `${await until(shows('Slow', 4))} ms`);
+	writeFileSync(join(kept, 'comments.json'), '{broken'); writeFileSync(v(5), named('Five')); say('broken comments file', `${await until(shows('Five', 5))} ms`);
+	writeFileSync(v(6), named(`Très long ☕️ ${'a very long name '.repeat(12)}`.trim())); await until(async () => (await page.title()).includes('version 6')); await shoot(app, page, 'long-name-720', 720, 480); await shoot(app, page, 'back', 1360, 860);
+	mkdirSync(join(data, 'prototypes/second/versions'), { recursive: true }); writeFileSync(join(data, 'prototypes/second/versions/1.html'), named('Second')); say('a second prototype, saved last', `${await until(shows('Second', 1))} ms`);
+	rmSync(join(data, 'prototypes/second'), { recursive: true }); rmSync(kept, { recursive: true });
+	say('every prototype deleted', `${await until(async () => (await page.getByRole('heading', { name: 'No prototypes yet' }).count()) === 1)} ms`);
+	await shoot(app, page, 'none-1360', 1360, 860);
+	cpSync(join(here, 'samples/order'), kept, { recursive: true }); say('put back', `${await until(shows('Riverside Coffee', 1))} ms`);
+});
+
+await part('hostile prototype', async () => {
+	const { origin } = new URL(page.url());
+	heard.length = 0;
+	const wrong = []; page.on('console', (m) => wrong.push(m.text()));
+	writeFileSync(join(kept, 'versions/2.html'), readFileSync(join(import.meta.dirname, 'attack.html'), 'utf8').replaceAll('http://127.0.0.1:5900', origin));
+	await until(async () => (await page.title()).startsWith('Attack'));
+	await nap(6000);
+	const frame = page.frames().find((f) => f.url().includes('/page/'));
+	console.log(await frame.evaluate(() => document.getElementById('out').textContent));
+	await nap(3500);
+	say('frame, after it tried to leave', page.frames().map((f) => f.url().replace(/page\/[\w-]+/, 'page/<key>')).join(' , '));
+	say('app still here', await page.title());
+	say('the outside heard', heard.join(', ') || 'nothing');
+	say('windows open', String(app.windows().length));
+	say('refusals logged', String(wrong.filter((w) => /Content.Security|sandbox|Refused|Blocked/i.test(w)).length));
+	const answer = await fetch(`${origin}${new URL(await page.locator('iframe').first().getAttribute('src'), origin).pathname}`); say('frame page opened by itself', `${answer.status} ${answer.headers.get('content-security-policy')?.slice(0, 48)}`);
+	rmSync(join(kept, 'versions/2.html'));
+});
+
+await part('endings', async () => {
+	await page.getByTitle('Tablet', { exact: true }).click(); await page.getByRole('separator').focus(); await page.keyboard.press('Home');
+	const bun = bunOf(pid); const was = page.url();
+	process.kill(bun, 'SIGKILL');
+	say('server killed, another one shows after', `${await until(async () => page.url() !== was && (await page.title()).includes('version 1'))} ms, ${was} -> ${page.url()}`);
+	const next = bunOf(pid);
+	const second = spawn(need('electron'), ['.'], { cwd: here, env: env(data) }); let out = ''; second.stdout.on('data', (d) => { out += d; });
+	const code = await new Promise((r) => { second.on('exit', r); setTimeout(() => { second.kill(); r('did not end'); }, 15_000); });
+	say('a second start on the same folder', `${code}: ${out.trim()}`);
+	const other = await open(folder()); await until(async () => (await other.page.title()).includes('version 1'));
+	say('another folder, beside it', `${other.page.url()} and ${page.url()}`);
+	const otherBun = bunOf(other.pid); process.kill(other.pid, 'SIGKILL');
+	say('app force-quit, server gone after', `${await until(() => !alive(otherBun))} ms`);
+	await app.close(); say('app quit, server gone after', `${await until(() => !alive(next))} ms`);
+	({ app, page, pid } = await open(data)); await until(async () => (await page.title()).includes('version 1'));
+	say('opened again, remembers', await page.evaluate(() => `${document.querySelector('input:checked').value}, ${document.querySelector('.left').getBoundingClientRect().width} px`));
+	const last = bunOf(pid); await app.close(); say('and quits', `${await until(() => !alive(last))} ms`);
+	const none = spawn(need('electron'), ['.'], { cwd: here, env: env(folder(), { PATH: '/usr/bin:/bin' }) }); let err = ''; none.stderr.on('data', (d) => { err += d; });
+	const how = await new Promise((r) => { none.on('exit', r); setTimeout(() => { none.kill(); r('did not end'); }, 15_000); });
+	say('no Bun on the Mac', `${how}: ${err.split('\n').find((l) => l.includes('start:'))}`);
+});
+outside.close(); outside.closeAllConnections(); udp.close();
+process.exit();

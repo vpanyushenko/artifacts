@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Middleware } from '../src/lib/core/http.ts';
 
+export const newKey = () => randomBytes(24).toString('base64url');
+
 const refuse = (response: ServerResponse, says: string) => {
 	response.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
 	response.end(says);
@@ -19,8 +21,9 @@ export const checkHost: Middleware = (request, response, next) => {
 /** A browser shares 127.0.0.1's cookies between ports, so each port's has a name of its own. */
 const cookieName = (request: IncomingMessage) => `artifacts-key-${request.socket.localPort}`;
 
-export function makeKeys() {
-	const keys = new Set<string>();
+/** Each link has a key of its own, or `always`, for a server that starts over under an open page. */
+export function makeKeys(always?: string) {
+	const keys = new Set(always ? [always] : []);
 	const check: Middleware = (request, response, next) => {
 		const name = cookieName(request);
 		const fromLink = request.url?.match(/[?&]key=([\w-]+)/)?.[1];
@@ -38,9 +41,9 @@ export function makeKeys() {
 	};
 	return {
 		check,
-		/** A link to `origin` with a key of its own. */
+		/** A link to `origin`, with its key. */
 		link(origin: string) {
-			const key = randomBytes(24).toString('base64url');
+			const key = always ?? newKey();
 			keys.add(key);
 			return `${origin}/?key=${key}`;
 		},
