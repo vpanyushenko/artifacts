@@ -1,7 +1,7 @@
 import type { Parts } from '../frame/parts.ts';
 
 /** What the check looks for, by what's wrong. */
-export type Kind = 'wide' | 'cut' | 'small' | 'out' | 'error' | 'network';
+export type Kind = 'wide' | 'cut' | 'small' | 'out' | 'error' | 'network' | 'taken';
 export type Found = { kind: Kind; what: string };
 
 /**
@@ -14,8 +14,9 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 	const add = (kind: Kind, what: string) => found.set(`${kind} ${what}`, { kind, what });
 	const point = (element: Element) => `${parts.nameOf(element)} (${parts.selectorOf(element)})`;
 	const short = (text: string) => (text.length > 120 ? `${text.slice(0, 119)}…` : text);
-	const root = document.documentElement;
-	const page = () => document.scrollingElement ?? root;
+	// This runs before there's any of the page, so nothing of it is kept from here on.
+	const root = () => document.documentElement;
+	const page = () => document.scrollingElement ?? root();
 
 	const things: Record<string, string> = {
 		'style-src-elem': 'a stylesheet',
@@ -24,7 +25,6 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		'font-src': 'a font',
 		'media-src': 'a video or a sound',
 		'connect-src': 'data',
-		'frame-src': 'a page',
 	};
 	const askedFor = (address: string) => {
 		if (!URL.canParse(address)) return `from a ${address}: address`;
@@ -35,16 +35,32 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 	document.addEventListener(
 		'securitypolicyviolation',
 		({ blockedURI, effectiveDirective }) => {
-			// Those two are the script's own error, which says more.
-			if (/eval$/.test(blockedURI)) return;
+			// Those are a script's own error, or a page within this one: each is found as itself.
+			if (/eval$/.test(blockedURI) || /^(frame|object)-src$/.test(effectiveDirective)) return;
 			add('network', `${things[effectiveDirective] ?? 'something'} ${askedFor(blockedURI)}`);
 		},
 		true,
 	);
 
+	// The prototype's own script takes these out as they come (frame/shut.ts), so they're caught on
+	// their way in. A shadow written in HTML is served as a template that does nothing.
+	const inside = 'iframe, frame, object, embed, template[data-shadow]';
+	new MutationObserver((changes) => {
+		for (const { addedNodes } of changes) {
+			for (const node of addedNodes) {
+				if (!(node instanceof Element)) continue;
+				for (const one of [node, ...node.querySelectorAll(inside)]) {
+					if (!one.matches(inside)) continue;
+					const [tag = ''] = (one.cloneNode() as Element).outerHTML.split('></');
+					add('taken', short(`${tag.replace('data-shadow', 'shadowrootmode').replace(/>$/, '')}>`));
+				}
+			}
+		}
+	}).observe(document, { childList: true, subtree: true });
+
 	/** Whether the page itself can't be scrolled that way, so what's past the edge is out of reach. */
 	const isHeld = (way: 'overflowX' | 'overflowY') => {
-		const own = getComputedStyle(root)[way];
+		const own = getComputedStyle(root())[way];
 		const over = own === 'visible' ? getComputedStyle(document.body)[way] : own;
 		return over === 'hidden' || over === 'clip';
 	};
@@ -132,14 +148,14 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			}
 			if (style.position === 'fixed') {
 				// It stays where it is on the screen, whatever scrolls.
-				const room = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+				const room = { left: 0, top: 0, right: root().clientWidth, bottom: root().clientHeight };
 				const isOn = at.getBoundingClientRect().top < room.bottom;
 				return (
 					(across && isCutAcross(line, room)) || (down && isCutDown(line, room, flows && isOn))
 				);
 			}
 		}
-		const room = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+		const room = { left: 0, top: 0, right: root().clientWidth, bottom: root().clientHeight };
 		return (
 			(across && isHeld('overflowX') && isCutAcross(line, room)) ||
 			(down && isHeld('overflowY') && isCutDown(line, room, flows))
@@ -155,7 +171,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 	};
 
 	const lookForWidth = () => {
-		const room = root.clientWidth;
+		const room = root().clientWidth;
 		if (room > screen.width + 1) {
 			const tag = '<meta name="viewport" content="width=device-width, initial-scale=1">';
 			return add('wide', `The page is laid out ${room} px wide, then shrunk. It needs ${tag}`);
@@ -278,7 +294,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 			.filter(({ lines }) =>
 				lines.some(
 					({ left, top, right, bottom }) =>
-						right > 0 && bottom > 0 && left < root.clientWidth && top < root.clientHeight,
+						right > 0 && bottom > 0 && left < root().clientWidth && top < root().clientHeight,
 				),
 			)
 			.map(({ text }) => text)
@@ -294,7 +310,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		return [...document.body.querySelectorAll('*')].find(
 			(one) =>
 				one[size] > one[room] + 1 &&
-				one.clientWidth * one.clientHeight > root.clientWidth * root.clientHeight * 0.4 &&
+				one.clientWidth * one.clientHeight > root().clientWidth * root().clientHeight * 0.4 &&
 				/auto|scroll/.test(getComputedStyle(one)[over]),
 		);
 	};

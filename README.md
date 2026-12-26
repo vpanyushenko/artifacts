@@ -43,9 +43,10 @@ When an agent finishes, the app opens its page at the three sizes in a window th
 - the page scrolls sideways, or a phone would show it shrunk
 - text is cut off
 - a control is too small for a finger
-- a link leads out
+- a link or a form leads out
 - a script fails
 - something is asked of the network
+- it holds an `<iframe>`, or a shadow written in its HTML, which are taken out
 
 It puts those right, and what else it sees in the pictures. That happens twice at most. Press Stop then, or meet your limit, and you still get the version it had finished. It takes the app: with `bun run dev`, a page is shown as its agent left it.
 

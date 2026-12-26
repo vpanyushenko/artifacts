@@ -27,6 +27,8 @@ export async function lookAt(
 	});
 
 	async function look() {
+		// Nothing it's asked is answered before there's a page in the window.
+		await window.loadURL('about:blank');
 		await page.sendCommand('Page.enable');
 		await page.sendCommand('Runtime.enable');
 		await page.sendCommand('Emulation.setDeviceMetricsOverride', {

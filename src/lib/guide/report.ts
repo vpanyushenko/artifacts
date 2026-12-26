@@ -7,6 +7,7 @@ import type { Kind } from './page.ts';
 export const kinds: Record<Kind, string> = {
 	error: 'A script failed',
 	network: 'Asked for from outside the page, where nothing comes from',
+	taken: "Taken out: a prototype can't hold a page within itself, or a shadow written in its HTML",
 	wide: 'Wider than the screen',
 	cut: 'Text cut off, with no way to see the rest',
 	small: 'Too small to press with a finger: it takes 44 by 44 px',
