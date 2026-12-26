@@ -6,10 +6,6 @@ It's an early prototype: a desktop app with a chat on the left and the prototype
 
 Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
 
-A prototype fills the space it has, at its real size, and is laid out again as you move the divider or the window. **Phone**, **Tablet** and **Desktop** show it as big as one of those, shrunk to fit.
-
-Pinch on the trackpad to zoom in on what's under the pointer, up to four times, or turn a mouse's wheel with Command held. Two fingers then move around it, and at its edge the page scrolls. The corner says how far in you are, as **150%**: press it to go back. By keyboard, **+** and **-** zoom and **0** goes back. You can comment while zoomed in, and another version opens at the same place. A prototype that has a pinch of its own, as a map does, gets it with **Use**.
-
 **Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. Once it's done, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
 
 Change or delete one it already has, and it's told in its next message.
@@ -27,6 +23,12 @@ What you ask for goes to the version that's open, and so do its comments. The ot
 **History**, beside the letters, has the open version's steps, newest first: under each, what you asked for and what the agent did, in a line. With only one version it says which step is open, as **v2**, since there are no letters to. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
 
 At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
+
+## Its size, and zooming
+
+A prototype fills the space it has, at its real size, and is laid out again as you move the divider or the window. **Phone**, **Tablet** and **Desktop** show it as big as one of those, shrunk to fit.
+
+Pinch on the trackpad to zoom in on what's under the pointer, up to four times, or turn a mouse's wheel with Command held. Two fingers then move around it, and at its edge the page scrolls. The corner says how far in you are, as **150%**: press it to go back. By keyboard, **+** and **-** zoom and **0** goes back. You can comment while zoomed in, and another version opens at the same place. A prototype that has a pinch of its own, as a map does, gets it with **Use**.
 
 ## Run it
 
