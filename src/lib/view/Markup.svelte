@@ -3,6 +3,7 @@
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import { isNew } from '../core/comment.ts';
+	import { leftAfter } from '../core/going.ts';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
@@ -598,11 +599,18 @@
 		isDrawn ||
 			Boolean(removing || (open && open.kind !== 'past' && (open.kind !== 'read' || isWaiting))),
 	);
-	export const isDoing = () => doing;
+	/** Left alone for a minute, it holds back neither. */
+	let isLeft = $state(false);
+	export const isDoing = () => doing && !isLeft;
 	$effect(() => {
 		// Each of these is going on with it.
 		void [open, words, press];
 		comments.doing(doing);
+		isLeft = false;
+		const alone = setTimeout(() => {
+			isLeft = true;
+		}, leftAfter);
+		return () => clearTimeout(alone);
 	});
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
@@ -1042,7 +1050,7 @@
 		</TitleTooltip>
 		{#if isNew(now) && !begunOn(now)}
 			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, comments.going)}</p>
-			{#if isStuck}
+			{#if isStuck && comments.going?.ids.includes(now.id)}
 				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
 			{/if}
 		{/if}

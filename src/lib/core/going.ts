@@ -4,7 +4,13 @@
 /** How long after the person last did something on a prototype its comments go, in milliseconds. */
 export const goesAfter = 10_000;
 
-/** The same, in words. */
+/**
+ * How long something begun and then left alone, as a half-written box, holds back the others and the
+ * page's next step, in milliseconds.
+ */
+export const leftAfter = 60_000;
+
+/** `goesAfter` in words. */
 export const goesIn = `${goesAfter / 1000} seconds`;
 
 /** How a prototype's comments that aren't sent yet stand. There's none without one that's finished. */
