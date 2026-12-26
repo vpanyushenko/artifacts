@@ -21,20 +21,20 @@ function readKept(prototype: string) {
 
 const newestOf = ({ steps }: Version) => steps.at(-1)?.number ?? 0;
 
+/** By prototype, once something was open here. It's one for the whole page: the switch and the history say the same. */
+let all = $state.raw<Record<string, Steps>>({});
+
 /**
  * Which versions got a new step since they were last open in this browser. It's of each browser alone:
  * what's open in the app is still news on a phone.
  */
 export class Seen {
-	/** By prototype, once something was open here. */
-	#all = $state.raw<Record<string, Steps>>({});
-
 	constructor() {
 		$effect(() => {
 			// Another tab opened one.
 			const hear = ({ key, newValue }: StorageEvent) => {
 				const steps = key?.startsWith(inBrowser) && read(newValue);
-				if (key && steps) this.#all = { ...this.#all, [key.slice(inBrowser.length)]: steps };
+				if (key && steps) all = { ...all, [key.slice(inBrowser.length)]: steps };
 			};
 			addEventListener('storage', hear);
 			return () => removeEventListener('storage', hear);
@@ -42,14 +42,16 @@ export class Seen {
 	}
 
 	#of(prototype: string) {
-		return this.#all[prototype] ?? readKept(prototype);
+		return all[prototype] ?? readKept(prototype);
 	}
 
-	/** Not one that's there as the prototype is first opened, nor a version's first step. */
-	isNew(prototype: string, version: Version) {
+	/**
+	 * Whether a version's `step` is, its newest unless it's said. Not one that's there as the prototype is
+	 * first opened, nor a version's first step.
+	 */
+	isNew(prototype: string, version: Version, step = newestOf(version)) {
 		const steps = this.#of(prototype);
-		const newest = newestOf(version);
-		return Boolean(steps) && newest > 1 && newest > (steps?.[version.letter] ?? 0);
+		return Boolean(steps) && step > 1 && step > (steps?.[version.letter] ?? 0);
 	}
 
 	/** Keeps that `open` is, at its newest step, or that none is at that. */
@@ -64,7 +66,7 @@ export class Seen {
 		}
 		const text = JSON.stringify(now);
 		if (before && text === JSON.stringify(before)) return;
-		this.#all = { ...this.#all, [prototype]: now };
+		all = { ...all, [prototype]: now };
 		try {
 			localStorage.setItem(`${inBrowser}${prototype}`, text);
 		} catch {}

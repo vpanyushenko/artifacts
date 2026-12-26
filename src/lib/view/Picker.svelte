@@ -4,6 +4,7 @@
 	import { Marker, TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import Lettered from './Lettered.svelte';
+	import Stepped from './Stepped.svelte';
 
 	type Option = {
 		name: string;
@@ -12,7 +13,7 @@
 		icon?: Component<{ class?: string }>;
 		/** What it shows in place of an icon. */
 		text?: string;
-		/** What stands beside that in gray, or in blue while it's `fresh`. */
+		/** What stands beside that, gray, or blue while it's `fresh`. */
 		tail?: string;
 		fresh?: boolean;
 		/** Whether it has a dot. Its name says what that stands for. */
@@ -29,7 +30,9 @@
 		named?: boolean;
 		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
 		each?: number;
-		/** Whether what stands beside a `text` is closer to it, where there is next to no room around them. */
+		/** Whether what stands beside a `text` is in a chip. */
+		chips?: boolean;
+		/** Whether it's closer to it, where there is next to no room around them. */
 		close?: boolean;
 	};
 	let {
@@ -39,6 +42,7 @@
 		off = {},
 		named = false,
 		each,
+		chips = false,
 		close = false,
 	}: Props = $props();
 
@@ -95,7 +99,9 @@
 						].join(' ')}
 						{@attach tooltip}
 					>
-						{#if text}
+						{#if text && chips}
+							<Stepped letter={text} step={tail} {fresh} />
+						{:else if text}
 							<Lettered {text} {tail} {fresh} {close} />
 						{:else if named}
 							<span>{name}</span>

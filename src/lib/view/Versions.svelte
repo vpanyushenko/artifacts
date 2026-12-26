@@ -6,6 +6,7 @@
 	import Lettered from './Lettered.svelte';
 	import type { Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
+	import { shownOf } from './shown.ts';
 
 	type Props = {
 		/** Two at least. */
@@ -56,33 +57,16 @@
 		return [...own, isThere ? guest : letters[most - 1]];
 	});
 
-	const inWords = (count: number) => (count === 1 ? '1 comment' : `${count} comments`);
-	/** What there is to show of each. Its step is the one that's open, or its newest: none while that's its first. */
-	const all = $derived(
-		versions.map(({ letter: one, is, steps }) => {
-			const open = one === letter ? older : undefined;
-			const step = open ?? steps.at(-1)?.number ?? 1;
-			const count = comments.filter(({ version }) => version === one).length;
-			return {
-				letter: one,
-				is,
-				step: open || step > 1 ? stepName(step) : undefined,
-				isNew: fresh.includes(one),
-				comments: count ? inWords(count) : undefined,
-			};
-		}),
-	);
+	const all = $derived(shownOf(versions, { letter, older, fresh, comments }));
 
 	const options = $derived(
 		Object.fromEntries(
 			all
 				.filter((one) => near.includes(one.letter))
-				.map(({ letter: one, is, step, isNew, comments }) => {
-					const news = isNew && `${step} is new`;
-					const name = [`Version ${one}`, news || step, is, comments].filter(Boolean).join(', ');
-					const hint = is ? [`${one}: ${is}`, news].filter(Boolean).join(', ') : name;
-					return [one, { name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) }];
-				}),
+				.map(({ letter: one, step, isNew, comments, name, hint }) => [
+					one,
+					{ name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) },
+				]),
 		),
 	);
 	const rest = $derived(all.filter((one) => !near.includes(one.letter)));
@@ -90,7 +74,7 @@
 		rest.map(({ letter: one, is, step, isNew, comments }) => ({
 			id: one,
 			label: one,
-			tail: step,
+			chip: step,
 			fresh: isNew,
 			detail: is,
 			caption: [isNew && 'New', comments].filter(Boolean).join(' · ') || undefined,

@@ -21,6 +21,7 @@
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
+	import VersionSwitch from './VersionSwitch.svelte';
 	import Versions from './Versions.svelte';
 
 	type Props = {
@@ -122,16 +123,15 @@
 	let widest = $state(0);
 
 	/**
-	 * Whether the tools take two rows, how many versions the switch between them has room for, with the
-	 * rest in a menu beside it, and how wide `each` is there, all alike. It's by the width alone, so nothing
-	 * moves as a comment or Send comes and goes. One row is for when it holds every version, or five and
-	 * the menu. What's left is for words: whether the tools are `named`, and the history, `past`, and how
-	 * many Send has.
+	 * Whether the tools take two rows, and whether the versions stand side by side, `each` as wide, or one
+	 * button lists them: `isList`. It's by the width alone, so nothing moves as a comment or Send comes and
+	 * goes. What's left is for words: whether the history is named, `past`, and the tools, `named`, and how
+	 * many Send has. On a phone it's how many the switch has room for, `most`, with the rest in a menu beside it.
 	 */
 	const room = $derived.by(() => {
-		// In pixels: a tool, the menu of the rest, the other tools with a number and Send, and the size's row
-		// but for the versions. Then what the tools' names take, each as wide as the widest, and what `end` holds.
-		const [one, menu, tools, under] = touched.current ? [44, 92, 528, 208] : [36, 88, 482, 190];
+		// In pixels: a tool, the other tools with a number and Send, and the size's row but for the versions.
+		// Then what the tools' names take, each as wide as the widest, and what `end` holds.
+		const [one, tools, under] = touched.current ? [44, 530, 210] : [36, 486, 194];
 		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
@@ -152,26 +152,24 @@
 			const most = all ? versions.length : Math.max(1, two, Math.floor(its / wanted));
 			const each = Math.min(full, Math.max(tight, Math.floor(its / most)));
 			const sends = short ? 'none' : 'least';
-			return { most, each, two: false, named: false, sends, past: false } as const;
+			return { most, each, isList: false, two: false, named: false, sends, past: false } as const;
 		}
-		const each = full;
-		const holds = (free: number) => Math.floor((free - 8) / each);
-		const fit = (free: number) =>
-			versions.length <= holds(free) ? versions.length : Math.max(1, holds(free - menu));
-		const beside = width - others;
-		const isOne = several
-			? versions.length <= holds(beside) || holds(beside - menu) >= 5
-			: beside >= 0;
-		const most = Math.min(9, fit(isOne ? beside : width - under));
-		const its = several ? most * each + 16 + (most < versions.length ? menu : 0) : 0;
-		const spare = isOne ? beside - its : 0;
-		// The tools' names come first, then the history's, then Send's words.
-		const words = spare - names - (several ? 60 : 0);
+		// Two or three stand side by side where each is whole. The button has its sides, its arrow and how many
+		// are new beside the widest. With one version, the history has its step, up to three digits of it.
+		const row = versions.length * full + 8;
+		const isList = several && (versions.length > 3 || row > width - under);
+		const its = several ? (isList ? widest + 93 : row) : 48;
+		const isOne = width - others >= its;
+		const spare = width - (isOne ? others : under) - its;
+		const name = 76;
+		// The history's name comes first, then the tools', then Send's words.
+		const past = spare > name;
+		const named = isOne && spare - name > names;
+		const words = isOne ? spare - name - names : 0;
 		// With the divider pulled close, the first of two rows holds no words of Send's at all.
 		const fewest = !isOne && width < 380 ? 'none' : 'least';
 		const sends = words > 180 ? 'all' : words > 80 ? 'some' : fewest;
-		const past = (isOne ? spare - names : width - under - its) > 60;
-		return { most, each, two: !isOne, named: spare > names, sends, past } as const;
+		return { most: 0, each: full, isList, two: !isOne, named, sends, past } as const;
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -255,35 +253,38 @@
 </script>
 
 {#snippet which()}
-	{#if several}
-		<!-- Which one has the last place is of this prototype alone. -->
-		{#key id}
-			<Versions
-				{versions}
+	<!-- Which one has the last place is of this prototype alone, and another one's step isn't a new one. -->
+	{#key id}
+		{#if several}
+			{const its = $derived({
+				versions,
+				letter,
+				older,
+				fresh: fresh.map((one) => one.letter),
+				comments: prototype.comments,
+				each: room.each,
+				off: unopened,
+				onversion,
+			})}
+			{#if narrow.current}
+				<Versions {...its} most={room.most} bind:widest tight />
+			{:else}
+				<VersionSwitch {...its} isList={room.isList} bind:widest />
+			{/if}
+		{/if}
+		{#if !narrow.current}
+			<History
+				{prototype}
 				{letter}
 				{older}
-				fresh={fresh.map((one) => one.letter)}
-				comments={prototype.comments}
-				most={room.most}
-				each={room.each}
-				bind:widest
-				tight={narrow.current}
-				off={unopened}
+				off={later}
+				named={room.past}
+				outlined
 				{onversion}
+				bind:this={past}
 			/>
-		{/key}
-	{/if}
-	{#if !narrow.current}
-		<History
-			{prototype}
-			{letter}
-			{older}
-			off={later}
-			named={room.past}
-			{onversion}
-			bind:this={past}
-		/>
-	{/if}
+		{/if}
+	{/key}
 {/snippet}
 
 {#snippet row()}
@@ -443,7 +444,7 @@
 		display: flex;
 		flex: none;
 		align-items: center;
-		gap: 0.25rem;
+		gap: 0.5rem;
 	}
 
 	/* In a narrow window what picks the page is under the other tools, and nothing wraps by itself. */
@@ -479,6 +480,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.which {
+			column-gap: 0.375rem;
+		}
+
 		.tools {
 			column-gap: 0.375rem;
 			padding-inline: 0.25rem;

@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { History as HistoryIcon } from '@lucide/svelte';
 	import { untrack } from 'svelte';
+	import { Chip } from 'tglow-ui';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype } from '../core/types.ts';
+	import { chipClass } from '../kit/chip.ts';
 	import Menu, { type Item } from '../kit/Menu.svelte';
 	import { ago } from './ago.ts';
 	import type { Opened } from './opened.ts';
 	import { removeVersion } from './removing.ts';
+	import { Seen } from './seen.svelte.ts';
 
 	type Props = {
 		prototype: Prototype;
@@ -18,14 +21,29 @@
 		off?: string;
 		/** Whether there's room for its name beside its icon. */
 		named?: boolean;
+		/** Whether it's an outlined button, for the row of controls over the prototype. */
+		outlined?: boolean;
 		onversion: (to: Opened) => void;
 	};
-	const { prototype, letter, older, off, named = false, onversion }: Props = $props();
+	const {
+		prototype,
+		letter,
+		older,
+		off,
+		named = false,
+		outlined = false,
+		onversion,
+	}: Props = $props();
 
 	const { versions } = $derived(prototype);
-	const steps = $derived(versions.find((one) => one.letter === letter)?.steps ?? []);
+	const version = $derived(versions.find((one) => one.letter === letter));
+	const steps = $derived(version?.steps ?? []);
 	const newest = $derived(steps.at(-1)?.number);
 	const several = $derived(versions.length > 1);
+	const seen = new Seen();
+	/** Those that came while an older one was open, which stay new until the newest is. */
+	const isNew = (step: number) =>
+		Boolean(version && older && step !== older && seen.isNew(prototype.id, version, step));
 	// It says how long ago as it opens.
 	let now = $state(Date.now());
 
@@ -34,8 +52,9 @@
 	const items = $derived<Item[][]>([
 		steps.toReversed().map(({ number, saved, asked, did }) => ({
 			id: String(number),
-			label: stepName(number),
-			caption: ago(saved, now),
+			chip: stepName(number),
+			fresh: isNew(number),
+			caption: [isNew(number) && 'New', ago(saved, now)].filter(Boolean).join(' · '),
 			detail: [asked, did].filter(Boolean).join('\n'),
 			checked: number === (older ?? newest),
 		})),
@@ -76,14 +95,27 @@
 </script>
 
 {#if newest}
-	<!-- Among several, the switch says which step it is. -->
+	{const step = $derived(stepName(older ?? newest))}
+	{const isIcon = $derived(several || outlined)}
+	{const isFaced = $derived(outlined && !several)}
+	{#snippet face()}
+		<HistoryIcon class="mr-2 h-4 w-4 shrink-0 text-gray-900" />
+		{#if named}
+			<span class="mr-1.5">History</span>
+		{/if}
+		<Chip label={step} class={chipClass} />
+	{/snippet}
+	<!-- Among several, the switch says which step it is. With one, it's said here: in a chip, or in place of
+	     the icon where there's little room. -->
 	<Menu
 		name={several ? `History of ${letter}` : 'History'}
-		icon={several ? HistoryIcon : undefined}
-		label={several ? (named ? 'History' : undefined) : stepName(older ?? newest)}
+		icon={isIcon ? HistoryIcon : undefined}
+		label={isIcon && !isFaced ? (named ? 'History' : undefined) : step}
+		face={isFaced ? face : undefined}
+		{outlined}
 		{items}
 		{off}
-		tip={several && named ? undefined : 'History'}
+		tip={isIcon && named ? undefined : 'History'}
 		class="shrink-0"
 		onopen={() => {
 			now = Date.now();
