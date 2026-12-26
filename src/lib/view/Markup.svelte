@@ -407,22 +407,26 @@
 	/** Has `does` take these off the prototype, and Undo take the first one's place. */
 	async function takeOff([comment, ...more]: Comment[], how: 'deleted' | 'closed') {
 		if (!comment) return;
-		const at = list.findIndex(({ id }) => id === comment.id);
+		const were = list;
 		const was = open;
 		const inList = listed;
 		removing = comment.id;
 		const ids = [comment, ...more].map(({ id }) => id);
-		const done = await (how === 'closed' ? comments.close(ids) : comments.remove(comment.id));
+		const left = await (how === 'closed' ? comments.close(ids) : comments.remove(comment.id));
 		removing = undefined;
 		// Where it was is closed by now, so Undo has no place: the shortcut still works.
 		if (open !== was || listed !== inList) return;
-		if (!done) {
+		if (!left) {
 			trouble = `Not ${how}. Check that artifacts is open, then try again.`;
 			return;
 		}
 		trouble = '';
-		const says = more.length ? `${ids.length} comments ${how}` : `Comment ${how}`;
-		open = { kind: 'deleted', comment, at, says };
+		// One that another window just changed stays, and shows what it says now.
+		const at = were.findIndex(({ id }) => left.includes(id));
+		const first = were[at];
+		if (!first) return;
+		const says = left.length > 1 ? `${left.length} comments ${how}` : `Comment ${how}`;
+		open = { kind: 'deleted', comment: first, at, says };
 	}
 
 	/** Makes it the person's to send again, and opens it to say more. */

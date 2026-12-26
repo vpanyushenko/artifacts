@@ -77,14 +77,18 @@
 	let stage = $state<ReturnType<typeof Stage>>();
 
 	// The agent's answers open by themselves as they come, but not those that were there already.
-	const answered = $derived(comments.of(older).filter(({ answer }) => answer));
-	let known: { of: string; answers: string[] } | undefined;
+	// One sent again is answered again, in another message.
+	const answersIn = (all: Comment[]) =>
+		all.filter(({ answer }) => answer).map((one) => `${one.id} ${one.sent?.in}`);
+	const answers = $derived(answersIn(comments.of(older)));
+	let known: { of: string; answers: Set<string> } | undefined;
 	$effect(() => {
-		// One sent again is answered again, in another message.
-		const answers = answered.map((one) => `${one.id} ${one.sent?.in}`);
-		const isNews = known?.of === id && answers.some((one) => !known?.answers.includes(one));
-		// Another version has comments of its own, so what was seen on any stays seen.
-		known = { of: id, answers: known?.of === id ? [...known.answers, ...answers] : answers };
+		// Those there as it opens are seen on every version, not only on the one that's open.
+		const seen =
+			known?.of === id ? known.answers : new Set(untrack(() => answersIn(comments.list)));
+		known = { of: id, answers: seen };
+		const isNews = answers.some((one) => !seen.has(one));
+		for (const one of answers) seen.add(one);
 		if (isNews) untrack(() => markup?.showList());
 	});
 

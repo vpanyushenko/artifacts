@@ -136,22 +136,28 @@ export class Comments {
 		return { status: response.status, says: await response.text() };
 	}
 
-	/** Whether it was kept, or what it changes is gone. */
-	async #send(method: string, path: string, body: unknown): Promise<'kept' | 'gone' | 'failed'> {
+	/** Whether it was kept, or what it changes is gone. The comment `leaving` can stay even so. */
+	async #send(
+		method: string,
+		path: string,
+		body: unknown,
+		leaving?: string,
+	): Promise<'kept' | 'stayed' | 'gone' | 'failed'> {
 		this.#sent += 1;
 		const turn = this.#sent;
 		try {
 			const { status, says } = await this.#ask(method, path, body);
 			if (status !== 200) return status === 404 ? 'gone' : 'failed';
 			const list: Comment[] = JSON.parse(says);
-			if (turn < this.#heard) return 'kept';
+			const came = list.some(({ id }) => id === leaving) ? 'stayed' : 'kept';
+			if (turn < this.#heard) return came;
 			this.#heard = turn;
 			const answered = { over: this.#fed(), list, fresh: true };
 			this.#answered = answered;
 			setTimeout(() => {
 				if (this.#answered === answered) this.#answered = { ...answered, fresh: false };
 			}, 500);
-			return 'kept';
+			return came;
 		} catch {
 			return 'failed';
 		}
@@ -175,11 +181,12 @@ export class Comments {
 		return this.#leave(ids, { closed: true });
 	}
 
+	/** Gives those that left, or nothing when one failed. One another window just changed can stay. */
 	async #leave(ids: string[], how: { deleted: true } | { closed: true }) {
-		const all = await Promise.all(ids.map((id) => this.#send('PATCH', `/${id}`, how)));
+		const all = await Promise.all(ids.map((id) => this.#send('PATCH', `/${id}`, how, id)));
 		const left = ids.filter((_, index) => all[index] === 'kept');
 		if (left.length) this.#gone.push({ ids: left, at: Date.now() });
-		return left.length === ids.length;
+		return all.every((came) => came === 'kept' || came === 'stayed') ? left : undefined;
 	}
 
 	/** Makes one the person's to send again. One the file no longer has is added again. */
