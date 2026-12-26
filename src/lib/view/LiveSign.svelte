@@ -20,7 +20,11 @@
 	>
 		{#if sign.says}
 			<!-- A ring, so it isn't told by its color alone. -->
-			<Marker color={isLive ? 'green' : 'amber'} variant={isLive ? 'fill' : 'ring'} />
+			<Marker
+				color={isLive ? 'green' : 'amber'}
+				variant={isLive ? 'fill' : 'ring'}
+				class={isLive ? '' : '[&>span]:border-amber-900'}
+			/>
 			{narrow.current ? sign.short : sign.says}
 		{/if}
 	</p>

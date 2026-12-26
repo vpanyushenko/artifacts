@@ -4,6 +4,6 @@
 @source not "../packages/kit/src/lib/email-studio";
 @source not "../packages/kit/src/lib/patterns/{appearance-picker,auth-card,grid-error,series-table,shortcut-settings,theme-switcher}";
 @source not "../packages/kit/src/lib/patterns/chat/{ChatAnswers,ChatDivider,ChatMessageText,ChatReasoning,ChatResponse,ChatToolCall,ChatToolCallGroup,ChatTurnStats,InlineQuestionPrompt}.svelte";
-@source not "../packages/kit/src/lib/ui/{accordion,autocomplete,avatar,calendar,carousel,chip,code,command-palette,csv,drawer,drop-zone,filter,flag,flow,grid-animated,header,json,layout,modal,pagination,sidebar,skeleton,stack,steps,table,text,timeline,toc}";
+@source not "../packages/kit/src/lib/ui/{accordion,banner,autocomplete,avatar,calendar,carousel,chip,code,command-palette,csv,drawer,drop-zone,filter,flag,flow,grid-animated,header,json,layout,modal,pagination,sidebar,skeleton,stack,steps,table,text,timeline,toc}";
 @source not "../packages/kit/src/lib/ui/chart/*.svelte";
 @source not "../packages/kit/src/lib/ui/input/{Caption,Checkbox,ChipTooltip,CopyField,Date,File,GroupError,Image,Input,InputWrapper,Label,Number,OTP,Radio,RadioCardGroup,RadioCardOption,Range,RichTextarea,Select,Stepper,Switch,Tag,Text,Time,Typeahead}.svelte";

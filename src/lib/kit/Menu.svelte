@@ -78,7 +78,11 @@
 		{tip}
 		{off}
 		placement={up ? 'top' : 'bottom'}
-		class="max-w-full px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:bg-hover aria-expanded:text-gray-1000"
+		class={[
+			'max-w-full px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:bg-hover aria-expanded:text-gray-1000',
+			// What it says still holds while it is off, so its arrow alone is dimmed.
+			'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
+		].join(' ')}
 		onclick={() => {
 			if (!open) onopen?.();
 			toggleDropdown(id);

@@ -957,6 +957,8 @@
 
 	@media (pointer: coarse) {
 		.words {
+			margin-block: -0.25rem 0;
+			padding-block: 0.625rem;
 			font-size: 1rem;
 		}
 	}

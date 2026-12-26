@@ -30,7 +30,7 @@
 	<ChatThinking
 		label={stopping ? 'Stopping' : `${names[turn.agent]} ${does[turn.doing ?? 'working']}`}
 		hasHeading={false}
-		class="min-w-0"
+		class="min-w-0 [&_[role=status]>span:last-child]:truncate"
 	/>
 	<!-- The kit's own count of a turn's time comes with one of its tool calls, which isn't told here. -->
 	<span class="text-sm tabular-nums">{time}</span>
