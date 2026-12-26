@@ -1,0 +1,79 @@
+one, app 720                 tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 712 of 720
+one, app 900                 tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 892 of 900
+one, browser 1000            tools 36 px (6), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 992 of 1000
+one, browser 1280            tools 36 px (6), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 1272 of 1280
+one, app 1280                tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 36, 36; ends 1272 of 1280
+one, app 1680                tools 36 px (7), corners 6px, words 14px; title 24 px (1); segments 106.3, 36; ends 1672 of 1680
+one, browser 720             tools 36 px (5), corners 6px, words 14px; title 24 px (2); segments 106.3, 36; ends 708 of 720
+one, browser 400             tools 36 px (2), corners 6px, words 14px; title 24 px (4); segments 36; ends 394 of 400
+one, tablet 1180             tools 44 px (6), corners 6px, words 14px; title 44 px (1); segments 106.3, 44; ends 1176 of 1180
+one, tablet 820              tools 44 px (5), corners 6px, words 14px; title 44 px (2); segments 106.3, 44; ends 812 of 820
+one, phone 360               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 354 of 360
+one, phone 390               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 384 of 390
+one, phone 320               tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 314 of 320
+one, phone sideways 844      tools 44 px (2), corners 6px, words 14px; title 44 px (4); segments 44; ends 838 of 844
+three, app 1680              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 36; ends 1672 of 1680
+three, app 720               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 712 of 720
+three, app 1280              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 1272 of 1280
+three, app 900               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 892 of 900
+three, browser 1280          tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 36; ends 1272 of 1280
+three, browser 1000          tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 992 of 1000
+three, browser 400           tools 36 px (3), corners 6px, words 14px; title 24 px (4); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51; ends 394 of 400
+three, browser 720           tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 36, 51, 36; ends 708 of 720
+three, tablet 820            tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 44, 51, 44; ends 812 of 820
+three, phone 360             tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 44 px, 7.2 to spare a side; segments 44, 44; ends 356 of 360
+three, phone 390             tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 44 px, 7.2 to spare a side; segments 44, 44; ends 384 of 390
+three, tablet 1180           tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 106.3, 51, 44; ends 1176 of 1180
+three, phone 320             tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 48 px, 9.2 to spare a side; segments 44, 48; ends 316 of 320
+three, phone sideways 844    tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v3•|C at 51 px, 10.7 to spare a side; segments 44, 51; ends 838 of 844
+twelve, app 1280             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 36, 59, 36; ends 1272 of 1280
+twelve, app 1680             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 106.3, 59, 36; ends 1672 of 1680
+twelve, app 720              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 36, 59, 36; ends 712 of 720
+twelve, app 900              tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 36, 59, 36; ends 892 of 900
+twelve, browser 1280         tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 106.3, 59, 36; ends 1272 of 1280
+twelve, browser 1000         tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 36, 59, 36; ends 992 of 1000
+twelve, browser 720          tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 36, 59, 36; ends 708 of 720
+twelve, browser 400          tools 36 px (3), corners 6px, words 14px; title 24 px (4); A v12•|B v12•|C v11 at 55 px, 8.1 to spare a side; segments 36, 55; ends 394 of 400
+twelve, tablet 1180          tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 106.3, 59, 44; ends 1176 of 1180
+twelve, tablet 820           tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 44, 59, 44; ends 812 of 820
+twelve, phone 390            tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v12•|B v12•|C v11 at 54 px, 7.6 to spare a side; segments 44, 54; ends 386 of 390
+twelve, phone 360            tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v12•|B v12•|C v11 at 44 px, 3.6 to spare a side; segments 44, 44; ends 356 of 360
+twelve, phone 320            tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v12• at 48 px, 4.8 to spare a side; segments 44, 48; ends 316 of 320
+twelve, phone sideways 844   tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v12•|B v12•|C v11 at 59 px, 10.1 to spare a side; segments 44, 59; ends 838 of 844
+hundred, app 1680            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 36; ends 1672 of 1680
+hundred, app 1280            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 1272 of 1280
+hundred, app 720             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 712 of 720
+hundred, browser 1280        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 36; ends 1272 of 1280
+hundred, app 900             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 892 of 900
+hundred, browser 1000        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 992 of 1000
+hundred, browser 400         tools 36 px (3), corners 6px, words 14px; title 24 px (4); A v2•|B v100•|C at 65 px, 9.2 to spare a side; segments 36, 65; ends 396 of 400
+hundred, browser 720         tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 708 of 720
+hundred, tablet 820          tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 44, 67, 44; ends 812 of 820
+hundred, phone 390           tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v100•|C at 54 px, 4.7 to spare a side; segments 44, 54; ends 386 of 390
+hundred, phone 360           tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 67 px, 18.7 to spare a side; segments 44, 67; ends 356 of 360
+hundred, tablet 1180         tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 44; ends 1176 of 1180
+hundred, phone 320           tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 51 px, 11.7 to spare a side; segments 44, 51; ends 316 of 320
+hundred, phone sideways 844  tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 44, 67; ends 838 of 844
+many, app 1680               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 1672 of 1680
+many, app 1280               tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 1272 of 1280
+many, app 720                tools 36 px (9), corners 6px, words 14px; title 24 px (1); A v2•|B v12• at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 712 of 720
+many, app 900                tools 36 px (9), corners 6px, words 14px; title 24 px (1); A v2•|B v12•|C|D v4 at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 892 of 900
+many, browser 1000           tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 992 of 1000
+many, browser 1280           tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 1272 of 1280
+many, browser 720            tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 36, 59, 36; ends 712 of 720
+many, browser 400            tools 36 px (4), corners 6px, words 14px; title 24 px (4); A v2•|B v12• at 59 px, 10.5 to spare a side; segments 36, 59; ends 394 of 400
+many, tablet 1180            tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 44, 59, 44; ends 1176 of 1180
+many, tablet 820             tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 44, 59, 44; ends 816 of 820
+many, phone 390              tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2•|B v12• at 59 px, 10.5 to spare a side; segments 44, 59; ends 386 of 390
+many, phone 360              tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2•|B v12• at 44 px, 4 to spare a side; segments 44, 44; ends 356 of 360
+(node:1522) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+many, phone 320              tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 48 px, 9.2 to spare a side; segments 44, 48; ends 316 of 320
+many, phone sideways 844     tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v12•|C|D v4|E|F•|G at 59 px, 10.5 to spare a side; segments 44, 59; ends 838 of 844
+working, phone 360           tools 44 px (3), corners 6px, words 14px; title 44 px (4); A•|B v3•|C at 44 px, 7.3 to spare a side; segments 44, 44; ends 358 of 360
+working, app 1280            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 36, 51, 36; ends 1272 of 1280
+working, browser 1280        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 106.3, 51, 36; ends 1272 of 1280
+working, tablet 820          tools 44 px (6), corners 6px, words 14px; title 44 px (2); A•|B v3•|C at 51 px, 10.8 to spare a side; segments 44, 51, 44; ends 816 of 820
+74 measured
+
+All as it should be
