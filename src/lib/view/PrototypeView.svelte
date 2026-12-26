@@ -138,10 +138,11 @@
 		const least = touched.current ? 44 : 32;
 		const full = Math.max(least, widest + 20);
 		if (narrow.current) {
-			// Each has 6 px or more on either side, or down to 2 where that keeps three in sight, or two and the
-			// menu, which is 44 px there. Send has its arrow alone where its words would leave three with less.
-			const wanted = Math.max(least, widest + 12);
-			const tight = Math.max(least, widest + 4);
+			// By touch each has 6 px or more on either side, or down to 2 where that keeps three in sight, or two
+			// and the menu, which is 44 px there. With a mouse they're lower, and it takes 8 to keep the dot clear
+			// of what's written. Send has its arrow alone where its words would leave three with less.
+			const wanted = Math.max(least, widest + (touched.current ? 12 : 16));
+			const tight = touched.current ? Math.max(least, widest + 4) : wanted;
 			const free = width - 3 * one - 24;
 			const short = several && free - 102 < Math.min(3, versions.length) * wanted;
 			const left = free - (short ? 72 : 102);
