@@ -150,6 +150,7 @@ export async function openPrototypes(
 	return {
 		...work.does,
 		work: (...what: Parameters<typeof work.does.work>) => inTurn(() => work.does.work(...what)),
+		change: (id: string, letter: string) => inTurn(() => work.does.change(id, letter)),
 		/** Changes comments. Each change is in the feed by the time it's done. */
 		comments,
 		/** What's being written and isn't sent. */

@@ -1,3 +1,10 @@
+<script lang="ts" module>
+	import { touched } from '../narrow.ts';
+
+	/** How wide it is at the stage's right, in pixels, and how far from its edge. */
+	export const listPlace = () => ({ width: touched.current ? 340 : 300, edge: 8 });
+</script>
+
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { About, Comment, Rect, Unsent } from '../core/types.ts';
@@ -100,13 +107,14 @@
 	class={[
 		'text-sm text-gray-1000 outline-hidden',
 		bounds
-			? 'pointer-events-auto absolute z-3 w-75 overflow-auto overscroll-contain rounded-md bg-background-100 p-1 shadow-lg ring-1 ring-gray-alpha-400 focus-visible:ring-focus focus-visible:ring-primary pointer-coarse:w-85'
+			? 'pointer-events-auto absolute z-3 overflow-auto overscroll-contain rounded-md bg-background-100 p-1 shadow-lg ring-1 ring-gray-alpha-400 focus-visible:ring-focus focus-visible:ring-primary'
 			: '-mx-2 -my-1',
 	]}
 	tabindex="-1"
 	data-scrolls={bounds && ''}
 	bind:this={list}
-	style:right={bounds && `${bounds.x + 8}px`}
+	style:width={bounds && `${listPlace().width}px`}
+	style:right={bounds && `${bounds.x + listPlace().edge}px`}
 	style:top={bounds && `${bounds.y + 6}px`}
 	style:max-width={bounds && `${bounds.width - 16}px`}
 	style:max-height={bounds && `${bounds.height - 14}px`}

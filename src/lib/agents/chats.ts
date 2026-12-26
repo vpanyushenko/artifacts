@@ -1,6 +1,6 @@
 // Each prototype's conversation, kept beside it as chat.json. What's asked is done one at a time in
-// each, on the version it was asked of, and what comes of it is that version's next step, or a new one
-// (making.ts).
+// each, on the version it was asked of, and what comes of it is that version's next step, that of each
+// other one it names, or a new version (making.ts).
 import { randomUUID } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -14,11 +14,23 @@ import { guide } from '../guide/guide.ts';
 import type { AgentEvent, Session } from './agent.ts';
 import { brief } from './brief.ts';
 import { agents, agentsNow } from './index.ts';
+import { stopped } from './look-over.ts';
 import { make, type Ready, type Words } from './making.ts';
 import { names } from './names.ts';
 import { readAnswers } from './sent.ts';
-import { allSaid, hold, moveOn, place, readTurn, saidOf } from './turns.ts';
-import type { AgentId, ChatNews, Turn } from './types.ts';
+import {
+	addMade,
+	allSaid,
+	anewOf,
+	becameOf,
+	canAskAgain,
+	hasCome,
+	hold,
+	place,
+	readTurn,
+	saidOf,
+} from './turns.ts';
+import type { AgentId, ChatNews, Problem, Turn } from './types.ts';
 
 type Kept = {
 	turns: Turn[];
@@ -74,10 +86,11 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			turn.problem = { says: closed };
 			delete turn.doing;
 			if (kept.finished) await finish(id, kept, turn, kept.finished);
+			else if (hasCome(turn) || turn.rest) await tellCut(id, turn, turn.problem);
 			delete turn.making;
 		}
-		// One that was cut short after its first page was ready had its comments answered with that.
-		const done = kept.turns.filter(({ state, made }) => state === 'done' || made?.length);
+		// One that was cut short after something came of it had its comments answered with that.
+		const done = kept.turns.filter((turn) => turn.state === 'done' || hasCome(turn));
 		await sent.releaseBut(
 			id,
 			done.map((turn) => turn.id),
@@ -87,13 +100,31 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		return { ...kept, id, followers: new Set() };
 	}
 
-	/** That turn is answered: keeps what its agent wrote of each of its comments, in the message too. */
+	/**
+	 * That turn is answered, so far as it's done: keeps what its agent wrote of each of its comments, in
+	 * the message too.
+	 */
 	function settle(id: string, turn: Turn, written?: string) {
-		const { comments = [], on, made = [] } = turn;
+		const { comments = [], on, made = [], rest = turn.id } = turn;
 		const own = made.find(({ version }) => version === (on?.version ?? firstLetter));
 		const answers = readAnswers(written, comments, own?.step);
-		for (const one of comments) one.answer = answers.get(one.id);
-		return sent.settle(id, turn.id, answers);
+		for (const one of comments) one.answer = answers.get(one.id) ?? one.answer;
+		return sent.settle(id, rest, answers);
+	}
+
+	/**
+	 * What's said on the prototype too once a turn whose comments were answered is over, for who's where
+	 * there's no chat: what cut its page's check short, or why it didn't come to some it was to change.
+	 */
+	function tellCut(id: string, turn: Turn, problem?: Problem) {
+		const cut = turn.made?.findLast((one) => one.unchecked);
+		const { version, step, unchecked } = cut ?? {};
+		const at = version && step ? { version, step } : undefined;
+		const all = turn.comments && becameOf(turn);
+		const left = all?.left.length ? (problem ?? { says: 'It was stopped.' }) : undefined;
+		// One reason is told. When another one kept it from the rest, that matters more than the check.
+		const isBoth = !left || unchecked?.says === (problem ?? stopped).says;
+		return prototypes.rest(id, unchecked && isBoth ? { ...unchecked, at } : left, all);
 	}
 
 	/**
@@ -101,13 +132,14 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	 * comments on it, and nothing's lost. What it still had to make isn't made.
 	 */
 	async function finish(id: string, kept: Kept, turn: Turn, ready: Ready) {
-		const { page, answers, version = firstLetter, is } = ready;
+		const { page, answers, version = firstLetter, is, from } = ready;
 		try {
 			const at = await prototypes.save(id, version, page, { is, asked: saidOf(turn) });
 			const unchecked = { says: 'The app closed.' };
-			turn.made = [...(turn.made ?? []), { ...at, said: turn.said.length, unchecked }];
+			const said = turn.said.length;
+			addMade(kept.turns, turn, { ...at, said, ...(from && { from }), unchecked });
 			await settle(id, turn, answers);
-			await prototypes.rest(id, { ...unchecked, at });
+			await tellCut(id, turn, unchecked);
 		} catch (error) {
 			// What's kept stays as it is on disk, for the next time the app opens.
 			return console.error(`Could not save the page that was finished in ${id}:`, error);
@@ -116,7 +148,6 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			turn.state = 'done';
 			delete turn.problem;
 		}
-		moveOn(kept.turns, turn);
 		delete kept.finished;
 		await save({ ...kept, id, followers: new Set() });
 	}
@@ -221,7 +252,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			if (!opened) {
 				// Its version was removed just as it began. Stopped then too, comments alone are the person's to
 				// send again, as those of what waited are.
-				if (chat.now.stopping && !turn.ask) {
+				if (chat.now.stopping && !canAskAgain(turn)) {
 					await sent.release(id, turn.id);
 					chat.turns.splice(chat.turns.indexOf(turn), 1);
 				} else {
@@ -233,7 +264,11 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 				return work(chat);
 			}
 			const { folder, start } = opened;
-			const { comments, gone } = await sent.begin(id, turn.id, turn.on?.version);
+			// The rest of a message has its comments as they went the first time. What changed of them since
+			// is told with the next one.
+			const { comments, gone } = turn.rest
+				? { comments: turn.comments ?? [], gone: [] }
+				: await sent.begin(id, turn.id, turn.on?.version);
 			turn.comments = comments.length ? comments : undefined;
 			turn.gone = gone.length ? gone : undefined;
 			if (!turn.ask && !turn.comments) {
@@ -270,7 +305,11 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 				ask: (words) => ask(chat, turn, folder, words),
 				keep(ready) {
 					chat.finished = ready;
-					moveOn(chat.turns, turn);
+					return changed(chat);
+				},
+				made(step) {
+					chat.finished = undefined;
+					addMade(chat.turns, turn, step);
 					return changed(chat);
 				},
 				async answered() {
@@ -296,12 +335,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 				console.error(`Could not give the comments of ${id} back:`, error);
 			});
 		}
-		// Said on the prototype too, for who's where there's no chat.
-		const cut = turn.made?.findLast((one) => one.unchecked);
-		const { version, step, unchecked } = cut ?? {};
-		const trouble = turn.comments && !isAnswered ? turn.problem : undefined;
-		const at = version && step ? { version, step } : undefined;
-		await prototypes.rest(id, unchecked ? { ...unchecked, at } : trouble);
+		if (isAnswered || turn.rest) await tellCut(id, turn, turn.problem);
+		else await prototypes.rest(id, turn.comments && turn.problem);
 		delete turn.doing;
 		delete turn.making;
 		if (turn.state === 'failed') await giveBack(chat, hold(chat.turns));
@@ -316,7 +351,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	function keepUp(chat: Chat) {
 		let isChanged = false;
 		for (const turn of [...chat.turns]) {
-			if (turn.state !== 'waiting' || !turn.comments) continue;
+			if (turn.state !== 'waiting' || !turn.comments || turn.rest) continue;
 			const now = (prototypes.commentsOf(chat.id) ?? []).filter((one) => one.sent?.in === turn.id);
 			if (JSON.stringify(now) === JSON.stringify(turn.comments)) continue;
 			isChanged = true;
@@ -408,20 +443,22 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		},
 		/**
 		 * Asks `agent` for what was held, stopped or failed. What was held starts from the step it was
-		 * asked on; the others are asked anew, as `add` has it. What one that was cut short did make stays
-		 * where it is. Comments alone are sent again from the prototype.
+		 * asked on; the others are asked anew, as `add` has it, and comments alone on their own version,
+		 * whichever is open. What came of one that was cut short stays where it is, and its agent is told,
+		 * to do only what's left. Comments that nothing came of are sent again from the prototype.
 		 */
 		again: (id: string, turnId: string, agent: AgentId, about: About = {}) =>
 			amend(id, turnId, (turns, turn) => {
-				if (turn.state === 'waiting' || !turn.ask) return;
-				const on = turn.state === 'held' ? turn.on : (stepFor(id, about) ?? undefined);
-				const { ask } = turn;
-				if (turn.made?.length) {
+				if (turn.state === 'waiting' || !canAskAgain(turn)) return;
+				const newest = stepFor(id, turn.ask ? about : { version: turn.on?.version });
+				const on = turn.state === 'held' ? turn.on : (newest ?? undefined);
+				const anew = anewOf(turn, randomUUID(), agent, on);
+				if (hasCome(turn)) {
 					turn.state = 'done';
 					delete turn.problem;
+					delete turn.left;
 				} else turns.splice(turns.indexOf(turn), 1);
-				const next = turn.made?.length ? randomUUID() : turnId;
-				place(turns, { id: next, ask, agent, on, state: 'waiting', said: [] });
+				place(turns, anew);
 			}),
 		/** Takes back what no agent has begun. Its comments are the person's to send again. */
 		async takeBack(id: string, turnId: string) {

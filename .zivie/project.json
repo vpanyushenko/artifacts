@@ -26,7 +26,7 @@
 	"try": [
 		{
 			"name": "App",
-			"run": "ARTIFACTS_DATA=.data bun run app",
+			"run": "bun run app",
 			"ready": "line",
 			"kind": "desktop",
 			"prove": "bun run build"

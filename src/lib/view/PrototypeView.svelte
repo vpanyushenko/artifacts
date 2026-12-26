@@ -108,7 +108,9 @@
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
 	let past = $state<ReturnType<typeof History>>();
-	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
+	/** Where a phone's sheet starts, from the window's top, while one is open. */
+	let sheetTop = $state<number>();
+	/** How far down the prototype is moved, so what's written on isn't behind that sheet. */
 	let shift = $derived.by(() => {
 		void id;
 		return 0;
@@ -202,8 +204,12 @@
 		});
 	});
 
-	// Why nothing came of a message, until it's closed here or the next is sent.
-	const told = $derived(prototype.trouble ? `${id} ${JSON.stringify(prototype.trouble)}` : '');
+	// What came of a message that changed several versions, or why nothing did, until it's closed here or
+	// the next is sent.
+	const told = $derived.by(() => {
+		const { trouble, became } = prototype;
+		return trouble || became ? `${id} ${JSON.stringify([trouble, became])}` : '';
+	});
 	let seen = $state('');
 	$effect(() => {
 		if (!told) seen = '';
@@ -302,6 +308,7 @@
 						bind:tool
 						bind:listed
 						bind:shift
+						bind:sheetTop
 						bind:this={markup}
 					/>
 				{/key}
@@ -325,10 +332,14 @@
 						/>
 					</div>
 				{/if}
-				{#if alone && prototype.trouble && told !== seen}
+				{#if alone && told && told !== seen}
 					<Trouble
 						trouble={prototype.trouble}
-						{several}
+						became={prototype.became}
+						bounds={narrow.current ? undefined : shown.bounds}
+						{sheetTop}
+						{versions}
+						{onversion}
 						onclose={() => {
 							seen = told;
 						}}

@@ -14,7 +14,9 @@
 		thinking: 'is thinking',
 		reading: `is reading ${turn.making ? 'the pages' : 'the page'}`,
 		writing: `is writing ${one}`,
-		working: turn.making ? `is making ${one}` : 'is working',
+		working: turn.making
+			? `is ${turn.making.changes ? 'changing' : 'making'} ${one}`
+			: 'is working',
 		retrying: 'got no answer, and is trying again',
 	});
 

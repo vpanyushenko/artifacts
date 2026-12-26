@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
+	import { canAskAgain } from '#lib/agents/turns.ts';
 	import type { Made, Turn } from '#lib/agents/types.ts';
 	import { atName, cutShort, listOf, stepName } from '#lib/core/step.ts';
 	import type { Comment, Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
-	import { ready } from '#lib/view/ready.ts';
+	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
 	import SentComments from './SentComments.svelte';
@@ -38,24 +39,38 @@
 	const told = $derived(
 		turn.state === 'failed' || turn.state === 'stopped' ? [] : (turn.gone ?? []),
 	);
-	/** With words of their own, they can be asked again. Without, the comments are to be sent again. */
-	const retry = $derived(turn.ask ? { 'Ask again': onagain } : undefined);
-	const isBack = $derived(
-		turn.ask || turn.made ? '' : 'Your comments are back on the prototype, to send again.',
+	/** Whether it ended with nothing to tell: no words, no step, and no version left as it was or gone. */
+	const isEmpty = $derived(
+		turn.state === 'done' &&
+			![turn.said, turn.made, turn.same, turn.removed].some((some) => some?.length),
 	);
-	/** What stays of one that was cut short. */
+	/** Comments alone that nothing came of are to be sent again from the prototype instead. */
+	const retry = $derived(canAskAgain(turn) ? { 'Ask again': onagain } : undefined);
+	/** What stays of one that was cut short, which versions it never came to, and where its comments are. */
 	const stays = $derived.by(() => {
-		const { made = [] } = turn;
-		if (!made.length) return '';
+		const { made = [], left = [] } = turn;
 		const all = named ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
-		return `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
+		return [
+			all.length && `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`,
+			left.length && notChanged(left),
+			!retry && 'Your comments are back on the prototype, to send again.',
+		]
+			.filter(Boolean)
+			.join(' ');
 	});
 
-	/** What was said, in parts: the last piece before a page was ready tells of that page. */
+	/** A step that was made, or that a version it was to change still has. */
+	type Came = Made & { isSame?: boolean };
+	/**
+	 * What was said, in parts: the last piece before a page was ready, or a version was left as it was,
+	 * tells of that.
+	 */
 	const parts = $derived.by(() => {
-		const all: { made: Made[]; earlier: string[]; last?: string }[] = [];
+		const all: { made: Came[]; earlier: string[]; last?: string }[] = [];
+		const same = (turn.same ?? []).map((one) => ({ ...one, isSame: true }));
+		const came: Came[] = [...(turn.made ?? []), ...same].sort((a, b) => a.said - b.said);
 		let from = 0;
-		for (const one of turn.made ?? []) {
+		for (const one of came) {
 			const before = all.at(-1);
 			// Several that were ready at once are told of together.
 			if (before && one.said === from) before.made.push(one);
@@ -105,7 +120,7 @@
 				<div class="flex flex-wrap gap-1.5">
 					{#each made as one (atName(one))}
 						<Button
-							label={ready(one, turn.on, named)}
+							label={one.isSame ? still(one) : ready(one, turn.on, named)}
 							theme="outline"
 							off={isThere(one.version) ? undefined : `${one.version} was removed`}
 							onclick={() => onversion({ version: one.version, step: one.step })}
@@ -123,16 +138,19 @@
 			{/each}
 		{/if}
 	{/each}
-	{#if turn.state === 'done' && !turn.said.length && !turn.made?.length}
+	{#if turn.removed?.length}
+		<Aside>{goneBefore(turn.removed)}</Aside>
+	{/if}
+	{#if isEmpty}
 		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}
-		<Aside does={retry}>You stopped this. {stays || isBack}</Aside>
+		<Aside does={retry}>You stopped this. {stays}</Aside>
 	{:else if turn.state === 'failed'}
 		<Aside does={retry}>
 			{#if turn.problem}
 				<Problem problem={turn.problem} />
 			{/if}
-			{stays || isBack}
+			{stays}
 		</Aside>
 	{:else if aside}
 		<Aside end does={{ 'Take back': ontakeback }}>Set aside, as {aside} was removed.</Aside>
