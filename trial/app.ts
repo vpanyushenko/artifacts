@@ -87,6 +87,7 @@ export const widths: Record<string, BrowserContextOptions> = {
 	wide: { viewport: { width: 1680, height: 1000 } },
 	between: { viewport: { width: 1100, height: 800 } },
 	narrow: { viewport: { width: 720, height: 800 } },
+	slim: { viewport: { width: 500, height: 800 } },
 	tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
 	phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
 	small: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },

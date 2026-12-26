@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { all, button, files, frame, isSafari, type Kind, letter, middle, open, out, quit, row, type Running, settled, widths } from './app.ts';
-import { filled, reads, saw, tail } from './more.ts';
+import { drawn, filled, reads, saw, tail } from './more.ts';
 import { bigger, pageOf } from './pages.ts';
 
 mkdirSync(join(out, 'failed'), { recursive: true });
@@ -97,6 +97,26 @@ attempt('with one version it’s v3, and there’s no switch', async (page) => {
 for (const [size, path, words] of [['desktop', '/open/order', 'History'], ['desktop', '/', ''], ['small', '/open/order', '']] as const) attempt(`the history button, ${size} ${path}: “${words}”`, async (page) => { await press(page, letter(page, 'B')); await page.waitForTimeout(400); check((await past(page).innerText()).trim() === words && (await past(page).getAttribute('aria-label')) === 'History of B', `“${await past(page).innerText()}”, ${await past(page).getAttribute('aria-label')}`); });
 attempt('a prototype begun again with fewer steps: what comes next is new', async (page, app) => { await saw(page, { A: 9, B: 9, C: 9 }); await page.reload(); await settled(page); await switches(page, 'A | B v3 | C'); await page.waitForTimeout(400); save(app, 'C', 2); await switches(page, 'A | B v3 | C v2*'); }, { path: '/open/order?version=B' });
 const twelveMore = (folder: string) => { const file = join(folder, 'comments.json'); const all = JSON.parse(readFileSync(file, 'utf8')); const one = all[0]; writeFileSync(file, JSON.stringify([...all, ...Array.from({ length: 12 }, (_, at) => ({ ...one, id: `comment-more-${at}` }))])); };
+type Drawn = Awaited<ReturnType<typeof drawn>>; const says = (now: Drawn) => `${now.reads}${now.rest && ` ${now.rest}`} at ${now.each} px, sides ${now.side}, dot ${now.dot} off, “${now.send.replace(/\s+/g, ' ')}”`;
+const wrongOf = (now: Drawn, height: number) => [now.height !== height && `${now.height} px tall`, now.over && 'something sticks out', now.meets && 'two controls meet', now.uneven && 'uneven places', now.dot < 0.5 && 'a dot is on a step', now.side < 1.9 && 'a label is at its edge'].filter(Boolean).join(', ');
+for (const kind of ['three', 'many'] as const) for (const most of [3, 12]) for (const at of ['small', 'desktop'] as const) attempt(`every narrow width, ${kind} at v${most}, ${at === 'small' ? 'by touch' : 'by mouse'}: nothing meets or sticks out, and no dot is on a step`, async (page) => {
+	await press(page, letter(page, 'B')); await button(page, /^Send 1\d/).waitFor(); const bad: string[] = []; const said: string[] = [];
+	for (let width = 320; width < 640; width += 10) {
+		await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(60); const now = await drawn(page); const wrong = wrongOf(now, 56); if (wrong) bad.push(`${width}: ${wrong}: ${says(now)}`);
+		if ([320, 360, 390, 430, 500, 600].includes(width)) said.push(`${width} ${says(now)}`);
+	}
+	console.log(`      ${kind} v${most} ${at}:\n        ${said.join('\n        ')}`); check(!bad.length, bad.slice(0, 6).join('\n'));
+}, { kind, path: '/open/order', size: at, steps: { A: Math.min(most, 12), B: most, C: most === 12 ? 11 : 2 }, change: twelveMore });
+for (const kind of ['one', 'three', 'many'] as const) for (const most of kind === 'one' ? [3] : [3, 12]) for (const wide of [720, 1280]) attempt(`every place of the divider, ${kind} at v${most}, a window of ${wide}: nothing meets or sticks out`, async (page) => {
+	if (kind !== 'one') await letter(page, 'B').click(); await button(page, /^Send 1\d/).waitFor(); const bad: string[] = []; const said: string[] = []; await page.setViewportSize({ width: wide, height: 800 });
+	const divider = page.locator('hr[tabindex]'); await divider.focus(); await page.keyboard.press('End'); let last = '';
+	for (let at = 0; at < 45; at++) {
+		await page.waitForTimeout(60); const now = await drawn(page); const wrong = wrongOf(now, now.two ? 85 : 48); if (wrong) bad.push(`${now.wide}: ${wrong}: ${says(now)}`);
+		const as = `${now.reads} ${now.rest} ${now.send} ${now.two}`; if (as !== last) said.push(`${now.wide} ${now.two ? 'two rows' : 'one row'}, ${says(now)}`); last = as; if (at === 0) check(Math.abs(now.wide - 340) < 2, `the pane is ${now.wide}`); const was = now.wide;
+		await page.keyboard.press('ArrowLeft'); if ((await drawn(page)).wide === was) break;
+	}
+	console.log(`      ${kind} v${most} in ${wide}:\n        ${said.join('\n        ')}`); check(!bad.length, bad.slice(0, 6).join('\n'));
+}, { kind, size: 'narrow', steps: kind === 'one' ? undefined : { A: most, B: most, C: most === 12 ? 11 : 2 }, change: twelveMore });
 for (const kind of ['one', 'three', 'many'] as const) for (const [path, at] of [['/', 'desktop'], ['/open/order', 'desktop'], ['/open/order', 'tablet']] as const) attempt(`every width from 640 to 1900, ${kind}${path === '/' ? ' beside the chat' : at === 'tablet' ? ' by touch' : ' in a browser'}: nothing wraps, meets or sticks out`, async (page) => {
 	if (kind !== 'one') await letter(page, 'B').click(); await button(page, /^Send 1\d/).waitFor(); const bad: string[] = []; const said: string[] = []; let last = '';
 	for (let width = path === '/' ? 720 : 640; width <= 1900; width += 12) {
@@ -109,7 +129,7 @@ for (const kind of ['one', 'three', 'many'] as const) for (const [path, at] of [
 }, { kind, path, size: at, change: twelveMore });
 
 const wrong: string[] = [];
-await all(tries.filter((one) => !process.env.ONLY || one.name.includes(process.env.ONLY)).map(({ name, kind = 'three', steps, change, path = '/', size = 'desktop', does }, at) => async () => {
+await all(tries.filter((one) => new RegExp(process.env.ONLY ?? '').test(one.name)).map(({ name, kind = 'three', steps, change, path = '/', size = 'desktop', does }, at) => async () => {
 	const its = /, (desktop|small|narrow) (\/\S*?)(:|$)/.exec(name); const [, where = size, link = path] = its ?? (/more than fit, (small|narrow)/.exec(name) ? [0, name.includes('small') ? 'small' : 'narrow', name.includes('small') ? '/open/order' : '/'] : []) as string[];
 	const app = await filled(kind, steps, { change, code: process.env.SIDE === 'before' ? '../before' : undefined }); const problems: string[] = []; const from = Date.now(); const page = await open(app, link, widths[where] ?? {});
 	page.on('pageerror', (error) => problems.push(error.message)); page.on('console', (one) => one.type() === 'error' && !/ERR_|Failed to load|404|autofocusing|focus-without-user-activation/.test(one.text()) && problems.push(one.text().slice(0, 200)));

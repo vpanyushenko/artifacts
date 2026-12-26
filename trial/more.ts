@@ -53,6 +53,28 @@ export const tail = (page: Page, one: string) => letter(page, one).evaluate((nod
 	const { color, fontWeight } = getComputedStyle(its); const [r = 0, , b = 0] = (color.match(/[\d.]+/g) ?? []).map(Number);
 	return { text: its.textContent?.trim() ?? '', look: b - r > (b > 1 ? 60 : 0.2) ? 'blue' : 'gray', weight: fontWeight };
 });
+/** The tools as they're drawn: whether they wrap, meet or stick out, how far each dot is from what's written, and what's at each label's side. */
+export const drawn = (page: Page) => page.evaluate(() => {
+	const row = document.querySelector('.tools') as HTMLElement; const round = (value: number) => Math.round(value * 10) / 10;
+	const all = [...row.querySelectorAll('[role="tablist"], button:not([role="tab"]), a, p[role="status"]')].filter((one) => !one.closest('[data-tg-popover-surface]')).map((one) => one.getBoundingClientRect()).filter((at) => at.width);
+	const meets = all.some((a, at) => all.some((b, other) => other > at && a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5));
+	const pen = document.createElement('canvas').getContext('2d')!;
+	const tabs = [...row.querySelectorAll('fieldset[aria-label="Version"] [role="tab"]')].map((tab) => {
+		const at = tab.getBoundingClientRect(); const dot = tab.querySelector('[aria-hidden="true"].absolute')?.getBoundingClientRect();
+		// Each word as its ink stands: from the top of its capitals to its line.
+		const words = [...(tab.querySelector('span.flex')?.querySelectorAll('span') ?? [])].map((part) => {
+			const range = document.createRange(); range.selectNodeContents(part); const box = range.getBoundingClientRect(); const { fontWeight, fontSize, fontFamily } = getComputedStyle(part);
+			pen.font = `${fontWeight} ${fontSize} ${fontFamily}`; const ink = pen.measureText((part.textContent ?? '').trim()); const line = box.top + ink.fontBoundingBoxAscent;
+			return { left: box.left, right: box.right, top: line - ink.actualBoundingBoxAscent, bottom: line };
+		});
+		const far = dot && Math.min(...words.map((word) => Math.hypot(Math.max(word.left - dot.right, dot.left - word.right, 0), Math.max(word.top - dot.bottom, dot.top - word.bottom, 0))));
+		return { text: `${tab.textContent?.trim().replace(/\s+/g, ' ')}${dot ? '•' : ''}`, far, side: Math.min(...words.map((word) => Math.min(word.left - at.left, at.right - word.right))), width: round(at.width) };
+	});
+	const uneven = [...row.querySelectorAll('[role="tablist"]')].some((list) => new Set([...list.querySelectorAll('[role="tab"]')].map((tab) => Math.round(tab.getBoundingClientRect().width * 10))).size > 1);
+	const named = (what: RegExp) => [...row.querySelectorAll('button')].find((one) => what.test(one.getAttribute('aria-label') ?? ''))?.innerText.trim();
+	return { two: row.classList.contains('two'), height: row.offsetHeight, over: Math.max(...all.map((at) => at.right)) > row.getBoundingClientRect().right + 0.5 || Math.min(...all.map((at) => at.left)) < row.getBoundingClientRect().left - 0.5, meets, uneven, wide: round(row.getBoundingClientRect().width),
+		reads: tabs.map((one) => one.text).join('|'), rest: named(/^More versions/) ?? '', each: tabs[0]?.width ?? 0, dot: round(Math.min(99, ...tabs.map((one) => one.far ?? 99))), side: tabs.length ? round(Math.min(...tabs.map((one) => one.side))) : 99, send: named(/^Send/) ?? '' };
+});
 /** The switch as it reads: `A v2* | B v3 | C`, with a star at what's blue. */
 export const reads = async (page: Page) => {
 	const all = await page.locator('fieldset[aria-label="Version"]').getByRole('tab').evaluateAll((ones) => ones.map((one) => (one.getAttribute('aria-label') ?? '').replace(/^Version ([A-Z]+).*/, '$1')));
