@@ -4,7 +4,7 @@ import type { Marked, TakenPage } from '../frame/picture.ts';
 import { isNew, readComment, readWords } from './comment.ts';
 import { commentsFile, isDeleted, own, readCommentsFile, readOwn, writeOwn } from './folder.ts';
 import { isWithAgent, keepSent, takeOut } from './sending.ts';
-import { placeShape } from './shape.ts';
+import { isDrawn, placeShape } from './shape.ts';
 import type { Comment, NewComment, Rect } from './types.ts';
 
 type DrawPage = (
@@ -34,7 +34,7 @@ function both(one: string, other: string, was = '') {
 	const holds = (all: string, part: string) =>
 		all === part || (all.includes(part) && !was.includes(part));
 	if (holds(one, other)) return one;
-	return holds(other, one) ? other : `${one}\n${other}`;
+	return holds(other, one) ? other : [one, other].filter(Boolean).join('\n');
 }
 
 /**
@@ -103,10 +103,12 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 			}),
 		/**
 		 * `was` is what it said when the change was begun. Words written for a comment deleted or closed
-		 * meanwhile bring it back.
+		 * meanwhile bring it back. Only a drawing can be left with none.
 		 */
 		edit: (id: string, comment: string, words: string, was?: string) =>
-			changeOne(id, comment, (kept) => write(kept, words, was)),
+			changeOne(id, comment, (kept) => {
+				if (words || isDrawn(readComment(kept)?.shape)) write(kept, words, was);
+			}),
 		remove: (id: string, comment: string) =>
 			changeOne(id, comment, (kept) => {
 				if (!isDeleted(kept)) kept.deleted = now();

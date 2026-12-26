@@ -4,8 +4,11 @@
 
 	export type Mark = {
 		id: string;
+		/** None, for a drawing alone. */
+		box?: Rect;
+		/** The least box that holds it and the lines. */
 		rect: Rect;
-		/** A drawing's lines, which are marked in place of a box. */
+		/** What's drawn on it. */
 		paths: string[];
 		/** What's pointed at or commented on now, by its name; kept comments have only their number. */
 		name?: string;
@@ -33,28 +36,27 @@
 </script>
 
 <div class="marks" aria-hidden="true">
-	{#each marks as { id, rect, paths, name, live, unsent, look } (id)}
+	{#each marks as { id, box, rect, paths, name, live, unsent, look } (id)}
+		{const at = $derived(box ?? rect)}
 		{#if paths.length}
 			<svg aria-hidden="true" class={[look, { unsent }]}>
 				{#each paths as path, index (index)}
 					<path d={path} />
 				{/each}
 			</svg>
-		{:else}
+		{/if}
+		{#if box}
 			<span
 				class={['box', look, { live, unsent }]}
-				style:left="{sides(rect).left}px"
-				style:top="{rect.y - 2}px"
-				style:width="{sides(rect).width}px"
-				style:height="{rect.height + 4}px"
+				style:left="{sides(box).left}px"
+				style:top="{box.y - 2}px"
+				style:width="{sides(box).width}px"
+				style:height="{box.height + 4}px"
 			></span>
 		{/if}
 		{#if name}
-			<div
-				class="name"
-				style:top="{rect.y < 26 ? Math.max(4, rect.y + rect.height + 5) : rect.y - 25}px"
-			>
-				<i style:flex-basis="{Math.max(0, rect.x - 2)}px"></i>
+			<div class="name" style:top="{at.y < 26 ? Math.max(4, at.y + at.height + 5) : at.y - 25}px">
+				<i style:flex-basis="{Math.max(0, at.x - 2)}px"></i>
 				<em>{name}</em>
 			</div>
 		{/if}

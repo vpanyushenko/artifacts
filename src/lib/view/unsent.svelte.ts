@@ -1,4 +1,5 @@
 import { untrack } from 'svelte';
+import { saysAny } from '../core/comment.ts';
 import type { Unsent as One, UnsentNow } from '../core/types.ts';
 
 /** Typing is sent on this often, in milliseconds. */
@@ -76,13 +77,13 @@ export class Unsent {
 		const fed = (this.#fed[prototype] ?? []).filter(
 			({ id }) => !mine.some(({ one }) => one.id === id),
 		);
-		return [...fed, ...mine.map(({ one }) => one)].filter(({ words }) => words.trim());
+		return [...fed, ...mine.map(({ one }) => one)].filter(saysAny);
 	}
 
-	/** Keeps it, in place of what it was. With no words it's gone. */
+	/** Keeps it, in place of what it was. With no words, nor a drawing, it's gone. */
 	write(prototype: string, one: Omit<One, 'at'>) {
 		const kept = this.of(prototype).find(({ id }) => id === one.id);
-		if (kept ? kept.words === one.words && kept.about === one.about : !one.words.trim()) return;
+		if (kept ? kept.words === one.words && kept.about === one.about : !saysAny(one)) return;
 		const place = `${inBrowser}${prototype}/${one.id}`;
 		// Newer than all that's known of it, whatever another device's clock says.
 		const known = Math.max(
@@ -105,7 +106,7 @@ export class Unsent {
 	#leaveOld() {
 		for (const [place, { of, one }] of Object.entries(this.#mine)) {
 			const fed = this.#fedOne(of, one.id);
-			if (fed ? fed.at >= one.at : !one.words.trim()) this.#forget(place);
+			if (fed ? fed.at >= one.at : !saysAny(one)) this.#forget(place);
 		}
 	}
 

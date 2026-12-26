@@ -49,6 +49,8 @@ export type Told = {
 	outside?: true;
 	/** The page was pressed. */
 	pressed?: true;
+	/** Whether the key that has a mouse draw is held. */
+	held?: boolean;
 	/** A shortcut of the view's was pressed in the page, which had no use for it. */
 	key?: string;
 };

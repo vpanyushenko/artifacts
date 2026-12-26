@@ -1,3 +1,4 @@
+import { isDrawn, markOf } from '../core/shape.ts';
 import { stepName } from '../core/step.ts';
 import type { Comment } from '../core/types.ts';
 import type { Place } from '../frame/messages.ts';
@@ -7,11 +8,14 @@ export function aboutOf({ on, shape }: Pick<Comment, 'on' | 'shape'>): string {
 	const [first, ...more] = on;
 	const name = first?.selector === 'body' ? 'the page' : (first?.name ?? '');
 	const all = more.length ? `${name} and ${more.length} more` : name;
-	if (!shape) return all;
-	return `${'lines' in shape ? 'Drawing' : 'Box'} on ${all}`;
+	if (!markOf(shape)) return all;
+	return `${isDrawn(shape) ? 'Drawing' : 'Box'} on ${all}`;
 }
 
-/** The same, or why the prototype can't show it, with `step` the one that shows. */
+/** What a comment says. A drawing can say it all, with no words beside it. */
+export const wordsOf = ({ words }: Pick<Comment, 'words'>) => words || 'A drawing';
+
+/** What a comment is on, or why the prototype can't show it, with `step` the one that shows. */
 export function whereOf(
 	comment: Pick<Comment, 'on' | 'shape' | 'step'>,
 	place: Place | undefined,

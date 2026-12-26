@@ -227,6 +227,18 @@ export function runFrame(parts: Parts, takePage: () => string) {
 	});
 	addEventListener('pointerdown', () => tell({ pressed: true }), quietly);
 
+	// The key that has a mouse draw, wherever the keyboard is: the view covers the page while it's held.
+	let held = false;
+	const hold = ({ altKey, ctrlKey }: { altKey: boolean; ctrlKey: boolean }) => {
+		const now = altKey && !ctrlKey;
+		if (now || held) tell({ held: now });
+		held = now;
+	};
+	addEventListener('keydown', (event) => !event.repeat && hold(event), quietly);
+	addEventListener('keyup', hold, quietly);
+	addEventListener('pointermove', hold, quietly);
+	window.addEventListener('blur', () => hold({ altKey: false, ctrlKey: false }));
+
 	// After the page's own, which may have dealt with it.
 	addEventListener('click', (event) => {
 		if (event.defaultPrevented) return;
@@ -258,7 +270,7 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		const writes = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 		if (target instanceof Element && target.closest(writes)) return;
 		const undo = key === 'z' && (metaKey || ctrlKey);
-		if (undo || (/^([vcd]|Escape)$/i.test(key) && !metaKey && !ctrlKey)) tell({ key });
+		if (undo || (/^([cd]|Escape)$/i.test(key) && !metaKey && !ctrlKey)) tell({ key });
 	});
 
 	parent.postMessage('artifacts', '*', [theirs]);

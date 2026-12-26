@@ -11,7 +11,7 @@
 	import type { Place } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
 	import Answer from './Answer.svelte';
-	import { whereOf } from './about.ts';
+	import { whereOf, wordsOf } from './about.ts';
 	import Bubble from './Bubble.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { lookOf } from './look.ts';
@@ -30,9 +30,10 @@
 		deleted?: number;
 		undo: Snippet;
 		trouble?: string;
-		/** New ones still being written, which come last, and what goes on with one. */
+		/** New ones still being written, which come last, and what goes on with one, or takes it away. */
 		unsent: (Unsent & { about: About })[];
 		ongoon: (one: Unsent) => void;
+		onremove: (one: Unsent) => void;
 		/** Why none can be deleted now, and why nothing else can be done either. */
 		off?: string;
 		later?: string;
@@ -58,6 +59,7 @@
 		trouble,
 		unsent,
 		ongoon,
+		onremove,
 		off,
 		later,
 		working,
@@ -161,7 +163,7 @@
 							onclick={() => !isGone && onshow(comment)}
 						>
 							{@render said(
-								comment.words,
+								wordsOf(comment),
 								comment.answer
 									? undefined
 									: `${look ? 'Sent · ' : ''}${whereOf(comment, place, step)}`,
@@ -192,8 +194,12 @@
 					class="show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
 					onclick={() => ongoon(one)}
 				>
-					{@render said(one.words, `Not added yet · ${whereOf(one.about, places[one.id], step)}`)}
+					{@render said(
+						wordsOf(one),
+						`Not added yet · ${whereOf(one.about, places[one.id], step)}`,
+					)}
 				</button>
+				<CommentMenu onedit={() => ongoon(one)} ondelete={() => onremove(one)} />
 			</li>
 		{/each}
 	</ol>

@@ -96,6 +96,11 @@ export class Comments {
 		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
 	}
 
+	/** Has one that was taken back as it was. */
+	putBack({ id, words, about }: One) {
+		this.#unsent.write(this.#prototype, { id, words, about });
+	}
+
 	/** The one this window had open when it was closed or loaded again. */
 	get left(): One | undefined {
 		const { of, id } = this.#unsent.open ?? {};
@@ -129,9 +134,9 @@ export class Comments {
 	/** How many are still being written, here or in another window: new ones, and changes to one. */
 	unfinished(older: number | undefined): number {
 		const list = this.of(older);
-		return this.unsent.filter(({ id, words, about }) => {
+		return this.unsent.filter(({ id, about }) => {
 			if (list.some((one) => one.id === id)) return !about;
-			return Boolean(words.trim() && about && (!older || about.step === older));
+			return Boolean(about && (!older || about.step === older));
 		}).length;
 	}
 
