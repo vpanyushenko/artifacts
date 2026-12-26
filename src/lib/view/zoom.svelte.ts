@@ -145,6 +145,7 @@ export class Zoom {
 		const isThere = x > width - corner.width && y > height - corner.height;
 		this.#side = isThere ? 'left' : 'right';
 	}
+
 	#move(dx: number, dy: number) {
 		const { width, height } = this.#stage();
 		const [left, top] = [this.#left, this.#top];
