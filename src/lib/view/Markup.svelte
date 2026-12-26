@@ -171,7 +171,7 @@
 			const place = { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y };
 			done = await comments.add({ ...draft, words: words.trim(), place });
 			// Its picture follows by itself.
-			if (done) page.then((taken) => (taken ? comments.picture(draft.id, taken, over) : false));
+			if (done) page.then((taken) => (taken ? comments.picture(draft.id, taken, over) : undefined));
 		} else if (was?.kind === 'edit' && words.trim() !== was.comment.words) {
 			done = await comments.edit(was.comment.id, words.trim());
 		}
