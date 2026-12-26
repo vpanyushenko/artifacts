@@ -119,19 +119,16 @@
 					</p>
 				{/if}
 			{/if}
-			<!-- As wide as its words. -->
-			<div class="flex">
-				{#if now.is === 'on'}
-					<Button label="Turn off" theme="outline" onclick={() => phones.turn(false)} />
-				{:else if failed || (now.is === 'off' && now.why)}
-					<Button
-						label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
-						theme="outline"
-						class="js-tg-nohide-dropdown"
-						onclick={turnOn}
-					/>
-				{/if}
-			</div>
+			{#if now.is === 'on'}
+				<Button label="Turn off" theme="outline" onclick={() => phones.turn(false)} />
+			{:else if failed || (now.is === 'off' && now.why)}
+				<Button
+					label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
+					theme="outline"
+					class="js-tg-nohide-dropdown"
+					onclick={turnOn}
+				/>
+			{/if}
 		</div>
 	</DropdownPopover>
 </DropdownWrapper>
