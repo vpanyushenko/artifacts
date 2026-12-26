@@ -120,7 +120,7 @@
 		display: none;
 	}
 
-	@container (max-width: 820px) {
+	@container (max-width: 740px) {
 		small {
 			display: none;
 		}

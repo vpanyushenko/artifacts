@@ -3,7 +3,7 @@
 
 	type Props = {
 		children: Snippet;
-		/** What stands at its end, as on a phone, where the row under it has no room for that. */
+		/** What stands at its end, where the row under it has no room for that. */
 		end?: Snippet;
 	};
 	const { children, end }: Props = $props();
@@ -33,7 +33,7 @@
 	}
 
 	header:has(> .end) {
-		justify-content: space-between;
+		justify-content: start;
 		padding-inline: 6px;
 	}
 
@@ -48,6 +48,7 @@
 
 	.end {
 		flex: none;
+		margin-left: auto;
 	}
 
 	/* Room for buttons a finger can hit. */
