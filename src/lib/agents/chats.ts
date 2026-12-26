@@ -216,6 +216,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 					ask: (shown) => ask(chat, turn, folder, start, shown),
 				});
 			}
+			// Nothing is saved once it's closed. A page that was finished is kept for when it opens again.
+			if (over) return;
 			if (end.how === 'failed') turn.problem = end.problem;
 			if (end.how === 'lost') {
 				turn.problem = { says: `${names[turn.agent]} couldn't begin a conversation.` };
@@ -314,7 +316,12 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		},
 		close() {
 			over = true;
-			for (const chat of chats.values()) chat.then((found) => found?.now?.session?.stop());
+			for (const chat of chats.values()) {
+				chat.then((found) => {
+					found?.now?.session?.stop();
+					found?.now?.checking.abort();
+				});
+			}
 		},
 	};
 }

@@ -53,9 +53,11 @@ function cell({ id, name, checked, problem }: Result, size: Size) {
 		.slice(0, 5)
 		.map(({ kind, what }) => `<li>${safe(kinds[kind])}: ${safe(what)}</li>`);
 	if (found.length > 5) list.push(`<li>And ${found.length - 5} more</li>`);
+	// What went wrong with one that was made is said at its head.
+	const none = checked ? 'No picture could be taken.' : (problem ?? 'Still to come');
 	const screens = images.length
 		? `<div class="screens" tabindex="0" role="group" aria-label="${safe(name)}, ${device.toLowerCase()}" ${box}>${images.join('')}</div>`
-		: `<div class="screens none" ${box}><p>${safe(problem ?? 'Still to come')}</p></div>`;
+		: `<div class="screens none" ${box}><p>${safe(none)}</p></div>`;
 	return `<div>${screens}${list.length ? `<ul>${list.join('')}</ul>` : ''}</div>`;
 }
 
