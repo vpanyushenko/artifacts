@@ -1,0 +1,82 @@
+// Hides the real window and brings it back each way a person can, with and without the page given
+// the keyboard at the start, and says what holds the focus after.
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const here = process.cwd();
+const need = createRequire(join(here, 'package.json'));
+const { _electron } = need('@playwright/test');
+const work = mkdtempSync(join(tmpdir(), 'focus-'));
+const say = (what, how) => console.log(`${what.padEnd(52)} ${how}`);
+const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (test, ms = 6000) => {
+	const from = performance.now();
+	while (performance.now() - from < ms) {
+		if (await Promise.resolve().then(test).catch(() => false)) return Math.round(performance.now() - from);
+		await nap(20);
+	}
+	return undefined;
+};
+const sh = (file, ...args) => execFileSync(file, args, { timeout: 8000, stdio: ['ignore', 'pipe', 'pipe'] }).toString();
+const events = (line) => sh('osascript', '-e', `tell application "System Events" to ${line}`);
+const env = { ...process.env, ARTIFACTS_DATA: join(work, 'data') };
+delete env.PORT;
+delete env.ARTIFACTS_HEADLESS;
+
+// The window as it was before: the same file without the line that gives the page the keyboard.
+const now = readFileSync(join(here, 'app/main.ts'), 'utf8');
+const line = '\t\t\twindow.webContents.focus();\n';
+if (!now.includes(line)) throw new Error('the line is not there');
+writeFileSync(join(here, 'app/before.ts'), now.replace(line, ''));
+
+for (const [name, main] of [['before', 'app/before.ts'], ['now', '.']]) {
+	console.log(`\n== ${name}`);
+	try {
+		const app = await _electron.launch({ args: [main], cwd: here, env, colorScheme: null, timeout: 40_000 });
+		const page = await app.firstWindow();
+		page.setDefaultTimeout(6000);
+		const ready = () => until(async () => (await page.title()).includes('version 1') && (await page.locator('iframe').count()) === 1);
+		await ready();
+		const { pid } = app.process();
+		const it = `(first process whose unix id is ${pid})`;
+		const hidden = () => app.evaluate(({ app }) => app.isHidden());
+		const lit = () => page.evaluate(() => {
+			const hr = document.querySelector('hr'), a = document.activeElement;
+			return `focus on ${a.tagName}${a.value ? ` ${a.value}` : ''}, divider ${getComputedStyle(hr, '::after').opacity === '1' ? 'LIT' : 'dark'}, page has the keyboard ${document.hasFocus()}`;
+		});
+		const back = async (what, how) => {
+			await app.evaluate(({ app }) => app.hide());
+			await until(hidden); await nap(250);
+			try { await how(); } catch (e) { return say(what, `could not: ${String(e.stderr ?? e.message).trim().split('\n').pop().slice(0, 140)}`); }
+			const after = await until(async () => !(await hidden())); await nap(600);
+			say(what, `${after} ms, ${await lit()}`);
+			await page.evaluate(() => document.activeElement.blur?.());
+		};
+		const ways = async (when) => {
+			await back(`${when}, started again`, () => app.evaluate(({ app, BrowserWindow }) => { app.show(); BrowserWindow.getAllWindows()[0].show(); }));
+			await back(`${when}, picked with command-tab or the Dock`, () => events(`set frontmost of ${it} to true`));
+		};
+		say('started', await lit());
+		await ways('untouched');
+		await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].minimize()); await nap(900);
+		await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].restore()); await nap(900);
+		say('minimized and back', await lit());
+		await page.locator('input[type=radio]').first().focus();
+		await back('a size had the focus, back', () => events(`set frontmost of ${it} to true`));
+		// A real press of Tab, to see that the keyboard still lights it.
+		events('key code 48'); await nap(300);
+		say('Tab pressed for real', await lit());
+		await page.evaluate(() => document.activeElement.blur?.());
+		const bun = sh('pgrep', '-P', String(pid)).trim().split('\n').find((c) => sh('ps', '-o', 'command=', '-p', c).includes('server/start.ts'));
+		const was = page.url();
+		process.kill(Number(bun), 'SIGKILL'); await nap(900); events('key code 36');
+		await until(() => page.url() !== was); await ready(); await nap(500);
+		say('server ended, started again', await lit());
+		await ways('after that');
+		await Promise.race([app.close().catch(() => {}), nap(4000)]);
+	} catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 4).join(' / ')); }
+}
+process.exit();
