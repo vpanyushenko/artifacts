@@ -7,6 +7,7 @@ import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts'
 import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
 import { serveUnsent } from '../src/lib/core/unsent.ts';
+import { serveVersions } from '../src/lib/core/version-routes.ts';
 import type { Browser } from './browser.ts';
 import { checkHost, checkOrigin, makeKeys } from './guard.ts';
 import { openKept } from './kept.ts';
@@ -27,6 +28,7 @@ export async function openArtifacts(data: string, { draw, look }: Partial<Browse
 		checkOrigin,
 		serveFeed(prototypes),
 		serveComments(prototypes),
+		serveVersions(prototypes),
 		serveUnsent(prototypes),
 		serveChats(chats),
 		serveSend(chats),

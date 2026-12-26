@@ -74,12 +74,12 @@ export type Shown = { text: string; pictures: Uint8Array[] };
 
 /**
  * What an agent is shown once its page has been looked over, or again: `before` is what was seen then.
- * `answered` when it has written what it did of the comments it was sent, beside its page.
+ * `answered` when it has written what it did of the comments it was sent, beside its page, which is `file`.
  */
 export function showing(
 	{ findings, pictures }: Checked,
 	before?: Checked,
-	answered = false,
+	{ answered = false, file = 'index.html' }: { answered?: boolean; file?: string } = {},
 ): Shown {
 	const picked = pick(pictures, before?.pictures);
 	const found = Object.entries(kinds).flatMap(([kind, says]) => {
@@ -87,12 +87,12 @@ export function showing(
 		return lines.length ? [`${says}:\n${lines.join('\n')}`] : [];
 	});
 	const text = [
-		"This is from the app, not the person. It opened your page at each size, and the version isn't shown to them yet.",
+		`This is from the app, not the person. It opened your page, ${file}, at each size, and it isn't shown to them yet.`,
 		pictures.length && pictured(picked, before !== undefined),
 		found.length
 			? `Found broken, each with where it is in the page:\n\n${found.join('\n\n')}`
 			: 'Nothing was found broken.',
-		'Look at every picture as the person would: what overlaps, what is squeezed or lost, what is empty or unfinished, what does not fit the ask. Put right what was found and what you see, in index.html. Leave alone what is meant to be that way, and change nothing else. If nothing needs it, change nothing.',
+		`Look at every picture as the person would: what overlaps, what is squeezed or lost, what is empty or unfinished, what does not fit the ask. Put right what was found and what you see, in ${file}. Leave alone what is meant to be that way, and change nothing else. If nothing needs it, change nothing.`,
 		answered &&
 			'Your answers to their comments, in answers.json, go to them once this is over. What the comments asked for stays done. Where a change makes an answer untrue, put that answer right too, and leave the others as they are.',
 		"Nothing you say now reaches the person. They've read what you said when you finished.",

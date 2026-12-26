@@ -100,8 +100,9 @@ async function makeAll(agent: AgentId, picked: Sample[], look: Look) {
 		const turn = await turnOf(id);
 		result.took = clock(Date.now() - began);
 		result.said = turn.said.at(-1);
-		const page = list.find((one) => one.id === id)?.versions.at(-1)?.page;
-		const { unchecked, problem = unchecked } = turn;
+		const page = list.find((one) => one.id === id)?.versions[0]?.steps.at(-1)?.page;
+		const unchecked = turn.made?.at(-1)?.unchecked;
+		const { problem = unchecked } = turn;
 		if (problem?.lasts) lasting ??= problem;
 		if (!page) {
 			result.problem = problem ? says(problem) : 'It made no page.';

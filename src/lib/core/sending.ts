@@ -6,6 +6,7 @@
 // for nothing if it's stopped, fails or the app closes.
 import { isNew, readComment, readWords } from './comment.ts';
 import { isDeleted, isGone } from './folder.ts';
+import { firstLetter } from './letters.ts';
 import type { Answer, Comment, GoneComment, SentComment } from './types.ts';
 
 type Kept = Record<string, unknown>;
@@ -51,11 +52,17 @@ export function keepSent(change: Change) {
 		});
 
 	return {
-		/** Puts those of `ids` that are still to be sent in the message `message`, and gives them. */
-		async send(id: string, ids: string[], message: string): Promise<Comment[]> {
+		/** Puts those of `ids` on the version `letter` that are still to be sent in the message `message`, and gives them. */
+		async send(
+			id: string,
+			ids: string[],
+			message: string,
+			letter = firstLetter,
+		): Promise<Comment[]> {
 			const sent: Comment[] = [];
 			const isKept = await each(id, (kept, comment) => {
-				if (!ids.includes(comment.id) || isGone(kept) || !isNew(comment)) return false;
+				if (!ids.includes(comment.id) || comment.version !== letter) return false;
+				if (isGone(kept) || !isNew(comment)) return false;
 				const now = { in: message };
 				kept.sent = now;
 				sent.push({ ...comment, sent: now });
@@ -64,18 +71,20 @@ export function keepSent(change: Change) {
 			return isKept ? sent : [];
 		},
 		/**
-		 * The agent gets the message `message` now. Gives the comments in it as they are by now, with
-		 * those it has already that were changed since, and those it has that were deleted.
+		 * The agent gets the message `message` now, about the version `letter`. Gives the comments in it as
+		 * they are by now, with those of that version it has already that were changed since, and those it
+		 * has that were deleted. What there is to tell of another version waits for a message about that.
 		 */
-		async begin(id: string, message: string) {
+		async begin(id: string, message: string, letter = firstLetter) {
 			const comments: SentComment[] = [];
 			const gone: GoneComment[] = [];
 			await each(id, (kept, { sent, answer, ...comment }) => {
+				if (comment.version !== letter) return false;
 				const heard = heardOf(kept);
 				if (isDeleted(kept)) {
 					if (!heard) return false;
-					const { id, on, version } = comment;
-					gone.push({ id, words: heard, on, version, ...(!answer && { undo: true }) });
+					const { id, on, version, step } = comment;
+					gone.push({ id, words: heard, on, version, step, ...(!answer && { undo: true }) });
 					tell(kept, { in: message, gone: true });
 					return true;
 				}

@@ -47,8 +47,8 @@ async function post(path: string, said: object = {}): Promise<{ id?: string } | 
 	return answer?.ok ? answer.json() : undefined;
 }
 
-/** Who does it, and the version it starts from when that's an older one. */
-type To = { agent: AgentId; from?: number };
+/** Who does it, on which version, and the step it starts from when that's an older one. */
+type To = { agent: AgentId; version?: string; step?: number };
 
 /**
  * Asks for a change to a prototype, or for a new one. Gives its id, or nothing when it wasn't sent.

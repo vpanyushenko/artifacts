@@ -1,23 +1,40 @@
-// A prototype is a folder: versions/1.html, versions/2.html and so on, each a whole page, and
-// comments.json beside them. An agent works in its draft folder (draft.ts), where it can leave
+// A prototype is a folder, and each step of each version in it a whole page: versions/1.html and
+// versions/2.html are A's, as they were before there could be more, and versions/B/1.html is B's.
+// comments.json is beside them. An agent works in its draft folder (draft.ts), where it can leave
 // anything, so everything here is read through `own`.
 import type { Stats } from 'node:fs';
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { readComment } from './comment.ts';
-import type { Comment } from './types.ts';
+import { byLetter, firstLetter, isLetter } from './letters.ts';
+import { type Note, type Notes, notesFile, parseNotes } from './notes.ts';
+import type { At, Comment } from './types.ts';
+
+export type FolderVersion = {
+	letter: string;
+	is?: string;
+	/** Oldest first, and never empty. */
+	steps: { number: number; saved: number }[];
+};
 
 export type Folder = {
 	id: string;
 	title: string;
-	versions: { number: number; saved: number }[];
+	/** By letter. */
+	versions: FolderVersion[];
+	/** Every letter a version ever had here, those of removed ones too. */
+	letters: string[];
 	/** When its draft was saved, while that's all there is to see. */
 	draft?: number;
 	changed: number;
 	comments: Comment[];
 };
 
-const versionFile = /^([1-9]\d{0,8})\.html$/;
+const stepFile = /^([1-9]\d{0,8})\.html$/;
+
+/** Where a version's pages are, from the prototype's folder. */
+const pagesOf = (letter: string) =>
+	letter === firstLetter ? ['versions'] : ['versions', letter];
 
 /** What `read` gives, or `none` when the file or folder it reads is gone. */
 async function unlessGone<T, None>(read: Promise<T>, none: None): Promise<T | None> {
@@ -65,9 +82,12 @@ export async function writeOwn(root: string, path: string[], data: string | Uint
 	return true;
 }
 
-/** A version's HTML, or nothing when it's gone. */
-export const readVersion = (root: string, id: string, number: number) =>
-	readOwn(root, id, 'versions', `${number}.html`);
+/** A step's HTML, or nothing when it's gone. */
+export const readStep = (root: string, id: string, { version, step }: At) =>
+	readOwn(root, id, ...pagesOf(version), `${step}.html`);
+
+export const writeStep = (root: string, id: string, { version, step }: At, page: string) =>
+	writeOwn(root, [id, ...pagesOf(version), `${step}.html`], page);
 
 /** What the agent wrote of each comment it was sent, as it wrote it. */
 export const readAnswers = (root: string, id: string) => readOwn(root, id, 'draft', 'answers.json');
@@ -80,8 +100,17 @@ export async function readPicture(root: string, id: string, comment: string) {
 	return unlessGone(readFile(join(root, ...path)), undefined);
 }
 
-/** The page an agent is working on, or nothing when there's none yet. */
-export const readDraft = (root: string, id: string) => readOwn(root, id, 'draft', 'index.html');
+/** The page an agent is working on, or the one it makes for the new version `letter`, or nothing when there's none yet. */
+export const readDraft = (root: string, id: string, letter?: string) =>
+	readOwn(root, id, 'draft', letter ? `${letter}.html` : 'index.html');
+
+/** The letters of the new versions there's a page of in the draft. */
+export async function readDrafted(root: string, id: string): Promise<string[]> {
+	if (!(await own(root, id, 'draft'))?.isDirectory()) return [];
+	const names = await unlessGone(readdir(join(root, id, 'draft')), []);
+	const letters = names.map((name) => name.match(/^(.+)\.html$/)?.[1]);
+	return letters.filter(isLetter).sort(byLetter);
+}
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 
@@ -121,28 +150,69 @@ async function readComments(root: string, id: string): Promise<Comment[]> {
 		.filter((comment) => comment !== undefined);
 }
 
+async function readNotes(root: string, id: string): Promise<Notes> {
+	try {
+		return parseNotes((await readOwn(root, id, notesFile)) ?? '{}');
+	} catch (error) {
+		console.warn(`${join(root, id, notesFile)} can't be read, so its versions have no names:`, error);
+		return {};
+	}
+}
+
+/** One change at a time, each on the file as it is by then. */
+let noted: Promise<unknown> = Promise.resolve();
+
+/** Changes what's noted of a version. Gives whether that was kept. */
+export function writeNote(root: string, id: string, letter: string, change: (note: Note) => Note) {
+	const next = noted.then(async () => {
+		const notes = await readNotes(root, id);
+		notes[letter] = change(notes[letter] ?? {});
+		return writeOwn(root, [id, notesFile], `${JSON.stringify(notes, null, '\t')}\n`);
+	});
+	noted = next.catch(() => undefined);
+	return next;
+}
+
+async function readSteps(root: string, id: string, letter: string) {
+	const path = pagesOf(letter);
+	const steps: FolderVersion['steps'] = [];
+	if (!(await own(root, id, ...path))?.isDirectory()) return steps;
+	for (const name of await unlessGone(readdir(join(root, id, ...path)), [])) {
+		const number = Number(name.match(stepFile)?.[1]);
+		if (!number) continue;
+		const about = await own(root, id, ...path, name);
+		// Empty is a file still being written.
+		if (about?.isFile() && about.size) steps.push({ number, saved: about.mtimeMs });
+	}
+	return steps.sort((a, b) => a.number - b.number);
+}
+
 async function readFolder(root: string, id: string): Promise<Folder | undefined> {
 	const folder = await own(root, id, 'versions');
 	if (!folder?.isDirectory()) return;
-	const versions: Folder['versions'] = [];
-	for (const name of await unlessGone(readdir(join(root, id, 'versions')), [])) {
-		const number = Number(name.match(versionFile)?.[1]);
-		if (!number) continue;
-		const about = await own(root, id, 'versions', name);
-		// Empty is a file still being written.
-		if (about?.isFile() && about.size) versions.push({ number, saved: about.mtimeMs });
+	const others = (await unlessGone(readdir(join(root, id, 'versions')), [])).filter(isLetter);
+	const all: FolderVersion[] = [];
+	const notes = await readNotes(root, id);
+	for (const letter of [firstLetter, ...others.filter((one) => one !== firstLetter)].sort(byLetter)) {
+		const steps = await readSteps(root, id, letter);
+		if (steps.length) all.push({ letter, is: notes[letter]?.is, steps });
 	}
-	versions.sort((a, b) => a.number - b.number);
-	const newest = versions.at(-1);
-	const about = newest ? undefined : await own(root, id, 'draft', 'index.html');
+	const versions = all.filter(({ letter }) => !notes[letter]?.removed);
+	const [first] = versions;
+	const about = first ? undefined : await own(root, id, 'draft', 'index.html');
 	const draft = about?.isFile() && about.size ? about.mtimeMs : undefined;
-	const html = await (newest ? readVersion(root, id, newest.number) : readDraft(root, id));
+	const newest = first?.steps.at(-1);
+	const html = await (first && newest
+		? readStep(root, id, { version: first.letter, step: newest.number })
+		: readDraft(root, id));
+	const saved = versions.flatMap(({ steps }) => steps.at(-1)?.saved ?? []);
 	return {
 		id,
-		title: titleOf(html ?? '') || (newest ? id : 'New prototype'),
+		title: titleOf(html ?? '') || (first ? id : 'New prototype'),
 		versions,
+		letters: all.map(({ letter }) => letter),
 		draft,
-		changed: newest?.saved ?? draft ?? folder.mtimeMs,
+		changed: saved.length ? Math.max(...saved) : (draft ?? folder.mtimeMs),
 		comments: await readComments(root, id),
 	};
 }

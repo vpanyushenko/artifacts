@@ -1,6 +1,7 @@
-import { stepName } from '../core/step.ts';
+import { atName, listOf, stepName } from '../core/step.ts';
+import type { Start } from '../core/work.ts';
 import { recall, tellComments, tellGone } from './sent.ts';
-import type { AgentId, Turn } from './types.ts';
+import type { AgentId, Made, Turn } from './types.ts';
 
 /** The most of an earlier conversation that's handed on, in characters. */
 const most = 20_000;
@@ -16,35 +17,46 @@ function unheard(turns: Turn[], agent: AgentId, remembers: boolean): Turn[] {
 	return turns.slice(last + 1).filter((turn) => turn.began);
 }
 
-/** What stands for the answer where nothing came of a turn, whatever was said on the way. */
-const cut: { [state in Turn['state']]?: string } = {
-	stopped: '(They stopped this, so nothing of it was kept.)',
-	failed: "(This wasn't finished, so nothing of it was kept.)",
-};
+/** What stands for the answer where a turn was cut short, whatever was said on the way. */
+function cut({ state, made = [] }: Turn): string | undefined {
+	const how = { stopped: 'They stopped this', failed: "This wasn't finished" }[String(state)];
+	if (!how) return;
+	const kept = made.length ? `only ${listOf(made.map(atName))}` : 'nothing of it';
+	return `(${how}, so ${kept} was kept.)`;
+}
 
-function missed({ ask, comments, gone, from, said, state }: Turn) {
+function missed(turn: Turn) {
+	const { ask, comments, gone, on, said, state } = turn;
 	return [
-		`The person${from ? `, on ${stepName(from)}` : ''}: ${ask || '(They sent comments alone.)'}`,
+		`The person${on ? `, on ${atName(on)}` : ''}: ${ask || '(They sent comments alone.)'}`,
 		comments?.length && `Their comments:\n${recall(comments)}`,
 		state === 'done' && gone?.length && `Comments they deleted:\n${recall(gone)}`,
-		`The answer: ${cut[state] ?? said.at(-1) ?? '(None.)'}`,
+		`The answer: ${cut(turn) ?? said.at(-1) ?? '(None.)'}`,
 	]
 		.filter(Boolean)
 		.join('\n');
 }
 
-/** The version an agent's page starts as, and the newest there is. Neither, before the first. */
-export type Start = { from?: number; newest?: number };
-
-function pageNow({ from, newest }: Start) {
-	if (!from) return '(They have no version yet.)';
-	if (from === newest) return `(index.html is ${stepName(from)}, as they see it now.)`;
-	return `(index.html is ${stepName(from)} again: the one they have open, and want changed. There are newer ones, up to ${stepName(newest ?? from)}, and they stay as they are. Nothing done after ${stepName(from)} is in this page. Don't bring any of it back unless they ask.)`;
+/** Which step index.html is, what other versions there are, and the files of new ones. */
+function pageNow({ on, newest, others, next }: Start) {
+	const files = next.map((letter) => `${letter}.html`);
+	const more = `A new version, if they ask for one, is ${files[0]}, and the ones after it ${files.slice(1, 3).join(', ')} and so on.`;
+	if (!on) return `(They have no version yet: index.html is to be version A. ${more})`;
+	const { version, step } = on;
+	const page =
+		step === newest
+			? `index.html is version ${version} at ${stepName(step)}, as they see it now.`
+			: `index.html is version ${version} at ${stepName(step)} again: the step they have open, and want changed. There are newer ones, up to ${stepName(newest ?? step)}, and they stay as they are. Nothing done after ${stepName(step)} is in this page. Don't bring any of it back unless they ask.`;
+	const beside = others.map(
+		(one) =>
+			`version ${one.version} at ${stepName(one.step)}${one.is ? ` (${one.is})` : ''} as others/${one.version}.html`,
+	);
+	return `(${[page, beside.length && `Beside it, to read and not to change: ${beside.join(', ')}.`, more].filter(Boolean).join(' ')})`;
 }
 
 /**
  * What an agent is sent: the person's words and comments, after what was said while it wasn't there,
- * and before which version its page is. `pictured` lists the comments whose pictures go with it.
+ * and before which step its page is. `pictured` lists the comments whose pictures go with it.
  */
 export function brief(
 	turns: Turn[],
@@ -66,4 +78,21 @@ export function brief(
 	]
 		.filter(Boolean)
 		.join('\n\n');
+}
+
+/** What an agent that makes several is sent once one of them is ready: the next it said it makes. */
+export function nextVersion(
+	{ letter, is }: { letter: string; is?: string },
+	file: string,
+	made: Made[],
+) {
+	const ready = listOf(made.map(({ version }) => version));
+	return [
+		'This is from the app, not the person.',
+		ready && `They have ${ready} now: leave ${made.length > 1 ? 'those pages' : 'that page'} alone.`,
+		`Now make version ${letter}${is ? `, “${is}”` : ''}: one whole page, in ${file}. Take what they asked for from their message, and a direction the others don't have.`,
+		`Then end your turn, saying in one or two short, plain sentences what ${letter} is. They read that.`,
+	]
+		.filter(Boolean)
+		.join(' ');
 }

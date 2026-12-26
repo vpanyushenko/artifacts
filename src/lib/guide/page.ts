@@ -354,6 +354,15 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		scroller.scrollBy({ ...by, behavior: 'instant' });
 		return scroller.scrollLeft !== scrollLeft || scroller.scrollTop !== scrollTop;
 	};
+	/** A page can open at its end, as a chat does. It's looked over from its top. */
+	const goToTop = async () => {
+		const away = [scrollerFor('y'), scrollerFor('x')].filter(
+			(one) => one && (one.scrollTop || one.scrollLeft),
+		);
+		if (!away.length) return;
+		for (const one of away) one?.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+		await settle();
+	};
 	/** What each slide said so far. After the last, a presentation can begin again. */
 	const slides = new Set<string>();
 	/** Turns to the next slide, as a presentation does at an arrow key. */
@@ -389,7 +398,10 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		 * that was found, or false when there's none to go to.
 		 */
 		async next(): Promise<{ shows: boolean } | false> {
-			if (!screens || (!turns && scrollOn())) await settle();
+			if (!screens) {
+				await settle();
+				await goToTop();
+			} else if (!turns && scrollOn()) await settle();
 			// One that scrolls has shown all it has once it's at its end.
 			else if (!turns && screens > 1) return false;
 			else {
