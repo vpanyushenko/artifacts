@@ -3,6 +3,8 @@
 	import Menu, { type Item } from '#lib/Menu.svelte';
 	import { narrow } from '#lib/narrow.ts';
 	import { ago } from './ago.ts';
+	import VersionMenu from './VersionMenu.svelte';
+	import { versionItems } from './versions.ts';
 
 	type Props = {
 		prototypes: Prototype[];
@@ -33,14 +35,8 @@
 		return `${newest ? `Version ${newest.number}` : 'No version yet'}, ${ago(changed, now)}`;
 	}
 
-	/** The newest is said to be. An older one has its time alone, which then starts the line. */
-	function aboutVersion(number: number, saved: number) {
-		const then = ago(saved, now);
-		if (number === newest) return `The newest, ${then}`;
-		return then.charAt(0).toUpperCase() + then.slice(1);
-	}
-
-	const newest = $derived(prototype?.versions.at(-1)?.number);
+	const versions = $derived(prototype?.versions ?? []);
+	const newest = $derived(versions.at(-1)?.number);
 	const title = $derived(prototype?.title ?? (onnew ? 'New prototype' : 'Prototypes'));
 	const list = $derived<Item[]>([
 		...(onnew ? [{ id: fresh, label: 'New', adds: true, checked: !prototype }] : []),
@@ -54,29 +50,18 @@
 				detail: about(one),
 			})),
 	]);
-	const versions = $derived<Item[]>(
-		(prototype?.versions ?? []).toReversed().map(({ number, saved }) => ({
-			id: String(number),
-			label: `Version ${number}`,
-			checked: number === (older ?? newest),
-			detail: aboutVersion(number, saved),
-		})),
-	);
-
-	let versionMenu = $state<ReturnType<typeof Menu>>();
 	const pick = (id: string) => (id === fresh ? onnew?.() : onopen(id));
-	const pickVersion = (id: string) => onversion(Number(id) === newest ? undefined : Number(id));
 
 	/** A version's id among the prototypes', in the one menu a phone has room for. No folder's either. */
-	const asOne = (id: string) => `/version/${id}`;
+	const asOne = '/version/';
 	const both = $derived<Item[]>([
-		...versions.map((one) => ({ ...one, id: asOne(one.id) })),
+		...versionItems(versions, older, now).map((one) => ({ ...one, id: asOne + one.id })),
 		...list.map((one, index) => ({ ...one, apart: index === 0 && versions.length > 0 })),
 	]);
 	const pickEither = (id: string) => {
-		const version = versions.find((one) => asOne(one.id) === id);
-		if (version) pickVersion(version.id);
-		else pick(id);
+		if (!id.startsWith(asOne)) return pick(id);
+		const number = Number(id.slice(asOne.length));
+		onversion(number === newest ? undefined : number);
 	};
 </script>
 
@@ -93,31 +78,7 @@
 	</Menu>
 	{#if newest}
 		<span class="dot" aria-hidden="true">·</span>
-		<Menu
-			name="Version"
-			items={versions}
-			onopen={look}
-			onpick={pickVersion}
-			bind:this={versionMenu}
-		>
-			{#if older}
-				<span class="older">version {older}, an older one</span>
-			{:else}
-				version {newest}
-			{/if}
-		</Menu>
-		{#if older}
-			<button
-				type="button"
-				onclick={() => {
-					onversion();
-					// This button goes, and would take the focus with it.
-					versionMenu?.focus();
-				}}
-			>
-				Back to version {newest}
-			</button>
-		{/if}
+		<VersionMenu {versions} {older} {onversion} />
 	{/if}
 {/if}
 
@@ -133,31 +94,5 @@
 
 	.older {
 		color: var(--text);
-	}
-
-	button {
-		flex: none;
-		height: 26px;
-		margin-left: 4px;
-		padding: 0 10px;
-		border: 1px solid var(--line-strong);
-		border-radius: 6px;
-		background: var(--background);
-		color: var(--text);
-		font: inherit;
-	}
-
-	button:hover {
-		border-color: var(--muted);
-	}
-
-	button:focus-visible {
-		outline-offset: 0;
-	}
-
-	@media (pointer: coarse) {
-		button {
-			height: 44px;
-		}
 	}
 </style>
