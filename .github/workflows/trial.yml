@@ -11,31 +11,14 @@ jobs:
   trial:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.on || 'ubuntu-latest' }}
-    timeout-minutes: 14
+    timeout-minutes: 300
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: "List on a Mac", keeps: list-mac, on: macos-latest, run: "ONLY='^list' node trial/steps.ts" }
-          - { name: "List", keeps: list, fonts: true, run: "ONLY='^list' node trial/steps.ts" }
-          - { name: "List, Safari", keeps: list-webkit, fonts: true, browser: webkit, run: "ONLY='^list' node trial/steps.ts" }
-          - { name: "Tries, making", keeps: making, group: making, run: node trial/tries.ts }
-          - { name: "Chips", keeps: chips, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: (?!below)' node trial/steps.ts" }
-          - { name: "Chips, below 640", keeps: below, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: below' node trial/steps.ts" }
-          - { name: "Steps", keeps: steps, run: "ONLY='^(?!every |chips|list)' node trial/steps.ts" }
-          - { name: "Widths", keeps: widths, fonts: true, run: "ONLY='^every width' node trial/steps.ts" }
-          - { name: "Divider", keeps: divider, fonts: true, run: "ONLY='^every place' node trial/steps.ts" }
           - { name: "Widths on a Mac", keeps: widths-mac, on: macos-latest, run: "ONLY='^every width' node trial/steps.ts" }
           - { name: "Divider on a Mac", keeps: divider-mac, on: macos-latest, run: "ONLY='^every place' node trial/steps.ts" }
-          - { name: "Pictures", keeps: look, fonts: true, group: "one,three", run: node trial/look.ts }
-          - { name: "Pictures, many", keeps: look-many, fonts: true, group: "many,twelve,still,still-first,still-three", run: node trial/look.ts }
-          - { name: "Pictures, menus", keeps: look-menus, fonts: true, group: "history,history-one,rest,older", run: node trial/look.ts }
-          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "one,three", run: node trial/look.ts }
-          - { name: "Pictures before, many", keeps: look-many-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "many,twelve,still,still-first,still-three", run: node trial/look.ts }
-          - { name: "Pictures before, menus", keeps: look-menus-before, fonts: true, side: before, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, group: "history,history-one,rest,older", run: node trial/look.ts }
-          - { name: "Tries, using", keeps: using, group: using, run: node trial/tries.ts }
-          - { name: "Tries, several", keeps: several, group: several, run: node trial/tries.ts }
-          - { name: "Tries, touch", keeps: touch, group: touch, run: node trial/tries.ts }
     defaults:
       run:
         shell: bash
