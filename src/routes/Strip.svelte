@@ -58,6 +58,8 @@
 			detail: aboutVersion(number, saved),
 		})),
 	);
+
+	let versionMenu = $state<ReturnType<typeof Menu>>();
 </script>
 
 <Menu
@@ -76,6 +78,7 @@
 		items={versions}
 		onopen={look}
 		onpick={(id) => onversion(Number(id) === newest ? undefined : Number(id))}
+		bind:this={versionMenu}
 	>
 		{#if older}
 			<span class="older">version {older}<span class="says">, an older one</span></span>
@@ -84,7 +87,16 @@
 		{/if}
 	</Menu>
 	{#if older}
-		<button type="button" onclick={() => onversion()}>Back to version {newest}</button>
+		<button
+			type="button"
+			onclick={() => {
+				onversion();
+				// This button goes, and would take the focus with it.
+				versionMenu?.focus();
+			}}
+		>
+			Back to version {newest}
+		</button>
 	{/if}
 {/if}
 

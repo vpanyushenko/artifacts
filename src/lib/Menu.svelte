@@ -30,6 +30,8 @@
 	const { name, items, onpick, onopen, up = false, gives = false, children }: Props = $props();
 
 	const id = $props.id();
+	let button: HTMLElement;
+	export const focus = () => button.focus();
 	let list: HTMLElement;
 	let open = $state(false);
 
@@ -71,6 +73,7 @@
 	aria-haspopup="menu"
 	aria-expanded={open}
 	style:anchor-name="--{id}"
+	bind:this={button}
 >
 	<span class="hidden">{name}: </span>
 	{@render children()}
