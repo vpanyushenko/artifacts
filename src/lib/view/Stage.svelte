@@ -254,14 +254,14 @@
 						style:height="{screen.height}px"
 						style:scale
 						{@attach (frame: HTMLIFrameElement) => {
-							frames.set(page, frame);
+							// It's the same for as long as the frame is there, however often the pages are gone through.
+							const its = untrack(() => page);
+							frames.set(its, frame);
 							return () => {
-								if (frames.get(page) !== frame) return;
-								frames.delete(page);
+								if (frames.get(its) !== frame) return;
+								frames.delete(its);
 								// Opened again later, as an older step can be, it's new.
-								opened.delete(page);
-								ready.delete(page);
-								missed.delete(page);
+								for (const all of [opened, ready, missed]) all.delete(its);
 							};
 						}}
 						onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
