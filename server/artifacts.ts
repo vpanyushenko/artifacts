@@ -1,47 +1,56 @@
 // What stands in front of the app's pages, the same for a built app and for `bun run dev`.
+import type { RequestListener } from 'node:http';
 import { join, resolve } from 'node:path';
 import { openChats } from '../src/lib/agents/chats.ts';
 import { serveChats } from '../src/lib/agents/http.ts';
 import { serveSend } from '../src/lib/agents/send-route.ts';
 import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
-import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
+import { serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
 import { serveUnsent } from '../src/lib/core/unsent.ts';
 import type { Browser } from './browser.ts';
-import { checkHost, checkOrigin, makeKeys } from './guard.ts';
+import { checkHost, checkOrigin, inTurn, makeKeys } from './guard.ts';
 import { openKept } from './kept.ts';
+import { openPhones, servePhones } from './phones.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
-export async function openArtifacts(data: string, { draw, look }: Partial<Browser> = {}) {
+/** `pages` serves the app's own pages to phones, when they're let in. Without it they can't be. */
+export async function openArtifacts(
+	data: string,
+	{ draw, look }: Partial<Browser> = {},
+	pages?: RequestListener,
+) {
 	const kept = openKept(data);
 	const { secret } = kept;
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, { draw, secret });
 	const chats = openChats(prototypes, look);
 	const keys = makeKeys(kept);
-	const steps = [
+	/** What shows a prototype and takes comments on it, wherever that's done. */
+	const view = [
+		serveFeed(prototypes),
+		serveComments(prototypes),
+		serveUnsent(prototypes),
+		serveSend(chats),
+	];
+	// A phone needs its key for a prototype's page as well: an old address opens nothing there.
+	const phones = openPhones([servePages(prototypes), ...view], pages);
+	const inFront = inTurn([
 		checkHost,
 		servePages(prototypes),
 		serveDrawings(prototypes),
 		keys.check,
 		checkOrigin,
-		serveFeed(prototypes),
-		serveComments(prototypes),
-		serveUnsent(prototypes),
+		servePhones(phones),
+		...view,
 		serveChats(chats),
-		serveSend(chats),
-	];
-	const inFront: Middleware = (request, response, next) => {
-		const take = (at: number): void => {
-			const step = steps[at];
-			if (step) step(request, response, () => take(at + 1));
-			else next();
-		};
-		take(0);
-	};
-	const close = () => {
+	]);
+	const close = async () => {
+		await phones.off();
 		chats.close();
 		prototypes.close();
 	};
-	return { inFront, kept, link: keys.link, close };
+	/** A link to `origin`, with a key of its own. */
+	const link = (origin: string) => `${origin}/?key=${kept.newKey()}`;
+	return { inFront, kept, link, close };
 }

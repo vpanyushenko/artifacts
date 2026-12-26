@@ -91,10 +91,13 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 			await put(of, one);
 			return true;
 		},
-		/** Takes it out, once it's sent. */
+		/**
+		 * Takes it out, once it's sent, and says so to whoever still has its words. That's even with
+		 * none kept here: what was typed last can still be on its way.
+		 */
 		async drop(of: string, id: string) {
-			const before = all.get(of)?.find((one) => one.id === id);
-			if (before?.words) await put(of, { ...before, words: '' });
+			const { at = 0 } = all.get(of)?.find((one) => one.id === id) ?? {};
+			await put(of, { id, words: '', at: Math.max(Date.now(), at) });
 		},
 		/** Calls `follower` with all of it, as JSON, now and after each change, until the function it gives back is called. */
 		follow(follower: (unsent: string) => void) {

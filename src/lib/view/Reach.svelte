@@ -3,30 +3,34 @@
 	import { sight } from './sight.svelte.ts';
 
 	type Props = {
-		/** Goes from sight while the window is being zoomed or moved over, and is back in its new place. */
-		fades?: boolean;
+		/**
+		 * Goes from sight while there's a keyboard, which leaves no room for more than what's being
+		 * written, and while the window is zoomed or moved over, to be back in its new place.
+		 */
+		yields?: boolean;
 		children: Snippet;
 	};
-	const { fades = false, children }: Props = $props();
+	const { yields = false, children }: Props = $props();
 
 	const now = $derived(sight.now);
 	const isAll = $derived(!now.isZoomed && !now.isTyping);
 
 	let moving = $state(false);
 	$effect(() => {
-		if (!fades || !now.isZoomed) return;
+		if (!yields || !now.isZoomed) return;
 		moving = true;
 		const still = setTimeout(() => {
 			moving = false;
 		}, 150);
 		return () => clearTimeout(still);
 	});
+	const isAway = $derived(yields && (now.isTyping || (now.isZoomed && moving)));
 </script>
 
 <!-- What stays in reach on a phone, above its keyboard, and the same size however far the window is
      zoomed in on. At rest it has no transform: the kit's menus in it find their place by the window. -->
 <div
-	class={['reach', { moving: moving && now.isZoomed }]}
+	class={['reach', { away: isAway }]}
 	style:left={isAll ? undefined : `${now.left}px`}
 	style:top={isAll ? undefined : `${now.top}px`}
 	style:width={isAll ? undefined : `${now.width}px`}
@@ -52,7 +56,8 @@
 		pointer-events: none;
 	}
 
-	.moving {
+	.away {
+		visibility: hidden;
 		opacity: 0;
 		transition: none;
 	}

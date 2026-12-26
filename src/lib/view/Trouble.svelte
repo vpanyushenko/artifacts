@@ -1,10 +1,17 @@
 <script lang="ts">
 	import { TriangleAlert, X } from '@lucide/svelte';
+	import { cutShort, stepName } from '../core/step.ts';
 	import type { Trouble } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
 
-	/** Why nothing came of what was sent, where there's no chat to say so. */
+	/** Why nothing came of what was sent, or its version wasn't checked to the end, where there's no chat to say so. */
 	const { trouble, onclose }: { trouble: Trouble; onclose: () => void } = $props();
+
+	const came = $derived.by(() => {
+		if (!trouble.version) return;
+		const name = stepName(trouble.version);
+		return `${name.charAt(0).toUpperCase()}${name.slice(1)} is ready.`;
+	});
 </script>
 
 <!-- As the kit's notices look, and it stays until it's closed. The kit's banner stands in a page: in
@@ -15,14 +22,15 @@
 >
 	<TriangleAlert class="mt-1.5 size-4 shrink-0 text-amber-900" />
 	<p class="min-w-0 flex-1 py-1 wrap-anywhere">
-		<strong class="font-semibold">Nothing came of that.</strong>
+		<strong class="font-semibold">{came ?? 'Nothing came of that.'}</strong>
+		{came ? cutShort : ''}
 		{trouble.says}
 		{#if trouble.command}
 			Run
 			<code class="rounded-sm bg-gray-alpha-200 px-1 py-px select-all">{trouble.command}</code>
 			in Terminal on the Mac.
 		{/if}
-		Then send your comments again.
+		{came ? '' : 'Then send your comments again.'}
 	</p>
 	<Button
 		icon={X}

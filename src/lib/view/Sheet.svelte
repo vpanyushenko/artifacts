@@ -52,7 +52,8 @@
 <style>
 	.sheet {
 		flex: none;
-		max-height: 70%;
+		/* Some of the prototype stays in sight over it, with the row above. */
+		max-height: min(70%, calc(100% - var(--foot) - 7rem));
 		margin-bottom: var(--foot);
 		overflow: auto;
 		border-top: 1px solid var(--color-gray-400);

@@ -49,7 +49,7 @@
 		tip={unfinished
 			? `${left} still unfinished, and ${unfinished === 1 ? 'stays' : 'stay'} here`
 			: undefined}
-		off={comments.closed ? 'The app is closed. You can send once it is back.' : undefined}
+		off={comments.closed ? `${comments.sign.says}. You can send ${comments.sign.once}.` : undefined}
 		placement="bottom"
 		class="mx-1 h-8 tabular-nums"
 		onclick={send}

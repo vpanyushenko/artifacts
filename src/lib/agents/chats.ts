@@ -110,15 +110,16 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	 * answers to the comments on it, and nothing's lost.
 	 */
 	async function finish(id: string, kept: Kept, turn: Turn, { page, answers }: Finished) {
+		const unchecked = { says: 'The app closed.' };
 		try {
-			turn.version = await prototypes.addVersion(id, page);
+			turn.version = await prototypes.addVersion(id, page, unchecked);
 			await settle(id, turn, turn.version, answers);
 		} catch (error) {
 			// What's kept stays as it is on disk, for the next time the app opens.
 			return console.error(`Could not save the page that was finished in ${id}:`, error);
 		}
 		turn.state = 'done';
-		turn.unchecked = { says: 'The app closed.' };
+		turn.unchecked = unchecked;
 		delete turn.problem;
 		moveOn(kept.turns, turn);
 		delete kept.finished;
@@ -278,7 +279,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			const settled = (version?: number, written?: string) =>
 				isDone ? settle(chat.id, turn, version, written) : sent.release(chat.id, turn.id);
 			// Said on the prototype too, for who sent them from where there's no chat.
-			const trouble = comments.length ? turn.problem : undefined;
+			const trouble = turn.unchecked ?? (comments.length ? turn.problem : undefined);
 			turn.version = await prototypes.rest(chat.id, isDone, settled, trouble);
 			turn.state = end.how === 'lost' ? 'failed' : end.how;
 			moveOn(chat.turns, turn);

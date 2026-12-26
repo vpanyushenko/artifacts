@@ -13,7 +13,7 @@ const days = 24 * 60 * 60 * 1000;
 export const keyLasts = (30 * days) / 1000;
 const most = 200;
 
-const hashOf = (key: string) => createHash('sha256').update(key).digest('base64url');
+export const hashOf = (key: string) => createHash('sha256').update(key).digest('base64url');
 
 export type Kept = ReturnType<typeof openKept>;
 

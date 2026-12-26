@@ -59,7 +59,7 @@
 	const comments = $derived(
 		new Comments(id, () => prototype.comments, {
 			unsent: feed.unsent,
-			isClosed: () => closed,
+			now: () => feed.now,
 			isWorking: () => prototype.working,
 		}),
 	);
@@ -82,12 +82,7 @@
 	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
 	let shift = $state(0);
 
-	const noList = $derived.by(() => {
-		if (!closed || markup) return;
-		return feed.now === 'refused'
-			? 'Open this again from the app first'
-			: 'You can see them once the app is back';
-	});
+	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
 	/** All its comments, and their list. On a phone the row above has them: its tools have no room. */
 	export const all = {
 		get count() {
@@ -164,7 +159,7 @@
 						{before}
 						on={older === before}
 						named={width > 760}
-						off={closed ? 'You can do this once the app is back' : undefined}
+						off={closed ? `You can do this ${comments.sign.once}` : undefined}
 						onflip={() => onversion(older ? undefined : before)}
 					/>
 				{/if}
@@ -227,7 +222,7 @@
 		</Stage>
 	{/key}
 	{#if narrow.current}
-		<Reach fades> {@render row()} </Reach>
+		<Reach yields> {@render row()} </Reach>
 	{/if}
 </section>
 

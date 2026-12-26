@@ -317,9 +317,11 @@
 	}
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
-	const closed = 'The app is closed. Your words are kept until it is back.';
-	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
-	const later = $derived(comments.closed ? 'You can do this once the app is back' : undefined);
+	const closed = $derived(`${comments.sign.says}. ${comments.sign.kept}`);
+	const noDelete = $derived(
+		comments.closed ? `It can be deleted ${comments.sign.once}` : undefined,
+	);
+	const later = $derived(comments.closed ? `You can do this ${comments.sign.once}` : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();

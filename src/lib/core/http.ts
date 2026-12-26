@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { addFrameScript } from '../frame/script.ts';
+import { beatsEvery } from './beat.ts';
 import type { Prototypes } from './prototypes.ts';
 
 /** Answers the request, or hands it on with `next`. */
@@ -67,11 +68,16 @@ export const serveFeed =
 		});
 		// Only asked whether it would be let in.
 		if (request.method === 'HEAD') return response.end();
+		// The first at once, so that whoever reads it knows to listen for more.
+		const beat = () => response.write('event: beat\ndata: on\n\n');
+		beat();
+		const beating = setInterval(beat, beatsEvery);
 		const leaves = [
 			prototypes.unsent.follow((now) => response.write(`event: unsent\ndata: ${now}\n\n`)),
 			prototypes.follow((now) => response.write(`data: ${now}\n\n`)),
 		];
 		response.on('close', () => {
+			clearInterval(beating);
 			for (const leave of leaves) leave();
 		});
 	};

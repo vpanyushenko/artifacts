@@ -12,7 +12,7 @@
 	import Notice from '#lib/Notice.svelte';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
 	import Problem from './Problem.svelte';
-	import Turn, { cutShort, ready } from './Turn.svelte';
+	import Turn, { ready } from './Turn.svelte';
 	import Working from './Working.svelte';
 
 	type Props = {
