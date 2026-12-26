@@ -222,12 +222,13 @@ await step('1.2 half a change in a closed tab, saved in the app, stays saved', a
 	const now = await freshTab();
 	await b.see(pin('After it was back twice'));
 	await b.click(pin('After it was back twice'));
-	await b.see('.words[title="Edit"]', 'After it was back twice');
+	await b.see('.words[title="Edit"]');
+	const says = await b.js('() => document.querySelector(".words").innerText');
 	const begun = await b.has('button.begun');
 	const file = read('unsent.json');
 	await leaveTab();
-	if (begun || now.left.length || file.includes('again"'))
-		throw new Error(JSON.stringify({ begun, now, file }));
+	if (says !== 'After it was back twice' || begun || now.left.length || file.includes('again"'))
+		throw new Error(JSON.stringify({ says, begun, now, file }));
 	return `the closed tab had left ${JSON.stringify(left)}`;
 });
 await step('half a comment in a closed tab is still there when nobody took it back', async () => {
