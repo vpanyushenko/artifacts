@@ -82,24 +82,25 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			turn.state = 'failed';
 			turn.problem = { says: closed };
 			delete turn.doing;
-			if (kept.finished) await finish(id, kept.turns, turn, kept.finished);
+			if (kept.finished) await finish(id, kept, turn, kept.finished);
 		}
-		const chat: Chat = { ...kept, finished: undefined, id, followers: new Set() };
-		if (kept.finished) save(chat);
-		return chat;
+		return { ...kept, id, followers: new Set() };
 	}
 
 	/** The app closed as `turn`'s page was checked. The page is its version now, and nothing's lost. */
-	async function finish(id: string, turns: Turn[], turn: Turn, page: string) {
+	async function finish(id: string, kept: Kept, turn: Turn, page: string) {
 		try {
 			turn.version = await prototypes.addVersion(id, page);
 		} catch (error) {
+			// What's kept stays as it is on disk, for the next time the app opens.
 			return console.error(`Could not save the page that was finished in ${id}:`, error);
 		}
 		turn.state = 'done';
 		turn.unchecked = { says: 'The app closed.' };
 		delete turn.problem;
-		moveOn(turns, turn);
+		moveOn(kept.turns, turn);
+		delete kept.finished;
+		await save({ ...kept, id, followers: new Set() });
 	}
 
 	const find = (id: string) => {
@@ -185,6 +186,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		if (over || chat.now || !turn) return;
 		const checking = new AbortController();
 		chat.now = { stopping: false, checking };
+		chat.finished = undefined;
 		turn.state = 'working';
 		turn.began = Date.now();
 		changed(chat);
