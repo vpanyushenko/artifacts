@@ -224,6 +224,10 @@
 		font-size: 0.75rem;
 	}
 
+	.detail::first-letter {
+		text-transform: uppercase;
+	}
+
 	.working::before {
 		display: inline-block;
 		width: 6px;

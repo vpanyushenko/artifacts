@@ -37,7 +37,12 @@ const signedOut: Problem = { says: "Codex isn't signed in.", command: 'codex log
 const cut: Problem = { says: 'Codex ended before it finished.' };
 
 /** Codex's app server, for as long as one turn, or one question, takes. */
-function open(path: string, cwd: string | undefined, told: (line: Line) => void, gone: () => void) {
+function open(
+	path: string,
+	cwd: string | undefined,
+	told: (line: Line) => void,
+	gone: (says: string) => void,
+) {
 	let asked = 0;
 	const answers = new Map<number, { take: (result: Line) => void; fail: (error: Error) => void }>();
 	const tool = runTool({
@@ -57,10 +62,9 @@ function open(path: string, cwd: string | undefined, told: (line: Line) => void,
 			else answer?.take(line.result);
 		},
 		onEnd(wrong) {
-			for (const { fail } of answers.values()) {
-				fail(new Error(wrong.split('\n').at(-1) || cut.says));
-			}
-			gone();
+			const says = wrong.split('\n').at(-1) || cut.says;
+			gone(says);
+			for (const { fail } of answers.values()) fail(new Error(says));
 		},
 	});
 	const ask = (method: string, params: object) =>
@@ -187,8 +191,8 @@ export const codex: Agent = {
 				else end({ type: 'end', how: 'failed', problem: problemIn(error) });
 			}
 
-			const mine = open(path, folder, told, () =>
-				end({ type: 'end', how: 'failed', problem: cut }),
+			const mine = open(path, folder, told, (says) =>
+				end({ type: 'end', how: 'failed', problem: { says } }),
 			);
 			server = mine;
 			try {
