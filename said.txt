@@ -1,0 +1,15 @@
+ok    all of them written in one go still show (2094 ms)
+ok    a limit at the third keeps the two, and says so (3064 ms)
+ok    another version gets the next letter, opens when it’s ready, and leaves the rest alone (1203 ms)
+ok    a mix reads the others and adds a version (1229 ms)
+ok    three versions of a new one: each shows as it’s ready, and A is never moved away from (10734 ms)
+ok    it stays on this one while something’s being written about it (7524 ms)
+(node:2714) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+   E: Cards, D: Map
+ok    letters that aren’t its own: a removed one’s gets another, and none it planned is lost (2613 ms)
+ok    stopped at C: A and B stay, and Ask again makes the third (17106 ms)
+ok    one that plans nine makes six (3855 ms)
+ok    killed while B is made: A is there when it opens again, and nothing half made (22503 ms)
+
+All as it should be
