@@ -27,7 +27,7 @@ async function step(label, run) {
 		failed += 1;
 		const state = await b
 			.js(
-				'() => JSON.stringify({ field: document.querySelector("textarea[aria-label="Your comment"]")?.value, sign: document.querySelector("p.live,p.closed")?.textContent, note: document.querySelector("p.note")?.textContent, pins: [...document.querySelectorAll(".markup > button")].map((e) => e.getAttribute("aria-label")), local: Object.values(localStorage).join().slice(0, 200) })',
+				'() => JSON.stringify({ field: document.querySelector("textarea")?.value, sign: document.querySelector("p.live,p.closed")?.textContent, note: document.querySelector("p.note")?.textContent, pins: [...document.querySelectorAll(".markup > button")].map((e) => e.getAttribute("aria-label")), local: Object.values(localStorage).join().slice(0, 200) })',
 			)
 			.catch((e) => e.message);
 		console.log(`    ${state} ${read('unsent.json').slice(0, 200)}`);

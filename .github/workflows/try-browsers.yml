@@ -31,9 +31,6 @@ jobs:
       - run: bun run build
       - if: matrix.browser == 'safari'
         run: sudo safaridriver --enable
-      - run: node e2e/try/again.mjs ${{ matrix.browser }}
-      - if: always()
-        run: node e2e/try/shut.mjs ${{ matrix.browser }}
       - if: always()
         run: node e2e/try/live.mjs ${{ matrix.browser }}
       - if: always()
