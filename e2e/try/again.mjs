@@ -25,6 +25,7 @@ await b.js(`() => {
 }`);
 let failed = 0;
 for (let turn = 1; turn <= 6; turn++) {
+	await b.see('.glass');
 	const [left, top, width, height] = await b.js(
 		'() => { const r = document.querySelector(".glass").getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }',
 	);

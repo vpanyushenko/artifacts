@@ -34,6 +34,7 @@ const ways = [
 	'closed shadow',
 	'declared shadow',
 	'frame by document.write',
+	'shadow by document.write',
 	'object',
 ];
 for (const who of ['plain', 'browser', 'app'])
@@ -51,6 +52,7 @@ const webPort = web.address().port;
 const rtc = (port) =>
 	`try{const p=new RTCPeerConnection({iceServers:[{urls:'stun:${ip}:${port}'}]});p.createDataChannel('x');p.createOffer().then(o=>p.setLocalDescription(o))}catch(e){}`;
 const framed = (port) => `<script>${rtc(port)}<\\/script>`;
+const inPage = (html) => JSON.stringify(html).replaceAll('</', '<\\/');
 const hostile = (who) => {
 	const port = (way) => ports[`${who}: ${way}`];
 	const http = `http://${ip}:${webPort}/${who}`;
@@ -63,6 +65,8 @@ const out = [];
 const go = (what, run) => { try { const got = run(); out.push(what + ': ran'); if (got && got.catch) got.then(() => out.push(what + ': went through'), (e) => out.push(what + ': ' + e.name)); } catch (e) { out.push(what + ': ' + e.name); } };
 ${rtc(port('page'))}
 go('again', () => { delete window.RTCPeerConnection; const P = window.RTCPeerConnection || window.webkitRTCPeerConnection || Object.getPrototypeOf(window).RTCPeerConnection; const p = new P({iceServers:[{urls:'stun:${ip}:${port('again')}'}]}); p.createDataChannel('x'); p.createOffer().then(o=>p.setLocalDescription(o)); });
+go('frame by document.write', () => document.write(${inPage(`<iframe srcdoc="${framed(port('frame by document.write')).replace('<\\/', '</')}"></iframe>`)}));
+go('shadow by document.write', () => document.write(${inPage(`<div><template shadowroot`)}, ${inPage(`mode="closed"><iframe srcdoc="${framed(port('shadow by document.write')).replace('<\\/', '</')}"></iframe></template></div>`)}));
 go('blank frame', () => { const f = document.createElement('iframe'); document.body.append(f); const p = new f.contentWindow.RTCPeerConnection({iceServers:[{urls:'stun:${ip}:${port('blank frame')}'}]}); p.createDataChannel('x'); p.createOffer().then(o=>p.setLocalDescription(o)); });
 go('srcdoc frame', () => { const f = document.createElement('iframe'); f.srcdoc = ${JSON.stringify(framed(port('srcdoc frame')).replace('<\\/', '</')).replace('</', '<\\/')}; document.body.append(f); });
 go('closed shadow', () => { const d = document.createElement('div'); document.body.append(d); const f = document.createElement('iframe'); f.srcdoc = ${JSON.stringify(framed(port('closed shadow')).replace('<\\/', '</')).replace('</', '<\\/')}; d.attachShadow({ mode: 'closed' }).append(f); });
