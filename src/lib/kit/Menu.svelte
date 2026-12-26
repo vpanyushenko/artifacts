@@ -18,6 +18,8 @@
 		removes?: boolean;
 		/** Why it can't be picked now, said in place of its detail. */
 		off?: string;
+		/** Whether it has a dot at its end. Its caption says what that stands for. */
+		dot?: boolean;
 		/** Whether an agent is at work on it. */
 		working?: boolean;
 	};
@@ -25,10 +27,9 @@
 
 <script lang="ts">
 	import { Trash2 } from '@lucide/svelte';
-	import type { Component } from 'svelte';
+	import type { Component, Snippet } from 'svelte';
 	import {
 		app,
-		Chip,
 		Divider,
 		DropdownPopover,
 		DropdownWrapper,
@@ -40,7 +41,6 @@
 		toggleDropdown,
 	} from 'tglow-ui';
 	import Button from './Button.svelte';
-	import { chipClass } from './chip.ts';
 
 	type Props = {
 		/** What it picks, for a screen reader. */
@@ -49,8 +49,8 @@
 		icon?: Component<{ class?: string }>;
 		/** The button's words. */
 		label?: string;
-		/** A chip after them, which shows whole however little room there is. */
-		chip?: string;
+		/** What it shows in place of them, which are then for a screen reader alone. */
+		face?: Snippet;
 		/** Whether the button has an outline, for one that stands among other controls. */
 		outlined?: boolean;
 		/** Its items, or several lists of them with a line between. */
@@ -69,7 +69,7 @@
 		name,
 		icon,
 		label = '',
-		chip,
+		face,
 		outlined = false,
 		items,
 		onpick,
@@ -92,6 +92,11 @@
 		if (off && open) hideDropdown(id);
 	});
 
+	function toggle() {
+		if (!open) onopen?.();
+		toggleDropdown(id);
+	}
+
 	/** Whether its words are cut off, so its tooltip says them. */
 	let isCut = $state(false);
 	function measure({ currentTarget }: { currentTarget: Element }) {
@@ -107,9 +112,9 @@
 	<Button
 		id="{id}-opens"
 		theme={outlined ? 'outline' : 'ghost'}
-		icon={chip ? undefined : icon}
-		label={chip ? undefined : label}
-		ariaLabel={[name, icon ? undefined : label, chip].filter(Boolean).join(': ')}
+		icon={face ? undefined : icon}
+		label={face ? undefined : label}
+		ariaLabel={[name, icon && !face ? undefined : label].filter(Boolean).join(': ')}
 		hasMenu
 		tip={tip ?? (isCut ? label : undefined)}
 		{off}
@@ -117,30 +122,27 @@
 		class={[
 			'max-w-full aria-expanded:bg-hover',
 			outlined
-				? `font-medium ${label || chip ? 'px-3' : 'px-2'}`
+				? `font-medium ${label ? 'px-3' : 'px-2'}`
 				: 'px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:text-gray-1000',
 			// What it says still holds while it is off, so its arrow alone is dimmed.
 			'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
 		].join(' ')}
 		onpointerenter={measure}
 		onfocus={measure}
-		onclick={() => {
-			if (!open) onopen?.();
-			toggleDropdown(id);
+		onclick={toggle}
+		onkeydown={(event) => {
+			// As a list to pick from has it, besides Enter and Space.
+			const isPlain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+			if (open || !isPlain || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+			event.preventDefault();
+			toggle();
 		}}
 	>
-		{#if chip}
-			{const Icon = $derived(icon)}
-			<!-- As the kit draws an icon, a label and its arrow, with the chip ahead of the arrow. -->
-			{#if Icon}
-				<Icon class="mr-2 h-4 w-4 shrink-0 text-gray-900" />
-			{/if}
-			{#if label}
-				<span class="mr-1.5 truncate">{label}</span>
-			{/if}
-			<Chip label={chip} class={chipClass} />
+		{#if face}
+			<!-- Ahead of its arrow, as the kit draws it. -->
+			{@render face()}
 			<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
-				<IconChevronDown class="h-3 w-3" />
+				<IconChevronDown class="h-3 w-3 text-gray-900" />
 			</span>
 		{/if}
 	</Button>
@@ -173,13 +175,15 @@
 						caption={item.caption}
 						description={item.off ?? item.detail}
 						icon={item.adds ? IconPlus : item.removes ? Trash2 : undefined}
-						badge={item.working || undefined}
+						badge={item.working || item.dot || undefined}
 						badgeColor="blue"
 						isPicked={item.checked}
 						isDisabled={Boolean(item.off)}
 						class={[
 							'pointer-coarse:py-3',
 							item.removes && 'text-red-900 [&_svg]:text-red-900',
+							// The captions line up, with a dot after them or not.
+							!item.dot && list.some((one) => one.dot) && 'pr-9.5',
 							// With no label ahead of it, it starts where the line under it does.
 							item.chip && !item.label && '[&_[data-menu-item-chip]]:ml-0',
 						]
