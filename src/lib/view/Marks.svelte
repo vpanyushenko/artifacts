@@ -20,15 +20,27 @@
 <script lang="ts">
 	type Props = {
 		marks: Mark[];
-		/** How wide the screen is, where there's nothing beside it for a box to stand out on. */
-		within?: number;
+		/** The whole stage, from the screen's top left, and what of the screen is in sight on it. */
+		bounds: Rect;
+		view: Rect;
 	};
-	const { marks, within }: Props = $props();
+	const { marks, bounds, view }: Props = $props();
 
-	const sides = ({ x, width }: Rect) => {
-		const [left, right] = [x - 2, x + width + 2];
-		if (within === undefined) return { left, width: right - left };
-		return { left: Math.max(0, left), width: Math.min(within, right) - Math.max(0, left) };
+	/** From where to where a box goes: around its part, and in sight wherever that part's own edge is. */
+	const along = (at: number, length: number, first: number, end: number) => {
+		const from = at < first - 1 ? at - 2 : Math.max(first, at - 2);
+		const to = at + length > end + 1 ? at + length + 2 : Math.min(end, at + length + 2);
+		return { from, length: to - from };
+	};
+	const boxOf = ({ x, y, width, height }: Rect) => ({
+		across: along(x, width, bounds.x, bounds.x + bounds.width),
+		down: along(y, height, bounds.y, bounds.y + bounds.height),
+	});
+	/** Where a name goes: over its part, or under it, or in it with no room there either. */
+	const nameTop = ({ y, height }: Rect) => {
+		if (y - view.y >= 26) return y - 25;
+		const [first, under] = [view.y + 4, y + height + 5];
+		return under + 21 > view.y + view.height ? first : Math.max(first, under);
 	};
 </script>
 
@@ -41,20 +53,23 @@
 				{/each}
 			</svg>
 		{:else}
+			{const box = $derived(boxOf(rect))}
 			<span
 				class={['box', look, { live, unsent }]}
-				style:left="{sides(rect).left}px"
-				style:top="{rect.y - 2}px"
-				style:width="{sides(rect).width}px"
-				style:height="{rect.height + 4}px"
+				style:left="{box.across.from}px"
+				style:top="{box.down.from}px"
+				style:width="{box.across.length}px"
+				style:height="{box.down.length}px"
 			></span>
 		{/if}
 		{#if name}
 			<div
 				class="name"
-				style:top="{rect.y < 26 ? Math.max(4, rect.y + rect.height + 5) : rect.y - 25}px"
+				style:left="{view.x}px"
+				style:top="{nameTop(rect)}px"
+				style:width="{view.width}px"
 			>
-				<i style:flex-basis="{Math.max(0, rect.x - 2)}px"></i>
+				<i style:flex-basis="{Math.max(0, rect.x - 2 - view.x)}px"></i>
 				<em>{name}</em>
 			</div>
 		{/if}

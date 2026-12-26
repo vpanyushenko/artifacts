@@ -1,12 +1,13 @@
 import type { Part } from '../core/types.ts';
 import type { Asks, Place, Told } from './messages.ts';
 import type { Parts } from './parts.ts';
+import type { watchZooming } from './zooming.ts';
 
 /**
  * Answers the view from inside a prototype's page, and says what happens there. Like parts.ts it's
  * sent there as its own text, so it uses only what it's given.
  */
-export function runFrame(parts: Parts, takePage: () => string) {
+export function runFrame(parts: Parts, takePage: () => string, watch: typeof watchZooming) {
 	document.currentScript?.remove();
 	// Opened by itself, in a tab.
 	if (parent === window) return;
@@ -135,6 +136,13 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		);
 	};
 
+	let zooms = { can: false, isIn: false };
+	watch({
+		over: window,
+		takes: (isPinch) => zooms.can && (isPinch || zooms.isIn),
+		hear: (zooming) => tell({ zooming }),
+	});
+
 	const asks: Asks = {
 		at: (spot) => found(parts.at(spot)),
 		step(by) {
@@ -200,6 +208,9 @@ export function runFrame(parts: Parts, takePage: () => string) {
 			// The last one gone leaves no place to say.
 			if (!followed.length) tell({ places: {} });
 			anew();
+		},
+		zooms(now) {
+			zooms = now;
 		},
 		take: takePage,
 	};

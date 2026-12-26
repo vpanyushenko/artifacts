@@ -20,7 +20,7 @@
 	import Sheet from './Sheet.svelte';
 	import { say } from './say.ts';
 	import { sight } from './sight.svelte.ts';
-	import type { Size } from './sizes.ts';
+	import type { ViewSize } from './sizes.ts';
 	import { type Tool, toolFor } from './tools.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
@@ -35,12 +35,14 @@
 		older: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
-		size: Size;
+		size: ViewSize;
 		/** How big the page's screen is, in its own pixels, and how big it's shown. */
 		screen: { width: number; height: number };
 		scale: number;
 		/** The stage around the screen, from the screen's top left. */
 		bounds: Rect;
+		/** What of the screen is in sight, on the same ground. */
+		view: Rect;
 		tool: Tool;
 		/** Whether the list of comments is open. */
 		listed: boolean;
@@ -62,6 +64,7 @@
 		screen,
 		scale,
 		bounds,
+		view,
 		tool = $bindable(),
 		listed = $bindable(),
 		shift = $bindable(),
@@ -72,9 +75,6 @@
 	// Another prototype or version has a layer of its own. What this one still sends stays with its own
 	// comments.
 	const comments = untrack(() => given);
-
-	const width = $derived(screen.width * scale);
-	const height = $derived(screen.height * scale);
 
 	/** A comment not kept yet. */
 	type Draft = {
@@ -263,7 +263,7 @@
 	/** The same, with the name shown over or under a part that's being commented on. */
 	const nearby = $derived.by(() => {
 		if (!near || !drafted) return near;
-		const over = near.y < 26 ? 0 : 24;
+		const over = near.y - view.y < 26 ? 0 : 24;
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
@@ -701,6 +701,38 @@
 		isBare = false;
 	}
 
+	/** Whether there's gray all around what's in sight, for a ring to stand out on. */
+	const hasRoom = $derived(view.width + 8 < bounds.width && view.height + 8 < bounds.height);
+
+	// What's kept in the pixels it's shown at goes along as it's zoomed, moved or laid out at another size.
+	let was = untrack(() => ({ scale, x: bounds.x, y: bounds.y }));
+	$effect.pre(() => {
+		const now = { scale, x: bounds.x, y: bounds.y };
+		untrack(() => {
+			const by = was.scale ? now.scale / was.scale : 1;
+			const went = { x: now.x - was.x, y: now.y - was.y };
+			was = now;
+			if (by === 1 && !went.x && !went.y) return;
+			// The mouse stayed where it was, over whatever is there now.
+			if (pointer) {
+				pointer = { x: pointer.x + went.x, y: pointer.y + went.y };
+				look();
+			}
+			if (by === 1) return;
+			const spot = ({ x, y }: Spot) => ({ x: x * by, y: y * by });
+			const again = (one: Press): Press => ({
+				...one,
+				from: spot(one.from),
+				to: spot(one.to),
+				...(one.line && { line: one.line.map(([x, y]): Point => [x * by, y * by]) }),
+			});
+			if (near) near = scaled(near, by);
+			if (press) press = again(press);
+			// The same ones, as each is taken out once there's a comment on it.
+			traced = traced.map((one) => Object.assign(one, again(one)));
+		});
+	});
+
 	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
 	const fingers = new Map<number, Spot>();
 
@@ -789,8 +821,8 @@
 	}
 
 	function wheel(event: WheelEvent) {
-		// A pinch comes as a wheel with Control held, and zooms.
-		if (event.ctrlKey) return;
+		// The stage took it, to zoom or to move what's zoomed in on.
+		if (event.defaultPrevented) return;
 		event.preventDefault();
 		const line = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
 		scroll(spotOf(event), event.deltaX * line, event.deltaY * line);
@@ -1036,7 +1068,16 @@
 			<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
-				class="glass rounded-lg outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-200"
+				class={[
+					'glass outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
+					hasRoom
+						? 'rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-background-200'
+						: 'focus-visible:ring-inset',
+				]}
+				style:left="{view.x}px"
+				style:top="{view.y}px"
+				style:width="{view.width}px"
+				style:height="{view.height}px"
 				style:touch-action={sight.now.isZoomed ? 'pinch-zoom' : 'none'}
 				tabindex={0}
 				role="application"
@@ -1057,8 +1098,8 @@
 			></div>
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
-		<Marks {marks} within={narrow.current ? width : undefined} />
-		<Pins {pins} {width} {height} edge={narrow.current ? 16 : 0} open={commented?.id} />
+		<Marks {marks} {bounds} {view} />
+		<Pins {pins} {bounds} {view} open={commented?.id} />
 	</div>
 	{#if narrow.current}
 		{#if listed}

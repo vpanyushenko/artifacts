@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Notice from '#lib/Notice.svelte';
-	import { narrow, roomy, touched } from '#lib/narrow.ts';
+	import { narrow, roomy } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
@@ -19,8 +19,7 @@
 
 	// A prototype in a browser: what the app has beside its chat, at full width.
 	const { data }: PageProps = $props();
-	let size = $state(untrack(() => data.size ?? (touched.current ? 'tablet' : 'desktop')));
-	$effect(() => remember('size', size));
+	let size = $state(untrack(() => data.size));
 
 	// Each of a browser's tabs has its own open.
 	const feed = new Feed(() => sessionStorage);
@@ -94,7 +93,13 @@
 				{feed}
 				onversion={showVersion}
 				alone
-				bind:size
+				bind:size={
+					() => size,
+					(picked) => {
+						size = picked;
+						remember('size', picked);
+					}
+				}
 				end={isBelow ? sign : undefined}
 				bind:this={view}
 			/>

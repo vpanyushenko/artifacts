@@ -18,7 +18,7 @@
 	import Stage from './Stage.svelte';
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
-	import type { Size } from './sizes.ts';
+	import type { ViewSize } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
 	import VersionSwitch from './VersionSwitch.svelte';
@@ -31,7 +31,7 @@
 		step: Step;
 		/** The feed it came from. */
 		feed: Feed;
-		size: Size;
+		size: ViewSize;
 		onversion: (to: Opened) => void;
 		/** The agent picked beside it, if one was. */
 		agent?: string;
@@ -131,7 +131,7 @@
 	const room = $derived.by(() => {
 		// In pixels: a tool, the other tools with a number and Send, and the size's row but for the versions.
 		// Then what the tools' names take, each as wide as the widest, and what `end` holds.
-		const [one, tools, under] = touched.current ? [44, 530, 210] : [36, 486, 194];
+		const [one, tools, under] = touched.current ? [44, 574, 254] : [36, 522, 230];
 		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.

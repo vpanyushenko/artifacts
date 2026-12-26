@@ -1,5 +1,6 @@
 // What the view and the script in a prototype's page say to each other, over a port of their own.
 import type { Part, Rect } from '../core/types.ts';
+import type { Zooming } from './zooming.ts';
 
 export type Spot = { x: number; y: number };
 
@@ -35,6 +36,8 @@ export type Asks = {
 	go: (scrolls: Scrolls) => void;
 	/** Scrolls to what a comment is on, and says where that is now, if it can be seen. */
 	show: (on: Part[]) => Rect | null;
+	/** Whether the view zooms with a pinch, and is zoomed in, so that two fingers move it. */
+	zooms: (now: { can: boolean; isIn: boolean }) => void;
 	/** Follows these from now on, in place of those before. */
 	follow: (comments: { id: string; on: Part[] }[]) => void;
 	/** The page as it is now, to draw a picture of. */
@@ -49,6 +52,8 @@ export type Told = {
 	outside?: true;
 	/** The page was pressed. */
 	pressed?: true;
+	/** A pinch, a wheel or a key that the page had no use for, in the page's own pixels. */
+	zooming?: Zooming;
 	/** A shortcut of the view's was pressed in the page, which had no use for it. */
 	key?: string;
 };

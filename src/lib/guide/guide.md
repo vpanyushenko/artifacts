@@ -35,7 +35,8 @@ A **version** is one of several takes on the same thing, known by a letter: A, B
 
 ## Every size
 
-- Lay it out for a phone (390 px wide), a tablet (820) and a desktop (1440), and see that it holds in between. A desktop isn't a wide phone: use the room.
+- Lay it out for a phone (390 px wide), a tablet (820) and a desktop (1440). A desktop isn't a wide phone: use the room.
+- They mostly see it in the space beside this chat, about 600 to 1000 px wide, and they make that wider and narrower. So the widths in between count as much as those three: it's laid out for each of them, with nothing squeezed or stranded.
 - The page never scrolls sideways. Something wide, as a table can be, scrolls in a box of its own or is laid out another way on a phone.
 - Text wraps, and is never cut off. Leave room for a longer name or a bigger number than the one you wrote.
 - It works by touch as well as by mouse. Everything that's pressed is at least 44 by 44 px, fields and small icons too. Nothing needs hover: what hover shows can be reached without it.

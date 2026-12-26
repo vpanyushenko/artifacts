@@ -4,8 +4,9 @@ import { runFrame } from './frame.ts';
 import { makeParts } from './parts.ts';
 import { type Marked, putPage, type TakenPage, takePage } from './picture.ts';
 import { shutWaysOut } from './shut.ts';
+import { watchZooming } from './zooming.ts';
 
-const frameScript = `(${shutWaysOut})();(${runFrame})((${makeParts})(), ${takePage});`;
+const frameScript = `(${shutWaysOut})();(${runFrame})((${makeParts})(), ${takePage}, ${watchZooming});`;
 
 /** Text inside a script element can't hold what would end it. */
 const inScript = (text: string) => text.replace(/<(?=[!/])/g, '\\x3C');

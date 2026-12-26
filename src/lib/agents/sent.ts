@@ -9,6 +9,12 @@ const marks = (shape: Shape | undefined) => {
 	return 'box' in shape ? 'a box drawn on it' : 'lines drawn on it';
 };
 
+/** How it was seen. A page that filled the space it had was no device's size, so that's said whole. */
+const screenOf = ({ name, width, height }: Comment['size']) =>
+	name === 'fill'
+		? `a window ${width} px wide and ${height} px tall`
+		: `${name}, ${width} × ${height}`;
+
 /** Where a comment is. What else tells two places apart belongs here, beside `version` and `step`. */
 const seenAt = ({
 	version,
@@ -18,7 +24,7 @@ const seenAt = ({
 }: Pick<Comment, 'version' | 'step' | 'size' | 'place'>) => ({
 	version,
 	step: stepName(step),
-	screen: `${size.name}, ${size.width} × ${size.height}`,
+	screen: screenOf(size),
 	place: {
 		left: Math.round(place.x),
 		top: Math.round(place.y),
