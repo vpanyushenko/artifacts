@@ -26,14 +26,15 @@
 	const time = $derived(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
 </script>
 
-<div class="flex items-center gap-2 pl-1 text-gray-900">
+<!-- In the narrowest chat its words are smaller, so they say what it is at. -->
+<div class="flex items-center gap-2 pl-1 text-sm text-gray-900 @max-xs:text-xs">
 	<ChatThinking
 		label={stopping ? 'Stopping' : `${names[turn.agent]} ${does[turn.doing ?? 'working']}`}
 		hasHeading={false}
-		class="min-w-0 [&_[role=status]>span:last-child]:truncate"
+		class="min-w-0 [&_[role=status]>span:last-child]:truncate @max-xs:[&_[role=status]]:text-xs"
 	/>
 	<!-- The kit's own count of a turn's time comes with one of its tool calls, which isn't told here. -->
-	<span class="text-sm tabular-nums">{time}</span>
+	<span class="tabular-nums">{time}</span>
 	<Button
 		label="Stop"
 		theme="outline"

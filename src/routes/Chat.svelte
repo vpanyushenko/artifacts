@@ -181,7 +181,7 @@
 	<p class="sr-only" role="status">{news}</p>
 
 	<form
-		class="grid grid-cols-[minmax(0,1fr)] gap-2 px-3 pt-2 pb-1.5"
+		class="@container grid grid-cols-[minmax(0,1fr)] gap-2 px-3 pt-2 pb-1.5"
 		onsubmit={(event) => {
 			event.preventDefault();
 			send();
