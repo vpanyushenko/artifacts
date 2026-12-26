@@ -1,0 +1,99 @@
+   phone: AB and +5
+   small: A at 154, 695, 44×36; history at 155, 4
+   phone: A at 154, 799, 44×36; history at 155, 4
+   tablet: A at 234, 60, 51×36; history at 395, 56
+ok    too many on a phone: the rest open above the foot (1447 ms)
+   small: AB and +5
+ok    too many on a small: the rest open above the foot (1069 ms)
+   one, 390: few: , ends at 384 of 390 | “Send 1” 78.2×44 | twelve: , ends at 384 of 390 | “Send 13” 87.9×44 | at work: , ends at 388 of 390
+ok    one at 390 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (906 ms)
+ok    by touch on a small: the switch, the history, 44 px (3659 ms)
+ok    by touch on a tablet: the switch, the history, 44 px (3888 ms)
+ok    by touch on a phone: the switch, the history, 44 px (3976 ms)
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+   three, 390: few: ABC, ends at 384 of 390 | “Send 2” 78.2×44 | twelve: ABC, ends at 385.9 of 390 | “Send 14” 87.9×44 | at work: ABC, ends at 388 of 390
+ok    three at 390 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1084 ms)
+   many, 390: few: AB, ends at 384 of 390 | “Send 2” 78.2×44 | twelve: AB, ends at 385.9 of 390 | “Send 14” 87.9×44 | at work: AB, ends at 388 of 390
+ok    many at 390 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1144 ms)
+   three, 375: few: ABC, ends at 371 of 375 | “2” 49.8×44 | twelve: ABC, ends at 371 of 375 | “14” 59.5×44 | at work: ABC, ends at 373 of 375
+ok    three at 375 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1339 ms)
+   one, 375: few: , ends at 369 of 375 | “Send 1” 78.2×44 | twelve: , ends at 369 of 375 | “Send 13” 87.9×44 | at work: , ends at 373 of 375
+ok    one at 375 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1388 ms)
+   many, 375: few: AB, ends at 371 of 375 | “2” 49.8×44 | twelve: AB, ends at 371 of 375 | “14” 59.5×44 | at work: AB, ends at 373 of 375
+ok    many at 375 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1093 ms)
+   one, 360: few: , ends at 354 of 360 | “Send 1” 78.2×44 | twelve: , ends at 354 of 360 | “Send 13” 87.9×44 | at work: , ends at 358 of 360
+ok    one at 360 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1078 ms)
+   three, 360: few: ABC, ends at 356 of 360 | “2” 49.8×44 | twelve: ABC, ends at 356 of 360 | “14” 59.5×44 | at work: ABC, ends at 358 of 360
+ok    three at 360 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1079 ms)
+   many, 360: few: AB, ends at 356 of 360 | “2” 49.8×44 | twelve: AB, ends at 356 of 360 | “14” 59.5×44 | at work: AB, ends at 358 of 360
+ok    many at 360 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1072 ms)
+   one, 320: few: , ends at 314 of 320 | “Send 1” 78.2×44 | twelve: , ends at 314 of 320 | “Send 13” 87.9×44 | at work: , ends at 318 of 320
+ok    one at 320 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1136 ms)
+   three, 320: few: B, ends at 316 of 320 | “2” 49.8×44 | twelve: B, ends at 316 of 320 | “14” 59.5×44 | at work: B, ends at 318 of 320
+ok    three at 320 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1102 ms)
+   320, 16: the history from 8 to 312
+   many, 320: few: B, ends at 316 of 320 | “2” 49.8×44 | twelve: B, ends at 316 of 320 | “14” 59.5×44 | at work: B, ends at 318 of 320
+ok    many at 320 px: nothing in the foot sticks out, with 2 to send, 12, or an agent at work (1111 ms)
+   320, 49: the history from 8 to 312
+   320, 3: the history from 63 to 312
+   320, 16: the versions from 26 to 250
+   360, 16: the history from 8 to 344
+   320, 49: the versions from 26 to 250
+   320, 3: the versions from 26 to 250
+   320, 16: the prototypes from 6 to 230
+ok    320 px, “Riverside Coffee”: no menu is cut off (2436 ms)
+   360, 16: the versions from 66 to 290
+   320, 49: the prototypes from 6 to 312
+ok    320 px, “An order page for Riverside Coffee on Mill Street”: no menu is cut off (2387 ms)
+   320, 3: the prototypes from 6 to 230
+ok    320 px, “Tea”: no menu is cut off (2431 ms)
+   360, 3: the history from 63 to 352
+   360, 16: the prototypes from 6 to 230
+ok    360 px, “Riverside Coffee”: no menu is cut off (2112 ms)
+   360, 3: the versions from 66 to 290
+   375, 16: the history from 8 to 344
+   360, 49: the history from 8 to 248
+   375, 3: the history from 63 to 367
+   360, 3: the prototypes from 6 to 230
+ok    360 px, “Tea”: no menu is cut off (2276 ms)
+   360, 49: the versions from 66 to 290
+   375, 16: the versions from 80 to 304
+   375, 3: the versions from 80 to 304
+   360, 49: the prototypes from 6 to 342
+ok    360 px, “An order page for Riverside Coffee on Mill Street”: no menu is cut off (2423 ms)
+   375, 16: the prototypes from 6 to 230
+ok    375 px, “Riverside Coffee”: no menu is cut off (2393 ms)
+   375, 49: the history from 8 to 263
+   375, 3: the prototypes from 6 to 230
+ok    375 px, “Tea”: no menu is cut off (2290 ms)
+   375, 49: the versions from 80 to 304
+   390, 16: the history from 155 to 382
+   390, 3: the history from 63 to 382
+   390, 49: the history from 8 to 278
+   375, 49: the prototypes from 6 to 342
+ok    375 px, “An order page for Riverside Coffee on Mill Street”: no menu is cut off (2114 ms)
+   390, 16: the versions from 66 to 290
+   390, 3: the versions from 66 to 290
+   390, 49: the versions from 66 to 290
+   430, 16: the history from 155 to 422
+   390, 16: the prototypes from 6 to 230
+ok    390 px, “Riverside Coffee”: no menu is cut off (2454 ms)
+   390, 3: the prototypes from 6 to 230
+ok    390 px, “Tea”: no menu is cut off (2464 ms)
+   390, 49: the prototypes from 6 to 342
+ok    390 px, “An order page for Riverside Coffee on Mill Street”: no menu is cut off (2298 ms)
+   430, 16: the versions from 82 to 306
+   430, 16: the prototypes from 6 to 230
+ok    430 px, “Riverside Coffee”: no menu is cut off (2187 ms)
+   430, 3: the history from 63 to 399
+   430, 49: the history from 8 to 318
+   430, 3: the versions from 82 to 306
+   430, 49: the versions from 82 to 306
+   430, 3: the prototypes from 6 to 230
+ok    430 px, “Tea”: no menu is cut off (2463 ms)
+   430, 49: the prototypes from 6 to 342
+ok    430 px, “An order page for Riverside Coffee on Mill Street”: no menu is cut off (2431 ms)
+ok    on a phone with the app closed, the switch still goes (4483 ms)
+
+All as it should be
