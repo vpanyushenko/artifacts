@@ -32,7 +32,7 @@ What keeps each to that:
 
 What would need your permission is refused, not asked.
 
-Both were tried on one of GitHub's Macs, signed out and against a stand-in for their models: the limits above held. **Neither has been tried yet with a real sign-in and a real model.**
+Both were tried on one of GitHub's Macs, signed out and against a stand-in for their models: the limits above held. **Three things haven't been seen yet:** a real sign-in, a real model following what the app tells it, and a real usage limit.
 
 ## Where prototypes are
 
