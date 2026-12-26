@@ -28,12 +28,9 @@ function openWindow() {
 		minHeight: 480,
 		show: false,
 		backgroundColor: nativeTheme.shouldUseDarkColors ? '#131314' : '#ffffff',
-		// On a Mac the page draws its own bar, around the window's buttons (Header.svelte).
-		...(mac && {
-			titleBarStyle: 'hidden',
-			titleBarOverlay: { height: 48 },
-			trafficLightPosition: { x: 18, y: 17 },
-		}),
+		// On a Mac the page draws its own bar around the window's buttons, which Electron centers in
+		// this height. It's the bar's own, in src/routes/TitleBar.svelte.
+		...(mac && { titleBarStyle: 'hidden', titleBarOverlay: { height: 38 } }),
 		webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
 	});
 	window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -76,8 +73,11 @@ async function run(window: BrowserWindow) {
 async function start() {
 	const window = openWindow();
 	app.on('second-instance', () => {
+		if (headless) return;
 		if (window.isMinimized()) window.restore();
-		window.focus();
+		// Hidden with ⌘H, the app itself has to come back before its window can.
+		if (mac) app.show();
+		window.show();
 	});
 	session.defaultSession.setPermissionRequestHandler((_, __, answer) => answer(false));
 	session.defaultSession.setPermissionCheckHandler(() => false);

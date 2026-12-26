@@ -7,7 +7,8 @@
 </header>
 
 <style>
-	/* In the desktop app this is the window's own bar: it holds the window's buttons and moves it. */
+	/* In the desktop app this is the window's own bar: it holds the window's buttons and moves it.
+	   app/main.ts centers the buttons in its height. */
 	header {
 		display: grid;
 		place-items: center;

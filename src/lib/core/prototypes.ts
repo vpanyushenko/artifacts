@@ -1,8 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, watch } from 'node:fs';
-import { cp, mkdir, mkdtemp, readFile, rename } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { type Folder, readFolders, versionPath } from './folder.ts';
+import { type Folder, readFolders, readVersion } from './folder.ts';
 import type { Prototype } from './types.ts';
 
 /** One save is several events, and a page can be written in parts. */
@@ -72,7 +72,7 @@ export async function openPrototypes(root: string, samples: string) {
 		async page(key: string, version: number): Promise<string | undefined> {
 			const id = ids.get(key);
 			if (!id) return;
-			return readFile(versionPath(root, id, version), 'utf8').catch(() => undefined);
+			return readVersion(root, id, version).catch(() => undefined);
 		},
 		close() {
 			clearTimeout(timer);

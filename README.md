@@ -37,7 +37,7 @@ A prototype is sealed in its frame: in the app's window it can't reach the app a
 
 ## Work on it
 
-`bun run dev` prints a link to the same page in a browser, with changes showing as you save. Its prototypes are in `.data`, in this checkout. Add `--port 4000` for another port, or `--host` to open it on a phone on the same Wi-Fi.
+`bun run dev` prints a link to the same page in a browser, with changes showing as you save. Its prototypes are in `.data`, in this checkout. Add `--port 4000` for another port. Like the app, it answers this Mac alone.
 
 |                 |                                              |
 | --------------- | -------------------------------------------- |

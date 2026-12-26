@@ -8,6 +8,8 @@ import { newKey } from './server/guard.ts';
 const artifacts = (): Plugin => ({
 	name: 'artifacts',
 	apply: 'serve',
+	// This Mac alone, `--host` or not: the guard would refuse everyone else anyway.
+	config: () => ({ server: { host: '127.0.0.1' } }),
 	async configureServer(server) {
 		// A folder of this checkout's own, so work on the app leaves the person's prototypes alone.
 		const data = process.env.ARTIFACTS_DATA || '.data';
@@ -18,8 +20,7 @@ const artifacts = (): Plugin => ({
 		server.middlewares.use(inFront);
 		server.httpServer?.once('close', close);
 		server.printUrls = () => {
-			const { local = [], network = [] } = server.resolvedUrls ?? {};
-			for (const url of [...local, ...network]) {
+			for (const url of server.resolvedUrls?.local ?? []) {
 				server.config.logger.info(`artifacts is running at ${link(new URL(url).origin)}`);
 			}
 		};
@@ -28,7 +29,7 @@ const artifacts = (): Plugin => ({
 
 export default defineConfig({
 	// A saved prototype comes through the live feed, so the page isn't to reload for it.
-	server: { host: '127.0.0.1', watch: { ignored: ['**/.data/**'] } },
+	server: { watch: { ignored: ['**/.data/**'] } },
 	plugins: [
 		artifacts(),
 		sveltekit({

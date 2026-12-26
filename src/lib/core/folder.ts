@@ -1,6 +1,7 @@
 // A prototype is a folder: versions/1.html, versions/2.html and so on, each a whole page, and
-// comments.json beside them.
-import { readdir, readFile, stat } from 'node:fs/promises';
+// comments.json beside them. Agents write in it, so everything here is read through `own`.
+import type { Stats } from 'node:fs';
+import { lstat, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 export type Folder = {
@@ -23,8 +24,26 @@ async function unlessGone<T, None>(read: Promise<T>, none: None): Promise<T | No
 	}
 }
 
-export const versionPath = (root: string, id: string, number: number) =>
-	join(root, id, 'versions', `${number}.html`);
+/** What's at `path` in `root`. Nothing, when it or a folder on the way is a link: that could lead out. */
+async function own(root: string, ...path: string[]): Promise<Stats | undefined> {
+	let at = root;
+	let about: Stats | undefined;
+	for (const part of path) {
+		at = join(at, part);
+		about = await unlessGone(lstat(at), undefined);
+		if (!about || about.isSymbolicLink()) return;
+	}
+	return about;
+}
+
+async function readOwn(root: string, ...path: string[]): Promise<string | undefined> {
+	if (!(await own(root, ...path))?.isFile()) return;
+	return unlessGone(readFile(join(root, ...path), 'utf8'), undefined);
+}
+
+/** A version's HTML, or nothing when it's gone. */
+export const readVersion = (root: string, id: string, number: number) =>
+	readOwn(root, id, 'versions', `${number}.html`);
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 
@@ -36,37 +55,31 @@ function titleOf(html: string): string | undefined {
 		.trim();
 }
 
-async function readComments(file: string): Promise<unknown[]> {
-	const text = await unlessGone(readFile(file, 'utf8'), '[]');
+async function readComments(root: string, id: string): Promise<unknown[]> {
+	const text = (await readOwn(root, id, 'comments.json')) ?? '[]';
 	try {
 		const comments: unknown = JSON.parse(text);
 		if (Array.isArray(comments)) return comments;
 	} catch {}
-	console.warn(`${file} isn't a JSON list, so its comments don't show.`);
+	console.warn(`${join(root, id, 'comments.json')} isn't a JSON list, so its comments don't show.`);
 	return [];
 }
 
 async function readFolder(root: string, id: string): Promise<Folder | undefined> {
-	const files = await unlessGone(readdir(join(root, id, 'versions'), { withFileTypes: true }), []);
+	if (!(await own(root, id, 'versions'))?.isDirectory()) return;
 	const versions: Folder['versions'] = [];
-	for (const file of files) {
-		// A link could lead out of the folder, and isn't a file here.
-		const number = Number(file.isFile() && file.name.match(versionFile)?.[1]);
+	for (const name of await unlessGone(readdir(join(root, id, 'versions')), [])) {
+		const number = Number(name.match(versionFile)?.[1]);
 		if (!number) continue;
-		const about = await unlessGone(stat(versionPath(root, id, number)), undefined);
+		const about = await own(root, id, 'versions', name);
 		// Empty is a file still being written.
-		if (about?.size) versions.push({ number, saved: about.mtimeMs });
+		if (about?.isFile() && about.size) versions.push({ number, saved: about.mtimeMs });
 	}
 	versions.sort((a, b) => a.number - b.number);
 	const newest = versions.at(-1);
 	if (!newest) return;
-	const html = await unlessGone(readFile(versionPath(root, id, newest.number), 'utf8'), '');
-	return {
-		id,
-		title: titleOf(html) || id,
-		versions,
-		comments: await readComments(join(root, id, 'comments.json')),
-	};
+	const html = (await readVersion(root, id, newest.number)) ?? '';
+	return { id, title: titleOf(html) || id, versions, comments: await readComments(root, id) };
 }
 
 /** Every prototype in `root` with a version to show. */
