@@ -9,6 +9,8 @@
 		/** What's pointed at or commented on now, by its name; kept comments have only their number. */
 		name?: string;
 		live?: boolean;
+		/** Still being written, and not open here. */
+		unsent?: boolean;
 	};
 </script>
 
@@ -17,16 +19,16 @@
 </script>
 
 <div class="marks" aria-hidden="true">
-	{#each marks as { id, rect, paths, name, live } (id)}
+	{#each marks as { id, rect, paths, name, live, unsent } (id)}
 		{#if paths.length}
-			<svg aria-hidden="true">
+			<svg aria-hidden="true" class={{ unsent }}>
 				{#each paths as path, index (index)}
 					<path d={path} />
 				{/each}
 			</svg>
 		{:else}
 			<span
-				class={['box', { live }]}
+				class={['box', { live, unsent }]}
 				style:left="{rect.x - 2}px"
 				style:top="{rect.y - 2}px"
 				style:width="{rect.width + 4}px"
@@ -78,6 +80,14 @@
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 3;
+	}
+
+	.box.unsent {
+		border-style: dashed;
+	}
+
+	.unsent path {
+		stroke-dasharray: 7 7;
 	}
 
 	/* It starts where its part does, or as far before that as it takes to fit. */

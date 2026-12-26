@@ -1,5 +1,5 @@
 import type { Marked, TakenPage } from '../frame/picture.ts';
-import { readComment } from './comment.ts';
+import { readComment, readWords } from './comment.ts';
 import { commentsFile, isDeleted, readCommentsFile, readOwn, writeOwn } from './folder.ts';
 import { placeShape } from './shape.ts';
 import type { Comment, NewComment, Rect } from './types.ts';
@@ -11,6 +11,15 @@ type DrawPage = (
 ) => Promise<Uint8Array | undefined>;
 
 type Kept = Record<string, unknown>;
+
+/**
+ * What two windows wrote for one comment at once. Neither is lost: unless one holds the other, both
+ * are there, for the person to put together.
+ */
+function both(one: string, other: string) {
+	if (one.includes(other)) return one;
+	return other.includes(one) ? other : `${one}\n${other}`;
+}
 
 /**
  * Changes the comments kept in the prototypes' folders in `root`. One change at a time, each on the
@@ -44,24 +53,32 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 			return Boolean(kept);
 		});
 	const now = () => new Date().toISOString();
+	const write = (kept: Kept, words: string, was?: string) => {
+		delete kept.deleted;
+		const there = readWords(kept.words) ?? '';
+		const next = there === was ? words : both(there, words);
+		if (next === there) return;
+		kept.words = next;
+		kept.edited = now();
+	};
 
 	return {
-		/** Sent again, as after an answer that got lost, it's still added once. */
+		/** Sent again, as after an answer that got lost or from two windows, it's still added once. */
 		add: (id: string, comment: NewComment) =>
 			change(id, (comments) => {
 				const { words, ...rest } = comment;
 				const made: Comment = { ...rest, words, made: now() };
-				if (!comments.some((one) => readComment(one)?.id === comment.id)) comments.push(made);
+				const there = comments.find((one) => readComment(one)?.id === comment.id);
+				if (there) write(there as Kept, words);
+				else comments.push(made);
 				return true;
 			}),
-		/** Words written for a comment deleted meanwhile bring it back. */
-		edit: (id: string, comment: string, words: string) =>
-			changeOne(id, comment, (kept) => {
-				delete kept.deleted;
-				if (kept.words === words) return;
-				kept.words = words;
-				kept.edited = now();
-			}),
+		/**
+		 * `was` is what it said when the change was begun. Words written for a comment deleted meanwhile
+		 * bring it back.
+		 */
+		edit: (id: string, comment: string, words: string, was?: string) =>
+			changeOne(id, comment, (kept) => write(kept, words, was)),
 		remove: (id: string, comment: string) =>
 			changeOne(id, comment, (kept) => {
 				if (!isDeleted(kept)) kept.deleted = now();

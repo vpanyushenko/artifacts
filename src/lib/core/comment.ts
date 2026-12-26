@@ -1,6 +1,6 @@
 // Reads a comment out of what a page, a file or a request holds. None of the three is trusted: a
 // prototype's own script can send anything, and an agent can write anything in its folder.
-import type { Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
+import type { About, Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
 
 type Fields = Record<string, unknown>;
 
@@ -67,24 +67,29 @@ function readShape(value: unknown): Shape | undefined {
 /** What a person wrote, or nothing when that's only spaces. */
 export const readWords = (value: unknown) => readText(value, 10_000)?.trim() || undefined;
 
-export function readNewComment(value: unknown): NewComment | undefined {
-	if (!isFields(value) || !isId(value.id) || !isFields(value.size)) return;
-	const words = readWords(value.words);
+/** What a comment is on, and where and how that was seen. */
+export function readAbout(value: unknown): About | undefined {
+	if (!isFields(value) || !isFields(value.size)) return;
 	const { width, height } = value.size;
 	const on = readParts(value.on);
 	const place = readRect(value.place);
 	const shape = readShape(value.shape);
-	if (!words || !on || !place || (value.shape !== undefined && !shape)) return;
+	if (!on || !place || (value.shape !== undefined && !shape)) return;
 	if (!Number.isSafeInteger(value.version) || !isNumber(width) || !isNumber(height)) return;
 	return {
-		id: value.id,
-		words,
 		version: value.version as number,
 		size: { name: readText(value.size.name, 40) ?? '', width, height },
 		on,
 		...(shape && { shape }),
 		place,
 	};
+}
+
+export function readNewComment(value: unknown): NewComment | undefined {
+	if (!isFields(value) || !isId(value.id)) return;
+	const words = readWords(value.words);
+	const about = readAbout(value);
+	return words && about && { id: value.id, words, ...about };
 }
 
 export function readComment(value: unknown): Comment | undefined {

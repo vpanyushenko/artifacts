@@ -6,17 +6,18 @@ import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts'
 import type { Draw } from '../src/lib/core/drawing.ts';
 import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
+import { serveUnsent } from '../src/lib/core/unsent.ts';
 import { checkHost, checkOrigin, makeKeys } from './guard.ts';
+import { openKept } from './kept.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
-export async function openArtifacts(
-	data: string,
-	{ key, draw }: { key?: string; draw?: Draw } = {},
-) {
-	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, draw);
+export async function openArtifacts(data: string, draw?: Draw) {
+	const kept = openKept(data);
+	const { secret } = kept;
+	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, { draw, secret });
 	const chats = openChats(prototypes);
-	const keys = makeKeys(key);
+	const keys = makeKeys(kept);
 	const steps = [
 		checkHost,
 		servePages(prototypes),
@@ -25,6 +26,7 @@ export async function openArtifacts(
 		checkOrigin,
 		serveFeed(prototypes),
 		serveComments(prototypes),
+		serveUnsent(prototypes),
 		serveChats(chats),
 	];
 	const inFront: Middleware = (request, response, next) => {
@@ -39,5 +41,5 @@ export async function openArtifacts(
 		chats.close();
 		prototypes.close();
 	};
-	return { inFront, link: keys.link, close };
+	return { inFront, kept, link: keys.link, close };
 }

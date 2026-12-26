@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Prototype } from '#lib/core/types.ts';
 	import Menu, { type Item } from '#lib/Menu.svelte';
+	import { narrow } from '#lib/narrow.ts';
 	import { ago } from './ago.ts';
 
 	type Props = {
@@ -9,12 +10,14 @@
 		prototype?: Prototype;
 		/** The older version that shows, when it isn't the newest. */
 		older?: number;
-		/** Called with the one picked, or null for a new one. */
-		onopen: (id: string | null) => void;
+		/** Called with the one picked. */
+		onopen: (id: string) => void;
+		/** Asks for a new one, where there's a chat to do that in. */
+		onnew?: () => void;
 		/** Called with the older version picked, or nothing for the newest. */
 		onversion: (number?: number) => void;
 	};
-	const { prototypes, prototype, older, onopen, onversion }: Props = $props();
+	const { prototypes, prototype, older, onopen, onnew, onversion }: Props = $props();
 
 	// No folder's name can be this, so no prototype's id is.
 	const fresh = '/new';
@@ -38,8 +41,9 @@
 	}
 
 	const newest = $derived(prototype?.versions.at(-1)?.number);
+	const title = $derived(prototype?.title ?? (onnew ? 'New prototype' : 'Prototypes'));
 	const list = $derived<Item[]>([
-		{ id: fresh, label: 'New', adds: true, checked: !prototype },
+		...(onnew ? [{ id: fresh, label: 'New', adds: true, checked: !prototype }] : []),
 		...prototypes
 			.toSorted((a, b) => Number(b.working) - Number(a.working) || b.changed - a.changed)
 			.map((one) => ({
@@ -58,33 +62,46 @@
 			detail: aboutVersion(number, saved),
 		})),
 	);
+
+	const pick = (id: string) => (id === fresh ? onnew?.() : onopen(id));
+	const pickVersion = (id: string) => onversion(Number(id) === newest ? undefined : Number(id));
+
+	/** A version's id among the prototypes', in the one menu a phone has room for. No folder's either. */
+	const asOne = (id: string) => `/version/${id}`;
+	const both = $derived<Item[]>([
+		...versions.map((one) => ({ ...one, id: asOne(one.id) })),
+		...list.map((one, index) => ({ ...one, apart: index === 0 && versions.length > 0 })),
+	]);
+	const pickEither = (id: string) => {
+		const version = versions.find((one) => asOne(one.id) === id);
+		if (version) pickVersion(version.id);
+		else pick(id);
+	};
 </script>
 
-<Menu
-	name="Prototype"
-	items={list}
-	gives
-	onopen={look}
-	onpick={(id) => onopen(id === fresh ? null : id)}
->
-	<span class="title" title={prototype?.title}>{prototype?.title ?? 'New prototype'}</span>
-</Menu>
-{#if newest}
-	<span class="dot" aria-hidden="true">·</span>
-	<Menu
-		name="Version"
-		items={versions}
-		onopen={look}
-		onpick={(id) => onversion(Number(id) === newest ? undefined : Number(id))}
-	>
-		{#if older}
-			<span class="older">version {older}<span class="says">, an older one</span></span>
-		{:else}
-			version {newest}
+{#if narrow.current}
+	<Menu name="Prototype and version" items={both} gives onopen={look} onpick={pickEither}>
+		<span class="title">{title}</span>
+		{#if newest}
+			<span class={{ older }}>· version {older ?? newest}</span>
 		{/if}
 	</Menu>
-	{#if older}
-		<button type="button" onclick={() => onversion()}>Back to version {newest}</button>
+{:else}
+	<Menu name="Prototype" items={list} gives onopen={look} onpick={pick}>
+		<span class="title" title={prototype?.title}>{title}</span>
+	</Menu>
+	{#if newest}
+		<span class="dot" aria-hidden="true">·</span>
+		<Menu name="Version" items={versions} onopen={look} onpick={pickVersion}>
+			{#if older}
+				<span class="older">version {older}, an older one</span>
+			{:else}
+				version {newest}
+			{/if}
+		</Menu>
+		{#if older}
+			<button type="button" onclick={() => onversion()}>Back to version {newest}</button>
+		{/if}
 	{/if}
 {/if}
 
@@ -120,12 +137,6 @@
 
 	button:focus-visible {
 		outline-offset: 0;
-	}
-
-	@media (max-width: 639px) {
-		.says {
-			display: none;
-		}
 	}
 
 	@media (pointer: coarse) {

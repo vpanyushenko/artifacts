@@ -1,3 +1,4 @@
+import { Live } from '../live.svelte.ts';
 import type { AgentId, AgentNow, ChatNews, Turn } from './types.ts';
 
 /** Follows a prototype's conversation for as long as the component that makes it shows. */
@@ -14,20 +15,21 @@ export class Chat {
 			const open = id();
 			this.turns = open ? undefined : [];
 			if (!open) return;
-			const source = new EventSource(`/chat/of/${encodeURIComponent(open)}`);
-			source.onmessage = ({ data }) => {
-				const news: ChatNews = JSON.parse(data);
-				const before = this.turns;
-				this.turns =
-					'turns' in news
-						? news.turns
-						: before?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
-				for (const turn of this.turns ?? []) {
-					const was = before?.find((one) => one.id === turn.id);
-					if (was && !was.version && turn.version) onmade(turn);
-				}
-			};
-			return () => source.close();
+			const feed = new Live(`/chat/of/${encodeURIComponent(open)}`, {
+				message: (data) => {
+					const news: ChatNews = JSON.parse(data);
+					const before = this.turns;
+					this.turns =
+						'turns' in news
+							? news.turns
+							: before?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
+					for (const turn of this.turns ?? []) {
+						const was = before?.find((one) => one.id === turn.id);
+						if (was && !was.version && turn.version) onmade(turn);
+					}
+				},
+			});
+			return () => feed.close();
 		});
 	}
 }

@@ -1,10 +1,20 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	const { children }: { children: Snippet } = $props();
+	type Props = {
+		children: Snippet;
+		/** What stands at its end on a phone, where the row under it has no room for that. */
+		end?: Snippet;
+	};
+	const { children, end }: Props = $props();
 </script>
 
-<header>{@render children()}</header>
+<header>
+	{@render children()}
+	{#if end}
+		<div class="end">{@render end()}</div>
+	{/if}
+</header>
 
 <style>
 	/* In the desktop app this is the window's own bar: it holds the window's buttons and moves it.
@@ -22,13 +32,30 @@
 		-webkit-app-region: drag;
 	}
 
-	header > :global(button) {
+	header :global(button) {
 		-webkit-app-region: no-drag;
 	}
 
 	/* A press on what moves the window never reaches the page, so a menu that's open wouldn't close. */
-	header:has(> :global(:popover-open)) {
+	header:has(:global(:popover-open)) {
 		-webkit-app-region: no-drag;
+	}
+
+	.end {
+		display: none;
+		flex: none;
+		margin-inline-start: auto;
+	}
+
+	@media (max-width: 639px) {
+		header:has(> .end) {
+			justify-content: start;
+			padding-inline: 6px;
+		}
+
+		.end {
+			display: block;
+		}
 	}
 
 	/* Room for buttons a finger can hit. */

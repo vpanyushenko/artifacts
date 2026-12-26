@@ -8,6 +8,8 @@
 		adds?: boolean;
 		/** Whether an agent is at work on it. */
 		working?: boolean;
+		/** Has a line above it, where another kind of item starts. */
+		apart?: boolean;
 	};
 </script>
 
@@ -92,6 +94,7 @@
 		<button
 			type="button"
 			role="menuitemradio"
+			class={{ apart: item.apart }}
 			aria-checked={item.checked}
 			tabindex="-1"
 			onclick={() => {
@@ -199,12 +202,24 @@
 
 	.list button {
 		display: grid;
+		position: relative;
 		grid-template-columns: 16px minmax(0, 1fr);
 		column-gap: 8px;
 		align-items: center;
 		width: 100%;
 		padding: 6px 10px 6px 6px;
 		border-radius: 6px;
+	}
+
+	.list .apart {
+		margin-top: 9px;
+	}
+
+	.list .apart::before {
+		position: absolute;
+		inset: -5px -4px auto;
+		border-top: 1px solid var(--line);
+		content: "";
 	}
 
 	.list button:hover,

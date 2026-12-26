@@ -1,16 +1,26 @@
 <script lang="ts">
-	import type { Comment, Rect } from '../core/types.ts';
+	import type { Rect } from '../core/types.ts';
+	import Icon from './Icon.svelte';
 
+	type Pin = {
+		id: string;
+		/** None for one still being written. */
+		number?: number;
+		/** What it is, for a screen reader. */
+		says: string;
+		/** Where what it's on is. */
+		rect: Rect;
+		onopen: () => void;
+	};
 	type Props = {
-		/** Each comment that can be seen, with its number and where it is. */
-		pins: { comment: Comment; number: number; rect: Rect }[];
+		/** Each that can be seen. */
+		pins: Pin[];
 		width: number;
 		height: number;
 		/** The one that's open. */
 		open?: string;
-		onopen: (comment: Comment) => void;
 	};
-	const { pins, width, height, open, onopen }: Props = $props();
+	const { pins, width, height, open }: Props = $props();
 
 	/** Each on its mark's corner, within the screen, and beside any other already there. */
 	const placed = $derived.by(() => {
@@ -30,16 +40,22 @@
 	});
 </script>
 
-{#each placed as { comment, number, x, y } (comment.id)}
+{#each placed as { id, number, says, x, y, onopen } (id)}
 	<button
 		type="button"
-		aria-label="Comment {number}: {comment.words}"
-		aria-expanded={comment.id === open}
+		class={{ unsent: !number }}
+		aria-label={says}
+		title={number ? undefined : 'Go on writing'}
+		aria-expanded={id === open}
 		style:left="{x}px"
 		style:top="{y}px"
-		onclick={() => onopen(comment)}
+		onclick={onopen}
 	>
-		{number}
+		{#if number}
+			{number}
+		{:else}
+			<Icon name="draw" />
+		{/if}
 	</button>
 {/each}
 
@@ -64,9 +80,23 @@
 		cursor: pointer;
 	}
 
+	.unsent {
+		display: grid;
+		place-items: center;
+		background: #fff;
+		box-shadow: 0 0 0 1.5px var(--mark);
+		color: var(--mark);
+	}
+
+	.unsent > :global(svg) {
+		width: 12px;
+		height: 12px;
+	}
+
 	button:hover,
 	button[aria-expanded="true"] {
 		background: color-mix(in srgb, var(--mark), #000 18%);
+		color: #fff;
 	}
 
 	button:focus-visible {

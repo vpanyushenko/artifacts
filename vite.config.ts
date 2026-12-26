@@ -2,7 +2,6 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { openArtifacts } from './server/artifacts.ts';
-import { newKey } from './server/guard.ts';
 
 /** Puts in front of `bun run dev` what the app's own server has in front of its pages. */
 const artifacts = (): Plugin => ({
@@ -13,12 +12,7 @@ const artifacts = (): Plugin => ({
 	async configureServer(server) {
 		// A folder of this checkout's own, so work on the app leaves the person's prototypes alone.
 		const data = process.env.ARTIFACTS_DATA || '.data';
-		// Vite starts over in this same process when the server's code changes, and the page that's
-		// open keeps its key.
-		process.env.ARTIFACTS_DEV_KEY ??= newKey();
-		const { inFront, link, close } = await openArtifacts(data, {
-			key: process.env.ARTIFACTS_DEV_KEY,
-		});
+		const { inFront, link, close } = await openArtifacts(data);
 		server.middlewares.use(inFront);
 		server.httpServer?.once('close', close);
 		server.printUrls = () => {

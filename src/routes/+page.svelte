@@ -2,7 +2,9 @@
 	import { onMount, untrack } from 'svelte';
 	import Notice from '#lib/Notice.svelte';
 	import { Feed } from '#lib/view/feed.svelte.ts';
+	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
+	import { resolve } from '$app/paths';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
@@ -10,6 +12,7 @@
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
 	import TitleBar from './TitleBar.svelte';
+	import { OpenVersion } from './version.svelte.ts';
 
 	const { data }: PageProps = $props();
 	let share = $state(untrack(() => data.share));
@@ -18,7 +21,8 @@
 	$effect(() => remember('share', share));
 	$effect(() => remember('size', size));
 
-	const feed = new Feed();
+	// The app has one window, which is the same one after it was closed.
+	const feed = new Feed(() => localStorage);
 	/** The prototype that's open, by its id, or null for a new one still to be asked for. */
 	let open = $state<string | null | undefined>(untrack(() => data.open));
 	/** The one just asked for, which the feed can be a moment behind on. */
@@ -38,33 +42,25 @@
 		if (made === shown.id) made = undefined;
 		remember('open', shown.id);
 	});
-
-	/** The older version that's open. The newest, when there's none. */
-	let older = $state<number>();
-	const newest = $derived(shown?.versions.at(-1));
-	const version = $derived(
-		shown?.versions.find(({ number }) => number === older) ?? newest ?? shown?.draft,
-	);
-	const isOlder = $derived(version && newest && version !== newest);
+	const version = new OpenVersion(() => shown);
 
 	let chat: ReturnType<typeof Chat>;
 	onMount(() => keepFocus(() => chat.focus()));
 	function show(id: string | null) {
 		open = id;
-		older = undefined;
+		version.show();
 		if (id === null) chat.focus();
 	}
-	function showVersion(number?: number) {
-		older = number === newest?.number ? undefined : number;
-	}
 
-	const title = $derived(
-		shown ? `${shown.title}${version ? ` · version ${version.number}` : ''}` : 'artifacts',
+	/** Where a browser shows what's open here. */
+	const elsewhere = $derived(
+		shown &&
+			`${resolve('/open/[id]', { id: shown.id })}${version.older ? `?version=${version.older}` : ''}`,
 	);
 </script>
 
 <svelte:head>
-	<title>{title}</title>
+	<title>{version.title}</title>
 </svelte:head>
 
 <div class="window" aria-busy={!feed.prototypes}>
@@ -73,9 +69,10 @@
 			<Strip
 				prototypes={feed.prototypes}
 				prototype={shown}
-				older={isOlder ? version?.number : undefined}
+				older={version.older}
 				onopen={show}
-				onversion={showVersion}
+				onnew={() => show(null)}
+				onversion={version.show}
 			/>
 		{:else}
 			artifacts
@@ -88,8 +85,9 @@
 					bind:this={chat}
 					id={shown?.id ?? (awaited ? made : undefined)}
 					fresh={Boolean(feed.prototypes) && !shown && !awaited}
-					from={isOlder ? version?.number : undefined}
-					newest={newest?.number}
+					from={version.older}
+					newest={version.newest?.number}
+					unsent={feed.unsent}
 					picked={agent}
 					onpick={(picked) => {
 						agent = picked;
@@ -99,12 +97,18 @@
 						made = id;
 						show(id);
 					}}
-					onversion={showVersion}
+					onversion={version.show}
 				/>
 			{/snippet}
 			{#snippet right()}
-				{#if shown && version}
-					<PrototypeView prototype={shown} {version} bind:size />
+				{#if shown && version.shown}
+					<PrototypeView prototype={shown} version={version.shown} {feed} bind:size>
+						{#snippet end()}
+							{#if elsewhere}
+								<OpenElsewhere href={elsewhere} label="Open in your browser" />
+							{/if}
+						{/snippet}
+					</PrototypeView>
 				{:else if feed.prototypes}
 					<div class="none">
 						{#if shown ? shown.working : awaited}
