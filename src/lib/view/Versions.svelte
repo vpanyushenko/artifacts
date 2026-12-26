@@ -102,7 +102,7 @@
 	);
 	const isDotted = $derived(rest.some((one) => one.comments));
 	const isFresh = $derived(rest.some((one) => one.isNew));
-	const holds = $derived([isFresh && 'new steps', isDotted && 'comments'].filter((one) => !!one));
+	const holds = $derived([...(isFresh ? ['new steps'] : []), ...(isDotted ? ['comments'] : [])]);
 </script>
 
 <div class="relative flex shrink-0 items-center">
@@ -142,11 +142,11 @@
 				onpick={(picked) => onversion({ version: picked })}
 			/>
 			{#if isDotted}
-				<!-- In the corner of its words, as on a letter: with an arrow, between the two. -->
+				<!-- In the corner of its words, level with those on the letters: with an arrow, between the two. -->
 				<Marker
 					color="primary"
 					size="xs"
-					class="pointer-events-none absolute top-1 {tight ? 'right-1' : 'right-5'}"
+					class="pointer-events-none absolute top-2 {tight ? 'right-1' : 'right-5'}"
 				/>
 			{/if}
 		</div>
