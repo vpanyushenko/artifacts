@@ -1,0 +1,21 @@
+ok    none named: the open one alone (1698 ms)
+ok    another one alone: C, asked on A (1946 ms)
+ok    in all three, asked on B: each gets its own next step (2976 ms)
+ok    a limit at C keeps B and A, and says which wasn’t changed (2221 ms)
+ok    C has nothing to change: it’s still v1, with why (1936 ms)
+ok    A has nothing to change, and C after it still changes (1897 ms)
+(node:2977) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    in A and C, asked on B: B stays, and A opens as it’s ready (8828 ms)
+ok    C removed while it waits: skipped, untouched, and back with Undo (6710 ms)
+ok    the one being changed can’t be removed, and one that’s done can (3728 ms)
+ok    A removed while it waits: C after it still changes (6632 ms)
+ok    C was removed before it was asked: said, never made anew (2377 ms)
+ok    stopped at C: B and A stay, C is said, and Ask again does C alone (12507 ms)
+ok    all three, and a fourth with a map (3044 ms)
+ok    everywhere, with nine (5990 ms)
+ok    an older step of B open: B goes on from it, the others from their newest (3146 ms)
+ok    a message queued on A goes on from the step this one gives it (10312 ms)
+ok    killed as C is half written: B and A are there, C is as it was, and Ask again does it (14442 ms)
+
+All as it should be
