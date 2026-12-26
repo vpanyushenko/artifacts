@@ -1,0 +1,42 @@
+ok    the last two, removed at once from two windows: one stays (981 ms)
+ok    set aside, it can be taken back, and its comments are there once the version is (1885 ms)
+ok    the last place of the switch is each prototype’s own, and the menu says what has comments (3643 ms)
+ok    with only A left, the chat still says which was which (5448 ms)
+ok    switched away from as it’s sent, a comment is kept once and hidden from nobody (1107 ms)
+(node:2533) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    a change goes to the open version alone (1686 ms)
+ok    with the app closed, the switch still goes, and one half written stays in sight (7621 ms)
+ok    an older step, one press back, and a change from it (2365 ms)
+ok    by the keyboard: the arrows switch, the menu opens on what’s open (675 ms)
+ok    each keeps its own comments, with a dot, and the agent hears which version and step (1614 ms)
+   the switch took 61, 143, 143 ms, with a poll of 100 ms
+ok    what waits on a removed version is set aside, the rest go on, and it goes on once that’s back (12402 ms)
+ok    the switch: the same place on the page both ways, the page as it was left, and no load (3449 ms)
+   beside the chat at 1280 px: ABCDEFG
+   beside the chat at 720 px: AB
+ok    one an agent is changing can’t be removed, and another window hears of what is (1717 ms)
+ok    more than fit: the rest in a menu, and one from there takes the last place (1736 ms)
+ok    asks to two versions at once wait their turn, each for its own (9120 ms)
+ok    a version is removed, with Undo, and its letter is never another’s (6299 ms)
+   720: 85 px,  | 760: 85 px,  | 800: 85 px,  | 840: 85 px,  | 880: 85 px,  | 920: 85 px,  | 960: 48 px,  | 1000: 48 px,  | 1060: 48 px,  | 1100: 48 px,  | 1140: 48 px,  | 1200: 48 px,  | 1280: 48 px,  | 1366: 48 px,  | 1440: 48 px,  | 1512: 48 px,  | 1728: 48 px,  | 1920: 48 px, 
+ok    one: the toolbar takes one row or two by its width alone, and nothing sticks out (4395 ms)
+   720: 85 px, ABC | 760: 85 px, ABC | 800: 85 px, ABC | 840: 85 px, ABC | 880: 85 px, ABC | 920: 85 px, ABC | 960: 85 px, ABC | 1000: 85 px, ABC | 1060: 85 px, ABC | 1100: 85 px, ABC | 1140: 85 px, ABC | 1200: 48 px, ABC | 1280: 48 px, ABC | 1366: 48 px, ABC | 1440: 48 px, ABC | 1512: 48 px, ABC | 1728: 48 px, ABC | 1920: 48 px, ABC
+ok    three: the toolbar takes one row or two by its width alone, and nothing sticks out (4507 ms)
+   720: 85 px, AB | 760: 85 px, ABC | 800: 85 px, ABC | 840: 85 px, ABCD | 880: 85 px, ABCD | 920: 85 px, ABCDE | 960: 85 px, ABCDEFG | 1000: 85 px, ABCDEFG | 1060: 85 px, ABCDEFG | 1100: 85 px, ABCDEFG | 1140: 85 px, ABCDEFG | 1200: 85 px, ABCDEFG | 1280: 85 px, ABCDEFG | 1366: 85 px, ABCDEFG | 1440: 85 px, ABCDEFG | 1512: 85 px, ABCDEFG | 1728: 48 px, ABCDEFG | 1920: 48 px, ABCDEFG
+ok    the toolbar takes one row or two by its width alone, and nothing sticks out (4533 ms)
+ok    the browser: an address says the version and the step, an old one still opens, and Live goes on (739 ms)
+ok    the app opens again on the version that was open (651 ms)
+   720: 85 px, ABCDEFG | 760: 85 px, ABCDEFG | 800: 85 px, ABCDEFG | 840: 48 px, ABCDE | 880: 48 px, ABCDEFG | 920: 48 px, ABCDEFG | 960: 48 px, ABCDEFG | 1000: 48 px, ABCDE | 1060: 48 px, ABCDEFG | 1100: 48 px, ABCDEFG | 1140: 48 px, ABCDEFG | 1200: 48 px, ABCDEFG | 1280: 48 px, ABCDEFG | 1366: 48 px, ABCDEFG | 1440: 48 px, ABCDEFG | 1512: 48 px, ABCDEFG | 1728: 48 px, ABCDEFG | 1920: 48 px, ABCDEFG
+ok    many in the browser: the toolbar takes one row or two by its width alone, and nothing sticks out (4485 ms)
+   720: 48 px, ABC | 760: 48 px, ABC | 800: 48 px, ABC | 840: 48 px, ABC | 880: 48 px, ABC | 920: 48 px, ABC | 960: 48 px, ABC | 1000: 48 px, ABC | 1060: 48 px, ABC | 1100: 48 px, ABC | 1140: 48 px, ABC | 1200: 48 px, ABC | 1280: 48 px, ABC | 1366: 48 px, ABC | 1440: 48 px, ABC | 1512: 48 px, ABC | 1728: 48 px, ABC | 1920: 48 px, ABC
+ok    three in the browser: the toolbar takes one row or two by its width alone, and nothing sticks out (4438 ms)
+ok    a page out of sight can’t take the keyboard (1882 ms)
+   720: 48 px,  | 760: 48 px,  | 800: 48 px,  | 840: 48 px,  | 880: 48 px,  | 920: 48 px,  | 960: 48 px,  | 1000: 48 px,  | 1060: 48 px,  | 1100: 48 px,  | 1140: 48 px,  | 1200: 48 px,  | 1280: 48 px,  | 1366: 48 px,  | 1440: 48 px,  | 1512: 48 px,  | 1728: 48 px,  | 1920: 48 px, 
+ok    one in the browser: the toolbar takes one row or two by its width alone, and nothing sticks out (4522 ms)
+ok    a comment in the chat opens on its version (1573 ms)
+ok    what the app before this one made: A, with its steps, comments, chat and picture (3180 ms)
+ok    a history that is open stays open as an agent writes, and closes as its version goes (4699 ms)
+ok    nine with the app closed: going to a far one keeps every one that was there (10031 ms)
+
+All as it should be
