@@ -1,0 +1,17 @@
+hundred, browser 1000        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 992 of 1000
+hundred, app 1280            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 1272 of 1280
+hundred, browser 1280        tools 36 px (7), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 36; ends 1272 of 1280
+hundred, app 900             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 892 of 900
+hundred, app 1680            tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 36; ends 1672 of 1680
+hundred, app 720             tools 36 px (8), corners 6px, words 14px; title 24 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 712 of 720
+hundred, browser 720         tools 36 px (6), corners 6px, words 14px; title 24 px (2); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 36, 67, 36; ends 708 of 720
+hundred, browser 400         tools 36 px (3), corners 6px, words 14px; title 24 px (4); A v2•|B v100•|C at 65 px, 9.2 to spare a side; segments 36, 65; ends 396 of 400
+hundred, tablet 820          tools 44 px (6), corners 6px, words 14px; title 44 px (2); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 44, 67, 44; ends 812 of 820
+hundred, tablet 1180         tools 44 px (7), corners 6px, words 14px; title 44 px (1); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 106.3, 67, 44; ends 1176 of 1180
+hundred, phone 390           tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v100•|C at 54 px, 4.7 to spare a side; segments 44, 54; ends 386 of 390
+hundred, phone 360           tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 67 px, 18.7 to spare a side; segments 44, 67; ends 356 of 360
+hundred, phone 320           tools 44 px (4), corners 6px, words 14px; title 44 px (4); A v2• at 51 px, 11.7 to spare a side; segments 44, 51; ends 316 of 320
+hundred, phone sideways 844  tools 44 px (3), corners 6px, words 14px; title 44 px (4); A v2•|B v100•|C at 67 px, 10.2 to spare a side; segments 44, 67; ends 838 of 844
+14 measured
+
+All as it should be
