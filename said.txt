@@ -1,0 +1,65 @@
+      one /: 720 two rows, tools as icons, history v3, “Send 13” | 912 one row, tools as icons, history v3, “Send 13” | 1164 one row, tools named, history v3, “Send 13” | 1296 one row, tools named, history v3, “Send 13 comments”
+WRONG every width from 640 to 1900, one beside the chat: nothing wraps, meets or sticks out
+      912: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 13","past":"v3"}
+      924: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 13","past":"v3"}
+      1164: {"two":false,"height":85,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      1176: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      1188: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      one /open/order: 640 one row, tools as icons, history v3, “Send 13” | 676 one row, tools named, history v3, “Send 13” | 748 one row, tools named, history v3, “Send 13 comments”
+WRONG every width from 640 to 1900, one by touch: nothing wraps, meets or sticks out
+      676: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      688: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      700: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      712: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      724: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      three /: 720 two rows, tools as icons, history v3, “Send 14” | 1092 one row, tools as icons, history v3, “Send 14” | 1356 one row, tools named, history v3, “Send 14” | 1488 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, three beside the chat: nothing wraps, meets or sticks out
+      1092: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      1104: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      1356: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1368: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1380: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      one /open/order: 640 one row, tools named, history v3, “Send 13” | 712 one row, tools named, history v3, “Send 13 comments”
+WRONG every width from 640 to 1900, one in a browser: nothing wraps, meets or sticks out
+      640: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      652: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      664: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      676: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      688: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 13","past":"v3"}
+      three /open/order: 640 one row, tools as icons, history v3, “Send 14” | 736 one row, tools named, history v3, “Send 14” | 820 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, three in a browser: nothing wraps, meets or sticks out
+      736: {"two":false,"height":85,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      748: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      760: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      772: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      784: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      three /open/order: 640 two rows, tools as icons, history v3, “Send 14” | 664 one row, tools as icons, history v3, “Send 14” | 820 one row, tools named, history v3, “Send 14” | 904 one row, tools named, history v3, “Send 14 comments” | 1000 one row, tools named, history v3, “Send 14” | 1060 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, three by touch: nothing wraps, meets or sticks out
+      820: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      832: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      844: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      856: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      868: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      many /: 720 two rows, tools as icons, history v3, “Send 14” | 1296 one row, tools as icons, history v3, “Send 14” | 1572 one row, tools named, history v3, “Send 14” | 1704 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, many beside the chat: nothing wraps, meets or sticks out
+      1296: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      1308: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      1572: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1584: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1596: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      many /open/order: 640 two rows, tools as icons, history v3, “Send 14” | 832 one row, tools as icons, history v3, “Send 14” | 1156 one row, tools named, history v3, “Send 14” | 1240 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, many by touch: nothing wraps, meets or sticks out
+      832: {"two":false,"height":101,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      1156: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1168: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1180: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      1192: {"two":false,"height":53,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      many /open/order: 640 two rows, tools as icons, history v3, “Send 14” | 712 one row, tools as icons, history v3, “Send 14” | 868 one row, tools named, history v3, “Send 14” | 952 one row, tools named, history v3, “Send 14 comments” | 1000 one row, tools as icons, history v3, “Send 14” | 1024 one row, tools named, history v3, “Send 14” | 1108 one row, tools named, history v3, “Send 14 comments”
+WRONG every width from 640 to 1900, many in a browser: nothing wraps, meets or sticks out
+      712: {"two":false,"height":85,"over":false,"meets":false,"uneven":false,"tools":false,"send":"Send 14","past":"v3"}
+      868: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      880: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      892: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+      904: {"two":false,"height":48,"over":false,"meets":false,"uneven":true,"tools":true,"send":"Send 14","past":"v3"}
+
+9 went wrong
