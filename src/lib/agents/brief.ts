@@ -19,7 +19,10 @@ function unheard(turns: Turn[], agent: AgentId, remembers: boolean): Turn[] {
 export function brief(turns: Turn[], turn: Turn, remembers: boolean, version?: number): string {
 	const before = turns.slice(0, turns.indexOf(turn));
 	const missed = unheard(before, turn.agent, remembers)
-		.map(({ ask, said }) => `The person: ${ask}\nThe answer: ${said.at(-1) ?? '(none)'}`)
+		.map(({ ask, said, state }) => {
+			const answer = state === 'stopped' ? '(They stopped this.)' : (said.at(-1) ?? '(None.)');
+			return `The person: ${ask}\nThe answer: ${answer}`;
+		})
 		.join('\n\n')
 		.slice(-most);
 	return [

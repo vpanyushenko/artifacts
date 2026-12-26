@@ -37,11 +37,14 @@ export async function openPrototypes(root: string, samples: string) {
 			saved,
 			page: `/page/${keyOf(id)}/${number}?saved=${saved}`,
 		})),
-		draft: draft && {
-			number: 1,
-			saved: draft,
-			page: `/page/${keyOf(id)}/draft?saved=${draft}`,
-		},
+		draft:
+			draft === undefined
+				? undefined
+				: {
+						number: 1,
+						saved: draft,
+						page: `/page/${keyOf(id)}/draft?saved=${draft}`,
+					},
 	});
 
 	const followers = new Set<(prototypes: string) => void>();

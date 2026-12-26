@@ -57,7 +57,7 @@
 	<span class="title" title={prototype?.title}>{prototype?.title ?? 'New prototype'}</span>
 </Menu>
 {#if newest}
-	<span aria-hidden="true">·</span>
+	<span class="dot" aria-hidden="true">·</span>
 	<Menu
 		name="Version"
 		items={versions}
@@ -79,6 +79,10 @@
 	.title {
 		overflow: hidden;
 		text-overflow: ellipsis;
+	}
+
+	.dot {
+		margin-inline: 2px;
 	}
 
 	.older {
