@@ -19,18 +19,23 @@ export type PhonesNow =
 	/** `away`: the Wi-Fi is gone for now. It goes on by itself once that's back. */
 	| { is: 'on'; origin: string; key: string; count: number; away?: true };
 
-type On = { address: string; key: string; hash: string; server?: Running; goneAt?: number };
+type On = { address: string; key: string; hash: string; server?: Running; gone: number };
 
-/** How often this Mac's address is looked at, and how long it can be gone before another one counts. */
+/**
+ * How often this Mac's address is looked at, and how many looks in a row it can be gone before another
+ * one counts. A Mac that slept takes a moment to have it back, however long that was.
+ */
 const looksEvery = 2000;
-const goneFor = 10_000;
+const goneFor = 5;
 /** A page that's loaded again is gone for less than this. */
 const linger = 3000;
 
 /** All a phone's page asks for. The app's own page and its chat aren't there, nor is this switch. */
 const forPhones = /^\/(open|_app|page|prototypes|send)\/|^\/(feed|unsent)$/;
 const within: Middleware = ({ url = '' }, response, next) => {
-	if (forPhones.test(url.replace(/\?.*$/s, ''))) return next();
+	const path = url.replace(/\?.*$/s, '');
+	// One with `..` in it leads elsewhere, and no browser asks for it so.
+	if (forPhones.test(path) && new URL(path, 'http://phone').pathname === path) return next();
 	response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
 	response.end('There is nothing here.');
 };
@@ -121,7 +126,7 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 			return open(address, 0);
 		});
 		const key = randomBytes(24).toString('base64url');
-		on = { address, key, hash: hashOf(key), server };
+		on = { address, key, hash: hashOf(key), server, gone: 0 };
 		looking = setInterval(() => turn(look), looksEvery);
 		looking.unref();
 		tell();
@@ -148,13 +153,13 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 		if (!on) return;
 		const all = addresses();
 		if (all.some(({ address }) => address === on?.address)) {
-			on.goneAt = undefined;
+			on.gone = 0;
 			if (on.server || now.is !== 'on') return;
 			// Its link has the port, so on another one it would be of no use.
 			on.server = await open(on.address, Number(new URL(now.origin).port)).catch(() => undefined);
 			return on.server ? tell() : turnOff('moved');
 		}
-		on.goneAt ??= Date.now();
+		on.gone += 1;
 		if (on.server) {
 			const { server } = on;
 			on.server = undefined;
@@ -162,7 +167,7 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 			tell();
 		}
 		// On another Wi-Fi it's to be asked for again: that can be a café's.
-		if (all.length && Date.now() - on.goneAt > goneFor) await turnOff('moved');
+		if (all.length && on.gone > goneFor) await turnOff('moved');
 	}
 
 	/** One thing at a time, whoever asks. */

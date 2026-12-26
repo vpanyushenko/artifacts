@@ -27,16 +27,16 @@ export async function openArtifacts(
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, { draw, secret });
 	const chats = openChats(prototypes, look);
 	const keys = makeKeys(kept);
-	/** What shows a prototype and takes comments on it, wherever that's done. */
-	const view = [
-		serveFeed(prototypes),
+	/** What shows a prototype and takes comments on it, wherever that's done, with a `chat` or without. */
+	const view = (chat: boolean) => [
+		serveFeed(prototypes, { chat }),
 		serveComments(prototypes),
 		serveVersions(prototypes),
-		serveUnsent(prototypes),
+		serveUnsent(prototypes, { chat }),
 		serveSend(chats),
 	];
 	// A phone needs its key for a prototype's page as well: an old address opens nothing there.
-	const phones = openPhones([servePages(prototypes), ...view], pages);
+	const phones = openPhones([servePages(prototypes), ...view(false)], pages);
 	const inFront = inTurn([
 		checkHost,
 		servePages(prototypes),
@@ -44,7 +44,7 @@ export async function openArtifacts(
 		keys.check,
 		checkOrigin,
 		servePhones(phones),
-		...view,
+		...view(true),
 		serveChats(chats),
 	]);
 	const close = async () => {

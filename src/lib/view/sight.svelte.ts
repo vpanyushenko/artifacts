@@ -35,6 +35,8 @@ export const sight = {
 		return {
 			left,
 			top,
+			right: left + width,
+			bottom: top + height,
 			/** As wide and tall as it would be, not zoomed in on. */
 			width: width * scale,
 			height: height * scale,

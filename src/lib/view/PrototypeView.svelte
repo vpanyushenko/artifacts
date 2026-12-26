@@ -109,7 +109,10 @@
 	let markup = $state<ReturnType<typeof Markup>>();
 	let past = $state<ReturnType<typeof History>>();
 	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
-	let shift = $state(0);
+	let shift = $derived.by(() => {
+		void id;
+		return 0;
+	});
 
 	/**
 	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
@@ -437,6 +440,7 @@
 		background: var(--color-background-100);
 		pointer-events: auto;
 		touch-action: manipulation;
+		-webkit-user-select: none;
 		user-select: none;
 	}
 

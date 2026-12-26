@@ -36,6 +36,13 @@
 		failed = false;
 		failed = !(await phones.turn(true));
 	}
+
+	// Turned off, here or in another window, there's no code to show. Why it went off by itself is said.
+	let wasOn = false;
+	$effect(() => {
+		if (wasOn && now.is === 'off' && !now.why) hideDropdown(id);
+		wasOn = now.is === 'on';
+	});
 </script>
 
 <!-- A press in a prototype's frame is out of this page's sight, but takes the focus from it. -->
@@ -120,7 +127,14 @@
 				{/if}
 			{/if}
 			{#if now.is === 'on'}
-				<Button label="Turn off" theme="outline" onclick={() => phones.turn(false)} />
+				<Button
+					label="Turn off"
+					theme="outline"
+					onclick={() => {
+						hideDropdown(id);
+						phones.turn(false);
+					}}
+				/>
 			{:else if failed || (now.is === 'off' && now.why)}
 				<Button
 					label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
