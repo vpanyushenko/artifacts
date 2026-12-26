@@ -225,7 +225,7 @@
 					ariaLabel="Send"
 					tip="Send (Enter)"
 					{off}
-					class="h-7 min-w-7 rounded-full"
+					class="h-8 min-w-8 rounded-full"
 				>
 					<ArrowUp class="size-4" />
 				</Button>
