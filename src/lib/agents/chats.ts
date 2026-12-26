@@ -1,0 +1,235 @@
+// Each prototype's conversation, kept beside it as chat.json. What's asked is done one at a time in
+// each, and a turn that ends with its page changed is that prototype's next version.
+import { randomUUID } from 'node:crypto';
+import { rename } from 'node:fs/promises';
+import { join } from 'node:path';
+import { writeWhole } from '../core/draft.ts';
+import { readOwn } from '../core/folder.ts';
+import type { Prototypes } from '../core/prototypes.ts';
+import type { AgentEvent, Session } from './agent.ts';
+import { brief } from './brief.ts';
+import { guide } from './guide.ts';
+import { agents } from './index.ts';
+import type { AgentId, ChatNews, Turn } from './types.ts';
+
+type Kept = {
+	turns: Turn[];
+	/** The conversation each agent's own tool keeps, by its id there. */
+	sessions: { [agent in AgentId]?: string };
+};
+
+type Chat = Kept & {
+	id: string;
+	followers: Set<(news: string) => void>;
+	/** Set while an agent is at work here. */
+	now?: { stopping: boolean; session?: Session };
+};
+
+/** Words come many at a time. They're sent on, and saved, this often. */
+const sendsEvery = 40;
+const savesEvery = 1000;
+
+const closed = 'The app closed before this was done.';
+
+export type Chats = ReturnType<typeof openChats>;
+
+export function openChats(prototypes: Prototypes) {
+	const chats = new Map<string, Promise<Chat | undefined>>();
+	let over = false;
+
+	async function read(id: string): Promise<Chat | undefined> {
+		const folder = prototypes.folder(id);
+		if (!folder) return;
+		let kept: Kept = { turns: [], sessions: {} };
+		const text = await readOwn(folder, 'chat.json');
+		if (text !== undefined) {
+			try {
+				const { turns, sessions = {} } = JSON.parse(text);
+				if (!Array.isArray(turns)) throw new Error('It has no turns.');
+				kept = { turns, sessions };
+			} catch (error) {
+				console.warn(`${folder}/chat.json can't be read, so it's now chat-unreadable.json:`, error);
+				await rename(join(folder, 'chat.json'), join(folder, 'chat-unreadable.json'));
+			}
+		}
+		for (const turn of kept.turns) {
+			if (turn.state === 'waiting') turn.state = 'held';
+			if (turn.state !== 'working') continue;
+			turn.state = 'failed';
+			turn.problem = { says: closed };
+			delete turn.doing;
+		}
+		return { ...kept, id, followers: new Set() };
+	}
+
+	const find = (id: string) => {
+		const chat = chats.get(id) ?? read(id);
+		chats.set(id, chat);
+		// Not there yet, or not to be read just now: looked for again the next time.
+		chat.then(
+			(found) => found || chats.delete(id),
+			() => chats.delete(id),
+		);
+		return chat;
+	};
+
+	const tell = (chat: Chat, news: ChatNews) => {
+		const text = JSON.stringify(news);
+		for (const follower of chat.followers) follower(text);
+	};
+
+	let saving = Promise.resolve();
+	const save = (chat: Chat) => {
+		saving = saving.then(async () => {
+			const folder = prototypes.folder(chat.id);
+			if (over || !folder) return;
+			const { turns, sessions } = chat;
+			try {
+				await writeWhole(folder, 'chat.json', JSON.stringify({ turns, sessions }, null, '\t'));
+			} catch (error) {
+				console.error(`Could not save the conversation in ${folder}:`, error);
+			}
+		});
+		return saving;
+	};
+
+	/** The list of turns changed, or how one stands: everyone hears at once, and it's saved. */
+	const changed = (chat: Chat) => {
+		tell(chat, { turns: chat.turns });
+		return save(chat);
+	};
+
+	/** Has the turn's agent do it, and gives how it ended. */
+	function ask(chat: Chat, turn: Turn, folder: string, from?: number) {
+		return new Promise<AgentEvent & { type: 'end' }>((resolve) => {
+			const { now } = chat;
+			if (!now || now.stopping) return resolve({ type: 'end', how: 'stopped' });
+			let piece: string | undefined;
+			let sending: ReturnType<typeof setTimeout> | undefined;
+			const saver = setInterval(() => save(chat), savesEvery);
+			const before = chat.sessions[turn.agent];
+			now.session = agents[turn.agent].start({
+				folder,
+				guide,
+				session: before,
+				tell(event) {
+					if (event.type === 'end') {
+						clearTimeout(sending);
+						clearInterval(saver);
+						return resolve(event);
+					}
+					if (event.type === 'session') chat.sessions[turn.agent] = event.id;
+					if (event.type === 'does') turn.doing = event.what;
+					if (event.type === 'says') {
+						if (event.piece !== piece) turn.said.push('');
+						piece = event.piece;
+						turn.said.push((turn.said.pop() ?? '') + event.text);
+						delete turn.doing;
+					}
+					sending ??= setTimeout(() => {
+						sending = undefined;
+						tell(chat, { turn });
+					}, sendsEvery);
+				},
+			});
+			now.session.send(brief(chat.turns, turn, before !== undefined, from));
+		});
+	}
+
+	/** Does what waits, one at a time, until nothing does. */
+	async function work(chat: Chat): Promise<void> {
+		const turn = chat.turns.find(({ state }) => state === 'waiting');
+		if (over || chat.now || !turn) return;
+		chat.now = { stopping: false };
+		turn.state = 'working';
+		turn.began = Date.now();
+		changed(chat);
+		try {
+			const { folder, from } = await prototypes.work(chat.id);
+			let end = await ask(chat, turn, folder, from);
+			if (end.how === 'lost') {
+				delete chat.sessions[turn.agent];
+				end = await ask(chat, turn, folder, from);
+			}
+			if (end.how === 'failed') turn.problem = end.problem;
+			turn.version = await prototypes.rest(chat.id, end.how === 'done');
+			turn.state = end.how === 'lost' ? 'failed' : end.how;
+		} catch (error) {
+			console.error(`A turn in ${chat.id} went wrong:`, error);
+			turn.state = 'failed';
+			turn.problem = { says: `The app couldn't finish this: ${(error as Error).message}` };
+			await prototypes.rest(chat.id, false).catch(() => {});
+		}
+		delete turn.doing;
+		chat.now = undefined;
+		if (over) return;
+		changed(chat);
+		return work(chat);
+	}
+
+	async function add(id: string, ask: string, agent: AgentId) {
+		const chat = await find(id);
+		if (!chat) return false;
+		chat.turns.push({ id: randomUUID(), ask, agent, state: 'waiting', said: [] });
+		await changed(chat);
+		work(chat);
+		return true;
+	}
+
+	/** Changes a turn that no agent is at. False when there's no such turn now. */
+	async function amend(id: string, turnId: string, change: (turns: Turn[], turn: Turn) => void) {
+		const chat = await find(id);
+		const turn = chat?.turns.find((one) => one.id === turnId);
+		if (!chat || !turn || turn.state === 'working' || turn.state === 'done') return false;
+		change(chat.turns, turn);
+		await changed(chat);
+		work(chat);
+		return true;
+	}
+
+	return {
+		/** Asks for a new prototype, and gives its id. */
+		async create(ask: string, agent: AgentId) {
+			const id = await prototypes.create(ask);
+			await add(id, ask, agent);
+			return id;
+		},
+		/** Asks for a change to a prototype. It waits its turn while the agent is at another. */
+		add,
+		/** Asks again for what was held, stopped or failed. */
+		again: (id: string, turnId: string) =>
+			amend(id, turnId, (turns, turn) => {
+				if (turn.state === 'waiting') return;
+				turns.splice(turns.indexOf(turn), 1);
+				const { ask, agent } = turn;
+				turns.push({ id: turnId, ask, agent, state: 'waiting', said: [] });
+			}),
+		/** Takes back what no agent has begun. */
+		takeBack: (id: string, turnId: string) =>
+			amend(id, turnId, (turns, turn) => {
+				if (!turn.began) turns.splice(turns.indexOf(turn), 1);
+			}),
+		/** Stops the agent. What waited is held, so nothing starts that the person didn't see start. */
+		async stop(id: string) {
+			const chat = await find(id);
+			if (!chat?.now) return false;
+			for (const turn of chat.turns) if (turn.state === 'waiting') turn.state = 'held';
+			chat.now.stopping = true;
+			chat.now.session?.stop();
+			await changed(chat);
+			return true;
+		},
+		/** Calls `follower` with what's said, now and as it goes, until the function it gives back is called. */
+		async follow(id: string, follower: (news: string) => void) {
+			const chat = await find(id);
+			if (!chat) return;
+			chat.followers.add(follower);
+			follower(JSON.stringify({ turns: chat.turns } satisfies ChatNews));
+			return () => chat.followers.delete(follower);
+		},
+		close() {
+			over = true;
+			for (const chat of chats.values()) chat.then((found) => found?.now?.session?.stop());
+		},
+	};
+}

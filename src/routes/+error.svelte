@@ -12,7 +12,7 @@
 </svelte:head>
 
 <div class="window">
-	<TitleBar title="artifacts" />
+	<TitleBar>artifacts</TitleBar>
 	<main>
 		<Notice {title}>
 			{#if page.status === 404}

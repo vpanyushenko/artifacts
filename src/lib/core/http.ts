@@ -29,9 +29,9 @@ const seal = [
 export const servePages =
 	(prototypes: Prototypes): Middleware =>
 	async (request, response, next) => {
-		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+)(?:\?|$)/) ?? [];
+		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+|draft)(?:\?|$)/) ?? [];
 		if (!key) return next();
-		const html = await prototypes.page(key, Number(version));
+		const html = await prototypes.page(key, version === 'draft' ? version : Number(version));
 		response.writeHead(html === undefined ? 404 : 200, {
 			'content-type': 'text/html; charset=utf-8',
 			'content-security-policy': seal,

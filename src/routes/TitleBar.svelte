@@ -1,17 +1,18 @@
 <script lang="ts">
-	const { title }: { title: string } = $props();
+	import type { Snippet } from 'svelte';
+
+	const { children }: { children: Snippet } = $props();
 </script>
 
-<header>
-	<span {title}>{title}</span>
-</header>
+<header>{@render children()}</header>
 
 <style>
 	/* In the desktop app this is the window's own bar: it holds the window's buttons and moves it.
 	   app/main.ts centers the buttons in its height. */
 	header {
-		display: grid;
-		place-items: center;
+		display: flex;
+		align-items: center;
+		justify-content: center;
 		height: 38px;
 		padding-inline: max(1rem, env(titlebar-area-x, 0px));
 		border-bottom: 1px solid var(--line);
@@ -21,10 +22,12 @@
 		-webkit-app-region: drag;
 	}
 
-	span {
-		max-width: 100%;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
+	header > :global(button) {
+		-webkit-app-region: no-drag;
+	}
+
+	/* A press on what moves the window never reaches the page, so a menu that's open wouldn't close. */
+	header:has(> :global(:popover-open)) {
+		-webkit-app-region: no-drag;
 	}
 </style>

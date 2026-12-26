@@ -1,5 +1,6 @@
 // A prototype is a folder: versions/1.html, versions/2.html and so on, each a whole page, and
-// comments.json beside them. Agents write in it, so everything here is read through `own`.
+// comments.json beside them. An agent works in its draft folder (draft.ts), where it can leave
+// anything, so everything here is read through `own`.
 import type { Stats } from 'node:fs';
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,6 +9,9 @@ export type Folder = {
 	id: string;
 	title: string;
 	versions: { number: number; saved: number }[];
+	/** When its draft was saved, while that's all there is to see. */
+	draft?: number;
+	changed: number;
 	comments: unknown[];
 };
 
@@ -25,7 +29,7 @@ async function unlessGone<T, None>(read: Promise<T>, none: None): Promise<T | No
 }
 
 /** What's at `path` in `root`. Nothing, when it or a folder on the way is a link: that could lead out. */
-async function own(root: string, ...path: string[]): Promise<Stats | undefined> {
+export async function own(root: string, ...path: string[]): Promise<Stats | undefined> {
 	let at = root;
 	let about: Stats | undefined;
 	for (const part of path) {
@@ -36,7 +40,7 @@ async function own(root: string, ...path: string[]): Promise<Stats | undefined> 
 	return about;
 }
 
-async function readOwn(root: string, ...path: string[]): Promise<string | undefined> {
+export async function readOwn(root: string, ...path: string[]): Promise<string | undefined> {
 	if (!(await own(root, ...path))?.isFile()) return;
 	return unlessGone(readFile(join(root, ...path), 'utf8'), undefined);
 }
@@ -44,6 +48,9 @@ async function readOwn(root: string, ...path: string[]): Promise<string | undefi
 /** A version's HTML, or nothing when it's gone. */
 export const readVersion = (root: string, id: string, number: number) =>
 	readOwn(root, id, 'versions', `${number}.html`);
+
+/** The page an agent is working on, or nothing when there's none yet. */
+export const readDraft = (root: string, id: string) => readOwn(root, id, 'draft', 'index.html');
 
 const entities: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
 
@@ -66,7 +73,8 @@ async function readComments(root: string, id: string): Promise<unknown[]> {
 }
 
 async function readFolder(root: string, id: string): Promise<Folder | undefined> {
-	if (!(await own(root, id, 'versions'))?.isDirectory()) return;
+	const folder = await own(root, id, 'versions');
+	if (!folder?.isDirectory()) return;
 	const versions: Folder['versions'] = [];
 	for (const name of await unlessGone(readdir(join(root, id, 'versions')), [])) {
 		const number = Number(name.match(versionFile)?.[1]);
@@ -77,12 +85,20 @@ async function readFolder(root: string, id: string): Promise<Folder | undefined>
 	}
 	versions.sort((a, b) => a.number - b.number);
 	const newest = versions.at(-1);
-	if (!newest) return;
-	const html = (await readVersion(root, id, newest.number)) ?? '';
-	return { id, title: titleOf(html) || id, versions, comments: await readComments(root, id) };
+	const about = newest ? undefined : await own(root, id, 'draft', 'index.html');
+	const draft = about?.isFile() && about.size ? about.mtimeMs : undefined;
+	const html = await (newest ? readVersion(root, id, newest.number) : readDraft(root, id));
+	return {
+		id,
+		title: titleOf(html ?? '') || (newest ? id : 'New prototype'),
+		versions,
+		draft,
+		changed: newest?.saved ?? draft ?? folder.mtimeMs,
+		comments: await readComments(root, id),
+	};
 }
 
-/** Every prototype in `root` with a version to show. */
+/** Every prototype in `root`, one whose first version is still to come included. */
 export async function readFolders(root: string): Promise<Folder[]> {
 	const entries = await unlessGone(readdir(root, { withFileTypes: true }), []);
 	const ids = entries

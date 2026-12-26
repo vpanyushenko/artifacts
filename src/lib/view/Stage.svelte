@@ -2,41 +2,38 @@
 	import type { Prototype, Version } from '../core/types.ts';
 	import { type Size, sizes } from './sizes.ts';
 
-	const { prototype, size }: { prototype: Prototype; size: Size } = $props();
+	type Props = { prototype: Prototype; version: Version; size: Size };
+	const { prototype, version, size }: Props = $props();
 
 	let width = $state(0);
 	let height = $state(0);
 	const screen = $derived(sizes[size]);
 	const scale = $derived(Math.min(1, width / screen.width, height / screen.height));
 
-	const newest = $derived(prototype.versions.at(-1));
 	let loaded = $state.raw<Version>();
-	// A newer version loads out of sight over the one that shows, so nothing blanks between them.
-	const pages = $derived([
-		...(loaded && loaded.page !== newest?.page ? [loaded] : []),
-		...(newest ? [newest] : []),
-	]);
+	// Another version loads out of sight over the one that shows, so nothing blanks between them.
+	const pages = $derived([...(loaded && loaded.page !== version.page ? [loaded] : []), version]);
 </script>
 
-<div class="stage" aria-busy={loaded?.page !== newest?.page}>
+<div class="stage" aria-busy={loaded?.page !== version.page}>
 	<div class="room" bind:clientWidth={width} bind:clientHeight={height}>
 		<div
 			class="screen"
 			style:width="{screen.width * scale}px"
 			style:height="{screen.height * scale}px"
 		>
-			{#each pages as version (version.page)}
+			{#each pages as one (one.page)}
 				<iframe
-					src={version.page}
-					title="{prototype.title}, version {version.number}"
+					src={one.page}
+					title="{prototype.title}, version {one.number}"
 					sandbox="allow-scripts"
 					referrerpolicy="no-referrer"
-					class={{ waiting: version.page !== loaded?.page }}
+					class={{ waiting: one.page !== loaded?.page }}
 					style:width="{screen.width}px"
 					style:height="{screen.height}px"
 					style:scale
 					onload={() => {
-						if (version.page === newest?.page) loaded = version;
+						if (one.page === version.page) loaded = one;
 					}}
 				></iframe>
 			{/each}

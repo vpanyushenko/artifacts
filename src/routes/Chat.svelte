@@ -1,17 +1,317 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
+	import { isAgent, names } from '#lib/agents/names.ts';
+	import type { AgentId } from '#lib/agents/types.ts';
+	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
+	import Problem from './Problem.svelte';
+	import Turn from './Turn.svelte';
+	import Working from './Working.svelte';
+
+	type Props = {
+		/** The prototype it's about. Undefined for a new one, or while they're still being read. */
+		id?: string;
+		/** Whether what's asked for makes a new prototype. */
+		fresh: boolean;
+		/** The version a change starts from, while an older one shows. */
+		from?: number;
+		/** The agent picked the last time, if one was. */
+		picked?: AgentId;
+		onpick: (agent: AgentId) => void;
+		/** Called with the prototype's id once an agent has been asked. */
+		onasked: (id: string) => void;
+		onversion: (number: number) => void;
+	};
+	const { id, fresh, from, picked, onpick, onasked, onversion }: Props = $props();
+
+	const chat = new Chat(() => id);
+	const agents = new Agents();
+
+	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
+	const latest = $derived(chat.turns?.findLast(({ began }) => began));
+	/** For a screen reader, once a turn ends: what it says as it goes would be read over itself. */
+	const news = $derived.by(() => {
+		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
+		if (latest.problem) return latest.problem.says;
+		return `${latest.version ? `Version ${latest.version} is ready.` : ''} ${latest.said.at(-1) ?? ''}`;
+	});
+
+	const problemOf = (one: AgentId) => agents.now?.find((agent) => agent.id === one)?.problem;
+	// Until one is picked: Claude Code, or the other when only that can be asked.
+	const agent = $derived(
+		picked ?? (problemOf('claude') && !problemOf('codex') ? 'codex' : 'claude'),
+	);
+	const problem = $derived(problemOf(agent));
+	const items = $derived(
+		Object.entries(names).map(([one, label]) => ({
+			id: one,
+			label,
+			checked: one === agent,
+			detail: isAgent(one) ? problemOf(one)?.says : undefined,
+		})),
+	);
+
+	let box: HTMLTextAreaElement;
+	export const focus = () => box.focus();
+	onMount(() => {
+		agents.look();
+		focus();
+	});
+
+	/** What's written and not sent yet, by the prototype it's for. */
+	const written = $state<Record<string, string>>({});
+	const about = $derived(id ?? '');
+	const text = $derived(written[about] ?? '');
+	let sending = $state(false);
+	let unsent = $state(false);
+
+	async function send() {
+		if (!text.trim() || problem || sending) return;
+		const to = about;
+		const words = text;
+		sending = true;
+		written[to] = '';
+		const sent = await ask(id, { ask: words, agent });
+		sending = false;
+		unsent = !sent;
+		if (sent) onasked(sent);
+		else written[to] ||= words;
+	}
+
+	function press(event: KeyboardEvent) {
+		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+		event.preventDefault();
+		send();
+	}
 </script>
 
-<section aria-label="Chat with your agent">
-	<Notice title="The chat is coming">
-		You'll ask your agent for a prototype here, and for its next version.
-	</Notice>
+<svelte:window
+	onfocus={() => {
+		// It can have been put right in the meantime.
+		if (agents.now?.some((one) => one.problem)) agents.look();
+	}}
+	onblur={() => {
+		// With the focus nowhere, a window that comes back puts it on the first control there is.
+		if (document.activeElement === document.body) focus();
+	}}
+/>
+
+<section aria-label="Chat with your agent" aria-busy={!chat.turns || !agents.now}>
+	{#if fresh}
+		<div class="empty">
+			<Notice title="What do you want to make?">
+				An app, a site, a presentation: say what it's for, and {names[agent]} makes it on the right.
+			</Notice>
+		</div>
+	{:else if chat.turns && !chat.turns.length}
+		<div class="empty">
+			<Notice title="Ask for a change">
+				{names[agent]} makes the next version. The one you have stays.
+			</Notice>
+		</div>
+	{:else}
+		<div class="talk">
+			<div>
+				{#each chat.turns as turn (turn.id)}
+					<Turn
+						{turn}
+						{onversion}
+						onagain={() => id && again(id, turn.id)}
+						ontakeback={() => id && takeBack(id, turn.id)}
+					/>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
+	<p class="news" role="status">{news}</p>
+
+	<form
+		onsubmit={(event) => {
+			event.preventDefault();
+			send();
+		}}
+	>
+		{#if working}
+			{#key working.id}
+				<Working turn={working} onstop={() => id && stop(id)} />
+			{/key}
+		{/if}
+		{#if problem}
+			<p class="problem"><Problem {problem} /></p>
+		{:else if unsent}
+			<p class="problem">That wasn't sent. Try again.</p>
+		{/if}
+		<div class="box">
+			<textarea
+				rows="1"
+				aria-label="Message to {names[agent]}"
+				placeholder={fresh
+					? 'Ask for a prototype…'
+					: `Ask for a change${from ? ` to version ${from}` : ''}…`}
+				bind:this={box}
+				bind:value={
+					() => text,
+					(now) => {
+						written[about] = now;
+					}
+				}
+				onkeydown={press}
+			></textarea>
+			<button
+				type="submit"
+				aria-label="Send"
+				title="Send"
+				disabled={!text.trim() || Boolean(problem) || sending}
+			>
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4" /></svg>
+			</button>
+		</div>
+		<div class="agent">
+			<Menu
+				name="Agent"
+				{items}
+				up
+				onopen={agents.look}
+				onpick={(one) => {
+					if (isAgent(one)) onpick(one);
+				}}
+			>
+				{names[agent]}
+			</Menu>
+		</div>
+	</form>
 </section>
 
 <style>
 	section {
 		display: grid;
+		grid-template-rows: minmax(0, 1fr) auto;
 		height: 100%;
+		font-size: 0.84375rem;
+	}
+
+	.empty {
+		display: grid;
+		overflow: auto;
 		padding: 1.5rem;
+		font-size: 1rem;
+	}
+
+	/* Upside down, it keeps to its end as more is said, and stays put once it's scrolled up. */
+	.talk {
+		display: flex;
+		flex-direction: column-reverse;
+		overflow: auto;
+	}
+
+	.talk > div {
+		display: grid;
+		gap: 18px;
+		margin-bottom: auto;
+		padding: 14px;
+	}
+
+	.news {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	form {
+		display: grid;
+		gap: 8px;
+		padding: 8px 12px 6px;
+	}
+
+	.problem {
+		margin: 0;
+		padding-inline: 4px;
+		color: var(--muted);
+		font-size: 0.78125rem;
+	}
+
+	.box {
+		display: flex;
+		align-items: end;
+		gap: 4px;
+		padding: 4px;
+		border: 1px solid var(--line-strong);
+		border-radius: 12px;
+		background: var(--background);
+	}
+
+	.box:has(textarea:focus) {
+		border-color: var(--focus);
+		box-shadow: 0 0 0 1px var(--focus);
+	}
+
+	textarea {
+		flex: 1;
+		field-sizing: content;
+		min-width: 0;
+		max-height: 200px;
+		padding: 4px 4px 4px 8px;
+		border: 0;
+		outline: none;
+		background: none;
+		color: inherit;
+		font: inherit;
+		resize: none;
+	}
+
+	textarea::placeholder {
+		color: var(--muted);
+		opacity: 1;
+	}
+
+	.box button {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: var(--accent);
+		color: var(--on-accent);
+	}
+
+	.box button:disabled {
+		background: var(--surface);
+		color: var(--muted);
+	}
+
+	svg {
+		width: 16px;
+		height: 16px;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.agent {
+		display: flex;
+		color: var(--muted);
+		font-size: 0.78125rem;
+	}
+
+	@media (pointer: coarse) {
+		textarea {
+			padding-block: 12px;
+			font-size: 1rem;
+		}
+
+		.box button {
+			width: 44px;
+			height: 44px;
+		}
 	}
 </style>

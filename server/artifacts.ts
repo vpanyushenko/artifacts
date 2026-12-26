@@ -1,15 +1,25 @@
 // What stands in front of the app's pages, the same for a built app and for `bun run dev`.
 import { join, resolve } from 'node:path';
+import { openChats } from '../src/lib/agents/chats.ts';
+import { serveChats } from '../src/lib/agents/http.ts';
 import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
-import { checkHost, makeKeys } from './guard.ts';
+import { checkHost, checkOrigin, makeKeys } from './guard.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
 export async function openArtifacts(data: string, key?: string) {
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples);
+	const chats = openChats(prototypes);
 	const keys = makeKeys(key);
-	const steps = [checkHost, servePages(prototypes), keys.check, serveFeed(prototypes)];
+	const steps = [
+		checkHost,
+		servePages(prototypes),
+		keys.check,
+		checkOrigin,
+		serveFeed(prototypes),
+		serveChats(chats),
+	];
 	const inFront: Middleware = (request, response, next) => {
 		const take = (at: number): void => {
 			const step = steps[at];
@@ -18,5 +28,9 @@ export async function openArtifacts(data: string, key?: string) {
 		};
 		take(0);
 	};
-	return { inFront, link: keys.link, close: prototypes.close };
+	const close = () => {
+		chats.close();
+		prototypes.close();
+	};
+	return { inFront, link: keys.link, close };
 }

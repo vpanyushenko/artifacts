@@ -1,10 +1,16 @@
 <script lang="ts">
-	import type { Prototype } from '../core/types.ts';
+	import type { Prototype, Version } from '../core/types.ts';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
 	import type { Size } from './sizes.ts';
 
-	let { prototype, size = $bindable() }: { prototype: Prototype; size: Size } = $props();
+	type Props = {
+		prototype: Prototype;
+		/** The one of its versions to show, or its draft. */
+		version: Version;
+		size: Size;
+	};
+	let { prototype, version, size = $bindable() }: Props = $props();
 </script>
 
 <section aria-label="Prototype">
@@ -12,7 +18,7 @@
 		<SizePicker bind:size />
 	</div>
 	{#key prototype.id}
-		<Stage {prototype} {size} />
+		<Stage {prototype} {version} {size} />
 	{/key}
 </section>
 

@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
-import { dirname } from 'node:path';
-import { type Folder, readFolders, readVersion } from './folder.ts';
+import { dirname, join } from 'node:path';
+import { makeFolder, openDraft, saveDraft } from './draft.ts';
+import { type Folder, readDraft, readFolders, readVersion } from './folder.ts';
 import type { Prototype } from './types.ts';
 
 /** One save is several events, and a page can be written in parts. */
@@ -24,19 +25,31 @@ export async function openPrototypes(root: string, samples: string) {
 		ids.set(key, id);
 		return key;
 	};
-	const shown = ({ id, title, versions, comments }: Folder): Prototype => ({
+	const working = new Set<string>();
+	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
 		title,
+		working: working.has(id),
+		changed,
 		comments,
 		versions: versions.map(({ number, saved }) => ({
 			number,
 			saved,
 			page: `/page/${keyOf(id)}/${number}?saved=${saved}`,
 		})),
+		draft: draft && {
+			number: 1,
+			saved: draft,
+			page: `/page/${keyOf(id)}/draft?saved=${draft}`,
+		},
 	});
 
 	const followers = new Set<(prototypes: string) => void>();
-	const read = async () => JSON.stringify((await readFolders(root)).map(shown));
+	let folders: Folder[] = [];
+	const read = async () => {
+		folders = await readFolders(root);
+		return JSON.stringify(folders.map(shown));
+	};
 	let now = await read();
 	let reading = Promise.resolve();
 	const refresh = () => {
@@ -50,7 +63,9 @@ export async function openPrototypes(root: string, samples: string) {
 				console.error('Could not read the prototypes:', error);
 			}
 		});
+		return reading;
 	};
+	const newest = (id: string) => folders.find((one) => one.id === id)?.versions.at(-1)?.number;
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const watcher = watch(root, { recursive: true }, () => {
@@ -68,11 +83,39 @@ export async function openPrototypes(root: string, samples: string) {
 			refresh();
 			return () => followers.delete(follower);
 		},
-		/** A version's HTML, by its prototype's key. */
-		async page(key: string, version: number): Promise<string | undefined> {
+		/** A version's HTML, or its draft's, by its prototype's key. */
+		async page(key: string, version: number | 'draft'): Promise<string | undefined> {
 			const id = ids.get(key);
 			if (!id) return;
-			return readVersion(root, id, version).catch(() => undefined);
+			const page = version === 'draft' ? readDraft(root, id) : readVersion(root, id, version);
+			return page.catch(() => undefined);
+		},
+		/** Where a prototype's folder is, or nothing when there's no such prototype. */
+		folder: (id: string) => (folders.some((one) => one.id === id) ? join(root, id) : undefined),
+		/** Makes a new prototype, with nothing to see yet, and gives its id. */
+		async create(ask: string) {
+			const id = await makeFolder(root, ask);
+			await refresh();
+			return id;
+		},
+		/** Opens a prototype's draft for an agent to work in: its folder, and the version it starts from. */
+		async work(id: string) {
+			await refresh();
+			const from = newest(id);
+			const folder = await openDraft(root, id, from);
+			working.add(id);
+			await refresh();
+			return { folder, from };
+		},
+		/** Ends that work. With `save`, a page that changed is the next version, whose number this gives. */
+		async rest(id: string, save: boolean) {
+			try {
+				await refresh();
+				return save ? await saveDraft(root, id, newest(id)) : undefined;
+			} finally {
+				working.delete(id);
+				await refresh();
+			}
 		},
 		close() {
 			clearTimeout(timer);
