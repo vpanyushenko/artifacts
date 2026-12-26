@@ -1,0 +1,68 @@
+name: Trial
+on:
+  push:
+    branches: [trial-16]
+concurrency:
+  group: trial-16
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  trial:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Pictures, toolbar", keeps: look, on: macos-latest, group: "one,three,many,twelve", run: node trial/look.ts }
+          - { name: "Pictures, menus", keeps: look-more, on: macos-latest, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
+          - { name: "Pictures before, toolbar", keeps: look-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "one,three,many,twelve", run: node trial/look.ts }
+          - { name: "Pictures before, menus", keeps: look-more-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, group: "history,rest,older,worked,left-as-it-was", run: node trial/look.ts }
+          - { name: Measured, keeps: measure, on: macos-latest, run: node trial/measure.ts }
+          - { name: "Measured, Safari", keeps: measure-safari, on: macos-latest, browser: webkit, run: node trial/measure.ts }
+          - { name: "Measured, Linux", keeps: measure-linux, run: node trial/measure.ts }
+          - { name: Measured before, keeps: measure-before, on: macos-latest, side: before, sha: 77414c690e0e5494a9f38a257c9bbf7059148a9a, run: node trial/measure.ts }
+          - { name: Steps, keeps: steps, run: node trial/steps.ts }
+          - { name: "Steps, Safari", keeps: steps-safari, on: macos-latest, browser: webkit, run: node trial/steps.ts }
+          - { name: "Tries of #14 and #15, touch", keeps: touch, group: touch, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, using", keeps: using, group: using, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, several", keeps: several, group: several, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, phone", keeps: phone, group: phone, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, making", keeps: making, group: making, run: node trial/tries.ts }
+          - { name: "Tries of #14 and #15, again", keeps: again, group: again, run: node trial/tries.ts }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: mkdir -p trial-out && bun install --frozen-lockfile
+      - run: |
+          (bun run browsers > /dev/null) &
+          if [ "${{ matrix.side }}" != before ]; then bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }; fi
+          wait
+      - if: matrix.browser
+        run: node_modules/.bin/playwright install webkit > /dev/null
+      - if: matrix.sha
+        run: |
+          git fetch -q --depth 1 origin ${{ matrix.sha }}
+          git worktree add -q ../before FETCH_HEAD
+          cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
+      - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+        env:
+          GROUP: ${{ matrix.group }}
+          BROWSER: ${{ matrix.browser }}
+          SIDE: ${{ matrix.side }}
+      - if: always()
+        run: trial/keep.sh ${{ matrix.keeps }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
