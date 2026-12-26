@@ -129,7 +129,7 @@
 		// In pixels: a button that's its icon alone, a number of comments with Send, the row but for the
 		// versions, and in two rows the second but for them. Then what a name adds to its button.
 		const [button, sent, row, under] = touched.current ? [44, 166, 352, 128] : [36, 156, 348, 136];
-		const names = { comment: 70, size: 66, past: 76 };
+		const names = { comment: 78, size: 65, past: 66 };
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
 		const least = touched.current ? 44 : 32;
 		const full = Math.max(least, widest + 20);
