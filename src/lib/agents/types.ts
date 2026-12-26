@@ -77,8 +77,13 @@ export type Turn = {
 	removed?: string[];
 	/** Those it's still to change, or when it was cut short, never came to. */
 	left?: string[];
-	/** What came of the same words before, when that was cut short: they have those already. */
+	/** What was done with when the same was cut short before, changed or left as it was: not done again. */
 	had?: At[];
+	/**
+	 * The message its comments went in, when that was cut short and this is the rest of it. They stay in
+	 * that one on the prototype, with the answers they have.
+	 */
+	rest?: string;
 	problem?: Problem;
 };
 

@@ -123,8 +123,11 @@ export async function draftStep(root: string, id: string, at: At) {
  */
 export type Planned = { letter: string; is?: string; changes?: boolean };
 
-/** What an agent said it makes, in its order, each version once. */
-export async function readPlan(root: string, id: string): Promise<Planned[]> {
+/**
+ * What an agent said it makes, in its order, each version once. One it changes is among `used`, every
+ * letter a version ever had there: a change to one that never was is nothing to make.
+ */
+export async function readPlan(root: string, id: string, used: string[]): Promise<Planned[]> {
 	let all: unknown;
 	try {
 		all = JSON.parse((await readOwn(root, id, 'draft', planFile)) ?? '[]');
@@ -135,8 +138,10 @@ export async function readPlan(root: string, id: string): Promise<Planned[]> {
 	for (const one of Array.isArray(all) ? all : []) {
 		const { version, is, change } = Object(one);
 		if (!isLetter(version) || plan.has(version)) continue;
+		const isThere = used.includes(version);
+		if (change === true && !isThere) continue;
 		// Only a new one is given its few words, so one without them is a change where it can be.
-		const changes = change === true || is === undefined;
+		const changes = isThere && (change === true || is === undefined);
 		plan.set(version, { letter: version, is: readIs(is), changes });
 	}
 	return [...plan.values()];

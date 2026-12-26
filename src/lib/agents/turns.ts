@@ -2,7 +2,7 @@
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
 import type { At, Became } from '../core/types.ts';
-import type { Made, Problem, Turn } from './types.ts';
+import type { AgentId, Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
 type Kept = Turn & { from?: number; version?: number; unchecked?: Problem };
@@ -27,12 +27,46 @@ export function place(turns: Turn[], turn: Turn) {
 	turns.splice(held < 0 ? turns.length : held, 0, turn);
 }
 
+/** Whether something came of a turn: a step, or a version it was to change that its agent left as it was. */
+export const hasCome = ({ made, same }: Turn) => Boolean(made?.length || same?.length);
+
+/**
+ * Whether it can be asked again as it is. Comments alone that nothing came of are the person's to send
+ * again from the prototype instead.
+ */
+export const canAskAgain = (turn: Turn) => Boolean(turn.ask || turn.rest || hasCome(turn));
+
+/**
+ * `turn` once more, on the step `on`: what's left of it, when something came of it before it was cut
+ * short. It has an id of its own then.
+ */
+export function anewOf(turn: Turn, id: string, agent: AgentId, on?: At): Turn {
+	const { ask, comments = [], left, rest = turn.id } = turn;
+	const all = [...(turn.had ?? []), ...(turn.made ?? []), ...(turn.same ?? [])];
+	const had = all.map(({ version, step }) => ({ version, step }));
+	// As they were sent. What came of them so far is told with the turn before.
+	const its = comments.map(({ was, again, answer, ...one }) => one);
+	return {
+		id: hasCome(turn) ? id : turn.id,
+		ask,
+		agent,
+		on,
+		state: 'waiting',
+		said: [],
+		...(had.length && { had }),
+		...(left && { left }),
+		...(!ask && { comments: its, rest }),
+	};
+}
+
 /**
  * What waits is held, so nothing starts that the person didn't see start. A message of comments alone
  * goes: they're the person's to send again from the prototype. Gives the ids of those.
  */
 export function hold(turns: Turn[]): string[] {
-	const gone = turns.filter(({ ask, state }) => !ask && (state === 'waiting' || state === 'held'));
+	const gone = turns.filter(
+		(turn) => !canAskAgain(turn) && (turn.state === 'waiting' || turn.state === 'held'),
+	);
 	for (const turn of gone) turns.splice(turns.indexOf(turn), 1);
 	for (const turn of turns) if (turn.state === 'waiting') turn.state = 'held';
 	return gone.map(({ id }) => id);

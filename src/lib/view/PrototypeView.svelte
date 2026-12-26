@@ -108,7 +108,9 @@
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
 	let past = $state<ReturnType<typeof History>>();
-	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
+	/** Where a phone's sheet starts, from the window's top, while one is open. */
+	let sheetTop = $state<number>();
+	/** How far down the prototype is moved, so what's written on isn't behind that sheet. */
 	let shift = $derived.by(() => {
 		void id;
 		return 0;
@@ -306,6 +308,7 @@
 						bind:tool
 						bind:listed
 						bind:shift
+						bind:sheetTop
 						bind:this={markup}
 					/>
 				{/key}
@@ -333,6 +336,8 @@
 					<Trouble
 						trouble={prototype.trouble}
 						became={prototype.became}
+						bounds={narrow.current ? undefined : shown.bounds}
+						{sheetTop}
 						{versions}
 						{onversion}
 						onclose={() => {

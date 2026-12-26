@@ -46,6 +46,8 @@
 		listed: boolean;
 		/** How far down the page is to be moved, so what's open on a phone doesn't cover what it's on. */
 		shift: number;
+		/** Where a phone's sheet starts, from the window's top, while one is open. */
+		sheetTop?: number;
 		/** One to show where it was, once the step it was made on does. */
 		pointed?: { comment: Comment };
 	};
@@ -63,6 +65,7 @@
 		tool = $bindable(),
 		listed = $bindable(),
 		shift = $bindable(),
+		sheetTop = $bindable(),
 		pointed,
 	}: Props = $props();
 
@@ -264,8 +267,6 @@
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
-	/** Where a phone's sheet starts, from the window's top. */
-	let sheetTop = $state<number>();
 	// What's written on stays in sight, over the sheet and the keyboard.
 	$effect(() => {
 		const from = root?.getBoundingClientRect().top ?? 0;

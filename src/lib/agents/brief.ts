@@ -23,7 +23,7 @@ function cut({ state, made = [], left = [] }: Turn): string | undefined {
 	const how = { stopped: 'They stopped this', failed: "This wasn't finished" }[String(state)];
 	if (!how) return;
 	const kept = made.length ? `only ${listOf(made.map(atName))}` : 'nothing of it';
-	const still = made.length && left.length ? ` It wasn't done to ${listOf(left)}.` : '';
+	const still = left.length ? ` It wasn't done to ${listOf(left)}.` : '';
 	return `(${how}, so ${kept} was kept.${still})`;
 }
 
@@ -39,9 +39,12 @@ function missed(turn: Turn) {
 		.join('\n');
 }
 
-/** That they asked the same before, and what came of it until it was cut short. */
-const askedBefore = (had: At[]) =>
-	`(They asked this before, and it was cut short once ${listOf(had.map(atName))} came of it. That's done, and stays as it is: do only what's left, and leave index.html alone when it isn't among that.)`;
+/** That they asked the same before, what was done with until it was cut short, and what's left of it. */
+function askedBefore({ ask, left = [] }: Turn, had: At[]) {
+	const before = ask ? 'asked this before' : 'sent the comments below before';
+	const still = left.length ? `, which is the change to ${listOf(left)}` : '';
+	return `(They ${before}, and it was cut short once it was done with ${listOf(had.map(atName))}. Leave ${had.length > 1 ? 'those' : 'that'} as it is now, and do only what's left${still}. index.html stays as it is when it isn't among that.)`;
+}
 
 /** Which step index.html is, what other versions there are, and the files of new ones. */
 function pageNow({ on, newest, others, next }: Start) {
@@ -78,7 +81,7 @@ export function brief(
 		before &&
 			`What was said here before, some of which you may not have heard:\n\n${before}\n\nNow:`,
 		turn.ask,
-		had.length > 0 && askedBefore(had),
+		had.length > 0 && askedBefore(turn, had),
 		pageNow(start),
 		gone.length > 0 && tellGone(gone),
 		turn.comments?.length && tellComments(turn.comments, pictured),
@@ -97,11 +100,16 @@ function goOn(made: Made[]) {
 	];
 }
 
-/** What an agent that changes several versions is sent for each one after the first. */
-export const nextChange = (letter: string, file: string, made: Made[]) =>
+/**
+ * What an agent that changes several versions is sent for each one after the first. `answers`: it was
+ * sent comments, and what it says of them is read again after each.
+ */
+export const nextChange = (letter: string, file: string, made: Made[], answers: boolean) =>
 	[
 		...goOn(made),
 		`Now change version ${letter}: ${file} is its page, as they see it. Do there what they asked for in their message, in ${letter}'s own way. Its layout, its look and all else in it stay, and nothing of another version's page is copied over it. Where that's done already, or there's nothing in ${letter} to do it to, leave ${file} as it is.`,
+		answers &&
+			`See then that answers.json has each comment, and that what it says of them is true of ${letter} too.`,
 		`Then end your turn, saying in one or two short, plain sentences what you changed in ${letter}, or why you left it. They read that.`,
 	]
 		.filter(Boolean)

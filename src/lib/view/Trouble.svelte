@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { Check, TriangleAlert, X } from '@lucide/svelte';
 	import { cutShort } from '../core/step.ts';
-	import type { Became, Trouble, Version } from '../core/types.ts';
+	import type { Became, Rect, Trouble, Version } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
+	import { listPlace } from './CommentList.svelte';
 	import type { Opened } from './opened.ts';
 	import { goneBefore, notChanged, ready, still } from './ready.ts';
 
@@ -11,12 +12,37 @@
 		trouble?: Trouble;
 		/** What became of each version it was to change, when it named any but the open one. */
 		became?: Became;
+		/** The stage around the screen, from the screen's top left. On a phone the screen is all of it. */
+		bounds?: Rect;
+		/** Where a phone's sheet starts, from the window's top, while one is open. */
+		sheetTop?: number;
 		/** The prototype's versions as they are now. */
 		versions: Version[];
 		onversion: (to: Opened) => void;
 		onclose: () => void;
 	};
-	const { trouble, became, versions, onversion, onclose }: Props = $props();
+	const { trouble, became, bounds, sheetTop, versions, onversion, onclose }: Props = $props();
+
+	const widest = 448;
+	const gap = 8;
+	/**
+	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
+	 * It's so with the list closed too, so neither moves as the other comes.
+	 */
+	const place = $derived.by(() => {
+		if (!bounds) return;
+		const list = listPlace();
+		const end = bounds.width - list.edge - list.width - gap;
+		const width = Math.min(widest, end - gap);
+		return { left: bounds.x + Math.min((bounds.width - width) / 2, end - width), width };
+	});
+	let notice = $state<HTMLElement>();
+	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line, or a button. */
+	const highest = $derived(
+		sheetTop === undefined || !notice
+			? undefined
+			: Math.max(56, sheetTop - notice.getBoundingClientRect().top - gap),
+	);
 
 	const several = $derived(versions.length > 1);
 	const isThere = (letter: string) => versions.some((one) => one.letter === letter);
@@ -39,7 +65,14 @@
      the words. -->
 <div
 	role="status"
-	class="pointer-events-auto absolute inset-x-2 top-1.5 z-4 mx-auto flex max-w-md items-start gap-2.5 rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400"
+	class={[
+		'pointer-events-auto absolute top-1.5 z-2 flex max-h-[calc(100%-0.75rem)] items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
+		{ 'inset-x-2 mx-auto max-w-md': !place },
+	]}
+	style:left={place && `${place.left}px`}
+	style:width={place && `${place.width}px`}
+	style:max-height={highest && `${highest}px`}
+	bind:this={notice}
 >
 	<!-- In the middle of the first line, which is a finger's height when it's buttons. -->
 	<span
@@ -88,7 +121,7 @@
 		icon={X}
 		ariaLabel="Close"
 		tip="Close"
-		class="h-7 min-w-7 rounded-full"
+		class="sticky top-0 h-7 min-w-7 rounded-full"
 		onclick={onclose}
 	/>
 </div>

@@ -127,10 +127,7 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 		 */
 		async plan(id: string): Promise<Planned[]> {
 			const { there = [], used = [] } = had.get(id) ?? {};
-			const all = (await readPlan(root, id)).map((one) => ({
-				...one,
-				changes: one.changes && used.includes(one.letter),
-			}));
+			const all = await readPlan(root, id, used);
 			const fresh = all.filter(({ letter, changes }) => !changes && !there.includes(letter));
 			const most = fresh.slice(0, mostAtOnce);
 			return all.filter((one) => one.changes || most.includes(one));

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
+	import { canAskAgain } from '#lib/agents/turns.ts';
 	import type { Made, Turn } from '#lib/agents/types.ts';
 	import { atName, cutShort, listOf, stepName } from '#lib/core/step.ts';
 	import type { Comment, Version } from '#lib/core/types.ts';
@@ -38,18 +39,19 @@
 	const told = $derived(
 		turn.state === 'failed' || turn.state === 'stopped' ? [] : (turn.gone ?? []),
 	);
-	/** With words of their own, they can be asked again. Without, the comments are to be sent again. */
-	const retry = $derived(turn.ask ? { 'Ask again': onagain } : undefined);
-	const isBack = $derived(
-		turn.ask || turn.made ? '' : 'Your comments are back on the prototype, to send again.',
-	);
-	/** What stays of one that was cut short, and which versions it never came to. */
+	/** Comments alone that nothing came of are to be sent again from the prototype instead. */
+	const retry = $derived(canAskAgain(turn) ? { 'Ask again': onagain } : undefined);
+	/** What stays of one that was cut short, which versions it never came to, and where its comments are. */
 	const stays = $derived.by(() => {
 		const { made = [], left = [] } = turn;
-		if (!made.length) return '';
 		const all = named ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
-		const those = `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
-		return left.length ? `${those} ${notChanged(left)}` : those;
+		return [
+			all.length && `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`,
+			left.length && notChanged(left),
+			!retry && 'Your comments are back on the prototype, to send again.',
+		]
+			.filter(Boolean)
+			.join(' ');
 	});
 
 	/** A step that was made, or that a version it was to change still has. */
@@ -137,13 +139,13 @@
 	{#if turn.state === 'done' && !turn.said.length && !turn.made?.length}
 		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}
-		<Aside does={retry}>You stopped this. {stays || isBack}</Aside>
+		<Aside does={retry}>You stopped this. {stays}</Aside>
 	{:else if turn.state === 'failed'}
 		<Aside does={retry}>
 			{#if turn.problem}
 				<Problem problem={turn.problem} />
 			{/if}
-			{stays || isBack}
+			{stays}
 		</Aside>
 	{:else if aside}
 		<Aside end does={{ 'Take back': ontakeback }}>Set aside, as {aside} was removed.</Aside>

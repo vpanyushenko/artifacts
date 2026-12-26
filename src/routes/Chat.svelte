@@ -70,7 +70,7 @@
 			...made.map((one) => `${ready(one, on, named)}.`),
 			...same.map((one) => `${still(one)}.`),
 			...(removed.length ? [goneBefore(removed)] : []),
-			...(made.length && left.length ? [notChanged(left)] : []),
+			...(left.length ? [notChanged(left)] : []),
 		];
 		if (problem) return [...is, problem.says].join(' ');
 		const cut = made.find(({ unchecked }) => unchecked)?.unchecked;
