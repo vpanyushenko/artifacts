@@ -4,11 +4,17 @@ Coding agents make prototypes for people as web pages. People point at what they
 
 It's an early prototype: a desktop app with a chat on the left and the prototype on the right. Ask for one, and an agent already on your Mac makes it while you watch. Ask for a change, and it's the next step of its history: v2, v3 and on. Ask for several versions, and you compare them. It starts with one sample, an order page.
 
-With **Comment** on, over the prototype, click the part you mean, or drag a box around it, and write what should change. Hold **Option** (Alt off a Mac) and drag to draw instead. With a finger or an Apple Pencil a drag always draws, and a tap comments. Lines you draw while the comment is open are added to it, ⌘Z takes the last one back, and a drawing can go without words. Turn **Comment** off to use the prototype as it is: Option still draws.
+With **Comment** on, over the prototype, click the part you mean, or drag a box around it, and write what should change. Hold **Option** (Alt off a Mac) and drag to draw instead. With a finger or an Apple Pencil a drag always draws, and a tap comments. Lines you draw while the comment is open are added to it, ⌘Z takes the last one back, and a drawing can go without words: its arrow adds it. Turn **Comment** off to use the prototype as it is: Option still draws.
 
 **C** turns commenting on and off, and Escape turns it off. **D** draws the next one with no key held.
 
-**Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. Once it's done, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
+**Comments send themselves**, to the agent in the chat, or from a browser to the one last asked. A ring around a comment's number runs down for 10 seconds from the last thing you did. Go on, and it starts over, so those you make together go as one message. Nothing goes while a comment is open, a line is being drawn, an Undo is up, or you're writing in the chat about the same version. Left alone for a minute, that holds back only itself. The first time, a note says so before any goes: **each message is a turn on your own plan**. The time is `goesAfter`, in [src/lib/core/going.ts](src/lib/core/going.ts).
+
+While the agent is at it they turn gray, and what you add goes next, on what it made. The page doesn't change while you're writing on it. Once it's done, each says what came of it: a green tick for done, an orange mark for one it didn't do, with why. Your list of comments opens then, unless more are waiting. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to have it go again.
+
+The wait is the app's, one for all your windows: it goes on with the browser closed or the phone locked. When the app was closed or the Mac slept, it starts over. When comments can't go, they stay and say why. With nobody signed in, no internet, or a limit that says when it ends, they go by themselves once that's over. After anything else, or your Stop, they go with your next one, or when you press **Try again**.
+
+A comment on an older step you opened is for that step. One on the newest is for whichever is the newest once it goes.
 
 Change or delete one it already has, and it's told in its next message.
 
@@ -85,7 +91,7 @@ The button at the end of the row opens the prototype in your default browser: th
 
 It says **Live with the app** while it is. Close the app, and the page says so and keeps what you write. It goes on by itself once the app is open again, on the same address, which is kept with its keys in `server.json`.
 
-What you're writing and haven't sent is kept too, a comment as much as a message to the agent: in `unsent.json` beside the prototype, and in the browser while the app is closed. When two windows change one comment at once, it keeps both.
+What you're still writing is kept too, a comment as much as a message to the agent: in `unsent.json` beside the prototype, and in the browser while the app is closed. When two windows change one comment at once, it keeps both.
 
 ## On your phone
 
@@ -98,7 +104,7 @@ Only then does the app listen on your Wi-Fi, at this Mac's address there. The bu
 
 **If nothing opens on the phone:** put it on the Mac's Wi-Fi, and not on a guest one, which often keeps devices apart. If the Mac's firewall is on, let `bun` in, in System Settings › Network › Firewall.
 
-While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them and send the comments to your agent, and nothing else: not your files, nor the chat, but for the lines a prototype's history has of it. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
+While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them, which goes to your agent, and nothing else: not your files, nor the chat, but for the lines a prototype's history has of it. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
 
 ## Where prototypes are
 

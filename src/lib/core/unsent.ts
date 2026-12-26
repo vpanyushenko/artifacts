@@ -84,6 +84,8 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 	};
 
 	return {
+		/** What's being written for a prototype. */
+		of: (of: string) => (all.get(of) ?? []).filter(saysAny),
 		/**
 		 * Keeps it in place of what was there, or with nothing to it takes that out. Not over a newer one,
 		 * nor where that very one was sent or taken back since.

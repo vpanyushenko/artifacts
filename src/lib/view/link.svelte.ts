@@ -48,8 +48,8 @@ function readTold(value: unknown): Told {
 			})),
 		}),
 		...(outside === true && { outside }),
-		...(pressed === true && { pressed }),
 		...(typeof held === 'boolean' && { held }),
+		...(typeof pressed === 'boolean' && { pressed }),
 		...(typeof key === 'string' && { key }),
 	};
 }

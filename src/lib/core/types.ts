@@ -111,6 +111,11 @@ export type Comment = {
 	/** The version and the step it was made on, and the screen that showed it. */
 	version: string;
 	step: number;
+	/**
+	 * The newest step there was then, when it was made on an older one that was opened: it's for that
+	 * older one. Without it, a comment is for whichever step is the newest once it goes.
+	 */
+	newest?: number;
 	size: { name: string; width: number; height: number };
 	/** Never empty. */
 	on: Part[];

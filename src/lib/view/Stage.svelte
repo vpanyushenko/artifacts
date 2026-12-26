@@ -37,6 +37,8 @@
 		shift?: number;
 		/** Whether the app is heard: when it isn't, no page can come. */
 		standing: Standing;
+		/** Whether someone's in the middle of something on the page that shows. Its next step waits then. */
+		holds?: boolean;
 		over: Snippet<[Shown]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
@@ -49,6 +51,7 @@
 		fills = false,
 		shift = 0,
 		standing,
+		holds = false,
 		over,
 		onheard,
 	}: Props = $props();
@@ -109,6 +112,18 @@
 		older = step.number === newest ? undefined : step.number;
 	});
 
+	/**
+	 * Whether the page that shows stays for now, with its next step there: that came by itself, and
+	 * someone's in the middle of something. One they picked shows at once.
+	 */
+	const stays = $derived(
+		holds &&
+			!older &&
+			loaded?.letter === letter &&
+			loaded.step.page !== step.page &&
+			loaded.step.number <= step.number,
+	);
+
 	const frames = new Map<string, HTMLIFrameElement>();
 	let links = $state.raw<Record<string, Link>>({});
 	/** The pages whose script has said hello since they last loaded, and those that loaded before. */
@@ -150,15 +165,17 @@
 
 	/** Shows a page that's ready, where the one before it was. One that's busy shows where it is. */
 	async function show(page: string) {
+		if (stays) return;
 		const late = new Promise((done) => setTimeout(done, 300));
 		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
-		if (page !== step.page || !ready.has(page)) return;
+		if (page !== step.page || !ready.has(page) || stays) return;
 		// Nobody hears where the last one's comments are now.
 		if (shown && shown !== page) links[shown]?.follow([]);
 		loaded = { letter, step };
 	}
 	$effect(() => {
 		const { page } = step;
+		if (stays) return;
 		untrack(() => {
 			if (page !== shown && ready.has(page)) show(page);
 		});
@@ -224,7 +241,7 @@
 <div
 	class="relative min-h-0 overflow-hidden bg-background-200"
 	style:padding="{pad}px"
-	aria-busy={shown !== step.page}
+	aria-busy={shown !== step.page && !stays}
 >
 	<div
 		class="grid size-full place-items-center"
