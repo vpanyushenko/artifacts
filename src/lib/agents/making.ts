@@ -33,7 +33,7 @@ type Setting = {
 	begin: () => Promise<End>;
 	ask: (words: Words) => Promise<End>;
 	/** Keeps what's finished where it outlives the app, or with nothing that there's none any more. */
-	keep: (ready?: Ready) => Promise<unknown>;
+	keep: (ready?: Ready) => Promise<void>;
 	/** The message itself is answered. What's still to be made of it is new versions. */
 	answered: () => Promise<unknown>;
 	/** Whether the app has closed, so nothing more is saved. */
