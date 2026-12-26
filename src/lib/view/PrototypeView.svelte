@@ -158,7 +158,7 @@
 		// are new beside the widest. With one version, the history has its step, up to three digits of it.
 		const row = versions.length * full + 8;
 		const isList = several && (versions.length > 3 || row > width - under);
-		const its = several ? (isList ? widest + 92 : row) : 48;
+		const its = several ? (isList ? widest + 93 : row) : 48;
 		const isOne = width - others >= its;
 		const spare = width - (isOne ? others : under) - its;
 		const name = 76;

@@ -120,8 +120,9 @@
 			onpick={pick}
 		>
 			{#snippet face()}
-				<!-- As wide whichever is open, with room for what's new, so nothing beside it moves. -->
-				<span class="flex" style:min-width="{widest}px">
+				<!-- As wide whichever is open, with room for what's new, so nothing beside it moves. The widest was
+				     measured in whole pixels, and can be a part of one more. -->
+				<span class="flex" style:min-width="{widest + 1}px">
 					{#key letter}
 						<Stepped {letter} step={open?.step} />
 					{/key}
