@@ -132,7 +132,8 @@
 	const subject = $derived(drafted ? { id: drafted.id, ...drafted.about } : commented);
 	/** Whether what is open is being written, which says itself when it was not kept. */
 	const writes = $derived(open && ['begun', 'new', 'edit'].includes(open.kind));
-	const isNew = $derived(open?.kind === 'begun' || open?.kind === 'new');
+	/** Whether it's a new comment that's open. */
+	const isFresh = $derived(open?.kind === 'begun' || open?.kind === 'new');
 	const isSaid = $derived(saysAny({ words, about: subject }));
 	/** Whether a mouse draws as it's dragged. A finger or a pencil always does. */
 	const draws = $derived(held || drawing);
@@ -382,7 +383,7 @@
 		stepBack();
 		if (subject && writes) comments.leave(subject.id, isKept);
 		// Its key is for one comment.
-		if (isNew) drawing = false;
+		if (isFresh) drawing = false;
 		open = undefined;
 		near = undefined;
 		traced = [];
@@ -453,7 +454,7 @@
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
 	async function settle(): Promise<boolean> {
 		// A drawing with nothing said of it goes, as a drag by mistake would. Its arrow adds it.
-		if (!writes || !words.trim()) close();
+		if (!writes || !(words.trim() || keeping)) close();
 		else if (comments.closed) close(true);
 		else await keep();
 		return !open && !replaced;
@@ -646,7 +647,7 @@
 
 	let begun = 0;
 	/** The second half of a double click, whose first has just opened it. */
-	const isTwice = () => isNew && !words && performance.now() - begun < 400;
+	const isTwice = () => isFresh && !words && performance.now() - begun < 400;
 	/** How many were begun: the last one counts. */
 	let turns = 0;
 	/**
@@ -742,7 +743,7 @@
 
 	const undoLine = () =>
 		follow(Promise.resolve(finishing).then(() => redraw((lines) => lines.slice(0, -1))));
-	const canUndo = $derived(isNew && lineCount > 0 && Boolean(under));
+	const canUndo = $derived(isFresh && lineCount > 0 && Boolean(under));
 
 	/** `before` is the one before it, while that isn't done. */
 	async function finish(done: Press, before?: Promise<unknown>) {
@@ -814,15 +815,15 @@
 		}
 		// What made the press says what a drag of it does, on any screen: a finger or a pencil draws.
 		const isPointed = touch || event.pointerType === 'pen';
-		const isDrawn = isPointed || drawing || isHeld(event);
-		const joins = isNew && isDrawn && !keeping;
+		const byLine = isPointed || drawing || isHeld(event);
+		const joins = isFresh && byLine && !keeping;
 		if (listed || (open && !joins)) {
 			if (!isTwice()) leave();
 			return;
 		}
 		if (!joins) focusOn(glass);
 		glass?.setPointerCapture(event.pointerId);
-		const line: Point[] | undefined = isDrawn ? [[from.x, from.y]] : undefined;
+		const line: Point[] | undefined = byLine ? [[from.x, from.y]] : undefined;
 		press = { id: event.pointerId, touch, from, to: from, joins, ...(line && { line }) };
 		// It comes from nowhere, so what's under it is asked as it lands.
 		if (isPointed) {
@@ -937,7 +938,7 @@
 			if (commenting) stopCommenting();
 			else commenting = true;
 		} else if (letter === 'd') {
-			if (!isNew) leave();
+			if (!isFresh) leave();
 			drawing = !drawing;
 		} else return false;
 		return true;
