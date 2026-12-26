@@ -45,7 +45,7 @@ export type Asks = {
 export type Told = {
 	places?: Record<string, Place>;
 	scrolls?: Scrolls;
-	/** A link that leads outside the prototype was clicked. */
+	/** A link that leads outside the prototype was clicked, or a form sent there. */
 	outside?: true;
 	/** The page was pressed. */
 	pressed?: true;

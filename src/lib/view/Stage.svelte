@@ -72,7 +72,7 @@
 		const link = new Link(port, (told) => {
 			if (page !== loaded?.page) return;
 			if (told.scrolls) scrolls = told.scrolls;
-			if (told.outside) say('That link leads outside the prototype.');
+			if (told.outside) say('That leads outside the prototype.');
 			onheard(told);
 		});
 		links = { ...links, [page]: link };
@@ -169,7 +169,7 @@
 					<iframe
 						src={one.page}
 						title="{prototype.title}, version {one.number}"
-						sandbox="allow-scripts"
+						sandbox="allow-scripts allow-forms"
 						referrerpolicy="no-referrer"
 						class={{ waiting: one.page !== loaded?.page }}
 						style:width="{screen.width}px"

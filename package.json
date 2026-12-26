@@ -15,6 +15,7 @@
 	},
 	"scripts": {
 		"app": "vite build && electron .",
+		"asks": "electron app/asks.ts",
 		"dev": "vite dev",
 		"build": "vite build",
 		"start": "vite build && bun server/start.ts",

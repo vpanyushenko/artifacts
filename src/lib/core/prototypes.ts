@@ -3,7 +3,15 @@ import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
-import { makeFolder, openDraft, saveDraft } from './draft.ts';
+import {
+	type Finished,
+	keepFinished,
+	makeFolder,
+	openDraft,
+	readFinished,
+	saveDraft,
+	writeWhole,
+} from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
 import {
 	type Folder,
@@ -188,6 +196,21 @@ export async function openPrototypes(
 			troubles.delete(id);
 			await refresh();
 			return { folder, from, newest: last };
+		},
+		/** What's being made there: where its page is served, what there is now, and how to put it back. */
+		draft: (id: string) => ({
+			path: `/page/${keyOf(id)}/draft`,
+			read: () => readFinished(root, id),
+			put: (finished: Finished) => keepFinished(root, id, finished),
+		}),
+		/** Saves `page` as the next version, unless it's the newest already, and gives its number. */
+		async addVersion(id: string, page: string) {
+			await refresh();
+			const last = newest(id) ?? 0;
+			if (last && page === (await readVersion(root, id, last))) return last;
+			await writeWhole(join(root, id), `versions/${last + 1}.html`, page);
+			await refresh();
+			return last + 1;
 		},
 		/**
 		 * Ends that work. With `save`, a page that changed is the next version, whose number this gives.
