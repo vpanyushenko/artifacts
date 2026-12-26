@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
-	import type { AgentId } from '#lib/agents/types.ts';
+	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
 	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import Problem from './Problem.svelte';
@@ -16,6 +16,8 @@
 		fresh: boolean;
 		/** The older version that's open, which a change starts from. Nothing for the newest. */
 		from?: number;
+		/** The number of the newest version, once there's one. */
+		newest?: number;
 		/** The agent picked the last time, if one was. */
 		picked?: AgentId;
 		onpick: (agent: AgentId) => void;
@@ -24,7 +26,7 @@
 		/** Called with the version to show, or nothing for the newest. */
 		onversion: (number?: number) => void;
 	};
-	const { id, fresh, from, picked, onpick, onasked, onversion }: Props = $props();
+	const { id, fresh, from, newest, picked, onpick, onasked, onversion }: Props = $props();
 
 	const chat = new Chat(
 		() => id,
@@ -43,6 +45,19 @@
 		if (latest.problem) return latest.problem.says;
 		return `${latest.version ? ready(latest) : ''} ${latest.said.at(-1) ?? ''}`;
 	});
+
+	/**
+	 * The version a turn that isn't sent yet is for, when that isn't plain: it goes on from what's
+	 * being made ahead of it, or with nothing ahead, from the newest.
+	 */
+	function forVersion(turn: TurnOf) {
+		const all = chat.turns ?? [];
+		const ahead = all
+			.slice(0, all.indexOf(turn))
+			.filter(({ state }) => state === 'working' || state === 'waiting');
+		const plain = ahead.length ? ahead.some((one) => one.from === turn.from) : turn.from === newest;
+		return plain ? undefined : turn.from;
+	}
 
 	const problemOf = (one: AgentId) => agents.now?.find((agent) => agent.id === one)?.problem;
 	// Until one is picked: Claude Code, or the other when only that can be asked.
@@ -72,9 +87,11 @@
 	const text = $derived(written[about] ?? '');
 	let sending = $state(false);
 	let unsent = $state(false);
+	/** Whether it's known yet what a message would be about. */
+	const known = $derived(Boolean(id) || fresh);
 
 	async function send() {
-		if (!text.trim() || problem || sending) return;
+		if (!text.trim() || problem || sending || !known) return;
 		const to = about;
 		const words = text;
 		sending = true;
@@ -120,7 +137,8 @@
 					<Turn
 						{turn}
 						{onversion}
-						onagain={() => id && again(id, turn.id)}
+						on={forVersion(turn)}
+						onagain={() => id && again(id, turn.id, { agent, from })}
 						ontakeback={() => id && takeBack(id, turn.id)}
 					/>
 				{/each}
@@ -166,7 +184,7 @@
 				type="submit"
 				aria-label="Send"
 				title="Send"
-				disabled={!text.trim() || Boolean(problem) || sending}
+				disabled={!text.trim() || Boolean(problem) || sending || !known}
 			>
 				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 12.5v-9M4 7.5l4-4 4 4" /></svg>
 			</button>

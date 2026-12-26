@@ -29,6 +29,10 @@ const outside = [
 	'skill_mcp_dependency_install',
 ];
 
+// With a key or a token of another project's around, it could work on that one's bill, not as the
+// person signed in.
+const without = ['OPENAI_API_KEY', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'];
+
 const missing: Problem = {
 	says: "Codex isn't installed on this Mac.",
 	command: 'npm install -g @openai/codex',
@@ -49,6 +53,7 @@ function open(
 		path,
 		args: ['app-server'],
 		cwd,
+		without,
 		onLine(line) {
 			if (line.method && line.id !== undefined) {
 				// It asks the person for something. Nobody is there to say yes.

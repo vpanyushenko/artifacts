@@ -83,9 +83,10 @@
 			{#snippet left()}
 				<Chat
 					bind:this={chat}
-					id={shown?.id}
+					id={shown?.id ?? (open === made ? made : undefined)}
 					fresh={Boolean(feed.prototypes) && !shown && open !== made}
 					from={isOlder ? version?.number : undefined}
+					newest={newest?.number}
 					picked={agent}
 					onpick={(picked) => {
 						agent = picked;
@@ -103,7 +104,7 @@
 					<PrototypeView prototype={shown} {version} bind:size />
 				{:else if feed.prototypes}
 					<div class="none">
-						{#if shown?.working || (open && open === made)}
+						{#if shown ? shown.working : open && open === made}
 							<Notice title="It's being made">It shows here as it takes shape.</Notice>
 						{:else}
 							<Notice title="Nothing to see yet">What you ask for shows here.</Notice>

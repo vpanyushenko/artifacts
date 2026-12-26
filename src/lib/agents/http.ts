@@ -44,13 +44,14 @@ async function follow(chats: Chats, id: string, response: ServerResponse) {
 }
 
 async function change(chats: Chats, id: string, does: string, said: Record<string, unknown>) {
-	const { ask, agent, turn, from } = said;
+	const { ask, agent, turn } = said;
+	const from = typeof said.from === 'number' ? said.from : undefined;
 	if (does === 'stop') return chats.stop(id);
-	if (does === 'again') return chats.again(id, String(turn));
+	if (does === 'again') return isAgent(agent) && chats.again(id, String(turn), agent, from);
 	if (does === 'take-back') return chats.takeBack(id, String(turn));
 	if (does !== 'ask' || typeof ask !== 'string' || !ask.trim() || !isAgent(agent)) return false;
 	if (!id) return { id: await chats.create(ask.trim(), agent) };
-	return chats.add(id, ask.trim(), agent, typeof from === 'number' ? from : undefined);
+	return chats.add(id, ask.trim(), agent, from);
 }
 
 /**

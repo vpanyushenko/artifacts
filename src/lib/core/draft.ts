@@ -4,7 +4,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { own, readDraft, readVersion } from './folder.ts';
+import { readDraft, readVersion } from './folder.ts';
 
 /** Writes the file whole or not at all, in place of whatever has its name. */
 export async function writeWhole(folder: string, path: string, text: string) {
@@ -51,20 +51,15 @@ export async function makeFolder(root: string, ask: string): Promise<string> {
 }
 
 /**
- * Readies the draft: version `from`, or with none yet, whatever was left of the first. Gives the
- * folder's path.
+ * Readies the draft: version `from` and nothing else, or nothing at all before there's one. What an
+ * earlier turn left there is gone, its links included. Gives the folder's path.
  */
 export async function openDraft(root: string, id: string, from?: number): Promise<string> {
 	const folder = join(root, id, 'draft');
-	if (!(await own(root, id, 'draft'))?.isDirectory()) {
-		await rm(folder, { force: true });
-		await mkdir(folder);
-	}
+	await rm(folder, { recursive: true, force: true });
+	await mkdir(folder);
 	const page = from && (await readVersion(root, id, from));
-	if (page) {
-		await rm(join(folder, 'index.html'), { recursive: true, force: true });
-		await writeWhole(join(root, id), 'draft/index.html', page);
-	}
+	if (page) await writeWhole(join(root, id), 'draft/index.html', page);
 	return folder;
 }
 

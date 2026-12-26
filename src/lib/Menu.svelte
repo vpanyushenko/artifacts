@@ -22,10 +22,12 @@
 		onopen?: () => void;
 		/** Opens above its button. */
 		up?: boolean;
+		/** Its button gives way where there's no room for all its words. */
+		gives?: boolean;
 		/** The button's words. */
 		children: Snippet;
 	};
-	const { name, items, onpick, onopen, up = false, children }: Props = $props();
+	const { name, items, onpick, onopen, up = false, gives = false, children }: Props = $props();
 
 	const id = $props.id();
 	let list: HTMLElement;
@@ -61,7 +63,7 @@
 <svelte:window onblur={() => open && list.hidePopover()} />
 
 <button
-	class="opens"
+	class={['opens', { gives }]}
 	type="button"
 	popovertarget={id}
 	aria-haspopup="menu"
@@ -137,13 +139,18 @@
 
 	.opens {
 		display: flex;
+		flex: none;
 		align-items: center;
 		gap: 4px;
-		min-width: 0;
 		height: 26px;
 		padding: 0 6px;
 		border-radius: 6px;
 		white-space: nowrap;
+	}
+
+	.gives {
+		flex: 0 1 auto;
+		min-width: 0;
 	}
 
 	.opens:hover,

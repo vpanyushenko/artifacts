@@ -60,7 +60,13 @@
 	);
 </script>
 
-<Menu name="Prototype" items={list} onopen={look} onpick={(id) => onopen(id === fresh ? null : id)}>
+<Menu
+	name="Prototype"
+	items={list}
+	gives
+	onopen={look}
+	onpick={(id) => onopen(id === fresh ? null : id)}
+>
 	<span class="title" title={prototype?.title}>{prototype?.title ?? 'New prototype'}</span>
 </Menu>
 {#if newest}

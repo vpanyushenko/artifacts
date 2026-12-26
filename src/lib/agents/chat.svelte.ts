@@ -52,20 +52,19 @@ async function post(path: string, said: object = {}): Promise<{ id?: string } | 
 	return answer?.ok ? answer.json() : undefined;
 }
 
+/** Who does it, and the version it starts from when that's an older one. */
+type To = { agent: AgentId; from?: number };
+
 /**
- * Asks for a change to a prototype, to its version `from` when that's an older one, or for a new
- * prototype. Gives its id, or nothing when it wasn't sent.
+ * Asks for a change to a prototype, or for a new one. Gives its id, or nothing when it wasn't sent.
  */
-export async function ask(
-	id: string | undefined,
-	said: { ask: string; agent: AgentId; from?: number },
-) {
+export async function ask(id: string | undefined, said: To & { ask: string }) {
 	const sent = await post(id ? `ask/${encodeURIComponent(id)}` : 'ask', said);
 	return sent && (id ?? sent.id);
 }
 
 export const stop = (id: string) => post(`stop/${encodeURIComponent(id)}`);
-export const again = (id: string, turn: string) =>
-	post(`again/${encodeURIComponent(id)}`, { turn });
+export const again = (id: string, turn: string, to: To) =>
+	post(`again/${encodeURIComponent(id)}`, { turn, ...to });
 export const takeBack = (id: string, turn: string) =>
 	post(`take-back/${encodeURIComponent(id)}`, { turn });

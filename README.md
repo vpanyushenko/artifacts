@@ -19,7 +19,7 @@ Bun installs the packages and runs the server and the scripts. Vite, SvelteKit's
 
 ## The agents
 
-The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and hands Claude Code none it finds in your environment.
+The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and leaves out the ones each tool would take from your environment.
 
 Each can write in its prototype's folder alone. Reading differs: **Codex can read the rest of your Mac**, as it does in your terminal, and Claude Code reads that folder alone.
 

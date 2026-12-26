@@ -1,9 +1,9 @@
 <script module lang="ts">
 	import type { Turn } from '#lib/agents/types.ts';
 
-	/** What a turn that made a version says of it. */
+	/** What a turn that made a version says of it: which one it came from, unless that's the one before. */
 	export const ready = ({ version, from }: Turn) =>
-		`Version ${version} is ready${from ? `, from version ${from}` : ''}.`;
+		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}.`;
 </script>
 
 <script lang="ts">
@@ -11,13 +11,16 @@
 
 	type Props = {
 		turn: Turn;
+		/** The version it's for, when it waits and that needs saying. */
+		on?: number;
 		onagain: () => void;
 		ontakeback: () => void;
 		onversion: (number: number) => void;
 	};
-	const { turn, onagain, ontakeback, onversion }: Props = $props();
+	const { turn, on, onagain, ontakeback, onversion }: Props = $props();
 
-	const { version, from } = $derived(turn);
+	const { version } = $derived(turn);
+	const which = $derived(on ? `, for version ${on}` : '');
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
 	// The last of what it said tells what changed, so it goes with the version.
 	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
@@ -48,12 +51,12 @@
 		</p>
 	{:else if turn.state === 'waiting'}
 		<p class="aside end">
-			Waits its turn{from ? `, for version ${from}` : ''}.
+			Waits its turn{which}.
 			<button type="button" onclick={ontakeback}>Take back</button>
 		</p>
 	{:else if turn.state === 'held'}
 		<p class="aside end">
-			Not sent yet{from ? `, for version ${from}` : ''}.
+			Not sent yet{which}.
 			<button type="button" onclick={onagain}>Send now</button>
 			<button type="button" onclick={ontakeback}>Take back</button>
 		</p>

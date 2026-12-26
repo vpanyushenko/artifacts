@@ -38,8 +38,9 @@ export async function openPrototypes(root: string, samples: string) {
 			saved,
 			page: `/page/${keyOf(id)}/${number}?saved=${saved}`,
 		})),
+		// What a turn that was stopped or failed left there is nobody's version.
 		draft:
-			draft === undefined
+			draft === undefined || !working.has(id)
 				? undefined
 				: {
 						number: 1,
@@ -96,23 +97,26 @@ export async function openPrototypes(root: string, samples: string) {
 		},
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
 		folder: (id: string) => (folders.some((one) => one.id === id) ? join(root, id) : undefined),
-		/** Makes a new prototype, with nothing to see yet, and gives its id. */
+		/** The number of a prototype's newest version, or nothing before its first. */
+		newest,
+		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */
 		async create(ask: string) {
 			const id = await makeFolder(root, ask);
+			working.set(id, undefined);
 			await refresh();
 			return id;
 		},
 		/**
-		 * Opens a prototype's draft for an agent to work in, starting from the `older` version, or from
-		 * the newest without one. Gives the draft's folder, that version and the newest.
+		 * Opens a prototype's draft for an agent to work in, starting from version `asked`, or from the
+		 * newest without one. Gives the draft's folder, the version it starts from and the newest.
 		 */
-		async work(id: string, older?: number) {
+		async work(id: string, asked?: number) {
 			await refresh();
 			const last = newest(id);
-			const from = older ?? last;
+			const from = asked ?? last;
 			const { versions = [] } = folders.find((one) => one.id === id) ?? {};
-			if (older && !versions.some(({ number }) => number === older)) {
-				throw new Error(`Version ${older} is gone.`);
+			if (from && !versions.some(({ number }) => number === from)) {
+				throw new Error(`Version ${from} is gone.`);
 			}
 			const folder = await openDraft(root, id, from);
 			working.set(id, from);

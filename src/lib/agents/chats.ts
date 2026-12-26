@@ -10,6 +10,7 @@ import type { AgentEvent, Session } from './agent.ts';
 import { brief, type Start } from './brief.ts';
 import { guide } from './guide.ts';
 import { agents } from './index.ts';
+import { names } from './names.ts';
 import type { AgentId, ChatNews, Turn } from './types.ts';
 
 type Kept = {
@@ -30,6 +31,17 @@ const sendsEvery = 40;
 const savesEvery = 1000;
 
 const closed = 'The app closed before this was done.';
+
+/** Puts a turn after those that are done or wait, before those that are held. */
+function place(turns: Turn[], turn: Turn) {
+	const held = turns.findIndex(({ state }) => state === 'held');
+	turns.splice(held < 0 ? turns.length : held, 0, turn);
+}
+
+/** What waits is held, so nothing starts that the person didn't see start. */
+function hold(turns: Turn[]) {
+	for (const turn of turns) if (turn.state === 'waiting') turn.state = 'held';
+}
 
 export type Chats = ReturnType<typeof openChats>;
 
@@ -52,8 +64,8 @@ export function openChats(prototypes: Prototypes) {
 				await rename(join(folder, 'chat.json'), join(folder, 'chat-unreadable.json'));
 			}
 		}
+		hold(kept.turns);
 		for (const turn of kept.turns) {
-			if (turn.state === 'waiting') turn.state = 'held';
 			if (turn.state !== 'working') continue;
 			turn.state = 'failed';
 			turn.problem = { says: closed };
@@ -103,7 +115,7 @@ export function openChats(prototypes: Prototypes) {
 	function ask(chat: Chat, turn: Turn, folder: string, start: Start) {
 		return new Promise<AgentEvent & { type: 'end' }>((resolve) => {
 			const { now } = chat;
-			if (!now || now.stopping) return resolve({ type: 'end', how: 'stopped' });
+			if (over || !now || now.stopping) return resolve({ type: 'end', how: 'stopped' });
 			let piece: string | undefined;
 			let sending: ReturnType<typeof setTimeout> | undefined;
 			const saver = setInterval(() => save(chat), savesEvery);
@@ -146,14 +158,24 @@ export function openChats(prototypes: Prototypes) {
 		changed(chat);
 		try {
 			const { folder, ...start } = await prototypes.work(chat.id, turn.from);
+			turn.from = start.from;
 			let end = await ask(chat, turn, folder, start);
 			if (end.how === 'lost') {
 				delete chat.sessions[turn.agent];
 				end = await ask(chat, turn, folder, start);
 			}
 			if (end.how === 'failed') turn.problem = end.problem;
+			if (end.how === 'lost') {
+				turn.problem = { says: `${names[turn.agent]} couldn't begin a conversation.` };
+			}
 			turn.version = await prototypes.rest(chat.id, end.how === 'done');
 			turn.state = end.how === 'lost' ? 'failed' : end.how;
+			// Asked while this was being made, of the version it was made from: an "and also".
+			if (turn.version) {
+				for (const one of chat.turns) {
+					if (!one.began && one.from === turn.from) one.from = turn.version;
+				}
+			}
 		} catch (error) {
 			console.error(`A turn in ${chat.id} went wrong:`, error);
 			turn.state = 'failed';
@@ -161,6 +183,7 @@ export function openChats(prototypes: Prototypes) {
 			await prototypes.rest(chat.id, false).catch(() => {});
 		}
 		delete turn.doing;
+		if (turn.state === 'failed') hold(chat.turns);
 		chat.now = undefined;
 		if (over) return;
 		changed(chat);
@@ -170,7 +193,8 @@ export function openChats(prototypes: Prototypes) {
 	async function add(id: string, ask: string, agent: AgentId, from?: number) {
 		const chat = await find(id);
 		if (!chat) return false;
-		chat.turns.push({ id: randomUUID(), ask, agent, from, state: 'waiting', said: [] });
+		const start = from ?? prototypes.newest(id);
+		place(chat.turns, { id: randomUUID(), ask, agent, from: start, state: 'waiting', said: [] });
 		await changed(chat);
 		work(chat);
 		return true;
@@ -195,28 +219,32 @@ export function openChats(prototypes: Prototypes) {
 			return id;
 		},
 		/**
-		 * Asks for a change to a prototype, to its version `from` when that's an older one. It waits its
-		 * turn while the agent is at another.
+		 * Asks for a change to a prototype, to its version `from`, or to the newest without one. It waits
+		 * its turn while the agent is at another.
 		 */
 		add,
-		/** Asks again for what was held, stopped or failed. */
-		again: (id: string, turnId: string) =>
+		/**
+		 * Asks `agent` for what was held, stopped or failed. What was held starts from the version it was
+		 * asked on; the others are asked anew, of version `from` as `add` has it.
+		 */
+		again: (id: string, turnId: string, agent: AgentId, from?: number) =>
 			amend(id, turnId, (turns, turn) => {
 				if (turn.state === 'waiting') return;
+				const start = turn.state === 'held' ? turn.from : (from ?? prototypes.newest(id));
 				turns.splice(turns.indexOf(turn), 1);
-				const { ask, agent, from } = turn;
-				turns.push({ id: turnId, ask, agent, from, state: 'waiting', said: [] });
+				const { ask } = turn;
+				place(turns, { id: turnId, ask, agent, from: start, state: 'waiting', said: [] });
 			}),
 		/** Takes back what no agent has begun. */
 		takeBack: (id: string, turnId: string) =>
 			amend(id, turnId, (turns, turn) => {
 				if (!turn.began) turns.splice(turns.indexOf(turn), 1);
 			}),
-		/** Stops the agent. What waited is held, so nothing starts that the person didn't see start. */
+		/** Stops the agent. What waited is held. */
 		async stop(id: string) {
 			const chat = await find(id);
 			if (!chat?.now) return false;
-			for (const turn of chat.turns) if (turn.state === 'waiting') turn.state = 'held';
+			hold(chat.turns);
 			chat.now.stopping = true;
 			chat.now.session?.stop();
 			await changed(chat);
