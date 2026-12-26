@@ -219,9 +219,15 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		try {
 			const opened = await prototypes.work(id, names[turn.agent], turn.id, turn.on);
 			if (!opened) {
-				// Its version was removed just as it began.
-				turn.state = chat.now.stopping ? 'held' : 'waiting';
-				delete turn.began;
+				// Its version was removed just as it began. Stopped then too, comments alone are the person's to
+				// send again, as those of what waited are.
+				if (chat.now.stopping && !turn.ask) {
+					await sent.release(id, turn.id);
+					chat.turns.splice(chat.turns.indexOf(turn), 1);
+				} else {
+					turn.state = chat.now.stopping ? 'held' : 'waiting';
+					delete turn.began;
+				}
 				chat.now = undefined;
 				changed(chat);
 				return work(chat);

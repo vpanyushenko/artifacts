@@ -76,20 +76,20 @@
 	const most = 8;
 	/**
 	 * Every version's newest, out of sight and already loaded, so another one shows at once and as it
-	 * was left. They come after the first that shows, and the nearest first when they're many.
+	 * was left. They come after the first that shows, and the nearest first when they're many. With the
+	 * app closed nothing more can come, so those that are here stay, near or not.
 	 */
 	const beside = $derived.by((): Page[] => {
 		if (!shown) return [];
 		const { versions } = prototype;
+		const newest = versions.flatMap(({ letter, steps }, place) => {
+			const step = steps.at(-1);
+			return step ? [{ letter, step, place }] : [];
+		});
+		if (closed) return newest.filter((one) => ready.has(one.step.page));
 		const at = versions.findIndex((one) => one.letter === letter);
-		return versions
-			.map((one, place) => ({ one, far: Math.abs(place - at) }))
-			.sort((a, b) => a.far - b.far)
-			.slice(0, most)
-			.flatMap(({ one }) => {
-				const newest = one.steps.at(-1);
-				return newest ? [{ letter: one.letter, step: newest }] : [];
-			});
+		const far = ({ place }: { place: number }) => Math.abs(place - at);
+		return newest.sort((a, b) => far(a) - far(b)).slice(0, most);
 	});
 	// The next one loads out of sight over the one that shows, so nothing blanks between them. They keep
 	// one order: a frame that's moved in the page loads again.
