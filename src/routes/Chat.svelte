@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowUp } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
 	import { ChatComposer, ChatThread, TextareaInput } from 'tglow-ui';
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
@@ -111,7 +112,8 @@
 		void about;
 		return true;
 	});
-	let failed = $state(false);
+	/** The prototypes whose last message wasn't sent. */
+	const failed = new SvelteSet<string>();
 	/** Why nothing can be sent now. */
 	const off = $derived.by(() => {
 		if (problem) return problem.says;
@@ -133,7 +135,8 @@
 		following = true;
 		const sent = await ask(id, { ask: words, agent, from });
 		sending = false;
-		failed = !sent;
+		if (sent) failed.delete(to);
+		else failed.add(to);
 		if (!sent) {
 			if (!keptFor(to)) write(to, words);
 		} else if (!to) onasked(sent);
@@ -203,7 +206,7 @@
 		{/if}
 		{#if problem}
 			<p class="px-1 text-gray-900"><Problem {problem} /></p>
-		{:else if failed}
+		{:else if failed.has(about)}
 			<p class="px-1 text-gray-900">That wasn't sent. Try again.</p>
 		{/if}
 		<ChatComposer>
