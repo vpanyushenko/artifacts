@@ -2,6 +2,7 @@
 import { join, resolve } from 'node:path';
 import { openChats } from '../src/lib/agents/chats.ts';
 import { serveChats } from '../src/lib/agents/http.ts';
+import { serveSend } from '../src/lib/agents/send-route.ts';
 import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
 import type { Draw } from '../src/lib/core/drawing.ts';
 import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
@@ -28,6 +29,7 @@ export async function openArtifacts(data: string, draw?: Draw) {
 		serveComments(prototypes),
 		serveUnsent(prototypes),
 		serveChats(chats),
+		serveSend(chats),
 	];
 	const inFront: Middleware = (request, response, next) => {
 		const take = (at: number): void => {

@@ -13,6 +13,14 @@ export type Prototype = {
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];
+	/** Why nothing came of the last message, until the next. */
+	trouble?: Trouble;
+};
+
+export type Trouble = {
+	says: string;
+	/** What to run in Terminal to put it right. */
+	command?: string;
 };
 
 export type Version = {
@@ -62,10 +70,27 @@ export type Comment = {
 	place: Rect;
 	/** A PNG of the area, by its path in the prototype's folder. */
 	picture?: string;
+	/** The message to the agent it's in, by its id. `begun`: the agent has it. `was`: the words it had before. */
+	sent?: { in: string; begun?: true; was?: string };
+	answer?: Answer;
 };
 
+/** What the agent said came of a comment. `done` is its word for it, too. */
+export type Answer = {
+	says: string;
+	done: boolean;
+	/** The version that came of it. None, when the page didn't change. */
+	version?: number;
+};
+
+/** A comment as the agent gets it: `was`, its words when it had it before, or the same ones `again`. */
+export type SentComment = Comment & { was?: string; again?: true };
+
+/** One the agent has that was deleted since. `undo`: before it had said anything of it. */
+export type GoneComment = Pick<Comment, 'id' | 'words' | 'on' | 'version'> & { undo?: true };
+
 /** What's sent to make one. */
-export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture'>;
+export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture' | 'sent' | 'answer'>;
 
 /** What it's on, and where and how that was seen. */
 export type About = Omit<NewComment, 'id' | 'words'>;

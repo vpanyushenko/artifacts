@@ -5,12 +5,24 @@ import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
 import { makeFolder, openDraft, saveDraft } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
-import { type Folder, readDraft, readFolders, readVersion } from './folder.ts';
-import type { Prototype } from './types.ts';
+import {
+	type Folder,
+	readAnswers,
+	readDraft,
+	readFolders,
+	readPicture,
+	readVersion,
+} from './folder.ts';
+import type { Comment, Prototype, Trouble } from './types.ts';
 import { keepUnsent, unsentFile } from './unsent.ts';
 
 /** One save is several events, and a page can be written in parts. */
 const settles = 60;
+
+/** How long a message waits for the pictures of comments written a moment ago, in milliseconds. */
+const drawsFor = 5000;
+/** The most pictures in one message. Over 20, Claude takes none as large as these can be. */
+const mostPictures = 20;
 
 export type Prototypes = Awaited<ReturnType<typeof openPrototypes>>;
 
@@ -36,10 +48,13 @@ export async function openPrototypes(
 	};
 	/** Those an agent is at work on, and the version each started from. */
 	const working = new Map<string, number | undefined>();
+	/** Why nothing came of the last message to an agent, by prototype, until the next. */
+	const troubles = new Map<string, Trouble>();
 	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
 		title,
 		working: working.has(id),
+		trouble: troubles.get(id),
 		changed,
 		comments,
 		versions: versions.map(({ number, saved }) => ({
@@ -79,6 +94,7 @@ export async function openPrototypes(
 	};
 	const newest = (id: string) => list.find((one) => one.id === id)?.versions.at(-1)?.number;
 	const isThere = (id: string) => list.some((one) => one.id === id);
+	const commentsOf = (id: string) => list.find((one) => one.id === id)?.comments;
 	const unsent = await keepUnsent(
 		root,
 		list.map(({ id }) => id),
@@ -95,14 +111,18 @@ export async function openPrototypes(
 	watcher.on('error', (error) => console.error('Stopped following the prototypes:', error));
 
 	const drawings = keepDrawings(draw);
+	const comments = keepComments(root, refresh, drawings.draw);
+	for (const { id } of list) {
+		comments.tidy(id).catch((error) => console.error('Could not tidy the comments:', error));
+	}
 
 	return {
 		/** Changes comments. Each change is in the feed by the time it's done. */
-		comments: keepComments(root, refresh, drawings.draw),
+		comments,
 		/** What's being written and isn't sent. */
 		unsent,
 		/** A prototype's comments as the feed last said them. */
-		commentsOf: (id: string) => list.find((one) => one.id === id)?.comments,
+		commentsOf,
 		/** A page to take a picture of, by its key. */
 		drawing: drawings.page,
 		/** Calls `follower` with every prototype, as JSON, now and after each change, until the function it gives back is called. */
@@ -120,6 +140,24 @@ export async function openPrototypes(
 			const page = version === 'draft' ? readDraft(root, id) : readVersion(root, id, version);
 			return page.catch(() => undefined);
 		},
+		/** The PNGs of those of the comments `ids` that have one, by comment. */
+		async pictures(id: string, ids: string[]) {
+			const isLate = (one: Comment) =>
+				ids.includes(one.id) && !one.picture && Date.parse(one.made) > Date.now() - 4 * drawsFor;
+			const until = Date.now() + drawsFor;
+			while (draw && Date.now() < until && commentsOf(id)?.some(isLate)) {
+				await new Promise((done) => setTimeout(done, 100));
+			}
+			const found = new Map<string, Uint8Array>();
+			for (const one of ids) {
+				if (found.size === mostPictures) break;
+				const picture = await readPicture(root, id, one);
+				if (picture) found.set(one, picture);
+			}
+			return found;
+		},
+		/** Every prototype's id. */
+		ids: () => list.map(({ id }) => id),
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
 		folder: (id: string) => (isThere(id) ? join(root, id) : undefined),
 		/** The number of a prototype's newest version, or nothing before its first. */
@@ -145,15 +183,32 @@ export async function openPrototypes(
 			}
 			const folder = await openDraft(root, id, from);
 			working.set(id, from);
+			troubles.delete(id);
 			await refresh();
 			return { folder, from, newest: last };
 		},
-		/** Ends that work. With `save`, a page that changed is the next version, whose number this gives. */
-		async rest(id: string, save: boolean) {
+		/**
+		 * Ends that work. With `save`, a page that changed is the next version, whose number this gives.
+		 * `settle` keeps what came of it before anyone hears it's over, given that number and what the
+		 * agent wrote of the comments. `trouble` is why nothing did.
+		 */
+		async rest(
+			id: string,
+			save: boolean,
+			settle?: (version?: number, answers?: string) => Promise<unknown>,
+			trouble?: Trouble,
+		) {
 			try {
 				await refresh();
-				return save ? await saveDraft(root, id, newest(id), working.get(id)) : undefined;
+				if (!save) {
+					await settle?.();
+					return;
+				}
+				const version = await saveDraft(root, id, newest(id), working.get(id));
+				await settle?.(version, await readAnswers(root, id));
+				return version;
 			} finally {
+				if (trouble) troubles.set(id, trouble);
 				working.delete(id);
 				await refresh();
 			}
