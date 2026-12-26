@@ -51,12 +51,30 @@ const state = () =>
 	b.js(
 		'() => [location.pathname + location.search, document.title, [...document.querySelectorAll("iframe")].map((f) => f.title.replace(/^.*, /, "") + (f.classList.contains("waiting") ? " waiting" : "")).join(), document.querySelector("p.live,p.closed,p.refused")?.className.split(" ")[0], document.querySelector(".none")?.innerText ?? "", document.querySelector("textarea")?.value ?? ""].join(" | ")',
 	);
+let move = 0;
 const shows = (path, title, more = '') =>
-	b.until(`${path} ${title} ${more}`, async () => {
+	b.until(`(wait ${++move}) ${path} ${title} ${more}`, async () => {
 		const [at, called, frames, , none] = (await state()).split(' | ');
 		return at === path && called === title && !frames.includes('waiting') && none.includes(more);
 	});
-const pick = (menu, words) =>
+/** Picks as a person does, by clicks: Back can pass over what a page opened with nobody's click. */
+const pick = async (menu, words) => {
+	await b.js(
+		`(menu, words) => {
+			const list = document.querySelector('[role=menu][aria-label="' + menu + '"]');
+			for (const old of document.querySelectorAll('[data-try]')) delete old.dataset.try;
+			document.querySelector('[popovertarget="' + list.id + '"]').dataset.try = 'menu';
+			[...list.querySelectorAll('[role=menuitemradio]')].find((e) => e.textContent.includes(words)).dataset.try = 'item';
+		}`,
+		menu,
+		words,
+	);
+	await b.click('[data-try=menu]');
+	await wait(150);
+	await b.click('[data-try=item]');
+};
+/** Picks with no click, as nobody can while the menus are off. */
+const pickAnyway = (menu, words) =>
 	b.js(
 		'(menu, words) => [...document.querySelectorAll(`[role=menu][aria-label="${menu}"] [role=menuitemradio]`)].find((e) => e.textContent.includes(words)).click()',
 		menu,
@@ -106,6 +124,13 @@ await step('1.3 Back and Forward keep each address’s version', async () => {
 });
 const title = (await app.page.title()).split(' · ')[0] || order;
 await step('1.1 closed: the menus are off and say why', async () => {
+	await b.go(`${origin}/open/order`);
+	await b.see('p.live');
+	await shows('/open/order', `${title} · version 2`);
+	await pick('Prototype', 'Shop');
+	await shows('/open/shop', 'Shop · version 2');
+	await pick('Version', 'Version 1');
+	await shows('/open/shop?version=1', 'Shop · version 1');
 	await back();
 	await shows('/open/order', `${title} · version 2`);
 	await app.quit();
@@ -118,7 +143,7 @@ await step('1.1 closed: the menus are off and say why', async () => {
 	return off;
 });
 await step('1.1 a version picked anyway while it’s closed: the one that showed stays', async () => {
-	await pick('Version', 'Version 1');
+	await pickAnyway('Version', 'Version 1');
 	await wait(1500);
 	const now = await state();
 	if (!now.startsWith('/open/order?version=1 |') || !now.includes('version 2,version 1 waiting'))
