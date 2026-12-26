@@ -1,0 +1,46 @@
+name: Try (temporary)
+on:
+  push:
+    branches: [feat-6-ask-an-agent-on-this]
+permissions:
+  contents: read
+jobs:
+  merged:
+    name: The merge, with stand-ins
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run browsers
+      - name: Build this, and main for the pictures before
+        run: |
+          git fetch --depth 1 origin main
+          git worktree add ../before FETCH_HEAD
+          bun run build & (cd ../before && bun install --frozen-lockfile && bun run build) & wait
+      - run: node e2e/try/merged.mjs
+  real:
+    name: The real tools, with no sign-in
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile & npm install -g --no-fund --no-audit @anthropic-ai/claude-code @openai/codex & wait
+      - run: bun run build
+      - run: node e2e/try/real.mjs
