@@ -16,12 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "List on a Mac", keeps: list-mac, on: macos-latest, run: "ONLY='^list' node trial/steps.ts" }
           - { name: "List", keeps: list, fonts: true, run: "ONLY='^list' node trial/steps.ts" }
           - { name: "List, Safari", keeps: list-webkit, fonts: true, browser: webkit, run: "ONLY='^list' node trial/steps.ts" }
           - { name: "Tries, making", keeps: making, group: making, run: node trial/tries.ts }
           - { name: "Chips", keeps: chips, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: (?!below)' node trial/steps.ts" }
           - { name: "Chips, below 640", keeps: below, fonts: true, sha: a14ce02c6cd7c298d29de1147b702753a7c7f662, run: "ONLY='^chips: below' node trial/steps.ts" }
-          - { name: "Steps", keeps: steps, run: "ONLY='^(?!every |chips)' node trial/steps.ts" }
+          - { name: "Steps", keeps: steps, run: "ONLY='^(?!every |chips|list)' node trial/steps.ts" }
           - { name: "Widths", keeps: widths, fonts: true, run: "ONLY='^every width' node trial/steps.ts" }
           - { name: "Divider", keeps: divider, fonts: true, run: "ONLY='^every place' node trial/steps.ts" }
           - { name: "Widths on a Mac", keeps: widths-mac, on: macos-latest, run: "ONLY='^every width' node trial/steps.ts" }

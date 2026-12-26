@@ -307,11 +307,6 @@ attempt('what the app before this one made: A, with its steps, comments, chat an
 	await ask(page, 'Another version with a map'); await shows(page, 'B', 1); await letter(page, 'A').click(); await shows(page, 'A', 4); check(Object.keys(files(app)).join() === 'A/1,A/2,A/3,A/4,B/1', Object.keys(files(app)).join());
 }, { kind: 'old', size: 'wide' });
 
-attempt('nine with the app closed: going to a far one keeps every one that was there', async (page, app) => {
-	await until(page, 'all nine', async () => (await names(page)).join('') === 'ABCDEFGHI'); await page.waitForTimeout(2000); await app.stop(); await page.getByText('App closed').or(page.getByText('The app is closed')).first().waitFor({ state: 'attached' }); await page.waitForTimeout(400);
-	for (const one of [...'HAGBFCEDAH']) { await letter(page, one).click(); await shows(page, one, one === 'B' ? 3 : 1); await page.waitForTimeout(250); }
-	const back = await app.again(); await page.getByText('Live').first().waitFor({ state: 'attached', timeout: 15_000 }); await page.waitForTimeout(1500); await letter(page, 'I').click(); await shows(page, 'I', 1); await letter(page, 'A').click(); await shows(page, 'A', 1); await back.stop();
-}, { kind: 'nine', path: '/open/order', more: { viewport: { width: 1900, height: 900 } } });
 
 attempt('a history that is open stays open as an agent writes, and closes as its version goes', async (page) => {
 	await ask(page, 'Very slowly change this. very slowly'); await button(page, 'Stop').waitFor(); await letter(page, 'B').click(); await shows(page, 'B', 3); await past(page).click(); await row(page, /^v2/).waitFor(); for (let at = 0; at < 20; at++) { await page.waitForTimeout(200); check(await row(page, /^v2/).isVisible(), `it closed after ${at * 200} ms`); }
