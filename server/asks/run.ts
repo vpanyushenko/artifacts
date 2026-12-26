@@ -101,13 +101,13 @@ async function makeAll(agent: AgentId, picked: Sample[], look: Look) {
 		result.took = clock(Date.now() - began);
 		result.said = turn.said.at(-1);
 		const page = list.find((one) => one.id === id)?.versions.at(-1)?.page;
-		const { mendProblem, problem = mendProblem } = turn;
+		const { unchecked, problem = unchecked } = turn;
 		if (problem?.lasts) lasting ??= problem;
 		if (!page) {
 			result.problem = problem ? says(problem) : 'It made no page.';
 			return tell(result, `not made. ${result.problem}`);
 		}
-		if (mendProblem) result.problem = `It didn't get to put its page right. ${says(mendProblem)}`;
+		if (unchecked) result.problem = `Its check was cut short. ${says(unchecked)}`;
 		result.checked = await check(look, page);
 		const { length } = result.checked.findings;
 		const left = length === 1 ? '1 thing is still broken' : `${length} things are still broken`;

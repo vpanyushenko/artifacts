@@ -20,6 +20,8 @@ type Kept = {
 	turns: Turn[];
 	/** The conversation each agent's own tool keeps, by its id there. */
 	sessions: { [agent in AgentId]?: string };
+	/** The last page the turn at work finished, while it's checked. Kept with it, so never one alone. */
+	finished?: string;
 };
 
 type Chat = Kept & {
@@ -46,6 +48,12 @@ function hold(turns: Turn[]) {
 	for (const turn of turns) if (turn.state === 'waiting') turn.state = 'held';
 }
 
+/** What was asked while `turn` was at work, of the version it began from, is of its own: an "and also". */
+function moveOn(turns: Turn[], { from, version }: Turn) {
+	if (!version) return;
+	for (const one of turns) if (!one.began && one.from === from) one.from = version;
+}
+
 export type Chats = ReturnType<typeof openChats>;
 
 /** `look` opens a page for the check. Without it, pages are shown as their agents leave them. */
@@ -60,9 +68,9 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		const text = await readOwn(folder, 'chat.json');
 		if (text !== undefined) {
 			try {
-				const { turns, sessions = {} } = JSON.parse(text);
+				const { turns, sessions = {}, finished } = JSON.parse(text);
 				if (!Array.isArray(turns)) throw new Error('It has no turns.');
-				kept = { turns, sessions };
+				kept = { turns, sessions, finished };
 			} catch (error) {
 				console.warn(`${folder}/chat.json can't be read, so it's now chat-unreadable.json:`, error);
 				await rename(join(folder, 'chat.json'), join(folder, 'chat-unreadable.json'));
@@ -74,8 +82,24 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			turn.state = 'failed';
 			turn.problem = { says: closed };
 			delete turn.doing;
+			if (kept.finished) await finish(id, kept.turns, turn, kept.finished);
 		}
-		return { ...kept, id, followers: new Set() };
+		const chat: Chat = { ...kept, finished: undefined, id, followers: new Set() };
+		if (kept.finished) save(chat);
+		return chat;
+	}
+
+	/** The app closed as `turn`'s page was checked. The page is its version now, and nothing's lost. */
+	async function finish(id: string, turns: Turn[], turn: Turn, page: string) {
+		try {
+			turn.version = await prototypes.addVersion(id, page);
+		} catch (error) {
+			return console.error(`Could not save the page that was finished in ${id}:`, error);
+		}
+		turn.state = 'done';
+		turn.unchecked = { says: 'The app closed.' };
+		delete turn.problem;
+		moveOn(turns, turn);
 	}
 
 	const find = (id: string) => {
@@ -99,9 +123,10 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		saving = saving.then(async () => {
 			const folder = prototypes.folder(chat.id);
 			if (over || !folder) return;
-			const { turns, sessions } = chat;
+			const { turns, sessions, finished } = chat;
 			try {
-				await writeWhole(folder, 'chat.json', JSON.stringify({ turns, sessions }, null, '\t'));
+				const kept: Kept = { turns, sessions, finished };
+				await writeWhole(folder, 'chat.json', JSON.stringify(kept, null, '\t'));
 			} catch (error) {
 				console.error(`Could not save the conversation in ${folder}:`, error);
 			}
@@ -173,13 +198,19 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 				delete chat.sessions[turn.agent];
 				end = await ask(chat, turn, folder, start);
 			}
-			if (look && end.how === 'done' && (await draft.read()) !== before) {
+			const page = await draft.read();
+			if (look && end.how === 'done' && page?.trim() && page !== before) {
 				// It has said what it did. The rest of the turn is spent on its page.
 				tell(chat, { turn });
-				turn.mendProblem = await lookOver({
+				turn.unchecked = await lookOver({
 					look,
 					draft,
+					page,
 					signal: checking.signal,
+					keep(finished) {
+						chat.finished = finished;
+						return save(chat);
+					},
 					ask: (shown) => ask(chat, turn, folder, start, shown),
 				});
 			}
@@ -189,12 +220,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			}
 			turn.version = await prototypes.rest(chat.id, end.how === 'done');
 			turn.state = end.how === 'lost' ? 'failed' : end.how;
-			// Asked while this was being made, of the version it was made from: an "and also".
-			if (turn.version) {
-				for (const one of chat.turns) {
-					if (!one.began && one.from === turn.from) one.from = turn.version;
-				}
-			}
+			moveOn(chat.turns, turn);
 		} catch (error) {
 			console.error(`A turn in ${chat.id} went wrong:`, error);
 			turn.state = 'failed';
@@ -203,10 +229,16 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		}
 		delete turn.doing;
 		if (turn.state === 'failed') hold(chat.turns);
+		chat.finished = undefined;
 		chat.now = undefined;
 		if (over) return;
 		changed(chat);
 		return work(chat);
+	}
+
+	// A page that was finished as the app closed is its version from now on, whichever one is opened.
+	for (const id of prototypes.ids()) {
+		find(id).catch((error) => console.error(`Could not read the chat of ${id}:`, error));
 	}
 
 	async function add(id: string, ask: string, agent: AgentId, from?: number) {

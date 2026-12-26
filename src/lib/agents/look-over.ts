@@ -9,44 +9,53 @@ import type { Problem } from './types.ts';
 /** The most times one turn's page goes back to its agent. */
 const most = 2;
 
+const stopped: Problem = { says: 'You stopped it.' };
+const lost: Problem = { says: "Its agent couldn't go on with the conversation." };
+const unseen: Problem = { says: "The app couldn't open the page." };
+
 type Setting = {
 	look: Look;
 	draft: ReturnType<Prototypes['draft']>;
+	/** The page its agent has finished. */
+	page: string;
 	/** Comes when the person stops the agent. */
 	signal: AbortSignal;
+	/** Keeps a finished page where it outlives the app, before the agent changes it. */
+	keep: (page: string) => Promise<void>;
 	/** Shows its agent what was seen of its page, and gives how that ended. */
 	ask: (shown: Shown) => Promise<AgentEvent & { type: 'end' }>;
 };
 
 /**
- * What the agent had finished is never lost to this: cut short, by the person or by a limit, the
- * page is put back as it was before that look. Gives what cut it short, unless it was the person.
+ * What the agent had finished is never lost to this: whatever cuts it short, the draft is then the
+ * last page it finished, none half changed. Gives what cut it short.
  */
-export async function lookOver({
-	look,
-	draft,
-	signal,
-	ask,
-}: Setting): Promise<Problem | undefined> {
-	let before: Checked | undefined;
-	for (let time = 1; time <= most; time++) {
-		const page = await draft.read();
-		if (!page?.trim()) return;
-		let seen: Checked;
-		try {
-			seen = await check(look, draft.path, signal);
-		} catch (error) {
-			if (!signal.aborted) console.error('Could not look a page over:', error);
-			return;
+export async function lookOver(setting: Setting): Promise<Problem | undefined> {
+	const { look, draft, signal, keep, ask } = setting;
+	let { page } = setting;
+	let cut: Problem | undefined;
+	try {
+		let before: Checked | undefined;
+		await keep(page);
+		for (let time = 1; time <= most; time++) {
+			const seen = await check(look, draft.path, signal);
+			// It has seen its pictures by now, and what was found is put right.
+			if (before && !seen.findings.length) break;
+			const end = await ask(showing(seen, before));
+			before = seen;
+			if (end.how !== 'done') {
+				cut = end.how === 'failed' ? end.problem : end.how === 'lost' ? lost : stopped;
+				break;
+			}
+			const now = await draft.read();
+			if (!now?.trim() || now === page) break;
+			page = now;
+			await keep(page);
 		}
-		// It has seen its pictures by now, and what was found is put right.
-		if (before && !seen.findings.length) return;
-		const end = await ask(showing(seen, before));
-		before = seen;
-		const now = await draft.read();
-		const isWhole = end.how === 'done' && now?.trim();
-		if (!isWhole && now !== page) await draft.put(page);
-		if (end.how === 'failed') return end.problem;
-		if (!isWhole || now === page) return;
+	} catch (error) {
+		cut = signal.aborted ? stopped : unseen;
+		if (!signal.aborted) console.error('Could not look a page over:', error);
 	}
+	if ((await draft.read()) !== page) await draft.put(page);
+	return cut;
 }

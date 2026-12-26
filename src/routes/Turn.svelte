@@ -4,6 +4,9 @@
 	/** What a turn that made a version says of it: which one it came from, unless that's the one before. */
 	export const ready = ({ version, from }: Turn) =>
 		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}.`;
+
+	/** Said ahead of what did that, when its page wasn't checked to the end. */
+	export const cutShort = 'Its check at every size was cut short.';
 </script>
 
 <script lang="ts">
@@ -36,6 +39,9 @@
 			<button type="button" onclick={() => onversion(version)}>{ready(turn)}</button>
 			{turn.said.at(-1)}
 		</p>
+		{#if turn.unchecked}
+			<p class="aside">{cutShort} <Problem problem={turn.unchecked} /></p>
+		{/if}
 	{:else if turn.state === 'done' && !turn.said.length}
 		<p class="aside">Nothing changed.</p>
 	{:else if turn.state === 'stopped'}

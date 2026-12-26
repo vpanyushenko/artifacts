@@ -42,10 +42,10 @@ export type Turn = {
 	version?: number;
 	problem?: Problem;
 	/**
-	 * What kept its agent from putting its page right, once it was looked over. The turn is done all
-	 * the same, and its version is the page as it was before that.
+	 * What cut the check of its page short. The turn is done all the same, and its version is the last
+	 * page its agent finished.
 	 */
-	mendProblem?: Problem;
+	unchecked?: Problem;
 };
 
 /** What the chat's feed sends: every turn at first and when their list changes, then one as it goes. */

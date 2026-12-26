@@ -3,7 +3,7 @@ import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
-import { makeFolder, openDraft, saveDraft } from './draft.ts';
+import { makeFolder, openDraft, saveDraft, writeWhole } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
 import { type Folder, readDraft, readFolders, readVersion, writeOwn } from './folder.ts';
 import type { Prototype } from './types.ts';
@@ -106,6 +106,8 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 			const page = version === 'draft' ? readDraft(root, id) : readVersion(root, id, version);
 			return page.catch(() => undefined);
 		},
+		/** Every prototype's id. */
+		ids: () => list.map(({ id }) => id),
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
 		folder: (id: string) => (list.some((one) => one.id === id) ? join(root, id) : undefined),
 		/** The number of a prototype's newest version, or nothing before its first. */
@@ -140,6 +142,15 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 			read: () => readDraft(root, id),
 			put: (page: string) => writeOwn(root, [id, 'draft', 'index.html'], page),
 		}),
+		/** Saves `page` as the next version, unless it's the newest already, and gives its number. */
+		async addVersion(id: string, page: string) {
+			await refresh();
+			const last = newest(id) ?? 0;
+			if (last && page === (await readVersion(root, id, last))) return last;
+			await writeWhole(join(root, id), `versions/${last + 1}.html`, page);
+			await refresh();
+			return last + 1;
+		},
 		/** Ends that work. With `save`, a page that changed is the next version, whose number this gives. */
 		async rest(id: string, save: boolean) {
 			try {

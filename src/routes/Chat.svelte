@@ -6,7 +6,7 @@
 	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import Problem from './Problem.svelte';
-	import Turn, { ready } from './Turn.svelte';
+	import Turn, { cutShort, ready } from './Turn.svelte';
 	import Working from './Working.svelte';
 
 	type Props = {
@@ -43,7 +43,9 @@
 	const news = $derived.by(() => {
 		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
 		if (latest.problem) return latest.problem.says;
-		return `${latest.version ? ready(latest) : ''} ${latest.said.at(-1) ?? ''}`;
+		const { version, said, unchecked } = latest;
+		const cut = version && unchecked ? `${cutShort} ${unchecked.says}` : '';
+		return `${version ? ready(latest) : ''} ${said.at(-1) ?? ''} ${cut}`;
 	});
 
 	/**
