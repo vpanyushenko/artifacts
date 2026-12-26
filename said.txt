@@ -1,0 +1,20 @@
+      one /open/order: 640 one row, tools as icons, history v3, “Send 13” | 760 one row, tools named, history v3, “Send 13” | 844 one row, tools named, history v3, “Send 13 comments”
+ok    every width from 640 to 1900, one by touch: nothing wraps, meets or sticks out (6690 ms)
+      one /: 720 two rows, tools as icons, history v3, “Send 13” | 936 one row, tools as icons, history v3, “Send 13” | 1320 one row, tools named, history v3, “Send 13” | 1452 one row, tools named, history v3, “Send 13 comments”
+ok    every width from 640 to 1900, one beside the chat: nothing wraps, meets or sticks out (6815 ms)
+      three /: 720 two rows, tools as icons, history History, “Send 14” | 1200 one row, tools as icons, history icon, “Send 14” | 1596 one row, tools named, history icon, “Send 14” | 1704 one row, tools named, history History, “Send 14” | 1836 one row, tools named, history History, “Send 14 comments”
+ok    every width from 640 to 1900, three beside the chat: nothing wraps, meets or sticks out (6967 ms)
+      one /open/order: 640 one row, tools as icons, history v3, “Send 13” | 724 one row, tools named, history v3, “Send 13” | 796 one row, tools named, history v3, “Send 13 comments”
+ok    every width from 640 to 1900, one in a browser: nothing wraps, meets or sticks out (8898 ms)
+      three /open/order: 640 two rows, tools as icons, history History, “Send 14” | 652 one row, tools as icons, history icon, “Send 14” | 892 one row, tools named, history icon, “Send 14” | 952 one row, tools named, history History, “Send 14” | 1000 one row, tools as icons, history icon, “Send 14” | 1048 one row, tools named, history icon, “Send 14” | 1108 one row, tools named, history History, “Send 14” | 1192 one row, tools named, history History, “Send 14 comments”
+ok    every width from 640 to 1900, three in a browser: nothing wraps, meets or sticks out (9151 ms)
+      three /open/order: 640 two rows, tools as icons, history History, “Send 14” | 700 one row, tools as icons, history icon, “Send 14” | 928 one row, tools named, history icon, “Send 14” | 988 one row, tools named, history History, “Send 14” | 1000 one row, tools as icons, history icon, “Send 14” | 1096 one row, tools named, history icon, “Send 14” | 1156 one row, tools named, history History, “Send 14” | 1228 one row, tools named, history History, “Send 14 comments”
+ok    every width from 640 to 1900, three by touch: nothing wraps, meets or sticks out (6489 ms)
+      many /: 720 two rows, tools as icons, history icon, “Send 14” | 1056 two rows, tools as icons, history History, “Send 14” | 1524 one row, tools as icons, history icon, “Send 14”
+ok    every width from 640 to 1900, many beside the chat: nothing wraps, meets or sticks out (6478 ms)
+      many /open/order: 640 two rows, tools as icons, history icon, “Send 14” | 652 two rows, tools as icons, history History, “Send 14” | 892 one row, tools as icons, history icon, “Send 14” | 1000 two rows, tools as icons, history History, “Send 14” | 1048 one row, tools as icons, history icon, “Send 14” | 1300 one row, tools named, history icon, “Send 14” | 1360 one row, tools named, history History, “Send 14”
+ok    every width from 640 to 1900, many by touch: nothing wraps, meets or sticks out (5805 ms)
+      many /open/order: 640 two rows, tools as icons, history History, “Send 14” | 844 one row, tools as icons, history icon, “Send 14” | 1264 one row, tools named, history icon, “Send 14” | 1324 one row, tools named, history History, “Send 14” | 1396 one row, tools named, history History, “Send 14 comments”
+ok    every width from 640 to 1900, many in a browser: nothing wraps, meets or sticks out (8395 ms)
+
+All as it should be
