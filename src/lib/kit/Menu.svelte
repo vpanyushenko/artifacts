@@ -18,6 +18,7 @@
 		DropdownPopover,
 		DropdownWrapper,
 		hideDropdown,
+		IconChevronDown,
 		IconPlus,
 		Menu,
 		MenuItem,
@@ -30,6 +31,8 @@
 		name: string;
 		/** The button's words. */
 		label: string;
+		/** What follows them, and shows whole however little room there is. */
+		tail?: string;
 		/** Its items, or several lists of them with a line between. */
 		items: Item[] | Item[][];
 		onpick: (id: string) => void;
@@ -45,6 +48,7 @@
 	const {
 		name,
 		label,
+		tail = '',
 		items,
 		onpick,
 		onopen,
@@ -64,6 +68,13 @@
 	$effect(() => {
 		if (off && open) hideDropdown(id);
 	});
+
+	/** Whether its words are cut off, so its tooltip says them. */
+	let isCut = $state(false);
+	function measure({ currentTarget }: { currentTarget: Element }) {
+		const words = currentTarget.querySelector('.truncate');
+		isCut = Boolean(words && words.scrollWidth > words.clientWidth);
+	}
 </script>
 
 <!-- A press in a prototype's frame is out of this page's sight, but takes the focus from it. -->
@@ -72,10 +83,10 @@
 <DropdownWrapper {id} class={classes}>
 	<Button
 		id="{id}-opens"
-		{label}
-		ariaLabel="{name}: {label}"
+		label={tail ? undefined : label}
+		ariaLabel="{name}: {label}{tail}"
 		hasMenu
-		{tip}
+		tip={tip ?? (isCut ? label : undefined)}
 		{off}
 		placement={up ? 'top' : 'bottom'}
 		class={[
@@ -83,11 +94,22 @@
 			// What it says still holds while it is off, so its arrow alone is dimmed.
 			'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
 		].join(' ')}
+		onpointerenter={measure}
+		onfocus={measure}
 		onclick={() => {
 			if (!open) onopen?.();
 			toggleDropdown(id);
 		}}
-	/>
+	>
+		{#if tail}
+			<!-- As the kit draws a label and its arrow, with the tail between them. -->
+			<span class="truncate">{label}</span>
+			<span class="shrink-0 whitespace-pre">{tail}</span>
+			<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
+				<IconChevronDown class="h-3 w-3" />
+			</span>
+		{/if}
+	</Button>
 	<DropdownPopover
 		role="presentation"
 		verticalAlign={up ? 'top' : 'bottom'}

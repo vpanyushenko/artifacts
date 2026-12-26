@@ -114,22 +114,24 @@
 	});
 </script>
 
-<section aria-label="Prototype" class={['view', { tight: width < 440 }]} bind:clientWidth={width}>
+<section aria-label="Prototype" class="view" bind:clientWidth={width}>
 	<div class="tools">
-		<Picker
-			legend="Tool"
-			options={tools}
-			off={drafting ? later : undefined}
-			named={width > 620}
-			bind:value={
-				() => (drafting ? 'use' : tool),
-				(picked) => {
-					tool = picked;
+		<div class="tool">
+			<Picker
+				legend="Tool"
+				options={tools}
+				off={drafting ? later : undefined}
+				named={width > 620}
+				bind:value={
+					() => (drafting ? 'use' : tool),
+					(picked) => {
+						tool = picked;
+					}
 				}
-			}
-		/>
+			/>
+		</div>
 		{#if !narrow.current}
-			<div class="sizes"><SizePicker bind:size={picked} /></div>
+			<SizePicker bind:size={picked} />
 		{/if}
 		<div class="end">
 			{#if before && (!older || older === before)}
@@ -207,45 +209,41 @@
 		height: 100%;
 	}
 
-	/* The sizes keep the middle, with room for tools on either side. */
+	/* The sizes keep the middle, with room for tools on either side. What doesn't fit in the row goes
+	   on one of its own. */
 	.tools {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
-		column-gap: 0.5rem;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
+		align-content: center;
+		gap: 0.25rem 0.5rem;
 		min-height: 3rem;
 		padding: 0.25rem 0.5rem;
 		border-bottom: 1px solid var(--color-gray-200);
 	}
 
-	.sizes {
-		grid-column: 2;
+	.tool,
+	.end {
+		flex: 1 0 0;
+		min-width: max-content;
 	}
 
 	.end {
 		display: flex;
-		grid-column: 3;
 		align-items: center;
-		justify-self: end;
+		justify-content: flex-end;
 		gap: 0.125rem;
-	}
-
-	/* The narrowest half there is has no room for all of it in one row. */
-	.tight .tools:has(.sizes):has(:global([aria-controls="comments"])) {
-		grid-template-columns: 1fr auto;
-		row-gap: 0.25rem;
-	}
-
-	.tight .tools:has(.sizes):has(:global([aria-controls="comments"])) .end {
-		grid-column: 1 / -1;
 	}
 
 	/* A small phone has no room for the sizes in the middle. */
 	@media (pointer: coarse) {
 		.tools {
-			grid-template-columns: auto auto 1fr;
 			column-gap: 0.375rem;
 			padding-inline: 0.25rem;
+		}
+
+		.tool {
+			flex-grow: 0;
 		}
 	}
 </style>

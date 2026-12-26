@@ -70,7 +70,8 @@
 {#if narrow.current}
 	<Menu
 		name="Prototype and version"
-		label={newest ? `${title} · version ${older ?? newest}` : title}
+		label={title}
+		tail={newest ? ` · version ${older ?? newest}` : undefined}
 		items={both}
 		{off}
 		class="w-auto min-w-0"

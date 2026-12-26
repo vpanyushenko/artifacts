@@ -103,8 +103,14 @@
 		unsent.write(prototype, { id: 'chat', words });
 	const text = $derived(keptFor(about));
 	let sending = $state(false);
-	/** Whether the chat keeps to its end: until it's scrolled up, and again with each message sent. */
-	let following = $state(true);
+	/**
+	 * Whether the chat keeps to its end: until it's scrolled up, and again with each message sent.
+	 * Another prototype's chat opens at its end.
+	 */
+	let following = $derived.by(() => {
+		void about;
+		return true;
+	});
 	let failed = $state(false);
 	/** Why nothing can be sent now. */
 	const off = $derived.by(() => {
@@ -114,6 +120,9 @@
 	});
 	/** Whether it's known yet what a message would be about. */
 	const known = $derived(Boolean(id) || fresh);
+	const hint = $derived(
+		fresh ? 'Ask for a prototype…' : `Ask for a change${from ? ` to version ${from}` : ''}…`,
+	);
 
 	async function send() {
 		if (off || sending) return;
@@ -202,9 +211,6 @@
 				<TextareaInput
 					rows={1}
 					aria-label="Message to {names[agent]}"
-					placeholder={fresh
-						? 'Ask for a prototype…'
-						: `Ask for a change${from ? ` to version ${from}` : ''}…`}
 					bind:value={
 						() => text,
 						(now) => {
@@ -219,6 +225,10 @@
 					].join(' ')}
 					{@attach (node: HTMLTextAreaElement) => {
 						box = node;
+					}}
+					{@attach (node: HTMLTextAreaElement) => {
+						// The kit's field would keep the first one it's given.
+						node.placeholder = hint;
 					}}
 				/>
 				<Button

@@ -21,19 +21,13 @@
 
 	const id = $props.id();
 	const says = $derived(off ?? tip);
+	/** Whether a screen reader still has to be told, as its name doesn't say it. */
+	const isMore = $derived(Boolean(says && !rest.ariaLabel?.includes(says)));
 </script>
 
 <!-- The kit's button, with a tooltip of its own and room for a finger. -->
-<TooltipWrapper
-	class="contents"
-	warmUp
-	{placement}
-	describedBy={says && says !== rest.ariaLabel ? `${id}-says` : undefined}
->
-	{#if says}
-		<span id="{id}-says" hidden data-tooltip-description>{says}</span>
-		<TooltipPopover><p>{says}</p></TooltipPopover>
-	{/if}
+<TooltipWrapper class="contents" warmUp {placement} describedBy={isMore ? `${id}-says` : undefined}>
+	<!-- First in here, as that's what the kit puts the tooltip beside. -->
 	<Button
 		{theme}
 		{size}
@@ -41,4 +35,8 @@
 		class="shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 {classes}"
 		{...rest}
 	/>
+	{#if says}
+		<span id="{id}-says" hidden data-tooltip-description>{says}</span>
+		<TooltipPopover><p>{says}</p></TooltipPopover>
+	{/if}
 </TooltipWrapper>
