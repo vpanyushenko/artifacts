@@ -1,0 +1,48 @@
+ok    all three changed from a tablet: the switch says it, with no notice, and each is gray once it’s open (16028 ms)
+ok    all three changed from a small: the switch says it, with no notice, and each is gray once it’s open (16434 ms)
+ok    all three changed from a desktop: the switch says it, with no notice, and each is gray once it’s open (16476 ms)
+ok    two tabs of one browser: opened in one, gray in both (3968 ms)
+ok    the app has it too, beside its chat (5501 ms)
+ok    each browser by itself: what’s open in one is still new in another (5743 ms)
+ok    with its storage shut off it still says what’s new (3186 ms)
+(node:1721) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+      desktop /: as it was
+      with v10: 59/59/59
+ok    nothing moves as v1 becomes v2 and v3, desktop / (3382 ms)
+ok    one left as it was: the notice has that alone (5935 ms)
+ok    one cut short: the notice says which, and why (5779 ms)
+      desktop /open/order: opened, 12+106.3 118.3+106.3 224.5+106.3 447.3+51 498.3+51 549.3+51 608.3+104.3 724.7+36 760.7+36 796.7+36 927.7+48.9 982.6+145.7 to 12+106.3 118.3+106.3 224.5+106.3 447.3+51 498.3+51 549.3+51 608.3+104.3 724.7+36 760.7+36 796.7+36 935.2+48.9 990.1+138.2
+      with v10: 59/59/59
+ok    nothing moves as v1 becomes v2 and v3, desktop /open/order (3437 ms)
+      small /open/order: as it was
+      narrow /: as it was
+      with v10: 44/44/44
+ok    nothing moves as v1 becomes v2 and v3, small /open/order (3385 ms)
+      with v10: 59/59/59
+WRONG nothing moves as v1 becomes v2 and v3, narrow /
+      on the page: ResizeObserver loop completed with undelivered notifications.
+      on the page: ResizeObserver loop completed with undelivered notifications.
+ok    the history says what was asked and done, desktop / (2134 ms)
+ok    the history says what was asked and done, small /open/order (2249 ms)
+ok    the history says what was asked and done, desktop /open/order (2262 ms)
+ok    an older step shows as what’s open, and v1 is said then (3509 ms)
+ok    a comment’s step, a long ask, and one with marks: short, whole and as written (5749 ms)
+ok    by the keyboard: the arrows open the next, and the history gives the focus back (3277 ms)
+      small: A | B v3, More versions, with new steps and comments: +5
+      {"color":"rgb(0, 104, 214)","boxShadow":"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(204, 230, 255) 0px 0px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px","fontSize":"14px"}
+ok    each gets its own line, and has it once the app is started again (9828 ms)
+ok    more than fit, small: the menu has their steps, and says there’s something new (3029 ms)
+      narrow: A | B v3, More versions, with new steps and comments: 5 more
+      {"color":"rgb(0, 104, 214)","boxShadow":"rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(204, 230, 255) 0px 0px 0px 0px inset, rgba(0, 0, 0, 0) 0px 0px 0px 0px","fontSize":"14px"}
+ok    more than fit, narrow: the menu has their steps, and says there’s something new (2714 ms)
+ok    another version: its first step is nothing new (2818 ms)
+ok    with one version it’s v3, and there’s no switch (1099 ms)
+ok    one removed and brought back isn’t new again (4533 ms)
+ok    the history button, desktop /open/order: “History” (1558 ms)
+ok    the history button, desktop /: “” (1694 ms)
+ok    with the app closed the switch still goes, and what’s new turns gray (5967 ms)
+ok    the history button, small /open/order: “” (1972 ms)
+ok    a prototype begun again with fewer steps: what comes next is new (2570 ms)
+
+1 went wrong
