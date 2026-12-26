@@ -46,12 +46,16 @@
 </div>
 
 <style>
+	.marks,
+	.marks :global(*) {
+		pointer-events: none;
+	}
+
 	.marks {
 		position: absolute;
 		inset: 0;
 		overflow: clip;
 		overflow-clip-margin: 4px;
-		pointer-events: none;
 	}
 
 	.box {

@@ -73,7 +73,7 @@
 						title={place === 'gone' ? undefined : 'Show it on the prototype'}
 						onclick={() => onshow(comment)}
 					>
-						<span class="words">{comment.words}</span>
+						<span class="words" dir="auto">{comment.words}</span>
 						<small>{whereOf(comment, place, version)}</small>
 					</button>
 					<CommentMenu onedit={() => onedit(comment)} ondelete={() => ondelete(comment)} />

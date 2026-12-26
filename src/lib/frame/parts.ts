@@ -318,6 +318,13 @@ export function makeParts() {
 		const outer = inside.filter(
 			(part) => !inside.some((other) => other !== part && other.contains(part)),
 		);
+		// Most of what's in a row or a card, with half of it boxed, is that row or card.
+		const [first] = outer;
+		let whole = outer.length > 1 && first ? partOf(first.parentElement) : null;
+		while (whole && !outer.every((part) => whole?.contains(part))) {
+			whole = partOf(whole.parentElement);
+		}
+		if (whole && shareIn(rectOf(whole), box) >= 0.5) return [whole];
 		if (outer.length && outer.length <= 12) return outer;
 		let holder = document.elementFromPoint(middle.x, middle.y);
 		while (holder && !isPage(holder) && shareIn(box, rectOf(holder)) < 0.8) {

@@ -9,8 +9,12 @@ export const newId = () =>
 /** A prototype's comments: the feed's, and changes to them, which come back through the feed. */
 export class Comments {
 	readonly #prototype: () => Prototype;
-	/** What the last change answered with. It holds until the feed says something newer. */
-	#answered = $state.raw<{ over: Comment[]; list: Comment[] }>();
+	/**
+	 * What the last change answered with. The feed comes on a connection of its own, so for a moment
+	 * it can still say what was before: this holds `fresh` that long, and then until the feed says
+	 * something new.
+	 */
+	#answered = $state.raw<{ over: Comment[]; list: Comment[]; fresh: boolean }>();
 	/** Deleted here, the last one last, for Undo. */
 	#deleted: string[] = [];
 
@@ -20,7 +24,8 @@ export class Comments {
 
 	get list(): Comment[] {
 		const { comments } = this.#prototype();
-		return this.#answered?.over === comments ? this.#answered.list : comments;
+		const answered = this.#answered;
+		return answered && (answered.fresh || answered.over === comments) ? answered.list : comments;
 	}
 
 	get canRestore() {
@@ -39,7 +44,11 @@ export class Comments {
 			});
 			if (!response.ok) return false;
 			const list: Comment[] = await response.json();
-			this.#answered = { over: this.#prototype().comments, list };
+			const answered = { over: this.#prototype().comments, list, fresh: true };
+			this.#answered = answered;
+			setTimeout(() => {
+				if (this.#answered === answered) this.#answered = { ...answered, fresh: false };
+			}, 500);
 			return true;
 		} catch {
 			return false;

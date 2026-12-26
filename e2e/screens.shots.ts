@@ -9,7 +9,7 @@ const widths = {
 	phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
 };
 
-for (const [screen, path] of Object.entries(screens)) {
+for (const [screen, { path, ready }] of Object.entries(screens)) {
 	for (const [width, size] of Object.entries(widths)) {
 		for (const colorScheme of ['light', 'dark'] as const) {
 			const picture = join(folder, `${screen}-${width}-${colorScheme}.png`);
@@ -25,6 +25,7 @@ for (const [screen, path] of Object.entries(screens)) {
 					expect(answer?.status(), `what ${path} answers`).toBe(200);
 					// What comes through the live feed, a prototype's own page included.
 					await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+					await ready?.(page);
 					await page.screenshot({ path: picture, fullPage: true, animations: 'disabled' });
 				});
 			});

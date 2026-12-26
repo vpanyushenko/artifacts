@@ -41,6 +41,7 @@
 	<div class="field" data-words="{words || hint} ">
 		<textarea
 			rows="1"
+			dir="auto"
 			aria-label="Your comment"
 			placeholder={hint}
 			maxlength="10000"

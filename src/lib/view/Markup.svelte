@@ -217,6 +217,7 @@
 		open = { kind: 'read', comment };
 	}
 
+	let begun = 0;
 	/** Starts a comment on what was pointed at, boxed or drawn on. */
 	async function begin(
 		what: Parameters<Link['pick']>[0],
@@ -230,6 +231,7 @@
 		const { on, over, scroll } = picked;
 		const shape = shapeOf(picked);
 		near = placeShape(shape, scaled(over, scale)).rect;
+		begun = performance.now();
 		open = {
 			kind: 'new',
 			draft: {
@@ -305,6 +307,8 @@
 			return;
 		}
 		if (listed || (open && !adding)) {
+			// The second half of a double click, whose first has just opened it.
+			if (open?.kind === 'new' && !words && performance.now() - begun < 400) return;
 			listed = false;
 			settle();
 			return;
@@ -410,8 +414,10 @@
 		if (key) shortcut(key, key === 'z');
 	}
 
+	let picked = untrack(() => tool);
 	$effect(() => {
-		tool;
+		if (tool === picked) return;
+		picked = tool;
 		untrack(() => {
 			settle();
 			forget();
@@ -424,6 +430,8 @@
 	});
 	$effect(() => {
 		if (listed) untrack(() => open && settle());
+	});
+	$effect(() => {
 		// With none left to list, and none to bring back.
 		if (listed && !list.length && open?.kind !== 'deleted') listed = false;
 	});
@@ -528,7 +536,7 @@
 					<small title={aboutOf(now)}>{aboutOf(now)}</small>
 					<CommentMenu onedit={() => edit(now)} ondelete={() => remove(now)} />
 				</header>
-				<button type="button" class="words" title="Edit" onclick={() => edit(now)}>
+				<button type="button" class="words" title="Edit" dir="auto" onclick={() => edit(now)}>
 					{now.words}
 				</button>
 				{#if trouble}
@@ -544,9 +552,15 @@
 </div>
 
 <style>
+	/* With Use picked, what's pressed is the page under it, but for a number or a note. */
 	.markup {
 		position: absolute;
 		inset: 0;
+		pointer-events: none;
+	}
+
+	.markup > :global(*) {
+		pointer-events: auto;
 	}
 
 	.glass {

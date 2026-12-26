@@ -31,6 +31,8 @@ await part('mouse: click, write, edit', async () => {
 	say('edited', kept.comments().map((c) => `${c.words}, edited ${Boolean(c.edited)}`));
 	await see.mouse([[60, 192]]); await page.keyboard.type('Bigger name'); await see.mouse([[150, 560]]);
 	say('clicking away keeps it', [await see.says(), await see.pins()]);
+	await page.mouse.dblclick(...(await see.at(60, 192))); await nap(300); say('a double click leaves it open', await see.name()); await press('Escape');
+	await page.keyboard.press('v'); await nap(100); await page.mouse.click(...(await see.at(270, 323))); await nap(300); say('Use: the page takes the click', await page.frames().at(-1).locator('#count').innerText()); await press('c');
 	await see.mouse([[60, 192]]); await press('Escape'); say('Escape on an empty one', [await see.says(), (await see.pins()).length]);
 });
 await part('box, drawing, tap with Draw', async () => {
