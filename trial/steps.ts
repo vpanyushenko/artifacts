@@ -165,7 +165,7 @@ for (const kind of ['one', 'three', 'many'] as const) attempt(`chips: below 640 
 		if (shots[0]?.equals(shots[1] as Buffer)) same += 1; else { bad.push(`${width} ${isTouched ? 'touch' : 'mouse'} ${colorScheme}`); writeFileSync(join(out, 'failed', `${kind}-${width}-${isTouched}-now.png`), shots[0] as Buffer); writeFileSync(join(out, 'failed', `${kind}-${width}-${isTouched}-was.png`), shots[1] as Buffer); }
 	}
 	await was.stop(); console.log(`      ${kind}: ${same} pictures the same to the byte`); check(!bad.length, `differ: ${bad.join(', ')}`); void page;
-}, { kind, path: '/open/order', size: 'small' });
+}, { kind, steps: kind === 'one' ? undefined : { A: 2, B: 12, C: 11 }, path: '/open/order', size: 'small' });
 for (const kind of ['three', 'many'] as const) attempt(`chips: a window drawn over 640 and back changes once each way, ${kind}`, async (page) => {
 	const said: string[] = []; let last = ''; let turns = 0;
 	for (const width of [...Array.from({ length: 41 }, (_, at) => 660 - at), ...Array.from({ length: 41 }, (_, at) => 620 + at)]) { await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(60); const now = `${(await page.locator('fieldset[aria-label="Version"] span.flex > div').count()) ? 'chips' : 'as it was'}`; if (now !== last) { said.push(`${width} ${now}`); turns += 1; } last = now; }
