@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
-	import type { Comment, Prototype, Version } from '../core/types.ts';
-	import { narrow } from '../narrow.ts';
+	import { firstLetter } from '../core/letters.ts';
+	import type { Comment, Prototype, Step } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
+	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
-	import Before from './Before.svelte';
 	import { Comments } from './comments.svelte.ts';
 	import type { Feed } from './feed.svelte.ts';
+	import History from './History.svelte';
 	import Markup from './Markup.svelte';
+	import { nameOf, type Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
 	import Reach from './Reach.svelte';
 	import Send from './Send.svelte';
@@ -16,28 +19,30 @@
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
+	import Versions from './Versions.svelte';
 
 	type Props = {
 		prototype: Prototype;
-		/** The one of its versions to show, or its draft. */
-		version: Version;
+		/** The version to show, by its letter, and its step, or the draft of the first. */
+		letter?: string;
+		step: Step;
 		/** The feed it came from. */
 		feed: Feed;
 		size: Size;
-		/** Called with the version to show, or nothing for the newest. */
-		onversion: (number?: number) => void;
+		onversion: (to: Opened) => void;
 		/** The agent picked beside it, if one was. */
 		agent?: string;
 		/** Whether there's no chat beside it, so what came of a message is said here. */
 		alone?: boolean;
-		/** A comment to show where it was, on `version`, the one it was made on. */
+		/** A comment to show where it was, on the step it was made on. */
 		pointed?: { comment: Comment };
 		/** What's at the end of its tools. */
 		end?: Snippet;
 	};
 	let {
 		prototype,
-		version,
+		letter = firstLetter,
+		step,
 		feed,
 		size: picked = $bindable(),
 		onversion,
@@ -53,34 +58,73 @@
 	/** A phone is the size itself, and the prototype has all of it that's left. */
 	const size = $derived(narrow.current ? 'phone' : picked);
 
-	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
+	const { versions } = $derived(prototype);
+	const several = $derived(versions.length > 1);
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
-	const comments = $derived(
-		new Comments(id, () => prototype.comments, {
-			unsent: feed.unsent,
-			isClosed: () => closed,
-			isWorking: () => prototype.working,
-		}),
-	);
+	const later = $derived(closed ? 'You can do this once the app is back' : undefined);
+
+	// The comments on each version have their own Undo, which holds while another one is open. Their
+	// list starts closed.
+	const kept = new Map<string, Comments>();
+	function commentsOn(version: string) {
+		const key = `${id} ${version}`;
+		const its =
+			kept.get(key) ??
+			new Comments(id, version, () => prototype.comments, {
+				unsent: feed.unsent,
+				isClosed: () => closed,
+				isWorking: () => prototype.working,
+			});
+		kept.set(key, its);
+		return its;
+	}
+	const comments = $derived(commentsOn(letter));
 	let listed = $derived.by(() => {
 		void id;
+		void letter;
 		return false;
 	});
-	const newest = $derived(prototype.versions.at(-1)?.number);
-	const before = $derived(prototype.versions.at(-2)?.number);
-	const older = $derived(version.number === newest ? undefined : version.number);
+	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
+	const older = $derived(step.number === newest ? undefined : step.number);
 	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
 	let tool = $state<Tool>('comment');
-	/** A comment belongs to a finished version, so a draft can only be used. */
+	/** A comment belongs to a finished page, so a draft can only be used. */
 	const drafting = $derived(!newest);
-	const later = {
-		comment: 'You can comment once version 1 is ready',
-		draw: 'You can draw on it once version 1 is ready',
+	const onceReady = {
+		comment: 'You can comment once it’s ready',
+		draw: 'You can draw on it once it’s ready',
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
+	let past = $state<ReturnType<typeof History>>();
 	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
 	let shift = $state(0);
+
+	/**
+	 * The room there is for the switch between versions: how many letters fit beside the rest, and
+	 * whether it takes a row of its own to show three. It's by the width alone, so nothing moves as a
+	 * comment or Send comes and goes.
+	 */
+	const room = $derived.by(() => {
+		const one = touched.current ? 44 : 32;
+		const menu = narrow.current ? 44 : 76;
+		const fit = (free: number) => {
+			const all = Math.floor((free - 8) / one);
+			return versions.length <= all
+				? versions.length
+				: Math.max(2, Math.floor((free - 8 - menu) / one));
+		};
+		if (narrow.current) return { letters: fit(width - 220), row: false };
+		const others = touched.current ? 560 : 470;
+		const beside = fit(width - others);
+		const least = Math.min(3, versions.length);
+		if (beside >= least) return { letters: Math.min(9, beside), row: false };
+		return { letters: Math.min(9, fit(width - 80)), row: true };
+	});
+	/** What's left for the words of the other tools. */
+	const spare = $derived(
+		width - (several && !room.row ? room.letters * (touched.current ? 44 : 32) + 24 : 0),
+	);
 
 	const noList = $derived.by(() => {
 		if (!closed || markup) return;
@@ -104,8 +148,9 @@
 		},
 	};
 
-	// The agent's answers open by themselves as they come, but not those that were there already.
-	// One sent again is answered again, in another message.
+	// The agent's answers open by themselves as they come, but not those that were there already. Those
+	// that came to another version meanwhile open with it. One sent again is answered again, in another
+	// message.
 	const answersIn = (all: Comment[]) =>
 		all.filter(({ answer }) => answer).map((one) => `${one.id} ${one.sent?.in}`);
 	const answers = $derived(answersIn(comments.of(older)));
@@ -113,21 +158,30 @@
 	$effect(() => {
 		// Those there as it opens are seen on every version, not only on the one that's open.
 		const seen =
-			known?.of === id ? known.answers : new Set(untrack(() => answersIn(comments.list)));
+			known?.of === id ? known.answers : new Set(untrack(() => answersIn(prototype.comments)));
 		known = { of: id, answers: seen };
+		if (markup?.of() !== letter) return;
 		const isNews = answers.some((one) => !seen.has(one));
 		for (const one of answers) seen.add(one);
 		if (isNews) untrack(() => markup?.showList());
 	});
 
-	// Once a change to the older version that's open is made, on to what came of it, wherever it was
-	// asked for.
-	let change: { of: string; from?: number; newest?: number } | undefined;
+	// On to what came first of a message, from the step it was asked on, wherever that was done: what
+	// came of an older step, or a new version. Not while something's being written about this one.
+	let met: { of: string; came?: string } | undefined;
 	$effect(() => {
-		const was = change;
-		change = prototype.working ? { of: id, from: prototype.from, newest } : undefined;
-		if (was?.of !== id || !was.from || was.from !== older || was.newest === newest) return;
-		untrack(() => onversion());
+		const { came } = prototype;
+		const isNews = met?.of === id && came && came.of !== met.came;
+		met = { of: id, came: came?.of ?? (met?.of === id ? met.came : undefined) };
+		if (!isNews || !came.from) return;
+		const { from, to } = came;
+		untrack(() => {
+			if (letter !== from.version || (older && older !== from.step)) return;
+			const isNew = to.version !== letter;
+			const isWriting =
+				markup?.isBusy() || feed.unsent.of(id).some((one) => one.id === 'chat' && one.words);
+			if (isNew ? !isWriting : older) onversion({ version: to.version });
+		});
 	});
 
 	// Why nothing came of a message, until it's closed here or the next is sent.
@@ -138,14 +192,31 @@
 	});
 </script>
 
+{#snippet which()}
+	{#if several}
+		<Versions
+			{versions}
+			{letter}
+			comments={prototype.comments}
+			most={room.letters}
+			tight={narrow.current}
+			off={later}
+			{onversion}
+		/>
+	{/if}
+	{#if !narrow.current}
+		<History {prototype} {letter} {older} off={later} {onversion} bind:this={past} />
+	{/if}
+{/snippet}
+
 {#snippet row()}
-	<div class="tools">
+	<div class={['tools', { two: several && room.row }]}>
 		<div class="tool">
 			<Picker
 				legend="Tool"
 				options={tools}
-				off={drafting ? later : undefined}
-				named={width > 640 && !narrow.current}
+				off={drafting ? onceReady : undefined}
+				named={spare > 640 && !narrow.current}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -154,29 +225,23 @@
 				}
 			/>
 		</div>
+		{#if several || !narrow.current}
+			<div class="which">{@render which()}</div>
+		{/if}
 		{#if !narrow.current}
 			<SizePicker bind:size={picked} />
 		{/if}
 		<div class="end">
 			{#if !narrow.current}
-				{#if before && (!older || older === before)}
-					<Before
-						{before}
-						on={older === before}
-						named={width > 760}
-						off={closed ? 'You can do this once the app is back' : undefined}
-						onflip={() => onversion(older ? undefined : before)}
-					/>
-				{/if}
 				<AllComments {...all} />
 			{/if}
-			{#key id}
+			{#key `${id} ${letter}`}
 				<Send
 					{comments}
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={narrow.current || width < 720 ? 'least' : width > 860 ? 'all' : 'some'}
+					room={narrow.current || spare < 720 ? 'least' : spare > 860 ? 'all' : 'some'}
 					onsaid={say}
 				/>
 			{/key}
@@ -196,7 +261,8 @@
 	{#key id}
 		<Stage
 			{prototype}
-			{version}
+			{letter}
+			{step}
 			{size}
 			fills={narrow.current}
 			{shift}
@@ -204,17 +270,39 @@
 			onheard={(told) => markup?.heard(told)}
 		>
 			{#snippet over(shown)}
-				<Markup
-					{...shown}
-					{comments}
-					{size}
-					{drafting}
-					{pointed}
-					bind:tool
-					bind:listed
-					bind:shift
-					bind:this={markup}
-				/>
+				{#key shown.version}
+					<Markup
+						{...shown}
+						comments={commentsOn(shown.version)}
+						{size}
+						{drafting}
+						{pointed}
+						bind:tool
+						bind:listed
+						bind:shift
+						bind:this={markup}
+					/>
+				{/key}
+				{#if shown.older && shown.version === letter && newest}
+					<div
+						class="back"
+						style:left="{shown.bounds.x + shown.bounds.width / 2}px"
+						style:top="{shown.bounds.y + shown.bounds.height}px"
+					>
+						<Button
+							theme="solid"
+							size="medium"
+							label="Back to {nameOf({ version: letter, step: newest }, several)}"
+							off={later}
+							class="rounded-full px-4 shadow-lg"
+							onclick={() => {
+								// This button goes, and would take the focus with it.
+								past?.focus();
+								onversion({ version: letter });
+							}}
+						/>
+					</div>
+				{/if}
 				{#if alone && prototype.trouble && told !== seen}
 					<Trouble
 						trouble={prototype.trouble}
@@ -239,7 +327,7 @@
 		height: 100%;
 	}
 
-	/* The sizes keep the middle, with room for tools on either side. What doesn't fit in the row goes
+	/* What picks the page keeps the middle, with room for tools on either side. What doesn't fit in the row goes
 	   on one of its own. */
 	.tools {
 		display: flex;
@@ -263,6 +351,28 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: 0.125rem;
+	}
+
+	.which {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	/* With no room for three versions among the tools, they have a row of their own under them. */
+	.two .which {
+		flex: 1 0 100%;
+		order: 1;
+		justify-content: center;
+	}
+
+	/* On the stage's foot, over the older step it's the way back from. */
+	.back {
+		position: absolute;
+		z-index: 2;
+		translate: -50% calc(-100% - 0.75rem);
+		pointer-events: auto;
 	}
 
 	@media (pointer: coarse) {

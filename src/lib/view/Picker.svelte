@@ -1,14 +1,18 @@
 <script lang="ts" generics="Value extends string">
 	import type { Component } from 'svelte';
 	import { on } from 'svelte/events';
-	import { TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
+	import { Marker, TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 
 	type Option = {
 		name: string;
 		/** What its tooltip says, when that's more than its name. */
 		hint?: string;
-		icon: Component<{ class?: string }>;
+		icon?: Component<{ class?: string }>;
+		/** What it shows in place of an icon. */
+		text?: string;
+		/** Whether it has a dot. Its name says what that stands for. */
+		dot?: boolean;
 	};
 	type Props = {
 		/** What it picks, for a screen reader. */
@@ -52,7 +56,7 @@
 			}
 		}
 	>
-		{#each all as [option, { name, hint, icon }] (option)}
+		{#each all as [option, { name, hint, icon, text, dot }] (option)}
 			{const why = $derived(off[option])}
 			<TitleTooltip text={why ?? hint ?? name} placement="bottom">
 				{#snippet children(tooltip)}
@@ -65,15 +69,21 @@
 						aria-disabled={why ? 'true' : undefined}
 						aria-describedby={why ? `${idOf(option)}-off` : undefined}
 						class={[
-							'flex-none px-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+							'min-w-8 flex-none px-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
 							// The kit's tab shows no focus. A ring would be under the mark of the one that's picked.
 							'focus-visible:outline-focus focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-solid',
 							'pointer-coarse:min-w-11 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1',
 						].join(' ')}
 						{@attach tooltip}
 					>
-						{#if named}
+						{#if text}
+							<span>{text}</span>
+						{:else if named}
 							<span>{name}</span>
+						{/if}
+						{#if dot}
+							<!-- In the letter's corner, so the switch is as wide with it as without. -->
+							<Marker color="primary" size="xs" class="absolute top-1 right-1" />
 						{/if}
 						{#if why}
 							<span id="{idOf(option)}-off" hidden>{why}</span>

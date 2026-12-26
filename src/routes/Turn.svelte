@@ -1,43 +1,36 @@
-<script module lang="ts">
-	import type { Turn } from '#lib/agents/types.ts';
-
-	/** What a turn that made a version says of it: which one it came from, unless that's the one before. */
-	export const ready = ({ version, from }: Turn) =>
-		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}`;
-
-	/** Said ahead of what did that, when its page wasn't checked to the end. */
-	export const cutShort = 'Its check at every size was cut short.';
-</script>
-
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
-	import { stepName } from '#lib/core/step.ts';
-	import type { Comment } from '#lib/core/types.ts';
+	import type { Made, Turn } from '#lib/agents/types.ts';
+	import { atName, listOf, stepName } from '#lib/core/step.ts';
+	import type { Comment, Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
+	import type { Opened } from '#lib/view/opened.ts';
 	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
+	import { cutShort, ready } from './ready.ts';
 	import SentComments from './SentComments.svelte';
 
 	type Props = {
 		turn: Turn;
-		/** The version it's for, when it waits and that needs saying. */
-		on?: number;
+		/** The prototype's versions as they are now. */
+		versions: Version[];
+		/** What it's for, when it waits and that needs saying. */
+		which?: string;
 		onagain: () => void;
 		ontakeback: () => void;
-		onversion: (number: number) => void;
+		onversion: (to: Opened) => void;
 		onshow: (comment: Comment) => void;
 	};
-	const { turn, on, onagain, ontakeback, onversion, onshow }: Props = $props();
+	const { turn, versions, which, onagain, ontakeback, onversion, onshow }: Props = $props();
 
-	const { version } = $derived(turn);
-	const which = $derived(on ? `, for version ${on}` : '');
+	const several = $derived(versions.length > 1);
+	const isFor = $derived(which ? `, for ${which}` : '');
 	const count = $derived(turn.comments?.length ?? 0);
 	const many = $derived(count === 1 ? '1 comment' : `${count} comments`);
+	const where = $derived(turn.on && (several ? atName(turn.on) : stepName(turn.on.step)));
 	// With words of its own, a message takes along those that were changed since the agent got them.
 	const title = $derived(
-		turn.ask
-			? `With it, ${many} you changed`
-			: `${many}${turn.from ? ` on ${stepName(turn.from)}` : ''}`,
+		turn.ask ? `With it, ${many} you changed` : `${many}${where ? ` on ${where}` : ''}`,
 	);
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
 	// With a message that came to nothing, they're still to be told.
@@ -46,9 +39,35 @@
 	);
 	/** With words of their own, they can be asked again. Without, the comments are to be sent again. */
 	const retry = $derived(turn.ask ? { 'Ask again': onagain } : undefined);
-	const isBack = 'Your comments are back on the prototype, to send again.';
-	// The last of what it said tells what changed, so it goes with the version.
-	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
+	const isBack = $derived(
+		turn.ask || turn.made ? '' : 'Your comments are back on the prototype, to send again.',
+	);
+	/** What stays of one that was cut short. */
+	const stays = $derived.by(() => {
+		const { made = [] } = turn;
+		if (!made.length) return '';
+		const all = several ? made.map((one) => one.version) : made.map(({ step }) => stepName(step));
+		return `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`;
+	});
+
+	/** What was said, in parts: the last piece before a page was ready tells of that page. */
+	const parts = $derived.by(() => {
+		const all: { made: Made[]; earlier: string[]; last?: string }[] = [];
+		let from = 0;
+		for (const one of turn.made ?? []) {
+			const before = all.at(-1);
+			// Several that were ready at once are told of together.
+			if (before && one.said === from) before.made.push(one);
+			else {
+				const said = turn.said.slice(from, one.said);
+				all.push({ made: [one], earlier: said.slice(0, -1), last: said.at(-1) });
+			}
+			from = one.said;
+		}
+		return [...all, { made: [], earlier: turn.said.slice(from) }];
+	});
+
+	const isThere = (letter: string) => versions.some((one) => one.letter === letter);
 </script>
 
 {#snippet reply(text: string)}
@@ -72,33 +91,49 @@
 	{#each told as one (one.id)}
 		<Aside end>Told that you deleted “{one.words}”</Aside>
 	{/each}
-	{#each earlier as text, at (at)}
-		{@render reply(text)}
-	{/each}
-	{#if version}
-		<div class="flex flex-col items-start gap-1.5">
-			<Button label={ready(turn)} theme="outline" onclick={() => onversion(version)} />
-			{@render reply(turn.said.at(-1) ?? '')}
-		</div>
-		{#if turn.unchecked}
-			<Aside>{cutShort} <Problem problem={turn.unchecked} /></Aside>
+	{#each parts as { made, earlier, last }, part (part)}
+		{#each earlier as text, at (at)}
+			{@render reply(text)}
+		{/each}
+		{#if made.length}
+			<div class="flex flex-col items-start gap-1.5">
+				<div class="flex flex-wrap gap-1.5">
+					{#each made as one (atName(one))}
+						<Button
+							label={ready(one, turn.on, several)}
+							theme="outline"
+							off={isThere(one.version) ? undefined : `${one.version} was removed`}
+							onclick={() => onversion({ version: one.version, step: one.step })}
+						/>
+					{/each}
+				</div>
+				{#if last}
+					{@render reply(last)}
+				{/if}
+			</div>
+			{#each made as { unchecked, version, step } (atName({ version, step }))}
+				{#if unchecked}
+					<Aside>{cutShort} <Problem problem={unchecked} /></Aside>
+				{/if}
+			{/each}
 		{/if}
-	{:else if turn.state === 'done' && !turn.said.length}
+	{/each}
+	{#if turn.state === 'done' && !turn.said.length && !turn.made?.length}
 		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}
-		<Aside does={retry}>You stopped this. {turn.ask ? '' : isBack}</Aside>
+		<Aside does={retry}>You stopped this. {stays || isBack}</Aside>
 	{:else if turn.state === 'failed'}
 		<Aside does={retry}>
 			{#if turn.problem}
 				<Problem problem={turn.problem} />
 			{/if}
-			{turn.ask ? '' : isBack}
+			{stays || isBack}
 		</Aside>
 	{:else if turn.state === 'waiting'}
-		<Aside end does={{ 'Take back': ontakeback }}>Waits its turn{which}.</Aside>
+		<Aside end does={{ 'Take back': ontakeback }}>Waits its turn{isFor}.</Aside>
 	{:else if turn.state === 'held'}
 		<Aside end does={{ 'Send now': onagain, 'Take back': ontakeback }}>
-			Not sent yet{which}.
+			Not sent yet{isFor}.
 		</Aside>
 	{/if}
 </article>

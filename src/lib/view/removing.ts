@@ -1,0 +1,36 @@
+import { say } from './say.ts';
+
+/** Takes a version off its prototype, or brings it back. Gives why not, when it couldn't be. */
+async function setRemoved(prototype: string, version: string, removed: boolean) {
+	const failed = 'Check that artifacts is open, then try again.';
+	try {
+		const answer = await fetch(`/prototypes/${encodeURIComponent(prototype)}/versions/${version}`, {
+			method: 'PATCH',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ removed }),
+			signal: AbortSignal.timeout(20_000),
+		});
+		const says: unknown = await answer.json();
+		if (!answer.ok) return typeof says === 'string' ? says : failed;
+	} catch {
+		return failed;
+	}
+}
+
+/** Removes it, with Undo, which calls `onback` once it's there again. Whether it's removed. */
+export async function removeVersion(prototype: string, version: string, onback: () => void) {
+	const why = await setRemoved(prototype, version, true);
+	if (why) {
+		say(`${version} wasn’t removed. ${why}`);
+		return false;
+	}
+	say(`${version} is removed`, {
+		label: 'Undo',
+		async onclick() {
+			const why = await setRemoved(prototype, version, false);
+			if (why) say(`${version} isn’t back. ${why}`);
+			else onback();
+		},
+	});
+	return true;
+}

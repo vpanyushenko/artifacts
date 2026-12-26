@@ -73,24 +73,54 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		soon();
 	};
 
+	/** Whether it can be scrolled. A page can be held still with more in it than shows. */
+	const scrolls = (one: Element) => {
+		const root = document.documentElement;
+		const isPage = one === page();
+		const isRoots = getComputedStyle(root).overflowY !== 'visible' || !document.body;
+		const { overflowX, overflowY } = getComputedStyle(
+			isPage ? (isRoots ? root : document.body) : one,
+		);
+		const can = (over: string, more: number) =>
+			more > 1 && (isPage ? !/hidden|clip/.test(over) : /auto|scroll/.test(over));
+		return (
+			can(overflowY, one.scrollHeight - one.clientHeight) ||
+			can(overflowX, one.scrollWidth - one.clientWidth)
+		);
+	};
+	/** Whether it's most of the screen, so where that is in the page is where it is. */
+	const isMain = (one: Element) =>
+		one === page() || one.clientWidth * one.clientHeight > (innerWidth * innerHeight) / 2;
+	const findMain = () =>
+		scrolls(page())
+			? page()
+			: [...document.querySelectorAll('body *')].find((one) => isMain(one) && scrolls(one));
+	const at = ({ scrollLeft, scrollTop }: Element) => `${scrollLeft} ${scrollTop}`;
+	/** Where `go` put them. That they moved there is no news. */
+	const put = new Map<Element, string>();
 	const scrolled = new Set<Element>();
 	let telling = false;
 	const scroll = ({ target }: Event) => {
 		soon();
-		scrolled.add(target instanceof Element ? target : page());
+		const one = target instanceof Element ? target : page();
+		const isPut = put.get(one) === at(one);
+		put.delete(one);
+		if (isPut) return;
+		scrolled.add(one);
 		if (telling) return;
 		telling = true;
 		requestAnimationFrame(() => {
 			telling = false;
-			const scrolls = [...scrolled]
+			const now = [...scrolled]
 				.filter((one) => one.isConnected)
 				.slice(0, 30)
 				.map((one) => ({
 					selector: one === page() ? '' : parts.selectorOf(one),
 					x: one.scrollLeft,
 					y: one.scrollTop,
+					main: isMain(one),
 				}));
-			tell({ scrolls });
+			tell({ scrolls: now });
 		});
 	};
 
@@ -137,13 +167,18 @@ export function runFrame(parts: Parts, takePage: () => string) {
 			while (at && at !== page() && at !== document.body && !canScroll(at, dx, dy)) {
 				at = at.parentElement;
 			}
-			const scrolls = at && at !== document.body ? at : page();
-			scrolls.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+			const under = at && at !== document.body ? at : page();
+			under.scrollBy({ left: dx, top: dy, behavior: 'instant' });
 		},
-		go(scrolls) {
-			for (const { selector, x, y } of scrolls) {
-				const scrolls = selector ? document.querySelector(selector) : page();
-				scrolls?.scrollTo({ left: x, top: y, behavior: 'instant' });
+		go(all) {
+			for (const { selector, x, y, main } of all) {
+				const own = selector ? document.querySelector(selector) : page();
+				// In another version it can be the page that scrolls here, and a part of it there.
+				const to = own && scrolls(own) ? own : main ? findMain() : undefined;
+				if (!to) continue;
+				const before = at(to);
+				to.scrollTo({ left: x, top: y, behavior: 'instant' });
+				if (at(to) !== before) put.set(to, at(to));
 			}
 		},
 		show(on) {

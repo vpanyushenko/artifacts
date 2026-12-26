@@ -89,7 +89,8 @@ export function nextVersion(
 	const ready = listOf(made.map(({ version }) => version));
 	return [
 		'This is from the app, not the person.',
-		ready && `They have ${ready} now: leave ${made.length > 1 ? 'those pages' : 'that page'} alone.`,
+		ready &&
+			`They have ${ready} now: leave ${made.length > 1 ? 'those pages' : 'that page'} alone.`,
 		`Now make version ${letter}${is ? `, “${is}”` : ''}: one whole page, in ${file}. Take what they asked for from their message, and a direction the others don't have.`,
 		`Then end your turn, saying in one or two short, plain sentences what ${letter} is. They read that.`,
 	]

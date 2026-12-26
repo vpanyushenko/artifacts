@@ -4,6 +4,7 @@
 	import { narrow, roomy, touched } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
+	import type { Opened } from '#lib/view/opened.ts';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
 	import { signs } from '#lib/view/standing.ts';
 	import { goto } from '$app/navigation';
@@ -27,11 +28,11 @@
 	// The address alone says what shows, so loading it again, Back and Forward each show what it did.
 	const version = new OpenVersion(
 		() => shown,
-		() => data.version,
+		() => data.opened,
 	);
 
-	const showVersion = (number?: number) =>
-		goto(addressOf(data.id, number), { replace: true, reset: false });
+	const showVersion = (to: Opened) =>
+		goto(addressOf(data.id, version.follow(to)), { replace: true, reset: false });
 
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 	/** Why another one can't be opened now: its page comes from the app. */
@@ -68,9 +69,7 @@
 
 {#snippet above()}
 	{#if narrow.current}
-		<PhoneEnd prototype={shown} older={version.older} {off} onversion={showVersion} {view}>
-			{@render sign()}
-		</PhoneEnd>
+		<PhoneEnd {view}> {@render sign()} </PhoneEnd>
 	{:else}
 		{@render sign()}
 	{/if}
@@ -82,6 +81,7 @@
 			<Strip
 				prototypes={feed.prototypes}
 				prototype={shown}
+				letter={version.letter}
 				older={version.older}
 				{off}
 				onopen={(id) => goto(addressOf(id))}
@@ -95,7 +95,8 @@
 		{#if shown && version.shown}
 			<PrototypeView
 				prototype={shown}
-				version={version.shown}
+				letter={version.letter}
+				step={version.shown}
 				{feed}
 				onversion={showVersion}
 				alone

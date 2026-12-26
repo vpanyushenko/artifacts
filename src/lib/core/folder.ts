@@ -33,8 +33,7 @@ export type Folder = {
 const stepFile = /^([1-9]\d{0,8})\.html$/;
 
 /** Where a version's pages are, from the prototype's folder. */
-const pagesOf = (letter: string) =>
-	letter === firstLetter ? ['versions'] : ['versions', letter];
+const pagesOf = (letter: string) => (letter === firstLetter ? ['versions'] : ['versions', letter]);
 
 /** What `read` gives, or `none` when the file or folder it reads is gone. */
 async function unlessGone<T, None>(read: Promise<T>, none: None): Promise<T | None> {
@@ -154,7 +153,10 @@ async function readNotes(root: string, id: string): Promise<Notes> {
 	try {
 		return parseNotes((await readOwn(root, id, notesFile)) ?? '{}');
 	} catch (error) {
-		console.warn(`${join(root, id, notesFile)} can't be read, so its versions have no names:`, error);
+		console.warn(
+			`${join(root, id, notesFile)} can't be read, so its versions have no names:`,
+			error,
+		);
 		return {};
 	}
 }
@@ -193,7 +195,9 @@ async function readFolder(root: string, id: string): Promise<Folder | undefined>
 	const others = (await unlessGone(readdir(join(root, id, 'versions')), [])).filter(isLetter);
 	const all: FolderVersion[] = [];
 	const notes = await readNotes(root, id);
-	for (const letter of [firstLetter, ...others.filter((one) => one !== firstLetter)].sort(byLetter)) {
+	for (const letter of [firstLetter, ...others.filter((one) => one !== firstLetter)].sort(
+		byLetter,
+	)) {
 		const steps = await readSteps(root, id, letter);
 		if (steps.length) all.push({ letter, is: notes[letter]?.is, steps });
 	}

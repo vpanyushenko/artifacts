@@ -15,8 +15,8 @@ export type Picked = {
 	scroll: Spot;
 };
 
-/** How far each thing that scrolls was scrolled. The page itself has no selector. */
-export type Scrolls = { selector: string; x: number; y: number }[];
+/** How far each thing that scrolls was scrolled. The page itself has no selector. `main`: most of the screen. */
+export type Scrolls = { selector: string; x: number; y: number; main?: boolean }[];
 
 /** Where a followed comment's parts are now. `hidden`: in the page, but not to be seen now. */
 export type Place = Rect | 'hidden' | 'gone';

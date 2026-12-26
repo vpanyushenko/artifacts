@@ -5,14 +5,7 @@ import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
 import { makeFolder } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
-import {
-	type Folder,
-	readDraft,
-	readFolders,
-	readPicture,
-	readStep,
-	writeNote,
-} from './folder.ts';
+import { type Folder, readDraft, readFolders, readPicture, readStep, writeNote } from './folder.ts';
 import type { At, Comment, Prototype } from './types.ts';
 import { keepUnsent, unsentFile } from './unsent.ts';
 import { keepWork } from './work.ts';

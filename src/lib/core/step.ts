@@ -8,4 +8,6 @@ export const atName = ({ version, step }: At) => `${version} ${stepName(step)}`;
 
 /** Letters in a sentence: `A, B and C`. */
 export const listOf = (letters: string[]) =>
-	letters.length > 1 ? `${letters.slice(0, -1).join(', ')} and ${letters.at(-1)}` : letters.join('');
+	letters.length > 1
+		? `${letters.slice(0, -1).join(', ')} and ${letters.at(-1)}`
+		: letters.join('');

@@ -38,7 +38,8 @@ export function hold(turns: Turn[]): string[] {
 	return gone.map(({ id }) => id);
 }
 
-const isSame = (one?: At, other?: At) => one?.version === other?.version && one?.step === other?.step;
+const isSame = (one?: At, other?: At) =>
+	one?.version === other?.version && one?.step === other?.step;
 
 /**
  * What was asked while `turn` was at work, of the step it began from, is of the one it made of that

@@ -5,7 +5,7 @@
 
 	type Props = {
 		comments: Comments;
-		/** The older version that's open, whose comments alone show, and which the change starts from. */
+		/** The older step that's open, whose comments alone show, and which the change starts from. */
 		older?: number;
 		/** Who gets them. Whoever was last asked, when it isn't picked here. */
 		agent?: string;
@@ -28,7 +28,7 @@
 		if (sending) return;
 		sending = true;
 		const isLeft = unfinished > 0 ? ` ${left} still unfinished.` : '';
-		const count = await comments.send(ready, { agent, from: older });
+		const count = await comments.send(ready, { agent, step: older });
 		sending = false;
 		if (count === undefined) onsaid('Not sent. Check that artifacts is open, then try again.');
 		else if (isLeft) onsaid(`Sent.${isLeft}`);

@@ -34,4 +34,5 @@ export function readAt(value: unknown): At | undefined {
 	return isLetter(version) && isStep(step) ? { version, step } : undefined;
 }
 
-const isStep = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0;
+const isStep = (value: unknown): value is number =>
+	Number.isSafeInteger(value) && Number(value) > 0;

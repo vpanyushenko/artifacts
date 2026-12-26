@@ -11,9 +11,10 @@ export const newId = () =>
 /** How long one deleted or closed here can be brought back, in milliseconds. The file has it longer. */
 const undoable = 60 * 60 * 1000;
 
-/** One prototype's comments: the feed's, and changes to them, which come back through the feed. */
+/** The comments on one version: the feed's, and changes to them, which come back through the feed. */
 export class Comments {
 	readonly #prototype: string;
+	readonly #version: string;
 	readonly #fed: () => Comment[];
 	readonly #unsent: Unsent;
 	readonly #isClosed: () => boolean;
@@ -32,9 +33,10 @@ export class Comments {
 	/** Deleted or closed here, those of one press together, the last ones last, for Undo. */
 	#gone: { ids: string[]; at: number }[] = [];
 
-	/** The comments on the prototype of that id, which the feed gives with `fed`. */
+	/** Those on the version `version` of the prototype of that id, all of whose comments the feed gives with `fed`. */
 	constructor(
 		prototype: string,
+		version: string,
 		fed: () => Comment[],
 		{
 			unsent,
@@ -43,6 +45,7 @@ export class Comments {
 		}: { unsent: Unsent; isClosed: () => boolean; isWorking: () => boolean },
 	) {
 		this.#prototype = prototype;
+		this.#version = version;
 		this.#fed = fed;
 		this.#unsent = unsent;
 		this.#isClosed = isClosed;
@@ -61,13 +64,16 @@ export class Comments {
 
 	/** What someone is still writing, here or in another window: new comments, and changes to one. */
 	get unsent(): One[] {
-		return this.#unsent.of(this.#prototype).filter(({ id }) => id !== 'chat');
+		return this.#unsent.of(this.#prototype).filter(({ id, about }) => {
+			if (about) return about.version === this.#version;
+			return id !== 'chat' && this.list.some((one) => one.id === id);
+		});
 	}
 
-	/** The new ones among them that aren't open here, on the versions `of` gives. */
+	/** The new ones among them that aren't open here, on the steps `of` gives. */
 	newOnes(older: number | undefined): (One & { about: About })[] {
 		return this.unsent.flatMap(({ about, ...one }) => {
-			if (!about || one.id === this.#open || (older && about.version !== older)) return [];
+			if (!about || one.id === this.#open || (older && about.step !== older)) return [];
 			// For a moment after it's sent, it's both.
 			return this.list.some(({ id }) => id === one.id) ? [] : [{ ...one, about }];
 		});
@@ -96,12 +102,14 @@ export class Comments {
 	get list(): Comment[] {
 		const comments = this.#fed();
 		const answered = this.#answered;
-		return answered && (answered.fresh || answered.over === comments) ? answered.list : comments;
+		const isNewer = answered && (answered.fresh || answered.over === comments);
+		const all = isNewer ? answered.list : comments;
+		return all.filter(({ version }) => version === this.#version);
 	}
 
-	/** Those made on version `older`, or with none given, as while the newest is open, all of them. */
+	/** Those made on step `older`, or with none given, as while the newest is open, all of them. */
 	of(older: number | undefined): Comment[] {
-		return older ? this.list.filter(({ version }) => version === older) : this.list;
+		return older ? this.list.filter(({ step }) => step === older) : this.list;
 	}
 
 	get canRestore() {
@@ -120,7 +128,7 @@ export class Comments {
 		const list = this.of(older);
 		return this.unsent.filter(({ id, words, about }) => {
 			if (list.some((one) => one.id === id)) return !about;
-			return Boolean(words.trim() && about && (!older || about.version === older));
+			return Boolean(words.trim() && about && (!older || about.step === older));
 		}).length;
 	}
 
@@ -190,10 +198,10 @@ export class Comments {
 	}
 
 	/** Makes one the person's to send again. One the file no longer has is added again. */
-	async reopen({ id, words, version, size, on, shape, place }: Comment) {
+	async reopen({ id, words, version, step, size, on, shape, place }: Comment) {
 		const done = await this.#send('PATCH', `/${id}`, { reopened: true });
 		if (done !== 'gone') return done === 'kept';
-		return this.add({ id, words, version, size, on, ...(shape && { shape }), place });
+		return this.add({ id, words, version, step, size, on, ...(shape && { shape }), place });
 	}
 
 	/**
@@ -214,12 +222,12 @@ export class Comments {
 	}
 
 	/** Sends them to the agent as one message. Gives how many went, or nothing when that failed. */
-	async send(ids: string[], to: { agent?: string; from?: number }): Promise<number | undefined> {
+	async send(ids: string[], to: { agent?: string; step?: number }): Promise<number | undefined> {
 		try {
 			const response = await fetch(`/send/${encodeURIComponent(this.#prototype)}`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ comments: ids, ...to }),
+				body: JSON.stringify({ comments: ids, version: this.#version, ...to }),
 				signal: AbortSignal.timeout(20_000),
 			});
 			const said = await response.text();

@@ -27,9 +27,10 @@
 
 	type Props = {
 		comments: Comments;
-		/** The page that shows, once it can be talked with, and its version. */
+		/** The page that shows, once it can be talked with, its version, and the number of its step. */
 		link: Link | undefined;
-		version: number;
+		version: string;
+		step: number;
 		/** That same number, when there's a newer one: then its own comments alone show. */
 		older: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
@@ -45,13 +46,14 @@
 		listed: boolean;
 		/** How far down the page is to be moved, so what's open on a phone doesn't cover what it's on. */
 		shift: number;
-		/** One to show where it was, once the version it was made on does. */
+		/** One to show where it was, once the step it was made on does. */
 		pointed?: { comment: Comment };
 	};
 	let {
 		comments: given,
 		link,
 		version,
+		step,
 		older,
 		drafting,
 		size,
@@ -64,7 +66,8 @@
 		pointed,
 	}: Props = $props();
 
-	// Another prototype has a layer of its own. What this one still sends stays with its own comments.
+	// Another prototype or version has a layer of its own. What this one still sends stays with its own
+	// comments.
 	const comments = untrack(() => given);
 
 	const width = $derived(screen.width * scale);
@@ -141,7 +144,7 @@
 		looked = true;
 		untrack(() => {
 			const { left } = comments;
-			if (left && !open && !(older && left.about && left.about.version !== older)) goOn(left);
+			if (left && !open && !(older && left.about && left.about.step !== older)) goOn(left);
 		});
 	});
 	// Changed in another window, with nothing changed here yet.
@@ -153,7 +156,7 @@
 		open = { kind: 'edit', comment: now };
 		words = now.words;
 	});
-	// The last known places hold until a new version's page has said its own, so no mark blinks.
+	// The last known places hold until a new step's page has said its own, so no mark blinks.
 	let places = $state.raw<Record<string, Place>>({});
 	$effect(() => {
 		if (link?.places) places = link.places;
@@ -363,7 +366,7 @@
 		note = 'It was changed in another window too. Both are here: keep what you want.';
 	}
 
-	/** Whether another prototype took its place, whose list isn't this one's to open or close. */
+	/** Whether another prototype or version took its place, whose list isn't this one's to open or close. */
 	let replaced = false;
 
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
@@ -386,7 +389,7 @@
 		if (await settle()) listed = to;
 	}
 
-	// A comment can be half written as another prototype takes its place.
+	// A comment can be half written as another prototype or version takes its place.
 	onDestroy(() => {
 		if (writes) keep();
 		replaced = true;
@@ -434,9 +437,9 @@
 		const { x, y } = about.place;
 		const there = { ...about.place, x: Math.min(x, screen.width), y: Math.min(y, screen.height) };
 		near = over ? placeShape(about.shape, scaled(over, scale)).rect : scaled(there, scale);
-		// The page is as it was then only on the same version and size.
+		// The page is as it was then only on the same step and size.
 		const isSame =
-			about.version === version &&
+			about.step === step &&
 			about.size.width === screen.width &&
 			about.size.height === screen.height;
 		words = written;
@@ -501,10 +504,11 @@
 		return true;
 	}
 
-	// One picked elsewhere, as in the chat. Its version can take a moment to be the one that shows.
+	// One picked elsewhere, as in the chat. Its step can take a moment to be the one that shows.
 	let shownLast: typeof pointed;
 	$effect(() => {
-		if (!link || !pointed || pointed === shownLast || pointed.comment.version !== version) return;
+		if (!link || !pointed || pointed === shownLast) return;
+		if (pointed.comment.version !== version || pointed.comment.step !== step) return;
 		shownLast = pointed;
 		const { comment } = pointed;
 		untrack(() => point(comment));
@@ -519,6 +523,11 @@
 		}
 		open = now ? { kind: 'read', comment: now } : { kind: 'past', comment };
 	}
+
+	/** The version whose page it's laid over. */
+	export const of = () => version;
+	/** Whether someone's in the middle of something on it. */
+	export const isBusy = () => Boolean(open || press);
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
 	let quietly = $state(false);
@@ -578,6 +587,7 @@
 		const { rect } = placeShape(shape, over);
 		const about: About = {
 			version,
+			step,
 			size: { name: size, width: screen.width, height: screen.height },
 			on,
 			...(shape && { shape }),
@@ -720,7 +730,7 @@
 
 	/** What the keyboard is on, said to who can't see it. */
 	let stepped = $state('');
-	async function step(event: KeyboardEvent) {
+	async function stepOn(event: KeyboardEvent) {
 		if (event.metaKey || event.ctrlKey || event.altKey) return;
 		const by = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
 		if (by) {
@@ -784,14 +794,14 @@
 		// With none left to list, and none to bring back or about to be.
 		if (listed && !list.length && !unsent.length && !open && !removing) untrack(closeList);
 	});
-	// An older version opened over what's open for another. What was written is kept, on its own.
+	// An older step opened over what's open for another. What was written is kept, on its own.
 	$effect(() => {
 		const one = subject;
-		if (older && one && one.version !== older) untrack(settle);
+		if (older && one && one.step !== older) untrack(settle);
 	});
-	// One shown where it was goes with that version.
+	// One shown where it was goes with that step.
 	$effect(() => {
-		if (open?.kind === 'past' && open.comment.version !== version) untrack(close);
+		if (open?.kind === 'past' && open.comment.step !== step) untrack(close);
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
@@ -872,7 +882,7 @@
 	<CommentList
 		comments={list}
 		{places}
-		{version}
+		{step}
 		bounds={narrow.current ? undefined : bounds}
 		editing={open?.kind === 'edit' ? open.comment.id : undefined}
 		editor={writing}
@@ -971,7 +981,7 @@
 				onpointerleave={() => !press && forget()}
 				onmousedown={(event) => event.preventDefault()}
 				onwheel={wheel}
-				onkeydown={step}
+				onkeydown={stepOn}
 			></div>
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>

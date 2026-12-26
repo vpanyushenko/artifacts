@@ -2,16 +2,25 @@
 	export type Item = {
 		id: string;
 		label: string;
+		/** A line under its label. */
 		detail?: string;
-		checked: boolean;
+		/** What stands at the label's end. */
+		caption?: string;
+		/** Whether it's the one that's picked. None, for one that does something instead. */
+		checked?: boolean;
 		/** Has a plus, for one that starts something. */
 		adds?: boolean;
+		/** Has a bin, for one that takes something away. */
+		removes?: boolean;
+		/** Why it can't be picked now, said in place of its detail. */
+		off?: string;
 		/** Whether an agent is at work on it. */
 		working?: boolean;
 	};
 </script>
 
 <script lang="ts">
+	import { Trash2 } from '@lucide/svelte';
 	import {
 		app,
 		Divider,
@@ -123,12 +132,16 @@
 				{#each list as item (item.id)}
 					<MenuItem
 						label={item.label}
-						description={item.detail}
-						icon={item.adds ? IconPlus : undefined}
+						caption={item.caption}
+						description={item.off ?? item.detail}
+						icon={item.adds ? IconPlus : item.removes ? Trash2 : undefined}
 						badge={item.working || undefined}
 						badgeColor="blue"
 						isPicked={item.checked}
-						class="pointer-coarse:py-3"
+						isDisabled={Boolean(item.off)}
+						class={['pointer-coarse:py-3', item.removes && 'text-red-900 [&_svg]:text-red-900']
+							.filter(Boolean)
+							.join(' ')}
 						onclick={() => onpick(item.id)}
 					/>
 				{/each}

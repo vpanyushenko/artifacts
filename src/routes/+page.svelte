@@ -5,7 +5,9 @@
 	import { narrow } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
+	import type { Opened } from '#lib/view/opened.ts';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
+	import { say } from '#lib/view/say.ts';
 	import { isSize } from '#lib/view/sizes.ts';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
@@ -46,39 +48,50 @@
 		if (made === shown.id) made = undefined;
 		remember('open', shown.id);
 	});
-	let older = $state<number>();
+	/** What was picked of it, and which version of each other one was open last. */
+	let picked = $state.raw<Opened | undefined>(
+		untrack(() => (data.version ? { version: data.version } : undefined)),
+	);
+	const left = new Map<string, string>();
 	const version = new OpenVersion(
 		() => shown,
-		() => older,
+		() => picked,
 	);
-	/** Shows version `number`, or with nothing the newest, whichever that is by then. */
-	const showVersion = (number?: number) => {
-		older = number === version.newest?.number ? undefined : number;
-	};
+	$effect(() => {
+		if (!shown || !version.letter) return;
+		left.set(shown.id, version.letter);
+		remember('version', version.letter);
+	});
 
 	let chat = $state<ReturnType<typeof Chat>>();
 	onMount(() => keepFocus(() => chat?.focus()));
 	function show(id: string | null) {
 		open = id;
-		pickVersion();
+		pointed = undefined;
+		const last = id && left.get(id);
+		picked = last ? { version: last } : undefined;
 		if (id === null) chat?.focus();
 	}
 
-	/** A comment picked in the chat, to show where it was: on the version and at the size it was made at. */
+	/** A comment picked in the chat, to show where it was: on the step and at the size it was made at. */
 	let pointed = $state.raw<{ of?: string; comment: Comment }>();
 	function point(comment: Comment) {
-		showVersion(comment.version);
+		const { version: letter, step } = comment;
+		if (!shown?.versions.some((one) => one.letter === letter)) return say(`${letter} was removed.`);
+		picked = version.follow({ version: letter, step });
 		if (isSize(comment.size.name)) size = comment.size.name;
 		pointed = { of: shown?.id, comment };
 	}
-	/** Another version or prototype was opened since, so what was picked is over. */
-	function pickVersion(number?: number) {
+	/** Another version or step was opened since, so a comment that was picked is over. */
+	function pickVersion(to: Opened) {
 		pointed = undefined;
-		showVersion(number);
+		picked = version.follow(to);
 	}
 
 	/** Where a browser shows what's open here. */
-	const elsewhere = $derived(shown && addressOf(shown.id, version.older));
+	const elsewhere = $derived(
+		shown && addressOf(shown.id, version.several || version.older ? version.opened : undefined),
+	);
 
 	let view = $state<ReturnType<typeof PrototypeView>>();
 </script>
@@ -88,7 +101,7 @@
 </svelte:head>
 
 {#snippet above()}
-	<PhoneEnd prototype={shown} older={version.older} onversion={pickVersion} {view} />
+	<PhoneEnd {view} />
 {/snippet}
 
 <div class="window" aria-busy={!feed.prototypes}>
@@ -97,6 +110,7 @@
 			<Strip
 				prototypes={feed.prototypes}
 				prototype={shown}
+				letter={version.letter}
 				older={version.older}
 				onopen={show}
 				onnew={() => show(null)}
@@ -113,8 +127,8 @@
 					bind:this={chat}
 					id={shown?.id ?? (awaited ? made : undefined)}
 					fresh={Boolean(feed.prototypes) && !shown && !awaited}
-					from={version.older}
-					newest={version.newest?.number}
+					versions={shown?.versions ?? []}
+					opened={version.opened}
 					unsent={feed.unsent}
 					picked={agent}
 					onpick={(picked) => {
@@ -133,7 +147,8 @@
 				{#if shown && version.shown}
 					<PrototypeView
 						prototype={shown}
-						version={version.shown}
+						letter={version.letter}
+						step={version.shown}
 						{feed}
 						bind:size
 						onversion={pickVersion}

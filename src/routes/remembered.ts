@@ -6,6 +6,7 @@ export const remembered = {
 	share: 'artifacts-share',
 	size: 'artifacts-size',
 	open: 'artifacts-open',
+	version: 'artifacts-version',
 	agent: 'artifacts-agent',
 };
 
