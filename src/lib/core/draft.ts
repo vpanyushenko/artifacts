@@ -1,7 +1,8 @@
 // Where an agent works: the prototype's `draft` folder, and nowhere else. Its page there is
-// index.html, which starts as the step it's to change, and each new version it makes is a page by its
-// letter, as C.html. An agent can leave a link in place of a file or of the folder itself, so nothing
-// here is written through one.
+// index.html, which starts as the step it's to change. Each new version it makes is a page by its
+// letter, as C.html, and so is each other version it's to change, which starts as that one's newest
+// step. An agent can leave a link in place of a file or of the folder itself, so nothing here is
+// written through one.
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -10,7 +11,7 @@ import { isLetter } from './letters.ts';
 import { readIs } from './notes.ts';
 import type { At } from './types.ts';
 
-/** What new versions it makes, as its agent wrote that. */
+/** What versions it makes and changes, as its agent wrote that. */
 const planFile = 'versions.json';
 
 /** Writes the file whole or not at all, in place of whatever has its name. */
@@ -107,11 +108,26 @@ export async function keepFinished(
 	await writeOwn(root, [id, 'draft', 'answers.json'], answers ?? '[]');
 }
 
-/** A new version an agent is to make: its letter, and what it is in a few words. */
-export type Planned = { letter: string; is?: string };
+/**
+ * Readies another version to be changed too: the step `at` is its page in the draft, by its letter, in
+ * place of whatever its agent left there.
+ */
+export async function draftStep(root: string, id: string, at: At) {
+	const page = await readStep(root, id, at);
+	if (page) await writeOwn(root, [id, 'draft', `${at.version}.html`], page);
+}
 
-/** The new versions an agent said it makes, in its order, each once. */
-export async function readPlan(root: string, id: string): Promise<Planned[]> {
+/**
+ * What an agent is to make: a new version, by its letter and what it is in a few words, or when it
+ * `changes` one there is, that one's next step.
+ */
+export type Planned = { letter: string; is?: string; changes?: boolean };
+
+/**
+ * What an agent said it makes, in its order, each version once. One it changes is among `used`, every
+ * letter a version ever had there: a change to one that never was is nothing to make.
+ */
+export async function readPlan(root: string, id: string, used: string[]): Promise<Planned[]> {
 	let all: unknown;
 	try {
 		all = JSON.parse((await readOwn(root, id, 'draft', planFile)) ?? '[]');
@@ -120,10 +136,13 @@ export async function readPlan(root: string, id: string): Promise<Planned[]> {
 	}
 	const plan = new Map<string, Planned>();
 	for (const one of Array.isArray(all) ? all : []) {
-		const { version, is } = Object(one);
-		if (isLetter(version) && !plan.has(version)) {
-			plan.set(version, { letter: version, is: readIs(is) });
-		}
+		const { version, is, change } = Object(one);
+		if (!isLetter(version) || plan.has(version)) continue;
+		const isThere = used.includes(version);
+		if (change === true && !isThere) continue;
+		// Only a new one is given its few words, so one without them is a change where it can be.
+		const changes = isThere && (change === true || is === undefined);
+		plan.set(version, { letter: version, is: readIs(is), changes });
 	}
 	return [...plan.values()];
 }

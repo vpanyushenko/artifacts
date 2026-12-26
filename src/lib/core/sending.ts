@@ -107,12 +107,20 @@ export function keepSent(change: Change) {
 		releaseBut: (id: string, done: string[]) => giveBack(id, (one) => !done.includes(String(one))),
 		/**
 		 * That message is done: the agent has what it told. Keeps what it said of those still in it. One
-		 * it said nothing of stays as sent.
+		 * it said nothing of stays as sent. It can be settled again, with what its agent says of them once
+		 * it has gone on to other versions.
 		 */
 		settle: (id: string, message: string, answers: Map<string, Answer>) =>
 			each(id, (kept, { id: comment, sent, answer: before }) => {
 				const told = toldOf(kept);
-				if (told.in !== message) return false;
+				const isIn = sent?.in === message && !isDeleted(kept);
+				const answer = isIn ? answers.get(comment) : undefined;
+				if (told.in !== message) {
+					if (!answer || (answer.says === before?.says && answer.done === before.done))
+						return false;
+					kept.answer = { ...answer, step: answer.step ?? before?.step };
+					return true;
+				}
 				delete kept.told;
 				if (told.gone) {
 					delete kept.heard;
@@ -121,8 +129,7 @@ export function keepSent(change: Change) {
 					return true;
 				}
 				kept.heard = told.words;
-				const answer = answers.get(comment);
-				if (answer && sent?.in === message && !isDeleted(kept)) kept.answer = answer;
+				if (answer) kept.answer = answer;
 				return true;
 			}),
 	};

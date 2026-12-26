@@ -58,7 +58,7 @@ export function tellComments(comments: SentComment[], pictured: string[]) {
 		} \`before\` is what the same comment said when you had it last. \`again\` is one you had already, which they want done again: what came of it wasn't right.`,
 		`When you're done with the page, write answers.json beside index.html, with one of these for each comment:`,
 		inJson([{ comment: comments[0]?.id, done: true, says: 'What you changed for it.' }]),
-		`\`comment\` is its id, as above. \`says\` is one short, plain sentence to the person, shown at their comment. With \`done\` false it says why you didn't, or what you need from them. Say only what's true of the page as you leave it. The two files are all you may write, but for a new version one of them asks for.`,
+		`\`comment\` is its id, as above. \`says\` is one short, plain sentence to the person, shown at their comment. With \`done\` false it says why you didn't, or what you need from them. Say only what's true of the page as you leave it. Each is about the version it's on and changes that one alone, unless its own words, or the message with it, plainly name others. The two files are all you may write, but for a new version one of them asks for, or others it names.`,
 	].join('\n\n');
 }
 

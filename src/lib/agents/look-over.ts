@@ -10,7 +10,7 @@ import type { Problem } from './types.ts';
 /** The most times one turn's page goes back to its agent. */
 const most = 2;
 
-const stopped: Problem = { says: 'You stopped it.' };
+export const stopped: Problem = { says: 'You stopped it.' };
 const lost: Problem = { says: "Its agent couldn't go on with the conversation." };
 const unseen: Problem = { says: "The app couldn't open the page." };
 

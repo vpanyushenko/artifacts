@@ -13,7 +13,7 @@
 	import Menu from '#lib/kit/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import { nameOf, type Opened } from '#lib/view/opened.ts';
-	import { ready } from '#lib/view/ready.ts';
+	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
 	import Problem from './Problem.svelte';
 	import Turn from './Turn.svelte';
@@ -65,8 +65,13 @@
 	/** For a screen reader, once a turn ends: what it says as it goes would be read over itself. */
 	const news = $derived.by(() => {
 		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
-		const { made = [], said, problem, on } = latest;
-		const is = made.map((one) => `${ready(one, on, named)}.`);
+		const { made = [], same = [], removed = [], left = [], said, problem, on } = latest;
+		const is = [
+			...made.map((one) => `${ready(one, on, named)}.`),
+			...same.map((one) => `${still(one)}.`),
+			...(removed.length ? [goneBefore(removed)] : []),
+			...(left.length ? [notChanged(left)] : []),
+		];
 		if (problem) return [...is, problem.says].join(' ');
 		const cut = made.find(({ unchecked }) => unchecked)?.unchecked;
 		return [...is, said.at(-1), cut && `${cutShort} ${cut.says}`].filter(Boolean).join(' ');
