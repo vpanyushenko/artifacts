@@ -53,6 +53,9 @@
 	{#if turn.comments}
 		<SentComments comments={turn.comments} {title} {unsent} {onshow} />
 	{/if}
+	{#if turn.pictured}
+		<p class="aside end">Pictures went with {turn.pictured} of them, the most one message takes.</p>
+	{/if}
 	{#each turn.gone ?? [] as one (one.id)}
 		<p class="aside end">Told that you deleted “{one.words}”</p>
 	{/each}

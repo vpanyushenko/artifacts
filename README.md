@@ -68,7 +68,7 @@ Each version is one whole HTML page, with its styles, scripts and pictures insid
 
 Each comment in `comments.json` has its words, the version and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
 
-Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture, and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent.
+Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture (20 in one message at most), and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent.
 
 A closed comment stays in the file, marked `closed`, to reopen from the chat. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
 

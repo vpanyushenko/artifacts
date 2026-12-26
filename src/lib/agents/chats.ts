@@ -5,7 +5,7 @@ import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
-import type { Prototypes } from '../core/prototypes.ts';
+import { mostPictures, type Prototypes } from '../core/prototypes.ts';
 import type { AgentEvent, Session } from './agent.ts';
 import { brief, type Start } from './brief.ts';
 import { guide } from './guide.ts';
@@ -192,6 +192,7 @@ export function openChats(prototypes: Prototypes) {
 			turn.from = start.from;
 			const ids = comments.map(({ id }) => id);
 			const pictures = await prototypes.pictures(chat.id, ids);
+			if (ids.length > mostPictures && pictures.size === mostPictures) turn.pictured = mostPictures;
 			let end = await ask(chat, turn, folder, start, pictures);
 			if (end.how === 'lost') {
 				delete chat.sessions[turn.agent];

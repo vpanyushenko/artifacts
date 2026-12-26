@@ -26,6 +26,8 @@ export type Turn = {
 	comments?: SentComment[];
 	/** Those the agent had that were deleted since. */
 	gone?: GoneComment[];
+	/** How many of its comments went with a picture, when one message couldn't take them all. */
+	pictured?: number;
 	agent: AgentId;
 	/**
 	 * The version it starts from: the one that was open when it was asked, or nothing before the

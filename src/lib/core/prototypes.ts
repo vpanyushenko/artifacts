@@ -22,7 +22,7 @@ const settles = 60;
 /** How long a message waits for the pictures of comments written a moment ago, in milliseconds. */
 const drawsFor = 5000;
 /** The most pictures in one message. Over 20, Claude takes none as large as these can be. */
-const mostPictures = 20;
+export const mostPictures = 20;
 
 export type Prototypes = Awaited<ReturnType<typeof openPrototypes>>;
 
