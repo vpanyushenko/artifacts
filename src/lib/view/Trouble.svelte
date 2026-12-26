@@ -1,55 +1,34 @@
 <script lang="ts">
+	import { TriangleAlert, X } from '@lucide/svelte';
 	import type { Trouble } from '../core/types.ts';
-	import RoundButton from './RoundButton.svelte';
+	import Button from '../kit/Button.svelte';
 
 	/** Why nothing came of what was sent, where there's no chat to say so. */
 	const { trouble, onclose }: { trouble: Trouble; onclose: () => void } = $props();
 </script>
 
-<div role="status">
-	<p>
-		<strong>Nothing came of that.</strong> {trouble.says}
+<!-- As the kit's notices look, and it stays until it's closed. The kit's banner stands in a page: in
+     as little room as this, its × goes under the words. -->
+<div
+	role="status"
+	class="pointer-events-auto absolute inset-x-2 top-1.5 z-4 mx-auto flex max-w-md items-start gap-2.5 rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400"
+>
+	<TriangleAlert class="mt-1.5 size-4 shrink-0 text-amber-900" />
+	<p class="min-w-0 flex-1 py-1 wrap-anywhere">
+		<strong class="font-semibold">Nothing came of that.</strong>
+		{trouble.says}
 		{#if trouble.command}
-			Run <code>{trouble.command}</code> in Terminal on the Mac.
+			Run
+			<code class="rounded-sm bg-gray-alpha-200 px-1 py-px select-all">{trouble.command}</code>
+			in Terminal on the Mac.
 		{/if}
 		Then send your comments again.
 	</p>
-	<RoundButton icon="cancel" label="Close" onclick={onclose} />
+	<Button
+		icon={X}
+		ariaLabel="Close"
+		tip="Close"
+		class="h-7 min-w-7 rounded-full"
+		onclick={onclose}
+	/>
 </div>
-
-<style>
-	div {
-		position: absolute;
-		z-index: 4;
-		inset: 6px 8px auto;
-		display: flex;
-		align-items: start;
-		gap: 4px;
-		width: fit-content;
-		max-width: 420px;
-		margin-inline: auto;
-		padding: 6px 6px 6px 12px;
-		border: 1px solid var(--line-strong);
-		border-radius: 12px;
-		background: var(--background);
-		box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
-		font-size: 0.8125rem;
-	}
-
-	p {
-		margin: 4px 0;
-		overflow-wrap: anywhere;
-	}
-
-	strong {
-		font-weight: 600;
-	}
-
-	code {
-		padding: 1px 4px;
-		border-radius: 4px;
-		background: var(--surface);
-		font-size: 0.75rem;
-		user-select: all;
-	}
-</style>

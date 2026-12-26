@@ -1,0 +1,14 @@
+/* Loads the appearance type-set faces. Imported by the app + pages (and the kit demo) so the
+   Looks / Custom type-sets render. The faces are only applied when --font-sans / --font-heading /
+   --font-mono select them; the default type-set ("system") uses the OS stack and loads none of
+   these. */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/figtree/index.css";
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+@import "@fontsource/ibm-plex-mono/700.css";

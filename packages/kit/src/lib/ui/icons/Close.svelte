@@ -1,0 +1,23 @@
+<script lang="ts">
+  import { merge } from "../../utils/css.js";
+
+  type Props = {
+    /** Default is `""` */
+    class?: string;
+  };
+
+  let { class: classes = "" }: Props = $props();
+</script>
+
+<svg
+  height="24"
+  width="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class={merge("max-h-6 max-w-6 text-gray-900", classes)}
+  ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg
+>

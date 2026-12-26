@@ -1,0 +1,53 @@
+{
+	"name": "tglow-ui",
+	"version": "1.7.0",
+	"private": true,
+	"description": "Tailglow's UI kit, copied by `bun run kit:update`. Never edited by hand.",
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"exports": {
+		".": "./src/lib/index.js",
+		"./patterns": "./src/lib/patterns/index.js",
+		"./patterns/*": "./src/lib/patterns/*/index.js",
+		"./email-studio": "./src/lib/email-studio/index.js",
+		"./app.css": "./src/lib/app.css",
+		"./fonts.css": "./src/lib/fonts.css",
+		"./ui/*": "./src/lib/ui/*",
+		"./utils/*": "./src/lib/utils/*"
+	},
+	"sideEffects": [
+		"**/*.css",
+		"./src/lib/utils/signals.svelte.js"
+	],
+	"dependencies": {
+		"@fontsource-variable/figtree": "5.2.10",
+		"@fontsource-variable/fraunces": "5.2.9",
+		"@fontsource-variable/geist": "5.2.9",
+		"@fontsource-variable/geist-mono": "5.2.8",
+		"@fontsource-variable/inter": "5.2.8",
+		"@fontsource-variable/jetbrains-mono": "5.2.8",
+		"@fontsource/ibm-plex-mono": "5.2.7",
+		"@lucide/svelte": "0.562.0",
+		"@tailwindcss/forms": "0.5.11",
+		"@tailwindcss/typography": "0.5.20",
+		"circle-flags": "2.8.3",
+		"d3-array": "3.2.4",
+		"d3-format": "3.1.0",
+		"d3-hierarchy": "3.1.2",
+		"d3-quadtree": "3.0.1",
+		"d3-scale": "4.0.2",
+		"d3-shape": "3.2.0",
+		"d3-time-format": "4.1.0",
+		"luxon": "3.7.2",
+		"tailwind-merge": "3.7.3",
+		"tailwindcss": "4.3.5",
+		"zod": "4.6.7"
+	},
+	"peerDependencies": {
+		"@sveltejs/kit": "^3.5.3",
+		"svelte": "^5.63.0"
+	}
+}

@@ -16,7 +16,10 @@
 	<main>
 		<Notice {title}>
 			{#if page.status === 404}
-				Check the address, or go to <a href={resolve('/')}>your prototypes</a>.
+				Check the address, or go to
+				<a class="font-medium text-gray-1000 underline underline-offset-3" href={resolve('/')}
+					>your prototypes</a
+				>.
 			{:else}
 				Reload the page to try again.
 			{/if}
@@ -35,9 +38,5 @@
 		display: grid;
 		min-width: 0;
 		padding: 1.5rem;
-	}
-
-	a {
-		color: var(--text);
 	}
 </style>

@@ -1,0 +1,3 @@
+# The UI kit is a copy: kept byte for byte, and folded in a diff.
+packages/kit/** -text linguist-generated
+packages/kit/NOTICE.md -linguist-generated

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Button from '../kit/Button.svelte';
+
 	type Props = {
 		/** What was done. */
 		says: string;
@@ -10,8 +12,8 @@
 	/** How long it stays, but for the time it's pointed at. */
 	const stays = 6000;
 
+	const id = $props.id();
 	let left: HTMLElement;
-	let button: HTMLElement;
 	let time: Animation | undefined;
 	// The line running down is the clock itself, so the two never differ. Without motion it's hidden,
 	// and still runs.
@@ -20,69 +22,23 @@
 		const running = left.animate(shrink, { duration: stays, fill: 'forwards' });
 		running.onfinish = () => onleave();
 		time = running;
-		button.focus({ preventScroll: true });
+		document.getElementById(id)?.focus({ preventScroll: true });
 		return () => running.cancel();
 	});
 </script>
 
-<div role="status" onpointerenter={() => time?.pause()} onpointerleave={() => time?.play()}>
+<!-- It fills what it's in, so pointing anywhere on it holds the time. The kit's notice stands at the
+     window's edge and shows no time left, so this one is ours. -->
+<div
+	role="status"
+	class="relative -mx-3 -my-2 flex items-center justify-between overflow-hidden rounded-md py-1.5 pr-2 pl-3 text-gray-900"
+	onpointerenter={() => time?.pause()}
+	onpointerleave={() => time?.play()}
+>
 	<span>{says}</span>
-	<button type="button" bind:this={button} onclick={onundo}>Undo</button>
-	<i bind:this={left}></i>
+	<Button {id} label="Undo" theme="outline" onclick={onundo} />
+	<i
+		class="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary motion-reduce:invisible"
+		bind:this={left}
+	></i>
 </div>
-
-<style>
-	/* It fills what it's in, so pointing anywhere on it holds the time. */
-	div {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin: -9px -12px;
-		padding: 7px 8px 7px 12px;
-		overflow: hidden;
-		border-radius: 11px;
-		color: var(--muted);
-		font-size: 0.84375rem;
-	}
-
-	button {
-		padding: 6px 8px;
-		border: 0;
-		border-radius: 6px;
-		background: none;
-		color: var(--focus);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	button:hover {
-		background: var(--surface);
-	}
-
-	button:focus-visible {
-		outline-offset: -2px;
-	}
-
-	i {
-		position: absolute;
-		inset: auto 0 0;
-		height: 2px;
-		background: var(--mark);
-		transform-origin: 0 50%;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		i {
-			visibility: hidden;
-		}
-	}
-
-	@media (pointer: coarse) {
-		button {
-			min-width: 60px;
-			min-height: 44px;
-		}
-	}
-</style>

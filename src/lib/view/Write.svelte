@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { ArrowUp, Check, X } from '@lucide/svelte';
 	import { tick } from 'svelte';
-	import RoundButton from './RoundButton.svelte';
+	import { TextareaInput } from 'tglow-ui';
+	import Button from '../kit/Button.svelte';
 
 	type Props = {
 		words: string;
@@ -18,7 +20,9 @@
 	let { words = $bindable(), fresh, trouble, note, off, onsave, oncancel }: Props = $props();
 
 	const hint = 'What should change?';
-	let field: HTMLTextAreaElement;
+	const Save = $derived(fresh ? ArrowUp : Check);
+	const save = $derived(fresh ? 'Add comment (Enter)' : 'Save (Enter)');
+	let field: HTMLTextAreaElement | undefined;
 	$effect(() => {
 		tick().then(() => {
 			field?.focus({ preventScroll: true });
@@ -39,104 +43,71 @@
 	}
 </script>
 
-<div class="line">
+<div class="flex items-end gap-1 pointer-coarse:items-center">
 	<!-- The same words unseen behind the field give it its height, in every browser. -->
-	<div class="field" data-words="{words || hint} ">
-		<textarea
-			rows="1"
+	<div
+		class="field max-h-30 min-w-0 flex-1 overflow-auto text-sm pointer-coarse:text-base"
+		data-words="{words || hint} "
+	>
+		<TextareaInput
+			rows={1}
 			dir="auto"
 			aria-label="Your comment"
 			placeholder={hint}
-			maxlength="10000"
+			maxlength={10000}
 			bind:value={words}
-			bind:this={field}
 			onkeydown={press}
-		></textarea>
+			class={[
+				'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-1 wrap-anywhere shadow-none',
+				'ring-0 focus:ring-0 focus-visible:ring-0',
+				'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
+			].join(' ')}
+			{@attach (node: HTMLTextAreaElement) => {
+				field = node;
+			}}
+		/>
 	</div>
-	<RoundButton icon="cancel" label="Cancel (Esc)" onclick={oncancel} />
-	<RoundButton
-		icon={fresh ? 'send' : 'save'}
-		label={fresh ? 'Add comment (Enter)' : 'Save (Enter)'}
-		main
-		disabled={!words.trim() || Boolean(off)}
-		{...off ? { title: off } : {}}
-		onclick={onsave}
+	<Button
+		icon={X}
+		ariaLabel="Cancel (Esc)"
+		tip="Cancel (Esc)"
+		class="h-7 min-w-7 rounded-full"
+		onclick={oncancel}
 	/>
+	<Button
+		theme="solid"
+		ariaLabel={save}
+		tip={save}
+		off={off ?? (words.trim() ? undefined : 'Write what should change first')}
+		class="h-7 min-w-7 rounded-full"
+		onclick={onsave}
+	>
+		<Save class="size-4" />
+	</Button>
 </div>
 {#if off || note}
-	<p class="note" role="status">{off || note}</p>
+	<p class="mt-0.5 mr-1.5 mb-1 text-xs text-gray-900" role="status">{off || note}</p>
 {/if}
 {#if trouble && !off}
-	<p role="alert">{trouble}</p>
+	<p class="mt-0.5 mr-1.5 mb-1 text-xs text-red-900" role="alert">{trouble}</p>
 {/if}
 
 <style>
-	.line {
-		display: flex;
-		align-items: end;
-		gap: 4px;
-	}
-
 	.field {
 		display: grid;
-		flex: 1;
-		min-width: 0;
-		max-height: 118px;
-		overflow: auto;
 	}
 
+	/* The kit's field is in a box of its own. */
 	.field::after,
-	textarea {
+	.field :global(div:has(> textarea)) {
 		grid-area: 1 / 1;
-		margin: 0;
-		padding: 4px 0;
-		border: 0;
-		font: inherit;
-		overflow-wrap: anywhere;
-		white-space: pre-wrap;
 	}
 
 	.field::after {
+		padding-block: 0.25rem;
 		visibility: hidden;
 		content: attr(data-words);
-	}
-
-	textarea {
-		width: 100%;
-		overflow: hidden;
-		background: none;
-		color: inherit;
-		resize: none;
-	}
-
-	/* What's around it shows it's active, in the color of the marks. */
-	textarea:focus-visible {
-		outline: none;
-	}
-
-	textarea::placeholder {
-		color: var(--muted);
-		opacity: 1;
-	}
-
-	p.note {
-		color: var(--muted);
-	}
-
-	p {
-		margin: 2px 6px 4px 0;
-		color: var(--bad);
-		font-size: 0.78125rem;
-	}
-
-	@media (pointer: coarse) {
-		.line {
-			align-items: center;
-		}
-
-		/* Under 16 px, a phone zooms in on it. */
-		.field {
-			font-size: 1rem;
-		}
+		overflow-wrap: anywhere;
+		white-space: pre-wrap;
 	}
 </style>

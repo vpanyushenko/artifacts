@@ -1,16 +1,18 @@
 <script lang="ts">
+	import { MessageSquare } from '@lucide/svelte';
 	import { type Snippet, untrack } from 'svelte';
 	import type { Comment, Prototype, Version } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
 	import { narrow } from '../narrow.ts';
 	import Before from './Before.svelte';
 	import { Comments } from './comments.svelte.ts';
 	import type { Feed } from './feed.svelte.ts';
-	import Icon from './Icon.svelte';
 	import Markup from './Markup.svelte';
 	import Picker from './Picker.svelte';
 	import Send from './Send.svelte';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
+	import { say } from './say.ts';
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
@@ -45,6 +47,9 @@
 		end,
 	}: Props = $props();
 
+	/** How wide the view is, which says how much its tools can say. */
+	let width = $state(0);
+
 	/** A phone is the size itself. */
 	const size = $derived(narrow.current ? 'phone' : picked);
 
@@ -74,7 +79,6 @@
 		draw: 'You can draw on it once version 1 is ready',
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
-	let stage = $state<ReturnType<typeof Stage>>();
 
 	// The agent's answers open by themselves as they come, but not those that were there already.
 	// One sent again is answered again, in another message.
@@ -110,44 +114,53 @@
 	});
 </script>
 
-<section aria-label="Prototype">
+<section aria-label="Prototype" class="view" bind:clientWidth={width}>
 	<div class="tools">
-		<Picker
-			legend="Tool"
-			options={tools}
-			off={drafting ? later : undefined}
-			named
-			bind:value={
-				() => (drafting ? 'use' : tool),
-				(picked) => {
-					tool = picked;
+		<div class="tool">
+			<Picker
+				legend="Tool"
+				options={tools}
+				off={drafting ? later : undefined}
+				named={width > 640}
+				bind:value={
+					() => (drafting ? 'use' : tool),
+					(picked) => {
+						tool = picked;
+					}
 				}
-			}
-		/>
+			/>
+		</div>
 		{#if !narrow.current}
-			<div class="sizes"><SizePicker bind:size={picked} /></div>
+			<SizePicker bind:size={picked} />
 		{/if}
 		<div class="end">
 			{#if before && (!older || older === before)}
 				<Before
 					{before}
 					on={older === before}
+					named={width > 760}
 					off={closed ? 'You can do this once the app is back' : undefined}
 					onflip={() => onversion(older ? undefined : before)}
 				/>
 			{/if}
 			{#if count || listed}
-				<button
-					type="button"
-					class="list"
-					title="All comments"
-					aria-label="All comments ({count})"
+				<Button
+					icon={MessageSquare}
+					label={String(count)}
+					ariaLabel="All comments ({count})"
 					aria-controls="comments"
 					aria-expanded={listed}
+					tip="All comments"
+					off={closed && !markup
+						? feed.now === 'refused'
+							? 'Open this again from the app first'
+							: 'You can see them once the app is back'
+						: undefined}
+					placement="bottom"
+					size="medium"
+					class="px-2 font-medium tabular-nums text-gray-900 hover:text-gray-1000 aria-expanded:bg-gray-200 aria-expanded:text-gray-1000"
 					onclick={() => markup?.toggleList()}
-				>
-					<Icon name="comment" />{count}
-				</button>
+				/>
 			{/if}
 			{#key id}
 				<Send
@@ -155,21 +168,15 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					onsaid={(says) => stage?.say(says)}
+					room={width > 860 ? 'all' : width >= 720 ? 'some' : 'least'}
+					onsaid={say}
 				/>
 			{/key}
 			{@render end?.()}
 		</div>
 	</div>
 	{#key id}
-		<Stage
-			{prototype}
-			{version}
-			{size}
-			{closed}
-			onheard={(told) => markup?.heard(told)}
-			bind:this={stage}
-		>
+		<Stage {prototype} {version} {size} standing={feed.now} onheard={(told) => markup?.heard(told)}>
 			{#snippet over(shown)}
 				<Markup
 					{...shown}
@@ -195,95 +202,48 @@
 </section>
 
 <style>
-	section {
-		container-type: inline-size;
+	.view {
 		display: grid;
 		grid-template-rows: auto minmax(0, 1fr);
 		min-width: 0;
 		height: 100%;
 	}
 
-	/* The sizes keep the middle, with room for tools on either side. */
+	/* The sizes keep the middle, with room for tools on either side. What doesn't fit in the row goes
+	   on one of its own. */
 	.tools {
-		display: grid;
-		grid-template-columns: 1fr auto 1fr;
+		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		min-height: 46px;
-		padding: 4px 8px;
-		border-bottom: 1px solid var(--line);
+		align-content: center;
+		gap: 0.25rem 0.5rem;
+		min-height: 3rem;
+		padding: 0.25rem 0.5rem;
+		border-bottom: 1px solid var(--color-gray-200);
 	}
 
-	.sizes {
-		grid-column: 2;
+	.tool,
+	.end {
+		flex: 1 0 0;
+		min-width: max-content;
 	}
 
 	.end {
 		display: flex;
-		grid-column: 3;
 		align-items: center;
-		justify-self: end;
-		gap: 2px;
+		justify-content: flex-end;
+		gap: 0.125rem;
 	}
 
-	.list {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-
-		gap: 5px;
-		min-width: 32px;
-		height: 32px;
-		padding: 0 8px;
-		border: 0;
-		border-radius: 8px;
-		background: none;
-		color: var(--muted);
-		font: inherit;
-		font-size: 0.78125rem;
-		font-variant-numeric: tabular-nums;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	.list:hover {
-		background: var(--surface);
-		color: var(--text);
-	}
-
-	.list[aria-expanded="true"] {
-		background: var(--surface);
-		box-shadow: inset 0 0 0 1px var(--line-strong);
-		color: var(--text);
-	}
-
-	.list:focus-visible {
-		border-radius: 8px;
-		outline-offset: 2px;
-	}
-
-	/* The narrowest half there is has no room for all of it in one row. */
-	@container (max-width: 440px) {
-		.tools:has(.sizes):has(.list) {
-			grid-template-columns: 1fr auto;
-			row-gap: 4px;
-		}
-
-		.tools:has(.sizes):has(.list) .end {
-			grid-column: 1 / -1;
-		}
-	}
-
+	/* A small phone has no room for the sizes in the middle. */
 	@media (pointer: coarse) {
-		.list {
-			min-width: 44px;
-			height: 44px;
+		.tools {
+			column-gap: 0.375rem;
+			padding-inline: 0.25rem;
 		}
 
-		/* A small phone has no room for the sizes in the middle. */
-		.tools {
-			grid-template-columns: auto auto 1fr;
-			column-gap: 6px;
-			padding-inline: 4px;
+		.tool {
+			flex-grow: 0;
 		}
 	}
 </style>

@@ -5,6 +5,7 @@
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
+	import { signs } from '#lib/view/standing.ts';
 	import { goto } from '$app/navigation';
 	import { updated } from '$app/state';
 	import { remember } from '../../remembered.ts';
@@ -31,6 +32,7 @@
 	const showVersion = (number?: number) =>
 		goto(addressOf(data.id, number), { replace: true, reset: false });
 
+	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 	/** Why another one can't be opened now: its page comes from the app. */
 	const off = $derived(
 		feed.now === 'closed'
@@ -85,7 +87,7 @@
 				bind:size
 				end={roomy.current ? sign : undefined}
 			/>
-		{:else if feed.prototypes || feed.now === 'closed'}
+		{:else if feed.prototypes || closed}
 			<div class="none">
 				{#if shown?.working}
 					<Notice title="It's being made">It shows here as it takes shape.</Notice>
@@ -94,7 +96,7 @@
 				{:else if feed.prototypes}
 					<Notice title="This prototype is gone">Pick another one above.</Notice>
 				{:else}
-					<Notice title="The app is closed">Open artifacts, and this goes on by itself.</Notice>
+					<Notice title={signs[feed.now].says}>{signs[feed.now].next}</Notice>
 				{/if}
 			</div>
 		{/if}

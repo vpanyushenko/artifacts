@@ -1,0 +1,352 @@
+/* Kit's Tailwind setup, imported first by app.css: every app that loads app.css compiles Kit's
+   components with this theme. An app with its own colors re-declares them in an @theme after its
+   import of app.css. */
+
+/* Tailwind's own order, given first so states.css can open the utilities layer. */
+@layer theme, base, components, utilities;
+@import "./states.css" layer(utilities);
+@import "tailwindcss";
+
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+@plugin "./prose-quote-marks.js";
+
+/* Kit's components, scanned wherever this file sits: src/lib in the catalog, .build in an app. */
+@source "./";
+
+/* Chart and badge colors picked by name at runtime (`bg-${color}-500`), which no scan can see. */
+@source inline("{bg,text}-{gray,blue,red,amber,green,teal,purple,pink,orange,lime,indigo,fuchsia}-{100..1000..100}");
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind 4 holds hover: to devices that hover; Kit's hover look also follows a tap, as before. */
+@custom-variant hover (&:hover);
+
+/* Kit's keyboard-only focus. `focus-visible:` applies only once KeyObserver has seen focus move by
+   a navigation key (`data-keyboard` on the document), instead of on Chrome's own guess, which also
+   counts focus a shortcut moved or the window restored on coming forward. Text fields ring whenever
+   focused, since they are being typed in, unless the app opts out (`KeyObserver
+   focusRings="navigating"`); app.css repeats the text-field list for the browser outline it drops
+   without the keyboard flag. The has, group, peer and group-has forms follow the same rule for a
+   surface that rings around, beside or above what has focus. */
+@custom-variant focus-visible ([data-keyboard] &:focus-visible, :root:not([data-focus-rings="navigating"]) &:focus-visible:is(textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image])));
+@custom-variant has-focus-visible ([data-keyboard] &:has(:focus-visible), :root:not([data-focus-rings="navigating"]) &:has(:is(textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image])):focus-visible));
+@custom-variant group-focus-visible ([data-keyboard] .group:focus-visible &, :root:not([data-focus-rings="navigating"]) .group:is(textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image])):focus-visible &);
+@custom-variant peer-focus-visible ([data-keyboard] .peer:focus-visible ~ &, :root:not([data-focus-rings="navigating"]) .peer:is(textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image])):focus-visible ~ &);
+@custom-variant group-has-focus-visible ([data-keyboard] .group:has(:focus-visible) &, :root:not([data-focus-rings="navigating"]) .group:has(:is(textarea, [contenteditable], input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit], [type=reset], [type=image])):focus-visible) &);
+
+/* Focus a navigation key put inside, and nothing else: a text field clicked into is :focus-visible,
+   which a surface lit for keyboard focus around it, such as a table row, must not answer. */
+@custom-variant has-keyboard-focus ([data-keyboard] &:has(:focus-visible));
+
+/* Kit's palette replaces Tailwind's. Inline, so a utility resolves its color on the element it
+   styles and follows a theme preview's own shades; static, so charts can read `var(--color-…)`. */
+@theme inline static {
+  --color-*: initial;
+
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-background-100: var(--background-100);
+  --color-background-200: var(--background-200);
+  --color-primary: hsla(var(--primary-hsla) / 1);
+  --color-error: hsla(var(--error-hsla) / 1);
+  --color-hover: var(--hover);
+  --color-segment-track: var(--segment-track);
+
+  /* The frame's own colors (app.css): its surface, labels, hover and press, and its shades of
+     green, amber and red. */
+  --color-frame-surface: var(--frame-surface);
+  --color-frame-label: var(--frame-label);
+  --color-frame-muted: var(--frame-label-muted);
+  --color-frame-ring: var(--frame-ring);
+  --color-frame-hover: var(--frame-hover);
+  --color-frame-pressed: var(--frame-pressed);
+  --color-frame-green: var(--frame-green);
+  --color-frame-amber: var(--frame-amber);
+  --color-frame-red: var(--frame-red);
+
+  --color-gray-alpha-100: var(--gray-alpha-100);
+  --color-gray-alpha-200: var(--gray-alpha-200);
+  --color-gray-alpha-300: var(--gray-alpha-300);
+  --color-gray-alpha-400: var(--gray-alpha-400);
+  --color-gray-alpha-500: var(--gray-alpha-500);
+  --color-gray-alpha-600: var(--gray-alpha-600);
+  --color-gray-alpha-700: var(--gray-alpha-700);
+  --color-gray-alpha-800: var(--gray-alpha-800);
+  --color-gray-alpha-900: var(--gray-alpha-900);
+  --color-gray-alpha-1000: var(--gray-alpha-1000);
+
+  --color-gray-100: hsla(var(--gray-100-hsla) / 1);
+  --color-gray-200: hsla(var(--gray-200-hsla) / 1);
+  --color-gray-300: hsla(var(--gray-300-hsla) / 1);
+  --color-gray-400: hsla(var(--gray-400-hsla) / 1);
+  --color-gray-500: hsla(var(--gray-500-hsla) / 1);
+  --color-gray-600: hsla(var(--gray-600-hsla) / 1);
+  --color-gray-700: hsla(var(--gray-700-hsla) / 1);
+  --color-gray-800: hsla(var(--gray-800-hsla) / 1);
+  --color-gray-900: hsla(var(--gray-900-hsla) / 1);
+  --color-gray-1000: hsla(var(--gray-1000-hsla) / 1);
+
+  --color-blue-100: hsla(var(--blue-100-hsla) / 1);
+  --color-blue-200: hsla(var(--blue-200-hsla) / 1);
+  --color-blue-300: hsla(var(--blue-300-hsla) / 1);
+  --color-blue-400: hsla(var(--blue-400-hsla) / 1);
+  --color-blue-500: hsla(var(--blue-500-hsla) / 1);
+  --color-blue-600: hsla(var(--blue-600-hsla) / 1);
+  --color-blue-700: hsla(var(--blue-700-hsla) / 1);
+  --color-blue-800: hsla(var(--blue-800-hsla) / 1);
+  --color-blue-900: hsla(var(--blue-900-hsla) / 1);
+  --color-blue-1000: hsla(var(--blue-1000-hsla) / 1);
+
+  --color-red-100: hsla(var(--red-100-hsla) / 1);
+  --color-red-200: hsla(var(--red-200-hsla) / 1);
+  --color-red-300: hsla(var(--red-300-hsla) / 1);
+  --color-red-400: hsla(var(--red-400-hsla) / 1);
+  --color-red-500: hsla(var(--red-500-hsla) / 1);
+  --color-red-600: hsla(var(--red-600-hsla) / 1);
+  --color-red-700: hsla(var(--red-700-hsla) / 1);
+  --color-red-800: hsla(var(--red-800-hsla) / 1);
+  --color-red-900: hsla(var(--red-900-hsla) / 1);
+  --color-red-1000: hsla(var(--red-1000-hsla) / 1);
+
+  --color-amber-100: hsla(var(--amber-100-hsla) / 1);
+  --color-amber-200: hsla(var(--amber-200-hsla) / 1);
+  --color-amber-300: hsla(var(--amber-300-hsla) / 1);
+  --color-amber-400: hsla(var(--amber-400-hsla) / 1);
+  --color-amber-500: hsla(var(--amber-500-hsla) / 1);
+  --color-amber-600: hsla(var(--amber-600-hsla) / 1);
+  --color-amber-700: hsla(var(--amber-700-hsla) / 1);
+  --color-amber-800: hsla(var(--amber-800-hsla) / 1);
+  --color-amber-900: hsla(var(--amber-900-hsla) / 1);
+  --color-amber-1000: hsla(var(--amber-1000-hsla) / 1);
+
+  --color-green-100: hsla(var(--green-100-hsla) / 1);
+  --color-green-200: hsla(var(--green-200-hsla) / 1);
+  --color-green-300: hsla(var(--green-300-hsla) / 1);
+  --color-green-400: hsla(var(--green-400-hsla) / 1);
+  --color-green-500: hsla(var(--green-500-hsla) / 1);
+  --color-green-600: hsla(var(--green-600-hsla) / 1);
+  --color-green-700: hsla(var(--green-700-hsla) / 1);
+  --color-green-800: hsla(var(--green-800-hsla) / 1);
+  --color-green-900: hsla(var(--green-900-hsla) / 1);
+  --color-green-1000: hsla(var(--green-1000-hsla) / 1);
+
+  --color-teal-100: hsla(var(--teal-100-hsla) / 1);
+  --color-teal-200: hsla(var(--teal-200-hsla) / 1);
+  --color-teal-300: hsla(var(--teal-300-hsla) / 1);
+  --color-teal-400: hsla(var(--teal-400-hsla) / 1);
+  --color-teal-500: hsla(var(--teal-500-hsla) / 1);
+  --color-teal-600: hsla(var(--teal-600-hsla) / 1);
+  --color-teal-700: hsla(var(--teal-700-hsla) / 1);
+  --color-teal-800: hsla(var(--teal-800-hsla) / 1);
+  --color-teal-900: hsla(var(--teal-900-hsla) / 1);
+  --color-teal-1000: hsla(var(--teal-1000-hsla) / 1);
+
+  --color-purple-100: hsla(var(--purple-100-hsla) / 1);
+  --color-purple-200: hsla(var(--purple-200-hsla) / 1);
+  --color-purple-300: hsla(var(--purple-300-hsla) / 1);
+  --color-purple-400: hsla(var(--purple-400-hsla) / 1);
+  --color-purple-500: hsla(var(--purple-500-hsla) / 1);
+  --color-purple-600: hsla(var(--purple-600-hsla) / 1);
+  --color-purple-700: hsla(var(--purple-700-hsla) / 1);
+  --color-purple-800: hsla(var(--purple-800-hsla) / 1);
+  --color-purple-900: hsla(var(--purple-900-hsla) / 1);
+  --color-purple-1000: hsla(var(--purple-1000-hsla) / 1);
+
+  --color-pink-100: hsla(var(--pink-100-hsla) / 1);
+  --color-pink-200: hsla(var(--pink-200-hsla) / 1);
+  --color-pink-300: hsla(var(--pink-300-hsla) / 1);
+  --color-pink-400: hsla(var(--pink-400-hsla) / 1);
+  --color-pink-500: hsla(var(--pink-500-hsla) / 1);
+  --color-pink-600: hsla(var(--pink-600-hsla) / 1);
+  --color-pink-700: hsla(var(--pink-700-hsla) / 1);
+  --color-pink-800: hsla(var(--pink-800-hsla) / 1);
+  --color-pink-900: hsla(var(--pink-900-hsla) / 1);
+  --color-pink-1000: hsla(var(--pink-1000-hsla) / 1);
+
+  --color-orange-100: hsla(var(--orange-100-hsla) / 1);
+  --color-orange-200: hsla(var(--orange-200-hsla) / 1);
+  --color-orange-300: hsla(var(--orange-300-hsla) / 1);
+  --color-orange-400: hsla(var(--orange-400-hsla) / 1);
+  --color-orange-500: hsla(var(--orange-500-hsla) / 1);
+  --color-orange-600: hsla(var(--orange-600-hsla) / 1);
+  --color-orange-700: hsla(var(--orange-700-hsla) / 1);
+  --color-orange-800: hsla(var(--orange-800-hsla) / 1);
+  --color-orange-900: hsla(var(--orange-900-hsla) / 1);
+  --color-orange-1000: hsla(var(--orange-1000-hsla) / 1);
+
+  --color-lime-100: hsla(var(--lime-100-hsla) / 1);
+  --color-lime-200: hsla(var(--lime-200-hsla) / 1);
+  --color-lime-300: hsla(var(--lime-300-hsla) / 1);
+  --color-lime-400: hsla(var(--lime-400-hsla) / 1);
+  --color-lime-500: hsla(var(--lime-500-hsla) / 1);
+  --color-lime-600: hsla(var(--lime-600-hsla) / 1);
+  --color-lime-700: hsla(var(--lime-700-hsla) / 1);
+  --color-lime-800: hsla(var(--lime-800-hsla) / 1);
+  --color-lime-900: hsla(var(--lime-900-hsla) / 1);
+  --color-lime-1000: hsla(var(--lime-1000-hsla) / 1);
+
+  --color-indigo-100: hsla(var(--indigo-100-hsla) / 1);
+  --color-indigo-200: hsla(var(--indigo-200-hsla) / 1);
+  --color-indigo-300: hsla(var(--indigo-300-hsla) / 1);
+  --color-indigo-400: hsla(var(--indigo-400-hsla) / 1);
+  --color-indigo-500: hsla(var(--indigo-500-hsla) / 1);
+  --color-indigo-600: hsla(var(--indigo-600-hsla) / 1);
+  --color-indigo-700: hsla(var(--indigo-700-hsla) / 1);
+  --color-indigo-800: hsla(var(--indigo-800-hsla) / 1);
+  --color-indigo-900: hsla(var(--indigo-900-hsla) / 1);
+  --color-indigo-1000: hsla(var(--indigo-1000-hsla) / 1);
+
+  --color-fuchsia-100: hsla(var(--fuchsia-100-hsla) / 1);
+  --color-fuchsia-200: hsla(var(--fuchsia-200-hsla) / 1);
+  --color-fuchsia-300: hsla(var(--fuchsia-300-hsla) / 1);
+  --color-fuchsia-400: hsla(var(--fuchsia-400-hsla) / 1);
+  --color-fuchsia-500: hsla(var(--fuchsia-500-hsla) / 1);
+  --color-fuchsia-600: hsla(var(--fuchsia-600-hsla) / 1);
+  --color-fuchsia-700: hsla(var(--fuchsia-700-hsla) / 1);
+  --color-fuchsia-800: hsla(var(--fuchsia-800-hsla) / 1);
+  --color-fuchsia-900: hsla(var(--fuchsia-900-hsla) / 1);
+  --color-fuchsia-1000: hsla(var(--fuchsia-1000-hsla) / 1);
+}
+
+@theme {
+  /* The appearance's type-set sets --font-sans and --font-mono at runtime (hooks.js), each a full
+     stack, so `font-sans` and `font-mono` read the variable itself; these are its defaults. */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Each text size's line height as Tailwind 3 had it, a fixed height. Tailwind 4's is a ratio, so a
+     `text-[11px]` inside a `text-sm` line would draw a shorter line of its own. */
+  --text-xs--line-height: 1rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+
+  --animate-border-beam: border-beam calc(var(--duration) * 1s) infinite linear;
+  --animate-shimmer: shimmer 8s infinite;
+
+  @keyframes border-beam {
+    100% {
+      offset-distance: 100%;
+    }
+  }
+
+  @keyframes shimmer {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shimmer-width)) 0;
+    }
+
+    30%,
+    60% {
+      background-position: calc(100% + var(--shimmer-width)) 0;
+    }
+  }
+}
+
+@theme inline {
+  /* `ring-focus` and `outline-focus`: every keyboard focus ring, sized once in app.css. */
+  --ring-width-focus: var(--focus-ring-width);
+  --outline-width-focus: var(--focus-ring-width);
+
+  /* A ring given no color draws nothing, as on Tailwind 3 with Kit's palette. */
+  --default-ring-color: transparent;
+}
+
+@utility bg-grid {
+  background-size: 3rem 3rem;
+}
+
+/* `space-x-*` and `space-y-*` as on Tailwind 3: the space goes before each child but the first, over
+   the child's own margin, and a `[hidden]` child takes none. Tailwind 4 puts it after each child but
+   the last, under the child's own margin, so an `mb-4` or a hidden last child would move the rest.
+   `:not(:first-child)` rather than a sibling selector (`~`), with which a change to one child restyles
+   every child after it, a whole list on each frame one row moves.
+   Both are generated: `:not(html)` weighs just enough to clear Tailwind's own, and not a child's
+   `mb-*`. */
+@utility space-x-* {
+  :where(& > *):not(html) {
+    margin-inline-end: 0;
+  }
+
+  & > :not([hidden]):not(:first-child) {
+    margin-inline-start: calc(var(--spacing) * --value(number));
+    margin-inline-start: --value([length]);
+    margin-inline-end: 0;
+  }
+}
+
+@utility space-y-* {
+  :where(& > *):not(html) {
+    margin-block-end: 0;
+  }
+
+  & > :not([hidden]):not(:first-child) {
+    margin-block-start: calc(var(--spacing) * --value(number));
+    margin-block-start: --value([length]);
+    margin-block-end: 0;
+  }
+}
+
+/* `bg-gradient-to-*` mixed in sRGB, as on Tailwind 3: Tailwind 4 mixes it in OKLab, which shifts the
+   tones between its colors. This one comes after Tailwind's own and wins. */
+@theme inline {
+  --gradient-to-t: to top in srgb;
+  --gradient-to-tr: to top right in srgb;
+  --gradient-to-r: to right in srgb;
+  --gradient-to-br: to bottom right in srgb;
+  --gradient-to-b: to bottom in srgb;
+  --gradient-to-bl: to bottom left in srgb;
+  --gradient-to-l: to left in srgb;
+  --gradient-to-tl: to top left in srgb;
+}
+
+@utility bg-gradient-to-* {
+  --tw-gradient-position: --value(--gradient-to-*);
+  background-image: linear-gradient(var(--tw-gradient-stops));
+}
+
+/* Tailwind 3's defaults that Tailwind 4 changed, kept so nothing drawn moves: borders in Kit's
+   gray-200 rather than the text color, placeholders in gray-400 rather than the text at half
+   strength, the pointer over buttons, buttons and fields that take no italics or tabular figures
+   from the text around them, and the browser's own padding in a table cell that sets none. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: hsla(var(--gray-200-hsla) / 1);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: hsla(var(--gray-400-hsla) / 1);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font-style: normal;
+    font-variant: normal;
+    font-stretch: normal;
+  }
+
+  td,
+  th {
+    padding: 1px;
+  }
+}

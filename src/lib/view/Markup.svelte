@@ -1,8 +1,11 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte';
+	import { app } from 'tglow-ui';
+	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
+	import Button from '../kit/Button.svelte';
 	import Answer from './Answer.svelte';
 	import { aboutOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
@@ -258,7 +261,9 @@
 			root.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
 			root
 				.closest('section')
-				?.querySelector<HTMLElement>(list.length || unsent.length ? listButton : 'input:checked');
+				?.querySelector<HTMLElement>(
+					list.length || unsent.length ? listButton : '[role="tab"][aria-selected="true"]',
+				);
 		focusOn(to);
 	}
 
@@ -665,6 +670,8 @@
 			if (!comments.canRestore) return false;
 			restore();
 		} else if (key === 'Escape') {
+			// A menu that's open takes it, and hears it after this.
+			if (app.dropdownId) return false;
 			if (!open && !listed) return false;
 			if (open) close();
 			else {
@@ -728,10 +735,7 @@
 	onkeydown={(event) => {
 		const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (event.defaultPrevented || event.repeat || altKey || shiftKey) return;
-		if (
-			target instanceof Element &&
-			target.closest('input:not([type="radio"]), textarea, select, [contenteditable]')
-		) {
+		if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) {
 			return;
 		}
 		const undo = event.key === 'z' && (metaKey || ctrlKey);
@@ -773,12 +777,28 @@
 	/>
 {/snippet}
 
+{#snippet about(comment: Comment)}
+	{const what = $derived(aboutOf(comment))}
+	<strong class="text-sm font-semibold">You</strong>
+	<TitleTooltip text={what} showWhenTruncated>
+		{#snippet children(tooltip)}
+			<small class="min-w-0 flex-1 truncate text-xs leading-5" {@attach tooltip}>{what}</small>
+		{/snippet}
+	</TitleTooltip>
+{/snippet}
+
+{#snippet troubled(above = '')}
+	{#if trouble}
+		<p role="alert" class={['my-0.5 text-xs text-red-900', above]}>{trouble}</p>
+	{/if}
+{/snippet}
+
 <div class="markup" bind:this={root}>
 	{#if tool !== 'use' && !drafting}
 		<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div
-			class="glass"
+			class="glass rounded-lg outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-200"
 			tabindex={0}
 			role="application"
 			aria-label="Prototype. Arrow keys move between its parts, Enter comments on one."
@@ -793,7 +813,7 @@
 			onkeydown={step}
 		></div>
 	{/if}
-	<p class="said" aria-live="polite">{stepped}</p>
+	<p class="sr-only" aria-live="polite">{stepped}</p>
 	<Marks {marks} />
 	<Pins {pins} {width} {height} open={commented?.id} />
 	{#if listed}
@@ -830,18 +850,27 @@
 			{#if open.kind === 'read'}
 				{const { comment } = $derived(open)}
 				{const now = $derived(list.find(({ id }) => id === comment.id) ?? comment)}
-				<header>
-					<strong>You</strong>
-					<small title={aboutOf(now)}>{aboutOf(now)}</small>
+				<header class="flex items-center gap-2">
+					{@render about(now)}
 					<CommentMenu
 						off={noDelete}
 						onedit={() => edit(now)}
 						ondelete={() => takeOff([now], 'deleted')}
 					/>
 				</header>
-				<button type="button" class="words" title="Edit" dir="auto" onclick={() => edit(now)}>
-					{now.words}
-				</button>
+				<TitleTooltip text="Edit">
+					{#snippet children(tooltip)}
+						<button
+							type="button"
+							class="words focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+							dir="auto"
+							onclick={() => edit(now)}
+							{@attach tooltip}
+						>
+							{now.words}
+						</button>
+					{/snippet}
+				</TitleTooltip>
 				{#if now.answer || (now.sent && !comments.working)}
 					<div class={['answer', lookOf(now)]}>
 						<Answer
@@ -853,31 +882,24 @@
 					</div>
 				{/if}
 				{#if begunOn(now)}
-					<button type="button" class="begun" onclick={() => edit(now)}>
-						Go on with your unsent change
-					</button>
+					<Button
+						label="Go on with your unsent change"
+						class="mb-0.5 -ml-1.5 px-1.5 text-blue-900"
+						onclick={() => edit(now)}
+					/>
 				{/if}
-				{#if trouble}
-					<p role="alert">{trouble}</p>
-				{/if}
+				{@render troubled()}
 			{:else if open.kind === 'past'}
 				{const { comment } = $derived(open)}
-				<header>
-					<strong>You</strong>
-					<small title={aboutOf(comment)}>{aboutOf(comment)}</small>
-				</header>
+				<header class="flex items-center gap-2">{@render about(comment)}</header>
 				<p class="words past" dir="auto">{comment.words}</p>
 				<div class={['answer', lookOf(comment)]}>
 					<Answer {comment} off={later} onreopen={() => reopen(comment)} />
 				</div>
-				{#if trouble}
-					<p role="alert">{trouble}</p>
-				{/if}
+				{@render troubled()}
 			{:else if open.kind === 'deleted'}
 				{@render undoing()}
-				{#if trouble}
-					<p role="alert" class="under">{trouble}</p>
-				{/if}
+				{@render troubled('mt-3.5')}
 			{:else}
 				{@render writing()}
 			{/if}
@@ -901,52 +923,14 @@
 		touch-action: none;
 	}
 
-	.glass:focus-visible {
-		outline-offset: 2px;
-		border-radius: 10px;
-	}
-
-	.said {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-	}
-
-	header {
-		display: flex;
-		align-items: center;
-		gap: 7px;
-		font-size: 0.8125rem;
-	}
-
-	strong {
-		font-weight: 600;
-	}
-
-	small {
-		flex: 1;
-		min-width: 0;
-		overflow: hidden;
-		color: var(--muted);
-		font-size: 0.75rem;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
+	/* The kit's button holds one line. This one holds a comment. */
 	.words {
 		display: block;
 		width: 100%;
-		max-height: 240px;
-		margin: 3px 0 2px;
-		padding: 0;
+		max-height: 15rem;
+		margin: 0.125rem 0;
 		overflow: auto;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
+		border-radius: var(--radius-sm);
 		overflow-wrap: anywhere;
 		text-align: start;
 		white-space: pre-wrap;
@@ -958,52 +942,23 @@
 	}
 
 	.answer {
-		margin: 6px 0 1px;
-		padding-left: 9px;
-		border-left: 2px solid var(--line-strong);
+		margin: 0.375rem 0 1px;
+		padding-left: 0.5rem;
+		border-left: 2px solid var(--gray-alpha-500);
 	}
 
 	.done {
-		border-color: var(--done);
+		border-color: var(--color-mark-done);
 	}
 
 	.undone {
-		border-color: var(--undone);
-	}
-
-	.begun {
-		margin: 0 0 2px -6px;
-		padding: 4px 6px;
-		border: 0;
-		border-radius: 6px;
-		background: none;
-		color: var(--focus);
-		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	.begun:hover {
-		background: var(--surface);
-	}
-
-	[role="alert"] {
-		margin: 2px 0;
-		color: var(--bad);
-		font-size: 0.78125rem;
-	}
-
-	.under {
-		margin-top: 14px;
+		border-color: var(--color-mark-undone);
 	}
 
 	@media (pointer: coarse) {
-		.begun {
-			min-height: 44px;
-		}
-
 		.words {
+			margin-block: -0.375rem 0;
+			padding-block: 0.75rem;
 			font-size: 1rem;
 		}
 	}

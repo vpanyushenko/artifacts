@@ -111,10 +111,10 @@ WebRTC, which calls and screen sharing use, isn't under the rules that keep a pa
 
 `bun run dev` prints a link to the same page in a browser, with changes showing as you save. Its prototypes are in `.data`, in this checkout. Add `--port 4000` for another port. Like the app, it answers this Mac alone.
 
-|                 |                                              |
-| --------------- | -------------------------------------------- |
-| `bun run check` | types                                        |
-| `bun run lint`  | lint and format; `bun run format` fixes them |
+|                 |                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `bun run check` | types                                                                                  |
+| `bun run lint`  | lint and format; `bun run format` fixes them. Also that the UI kit is as it was copied |
 
 GitHub Actions runs both, and the screenshots, on every push. The tests are switched off while this is a prototype.
 
@@ -122,14 +122,28 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 
 `bun run start` serves the built app without a window, on port 3000, and prints its link.
 
-|              |                                                                                                                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `frame` is the script added to each prototype's page, `agents` asks for them, `guide` says how they are made and checks them |
-| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                                                                  |
-| `server`     | the server, and what keeps others out of it                                                                                                                                                                                      |
-| `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                         |
+|              |                                                                                                                                                                                                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `kit` is what they need besides the UI kit, `frame` is the script added to each prototype's page, `agents` asks for them, `guide` says how they are made and checks them |
+| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                                                                                                              |
+| `server`     | the server, and what keeps others out of it                                                                                                                                                                                                                                  |
+| `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                                                                     |
 
 `src/lib` never imports from the other three.
+
+## The UI kit
+
+Its buttons, menus, chat and colors are [tglow-ui](packages/kit), the UI kit of Tailglow. `packages/kit` is a copy of its source, until it's published as a package, which then takes the copy's place.
+
+The copy is never edited by hand, and `bun run lint` fails when it was. What this app needs besides goes in `src/lib/kit`. To take a newer one, name a checkout of Tailglow, and a commit when it isn't the newest:
+
+```sh
+bun run kit:update ../tailglow
+```
+
+It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
+
+The kit is bigger than this app needs. Its unused code is left out by itself, and the styles of the parts named in `src/kit-unused.css`. A build that uses one of those stops.
 
 ## Take the screenshots
 
@@ -144,4 +158,4 @@ To add a screen, add its line to [e2e/screens.ts](e2e/screens.ts).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. [Its notice](packages/kit/NOTICE.md) says so too.

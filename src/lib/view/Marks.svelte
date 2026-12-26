@@ -56,17 +56,18 @@
 		inset: 0;
 		overflow: clip;
 		overflow-clip-margin: 4px;
+		--color: var(--color-mark);
 	}
 
 	.box {
 		position: absolute;
-		border: 1.5px solid var(--mark);
+		border: 1.5px solid var(--color);
 		border-radius: 6px;
 	}
 
 	.live {
 		border-width: 2px;
-		background: color-mix(in srgb, var(--mark) 10%, transparent);
+		background: color-mix(in srgb, var(--color) 10%, transparent);
 	}
 
 	svg {
@@ -79,22 +80,22 @@
 
 	path {
 		fill: none;
-		stroke: var(--mark);
+		stroke: var(--color);
 		stroke-linecap: round;
 		stroke-linejoin: round;
 		stroke-width: 3;
 	}
 
 	.sent {
-		--mark: #8b8b94;
+		--color: var(--color-mark-sent);
 	}
 
 	.done {
-		--mark: var(--done);
+		--color: var(--color-mark-done);
 	}
 
 	.undone {
-		--mark: var(--undone);
+		--color: var(--color-mark-undone);
 	}
 
 	.box.unsent {
@@ -124,7 +125,7 @@
 		padding: 4px 6px;
 		overflow: hidden;
 		border-radius: 4px;
-		background: var(--mark);
+		background: var(--color);
 		color: #fff;
 		font-size: 0.6875rem;
 		font-style: normal;

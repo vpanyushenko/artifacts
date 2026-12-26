@@ -1,5 +1,5 @@
 import type { Prototype } from '#lib/core/types.ts';
-import type { Item } from '#lib/Menu.svelte';
+import type { Item } from '#lib/kit/Menu.svelte';
 import { ago } from './ago.ts';
 
 /** A prototype's versions as a menu lists them, newest first, `older` the one that shows when it isn't the newest. */
