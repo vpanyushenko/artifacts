@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Notice from '#lib/Notice.svelte';
-	import { roomy } from '#lib/narrow.ts';
+	import { narrow, roomy, touched } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import LiveSign from '#lib/view/LiveSign.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
 	import { signs } from '#lib/view/standing.ts';
 	import { goto } from '$app/navigation';
 	import { updated } from '$app/state';
+	import PhoneEnd from '../../PhoneEnd.svelte';
 	import { remember } from '../../remembered.ts';
 	import Strip from '../../Strip.svelte';
 	import TitleBar from '../../TitleBar.svelte';
@@ -17,7 +18,7 @@
 
 	// A prototype in a browser: what the app has beside its chat, at full width.
 	const { data }: PageProps = $props();
-	let size = $state(untrack(() => data.size));
+	let size = $state(untrack(() => data.size ?? (touched.current ? 'tablet' : 'desktop')));
 	$effect(() => remember('size', size));
 
 	// Each of a browser's tabs has its own open.
@@ -51,6 +52,10 @@
 			updated.check().then((isNewer) => isNewer && location.reload());
 		}
 	});
+
+	let view = $state<ReturnType<typeof PrototypeView>>();
+	/** Whether the sign has its place among the tools, and not in the row above them. */
+	const isBelow = $derived(roomy.current && !narrow.current);
 </script>
 
 <svelte:head>
@@ -61,8 +66,18 @@
 	<LiveSign now={feed.now} />
 {/snippet}
 
+{#snippet above()}
+	{#if narrow.current}
+		<PhoneEnd prototype={shown} older={version.older} {off} onversion={showVersion} {view}>
+			{@render sign()}
+		</PhoneEnd>
+	{:else}
+		{@render sign()}
+	{/if}
+{/snippet}
+
 <div class="window" aria-busy={!feed.prototypes}>
-	<TitleBar end={roomy.current ? undefined : sign}>
+	<TitleBar end={isBelow ? undefined : above}>
 		{#if feed.prototypes}
 			<Strip
 				prototypes={feed.prototypes}
@@ -85,7 +100,8 @@
 				onversion={showVersion}
 				alone
 				bind:size
-				end={roomy.current ? sign : undefined}
+				end={isBelow ? sign : undefined}
+				bind:this={view}
 			/>
 		{:else if feed.prototypes || closed}
 			<div class="none">

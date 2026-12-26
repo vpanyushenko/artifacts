@@ -15,6 +15,8 @@
 		version: number;
 		/** That same number, when there's a newer one. */
 		older: number | undefined;
+		/** How big the screen is, in the prototype's own pixels. */
+		screen: { width: number; height: number };
 		scale: number;
 		bounds: Rect;
 	};
@@ -23,20 +25,33 @@
 		/** The one of its versions to show, or its draft. */
 		version: Version;
 		size: Size;
+		/** Whether its screen is the whole stage, as on a phone, and not one of that size on it. */
+		fills?: boolean;
+		/** How far down it's moved, in pixels. */
+		shift?: number;
 		/** Whether the app is heard: when it isn't, no page can come. */
 		standing: Standing;
 		over: Snippet<[Shown]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
-	const { prototype, version, size, standing, over, onheard }: Props = $props();
+	const {
+		prototype,
+		version,
+		size,
+		fills = false,
+		shift = 0,
+		standing,
+		over,
+		onheard,
+	}: Props = $props();
 	const closed = $derived(standing === 'closed' || standing === 'refused');
 
 	let width = $state(0);
 	let height = $state(0);
-	const pad = 18;
-	const screen = $derived(sizes[size]);
-	const scale = $derived(Math.min(1, width / screen.width, height / screen.height));
+	const pad = $derived(fills ? 0 : 18);
+	const screen = $derived(fills ? { width, height } : sizes[size]);
+	const scale = $derived(fills ? 1 : Math.min(1, width / screen.width, height / screen.height));
 	/** The whole stage, from the screen's top left. */
 	const bounds = $derived({
 		x: -(width - screen.width * scale) / 2 - pad,
@@ -163,7 +178,11 @@
 			style:height="{screen.height * scale}px"
 		>
 			<div
-				class="absolute inset-0 overflow-hidden rounded-lg bg-background-100 shadow-md ring-1 ring-gray-alpha-300"
+				class={[
+					'screen absolute inset-0 overflow-hidden bg-background-100',
+					{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
+				]}
+				style:translate={shift ? `0 ${shift}px` : undefined}
 			>
 				{#each pages as one (`${one.page} ${turns[one.page] ?? 0}`)}
 					<iframe
@@ -194,7 +213,14 @@
 				{/if}
 			</div>
 			{#if loaded}
-				{@render over({ link: links[loaded.page], version: loaded.number, older, scale, bounds })}
+				{@render over({
+					link: links[loaded.page],
+					version: loaded.number,
+					older,
+					screen,
+					scale,
+					bounds,
+				})}
 			{/if}
 		</div>
 	</div>
@@ -208,6 +234,11 @@
 		max-width: none;
 		border: 0;
 		transform-origin: 0 0;
+	}
+
+	/* What's laid over it moves with it, in Markup.svelte. */
+	.screen {
+		transition: translate var(--motion-duration-base) var(--motion-ease-out);
 	}
 
 	.waiting {

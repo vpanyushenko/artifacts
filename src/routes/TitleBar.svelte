@@ -17,7 +17,7 @@
 >
 	{@render children()}
 	{#if end}
-		<div class="ml-auto shrink-0">{@render end()}</div>
+		<div class="ml-auto flex shrink-0 items-center">{@render end()}</div>
 	{/if}
 </header>
 

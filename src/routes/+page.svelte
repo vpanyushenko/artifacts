@@ -2,6 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import type { Comment } from '#lib/core/types.ts';
 	import Notice from '#lib/Notice.svelte';
+	import { narrow } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
@@ -11,6 +12,7 @@
 	import { keepFocus } from './focus.ts';
 	import Halves from './Halves.svelte';
 	import { addressOf } from './open/address.ts';
+	import PhoneEnd from './PhoneEnd.svelte';
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
 	import TitleBar from './TitleBar.svelte';
@@ -77,14 +79,20 @@
 
 	/** Where a browser shows what's open here. */
 	const elsewhere = $derived(shown && addressOf(shown.id, version.older));
+
+	let view = $state<ReturnType<typeof PrototypeView>>();
 </script>
 
 <svelte:head>
 	<title>{version.title}</title>
 </svelte:head>
 
+{#snippet above()}
+	<PhoneEnd prototype={shown} older={version.older} onversion={pickVersion} {view} />
+{/snippet}
+
 <div class="window" aria-busy={!feed.prototypes}>
-	<TitleBar>
+	<TitleBar end={narrow.current ? above : undefined}>
 		{#if feed.prototypes}
 			<Strip
 				prototypes={feed.prototypes}
@@ -131,6 +139,7 @@
 						onversion={pickVersion}
 						agent={chat?.asks()}
 						pointed={pointed?.of === shown.id ? pointed : undefined}
+						bind:this={view}
 					>
 						{#snippet end()}
 							{#if elsewhere}
