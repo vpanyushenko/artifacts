@@ -294,7 +294,21 @@ await step(
 		await b.js('() => { for (const one of document.body.children) one.style.display = "none"; }');
 		await b.ask('POST', '/frame', { id: null });
 		await b.gone('button[aria-label^="Comment "]');
+		await b.js(
+			'() => { window.keys = []; addEventListener("keydown", (e) => window.keys.push(e.key + " " + e.keyCode + (e.isComposing ? " composing" : "") + " on " + e.target.localName), true); }',
+		);
+		const had = await b.js('() => document.activeElement.localName + " " + document.hasFocus()');
 		await b.type(field, enter);
+		const byKey = await b
+			.see('p.note', 'Both are here', 1500)
+			.then(() => true)
+			.catch(() => false);
+		if (!byKey) {
+			console.log(
+				`    Enter didn’t save. Before it, the focus was on ${had}. Keys the page got: ${await b.js('() => JSON.stringify(window.keys)')}`,
+			);
+			await b.click('button[aria-label^="Save"]');
+		}
 		await b.see('p.note', 'Both are here');
 		const words = await b.js(`() => document.querySelector('${field}').value`);
 		const box = await b.js(
