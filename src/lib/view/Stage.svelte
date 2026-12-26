@@ -37,7 +37,7 @@
 		...(newest ? [newest] : []),
 	]);
 
-	const frames: Record<string, HTMLIFrameElement | undefined> = {};
+	const frames = new Map<string, HTMLIFrameElement>();
 	let links = $state.raw<Record<string, Link>>({});
 	/** The pages whose script has said hello since they last loaded, and those that loaded before. */
 	const greeted = new Set<string>();
@@ -46,7 +46,7 @@
 	let scrolls: Scrolls = [];
 
 	function greet({ data, ports: [port], source }: MessageEvent) {
-		const page = Object.keys(frames).find((one) => frames[one]?.contentWindow === source);
+		const [page] = [...frames].find(([, frame]) => frame.contentWindow === source) ?? [];
 		if (data !== 'artifacts' || !port || !page) return;
 		links[page]?.close();
 		greeted.add(page);
@@ -125,7 +125,10 @@
 						style:width="{screen.width}px"
 						style:height="{screen.height}px"
 						style:scale
-						bind:this={frames[version.page]}
+						{@attach (frame: HTMLIFrameElement) => {
+							frames.set(version.page, frame);
+							return () => frames.get(version.page) === frame && frames.delete(version.page);
+						}}
 						onload={() => arrive(version)}
 					></iframe>
 				{/each}

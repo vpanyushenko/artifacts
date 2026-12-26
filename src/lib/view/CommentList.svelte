@@ -57,7 +57,7 @@
 >
 	<ol>
 		{#each comments as comment, index (comment.id)}
-			{@const place = places[comment.id]}
+			{const place = $derived(places[comment.id])}
 			{#if index === deleted}
 				{@render undoing()}
 			{/if}
@@ -170,6 +170,7 @@
 		overflow: hidden;
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 4;
+		line-clamp: 4;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;
 	}

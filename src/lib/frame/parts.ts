@@ -282,9 +282,15 @@ export function makeParts() {
 		for (const element of document.body.querySelectorAll('*')) {
 			if (partOf(element) !== element || !isShown(element)) continue;
 			// One that only wraps the next is the same piece to a person.
-			const around = found.at(-1);
-			const same = around?.contains(element) && !element.matches(controls);
-			if (same && JSON.stringify(rectOf(around)) === JSON.stringify(rectOf(element))) continue;
+			const wrap = found.at(-1);
+			const same = wrap?.contains(element) && !element.matches(controls);
+			if (
+				wrap &&
+				same &&
+				`${Object.values(rectOf(wrap))}` === `${Object.values(rectOf(element))}`
+			) {
+				continue;
+			}
 			found.push(element);
 		}
 		return found;

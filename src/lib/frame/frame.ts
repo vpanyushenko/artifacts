@@ -200,7 +200,7 @@ export function runFrame(parts: Parts, takePage: () => string) {
 		// An empty one, as a placeholder, leads nowhere.
 		if (to) tell({ outside: true });
 	});
-	addEventListener('keydown', (event) => {
+	window.addEventListener('keydown', (event) => {
 		const { key, target, defaultPrevented, repeat, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (defaultPrevented || repeat || altKey || shiftKey) return;
 		const writes = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';

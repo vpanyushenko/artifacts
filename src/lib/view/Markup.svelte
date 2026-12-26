@@ -61,7 +61,7 @@
 	let busy = $state(false);
 	let trouble = $state('');
 
-	let root: HTMLElement;
+	let root: HTMLElement | undefined;
 	let glass = $state<HTMLElement>();
 	let hover = $state.raw<Found>();
 
@@ -107,7 +107,8 @@
 
 	const marks = $derived.by((): Mark[] => {
 		const shown: Mark[] = kept.map(({ comment, rect, paths }) => ({ id: comment.id, rect, paths }));
-		if (drafted) {
+		// For a moment after it's sent, it's both.
+		if (drafted && !list.some(({ id }) => id === drafted.id)) {
 			const placed = placeOf(drafted.id, drafted.shape, drafted.over);
 			const name = aboutOf(drafted);
 			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
@@ -132,9 +133,16 @@
 		if (placed) near = placed.rect;
 	});
 
+	/** The same, with the name shown over or under a part that's being commented on. */
+	const nearby = $derived.by(() => {
+		if (!near || !drafted) return near;
+		const over = near.y < 26 ? 0 : 24;
+		return { ...near, y: near.y - over, height: near.height + 24 };
+	});
+
 	function close() {
 		// The keyboard goes back to the prototype, not to nowhere.
-		if (root.contains(document.activeElement)) glass?.focus({ preventScroll: true });
+		if (root?.contains(document.activeElement)) glass?.focus({ preventScroll: true });
 		open = undefined;
 		words = '';
 		trouble = '';
@@ -154,7 +162,7 @@
 			const place = { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y };
 			done = await comments.add({ ...draft, words: words.trim(), place });
 			// Its picture follows by itself.
-			if (done) page.then((taken) => taken && comments.picture(draft.id, taken, over));
+			if (done) page.then((taken) => (taken ? comments.picture(draft.id, taken, over) : false));
 		} else if (was?.kind === 'edit' && words.trim() !== was.comment.words) {
 			done = await comments.edit(was.comment.id, words.trim());
 		}
@@ -260,8 +268,8 @@
 	}
 
 	const spotOf = (event: MouseEvent): Spot => {
-		const box = root.getBoundingClientRect();
-		return { x: event.clientX - box.left, y: event.clientY - box.top };
+		const { left = 0, top = 0 } = root?.getBoundingClientRect() ?? {};
+		return { x: event.clientX - left, y: event.clientY - top };
 	};
 
 	/** Where the mouse is, to look again once the page under it has scrolled. */
@@ -440,7 +448,7 @@
 	}}
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
-		if (!(target instanceof Element) || root.contains(target)) return;
+		if (!(target instanceof Element) || root?.contains(target)) return;
 		// The list's own button opens and closes it.
 		if (!target.closest('[aria-controls="comments"]')) listed = false;
 		settle();
@@ -504,16 +512,16 @@
 			onedit={async (comment) => (await settle()) && edit(comment)}
 			ondelete={async (comment) => (await settle()) && remove(comment)}
 		/>
-	{:else if open && near}
+	{:else if open && nearby}
 		<Popover
 			label={open.kind === 'new' ? 'New comment' : 'Comment'}
-			{near}
+			near={nearby}
 			{bounds}
 			writing={open.kind === 'new' || open.kind === 'edit'}
 		>
 			{#if open.kind === 'read'}
-				{@const { comment } = open}
-				{@const now = list.find(({ id }) => id === comment.id) ?? comment}
+				{const { comment } = $derived(open)}
+				{const now = $derived(list.find(({ id }) => id === comment.id) ?? comment)}
 				<header>
 					<strong>You</strong>
 					<small title={aboutOf(now)}>{aboutOf(now)}</small>

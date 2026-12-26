@@ -16,7 +16,7 @@
 	const { marks }: { marks: Mark[] } = $props();
 </script>
 
-<div aria-hidden="true">
+<div class="marks" aria-hidden="true">
 	{#each marks as { id, rect, paths, name, live } (id)}
 		{#if paths.length}
 			<svg aria-hidden="true">
@@ -34,17 +34,19 @@
 			></span>
 		{/if}
 		{#if name}
-			<em
-				style:left="{Math.max(0, rect.x - 2)}px"
+			<div
+				class="name"
 				style:top="{rect.y < 26 ? Math.max(4, rect.y + rect.height + 5) : rect.y - 25}px"
-				>{name}</em
 			>
+				<i style:flex-basis="{Math.max(0, rect.x - 2)}px"></i>
+				<em>{name}</em>
+			</div>
 		{/if}
 	{/each}
 </div>
 
 <style>
-	div {
+	.marks {
 		position: absolute;
 		inset: 0;
 		overflow: clip;
@@ -79,9 +81,20 @@
 		stroke-width: 3;
 	}
 
-	em {
+	/* It starts where its part does, or as far before that as it takes to fit. */
+	.name {
 		position: absolute;
-		max-width: 260px;
+		display: flex;
+		width: 100%;
+	}
+
+	i {
+		flex: 0 1 0;
+	}
+
+	em {
+		flex: none;
+		max-width: min(260px, 100%);
 		padding: 4px 6px;
 		overflow: hidden;
 		border-radius: 4px;
