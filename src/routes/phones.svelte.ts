@@ -1,4 +1,5 @@
 import { Live } from '#lib/live.svelte.ts';
+import { say } from '#lib/view/say.ts';
 import type { PhonesNow } from '../../server/phones.ts';
 
 /** Whether phones on the Wi-Fi are let in, for as long as the component that makes it shows. */
@@ -9,7 +10,12 @@ export class Phones {
 		$effect(() => {
 			const live = new Live('/phones', {
 				message: (data) => {
-					this.now = JSON.parse(data);
+					const was = this.now.is;
+					const now: PhonesNow = JSON.parse(data);
+					this.now = now;
+					if (was === 'on' && now.is === 'off' && now.why === 'moved') {
+						say('This Mac is on another network now, so its phones were cut off.');
+					}
 				},
 			});
 			return () => live.close();

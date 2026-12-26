@@ -74,6 +74,11 @@
 			{#if now.is === 'off' && now.why === 'no network'}
 				<strong class="font-semibold">This Mac isn’t on a Wi-Fi</strong>
 				<p class="text-gray-900">Join the one your phone is on, then try again.</p>
+			{:else if now.is === 'off' && now.why === 'moved'}
+				<strong class="font-semibold">This Mac is on another network now</strong>
+				<p class="text-gray-900">
+					Its phones were cut off. Turn it on again to let in those on this one.
+				</p>
 			{:else if failed}
 				<strong class="font-semibold">Phones couldn’t be let in</strong>
 				<p class="text-gray-900">Try again, or quit artifacts and open it once more.</p>
@@ -123,7 +128,7 @@
 				/>
 			{:else if failed || (now.is === 'off' && now.why)}
 				<Button
-					label="Try again"
+					label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
 					theme="outline"
 					class="js-tg-nohide-dropdown justify-self-start"
 					onclick={turnOn}
