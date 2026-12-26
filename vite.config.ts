@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig, type Plugin } from 'vite';
+import { createFilter, defineConfig, type Plugin } from 'vite';
 import { openArtifacts } from './server/artifacts.ts';
 
 /**
@@ -42,6 +42,24 @@ const artifacts = (): Plugin => ({
 	},
 });
 
+/** Stops a build that uses a part of the UI kit whose styles src/kit-unused.css leaves out. */
+const kitStyles = (): Plugin => ({
+	name: 'kit-styles',
+	generateBundle(_, bundle) {
+		const unused = readFileSync(at('src/kit-unused.css'), 'utf8')
+			.matchAll(/^@source not "(.+)";$/gm)
+			.map(([, path = '']) => resolve(at('src'), path));
+		const isUnused = createFilter([...unused].flatMap((path) => [path, `${path}/**`]));
+		for (const chunk of Object.values(bundle)) {
+			if (chunk.type !== 'chunk') continue;
+			for (const [id, { renderedLength }] of Object.entries(chunk.modules)) {
+				if (!renderedLength || !id.endsWith('.svelte') || !isUnused(id)) continue;
+				this.error(`${id} is used, so take it off the list in src/kit-unused.css.`);
+			}
+		}
+	},
+});
+
 export default defineConfig({
 	// A saved prototype comes through the live feed, so the page isn't to reload for it.
 	server: { watch: { ignored: ['**/.data/**'] } },
@@ -49,6 +67,7 @@ export default defineConfig({
 		artifacts(),
 		// Ahead of SvelteKit's, as the UI kit asks.
 		tailwindcss(),
+		kitStyles(),
 		sveltekit({
 			// The app is only ever read over localhost, where compressing it costs more than it saves.
 			adapter: adapter({ out: process.env.BUILD_DIR ?? 'build', precompress: false }),

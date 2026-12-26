@@ -86,10 +86,10 @@ WebRTC, which calls and screen sharing use, isn't under the rules that keep a pa
 
 `bun run dev` prints a link to the same page in a browser, with changes showing as you save. Its prototypes are in `.data`, in this checkout. Add `--port 4000` for another port. Like the app, it answers this Mac alone.
 
-|                 |                                              |
-| --------------- | -------------------------------------------- |
-| `bun run check` | types                                        |
-| `bun run lint`  | lint and format; `bun run format` fixes them |
+|                 |                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------- |
+| `bun run check` | types                                                                                  |
+| `bun run lint`  | lint and format; `bun run format` fixes them. Also that the UI kit is as it was copied |
 
 GitHub Actions runs both, and the screenshots, on every push. The tests are switched off while this is a prototype.
 
@@ -105,6 +105,20 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 | `app`        | the window, and the comments' pictures                                                                                                                                           |
 
 `src/lib` never imports from the other three.
+
+## The UI kit
+
+Its buttons, menus, chat and colors are [tglow-ui](packages/kit), the UI kit of Tailglow. `packages/kit` is a copy of its source, until it's published as a package, which then takes the copy's place.
+
+The copy is never edited by hand, and `bun run lint` fails when it was. What this app needs besides goes in `src/lib/kit`. To take a newer one, name a checkout of Tailglow, and a commit when it isn't the newest:
+
+```sh
+bun run kit:update ../tailglow
+```
+
+It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide's version in `package.json` follow the kit's.
+
+The kit is bigger than this app needs. Its unused code is left out by itself, and the styles of the parts named in `src/kit-unused.css`. A build that uses one of those stops.
 
 ## Take the screenshots
 

@@ -118,7 +118,9 @@ function packagesOf(lib: string): Set<string> {
 		for (const name of importsIn(readFileSync(join(lib, path), 'utf8'))) {
 			const file = fileOf(lib, path, name);
 			if (!file) packages.add(/^(@[^/]+\/)?[^/]+/.exec(name)?.[0] ?? name);
-			else if (!existsSync(file) && !existsSync(file.replace(/\.js$/, '.d.ts'))) {
+			else if (
+				![file, `${file}.js`, file.replace(/\.js$/, '.d.ts')].some((one) => existsSync(one))
+			) {
 				throw new Error(`${path} imports ${name}, which isn't in the copy.`);
 			}
 		}
