@@ -37,7 +37,8 @@ export async function lookAt(
 			...{ width, height, deviceScaleFactor: scale, mobile: touch },
 		});
 		await page.sendCommand('Emulation.setTouchEmulationEnabled', { enabled: touch });
-		// Its pictures are of a page at rest.
+		// Its pictures are of a page at rest, the same each time it looks the same. A scrollbar fades.
+		await page.sendCommand('Emulation.setScrollbarsHidden', { hidden: true });
 		await page.sendCommand('Emulation.setEmulatedMedia', {
 			features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
 		});

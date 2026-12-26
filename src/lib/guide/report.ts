@@ -42,17 +42,19 @@ const isIn = (before: Picture[], { size, screen, png }: Picture) =>
 
 /**
  * The pictures worth their price: at first the top of the page, and wherever something was found. After
- * that, whatever changed.
+ * that whatever changed, and what shows something found ahead of the rest.
  */
 function pick(now: Picture[], before?: Picture[]) {
+	const worth = before
+		? now.filter((one) => !isIn(before, one)).sort((a, b) => Number(b.shows) - Number(a.shows))
+		: now.filter(({ screen, shows }) => screen === 1 || shows);
 	const count = new Map<Size, number>();
-	return now.filter((one) => {
-		const isWorth = before ? !isIn(before, one) : one.screen === 1 || one.shows;
-		const already = count.get(one.size) ?? 0;
-		if (!isWorth || already === few) return false;
-		count.set(one.size, already + 1);
-		return true;
+	const picked = worth.filter(({ size }) => {
+		const already = count.get(size) ?? 0;
+		count.set(size, already + 1);
+		return already < few;
 	});
+	return now.filter((one) => picked.includes(one));
 }
 
 function pictured(pictures: Picture[], isAgain: boolean) {

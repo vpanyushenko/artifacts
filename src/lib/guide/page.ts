@@ -372,8 +372,8 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		for (const [key, element] of unshown) {
 			const { left, right, top, height } = element.getBoundingClientRect();
 			const middle = top + height / 2;
-			if (right <= 0 || left >= root().clientWidth) continue;
-			if (middle < 0 || middle >= root().clientHeight) continue;
+			// The window's own size: a phone shows a page that's too wide zoomed out, so more of it.
+			if (right <= 0 || left >= innerWidth || middle < 0 || middle >= innerHeight) continue;
 			if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
 			unshown.delete(key);
 			shows = true;
