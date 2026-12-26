@@ -41,14 +41,19 @@
 	role="status"
 	class="pointer-events-auto absolute inset-x-2 top-1.5 z-4 mx-auto flex max-w-md items-start gap-2.5 rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400"
 >
-	{#if trouble}
-		<TriangleAlert class="mt-1.5 size-4 shrink-0 text-amber-900" />
-	{:else}
-		<Check class="mt-1.5 size-4 shrink-0 text-green-900" />
-	{/if}
+	<!-- In the middle of the first line, which is a finger's height when it's buttons. -->
+	<span
+		class={['grid h-7 shrink-0 place-items-center', { 'pointer-coarse:h-11': became?.made.length }]}
+	>
+		{#if trouble}
+			<TriangleAlert class="size-4 text-amber-900" />
+		{:else}
+			<Check class="size-4 text-green-900" />
+		{/if}
+	</span>
 	<div class="min-w-0 flex-1 wrap-anywhere">
 		{#if became?.made.length}
-			<div class="flex flex-wrap gap-1.5">
+			<div class="flex min-h-7 flex-wrap items-center gap-1.5">
 				{#each became.made as one (one.version)}
 					<Button
 						label={ready(one, undefined, true)}
