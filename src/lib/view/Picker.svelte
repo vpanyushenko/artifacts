@@ -66,8 +66,8 @@
 						aria-describedby={why ? `${idOf(option)}-off` : undefined}
 						class={[
 							'flex-none px-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-							// The kit's tab has none, so the keyboard couldn't be told from what's picked.
-							'focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset',
+							// The kit's tab shows no focus. A ring would be under the mark of the one that's picked.
+							'focus-visible:outline-focus focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-solid',
 							'pointer-coarse:min-w-11 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1',
 						].join(' ')}
 						{@attach tooltip}

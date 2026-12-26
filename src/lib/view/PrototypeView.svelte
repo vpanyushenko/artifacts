@@ -121,7 +121,7 @@
 				legend="Tool"
 				options={tools}
 				off={drafting ? later : undefined}
-				named={width > 620}
+				named={width > 640}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -138,7 +138,7 @@
 				<Before
 					{before}
 					on={older === before}
-					named={width > 700}
+					named={width > 760}
 					off={closed ? 'You can do this once the app is back' : undefined}
 					onflip={() => onversion(older ? undefined : before)}
 				/>
@@ -168,7 +168,7 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={width > 740 ? 'all' : width > 700 ? 'some' : 'least'}
+					room={width > 860 ? 'all' : width > 700 ? 'some' : 'least'}
 					onsaid={say}
 				/>
 			{/key}
