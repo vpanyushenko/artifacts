@@ -144,8 +144,14 @@
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
+	/** Whether a key was pressed last, not a mouse or a finger. */
+	let keyed = false;
+	/** Gives it the keyboard, with a ring only when that's in use: Safari shows one after a field anyway. */
+	const focusOn = (element: HTMLElement | null | undefined) =>
+		element?.focus({ preventScroll: true, focusVisible: keyed });
+
 	/** What opens and closes the list, above the prototype. */
-	const listButton = '[aria-controls="comments"]';
+	const listButton ='[aria-controls="comments"]';
 
 	/**
 	 * Moves the keyboard off what's about to close, rather than to nowhere: to the list, the
@@ -160,7 +166,7 @@
 			root
 				.closest('section')
 				?.querySelector<HTMLElement>(list.length ? listButton : 'input:checked');
-		to?.focus({ preventScroll: true });
+		focusOn(to);
 	}
 
 	function close() {
@@ -238,7 +244,7 @@
 	let popover = $state<HTMLElement>();
 	// A note takes the keyboard, wherever it's opened from. A field and Undo take it themselves.
 	$effect(() => {
-		if (open?.kind === 'read') popover?.focus({ preventScroll: true });
+		if (open?.kind === 'read') focusOn(popover);
 	});
 
 	async function read(comment: Comment) {
@@ -391,7 +397,7 @@
 			leave();
 			return;
 		}
-		if (!adding) glass?.focus({ preventScroll: true });
+		if (!adding) focusOn(glass);
 		glass?.setPointerCapture(event.pointerId);
 		const line: Point[] | undefined = tool === 'draw' ? [[from.x, from.y]] : undefined;
 		press = { id: event.pointerId, touch, from, to: from, ...(line && { line }) };
@@ -489,6 +495,7 @@
 	/** What the page says unasked. */
 	export function heard({ key, pressed, scrolls }: Told) {
 		if (scrolls && pointer) look();
+		if (pressed) keyed = false;
 		if (pressed && (open || listed)) leave();
 		if (key) shortcut(key, key === 'z');
 	}
@@ -503,7 +510,7 @@
 			stepped = '';
 			// The arrow keys then move between parts, but for who's moving between the tools with them.
 			if (!document.activeElement?.matches(':focus-visible')) {
-				glass?.focus({ preventScroll: true });
+				focusOn(glass);
 			}
 		});
 	});
@@ -519,6 +526,12 @@
 </script>
 
 <svelte:window
+	onkeydowncapture={() => {
+		keyed = true;
+	}}
+	onpointerdowncapture={() => {
+		keyed = false;
+	}}
 	onkeydown={(event) => {
 		const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (event.defaultPrevented || event.repeat || altKey || shiftKey) return;
