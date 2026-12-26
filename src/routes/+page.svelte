@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import Notice from '#lib/Notice.svelte';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
+	import { keepFocus } from './focus.ts';
 	import Halves from './Halves.svelte';
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
@@ -44,6 +45,7 @@
 	const isOlder = $derived(version && newest && version !== newest);
 
 	let chat: ReturnType<typeof Chat>;
+	onMount(() => keepFocus(() => chat.focus()));
 	function show(id: string | null) {
 		open = id;
 		older = undefined;

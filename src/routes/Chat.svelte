@@ -91,10 +91,6 @@
 		// It can have been put right in the meantime.
 		if (agents.now?.some((one) => one.problem)) agents.look();
 	}}
-	onblur={() => {
-		// With the focus nowhere, a window that comes back puts it on the first control there is.
-		if (document.activeElement === document.body) focus();
-	}}
 />
 
 <section aria-label="Chat with your agent" aria-busy={!chat.turns || !agents.now}>

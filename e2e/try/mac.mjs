@@ -59,12 +59,5 @@ const cases = async (name) => {
 	await page.focus('hr'); await back('divider', name);
 	await page.focus('input[type=radio]:checked'); await back('size', name);
 };
-await cases('asis');
-await page.evaluate(() => {
-	let had; let since = 0; let touched = 0;
-	for (const type of ['pointerdown', 'keydown']) window.addEventListener(type, () => { touched = performance.now(); }, true);
-	window.addEventListener('blur', () => { had = document.activeElement; });
-	window.addEventListener('focus', () => { since = performance.now(); });
-	document.addEventListener('focusin', (e) => { if (e.target === had || !had || had.localName === 'iframe') return; if (performance.now() - since < 300 && touched < since) had.focus(); });
-});
-await cases('fixed');
+await cases("built");
+await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
