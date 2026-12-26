@@ -32,7 +32,7 @@ export function watchPage(parts: Parts, screen: { width: number; touch: boolean 
 		// A file beside the page: said as the page wrote it, less the address it's served at.
 		return `from ${short(origin === location.origin ? pathname.replace(/^\/page\/[\w-]+\//, '') : address)}`;
 	};
-	addEventListener(
+	document.addEventListener(
 		'securitypolicyviolation',
 		({ blockedURI, effectiveDirective }) => {
 			// Those two are the script's own error, which says more.

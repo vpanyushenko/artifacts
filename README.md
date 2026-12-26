@@ -34,6 +34,30 @@ What would need your permission is refused, not asked.
 
 Both were tried on one of GitHub's Macs, signed out and against a stand-in for their models: the limits above held. **Three things haven't been seen yet:** a real sign-in, a real model following what the app tells it, and a real usage limit.
 
+## The guide
+
+Every agent gets the same guide ahead of what it's asked: [src/lib/guide/guide.md](src/lib/guide/guide.md). It says what a prototype is, whatever it's of: one page with nothing from the network, laid out for a phone, a tablet and a desktop, with controls that work.
+
+When an agent finishes, the app opens its page at the three sizes in a window that doesn't show, before you see the version. The agent gets pictures of each, and what was found broken:
+
+- the page scrolls sideways, or a phone would show it shrunk
+- text is cut off
+- a control is too small for a finger
+- a link leads out
+- a script fails
+- something is asked of the network
+
+It puts those right, and what else it sees in the pictures. That happens twice at most. Press Stop then, or meet your limit, and you still get the version it had finished. It takes the app: with `bun run dev`, a page is shown as its agent left it.
+
+To see how well an agent follows the guide:
+
+```sh
+bun run asks claude
+bun run asks codex form sketch
+```
+
+It has the agent make six samples (a phone app, a dashboard, a presentation, a form, a landing page and a sketch), or the ones you name, and opens a page with the results side by side at each size. **It works on your own plan**, three at a time, so it only starts from a terminal. It says so and stops when the tool isn't signed in or has reached its limit. What it makes is kept in `.data/asks`, and the asks are in [server/asks/samples.ts](server/asks/samples.ts).
+
 ## Where prototypes are
 
 In `~/Library/Application Support/artifacts/prototypes`, a folder each:
@@ -78,12 +102,12 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 
 `bun run start` serves the built app without a window, on port 3000, and prints its link.
 
-|              |                                                                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `frame` is the script added to each prototype's page, `agents` asks for them |
-| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                  |
-| `server`     | the server, and what keeps others out of it                                                                                                                                      |
-| `app`        | the window, and the comments' pictures                                                                                                                                           |
+|              |                                                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib`    | what becomes a library: `core` reads prototypes, keeps comments and serves both, `view` shows them, `frame` is the script added to each prototype's page, `agents` asks for them, `guide` says how they are made and checks them |
+| `src/routes` | the app's page: the chat, and the strip over it                                                                                                                                                                                  |
+| `server`     | the server, and what keeps others out of it                                                                                                                                                                                      |
+| `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                         |
 
 `src/lib` never imports from the other three.
 
