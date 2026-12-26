@@ -7,6 +7,8 @@ export type Problem = {
 	says: string;
 	/** What to run in Terminal to put it right. */
 	command?: string;
+	/** Set when whatever is asked next meets it too: until they sign in, or the limit is over. */
+	lasts?: 'signed out' | 'limit';
 };
 
 /** An agent as the menu lists it. */

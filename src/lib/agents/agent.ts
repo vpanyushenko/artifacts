@@ -23,9 +23,15 @@ export type AgentEvent =
 	| { type: 'end'; how: 'done' | 'stopped' | 'lost' }
 	| { type: 'end'; how: 'failed'; problem: Problem };
 
+/** A picture as both tools take it. */
+export const inBase64 = (picture: Uint8Array) => Buffer.from(picture).toString('base64');
+
 export type Session = {
-	/** Asks it something. One at a time: the next waits for the `end` of the one before. */
-	send: (text: string) => void;
+	/**
+	 * Asks it something, with PNGs to look at. One at a time: the next waits for the `end` of the one
+	 * before.
+	 */
+	send: (text: string, pictures?: Uint8Array[]) => void;
 	/** Ends what it's at. */
 	stop: () => void;
 };
