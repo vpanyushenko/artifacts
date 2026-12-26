@@ -1,5 +1,5 @@
 // Each version's step in the switch, what's new of it, and what the history says, tried as someone would.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { all, button, files, frame, openB, isSafari, type Kind, letter, middle, open, out, quit, row, type Running, settled, widths } from './app.ts';
@@ -128,6 +128,16 @@ for (const kind of ['one', 'three', 'many'] as const) for (const [path, at] of [
 }, { kind, path, size: at, steps: kind === 'one' ? undefined : { A: 12, B: 12, C: 11 }, change: twelveMore });
 
 const wrong: string[] = [];
+attempt('list: going to another prototype, or to another version in the list, pops nothing, and a new step does', async (page, app) => {
+	const order = join(app.data, 'prototypes/order'); const other = join(app.data, 'prototypes/other'); cpSync(order, other, { recursive: true }); for (const one of ['2.html', '3.html']) rmSync(join(other, 'versions', one)); await page.waitForTimeout(1200);
+	await watchPops(page); await page.reload(); await settled(page); await popped(page, '', 'as it opens'); const names = async () => (await past(page).getAttribute('aria-label')) ?? ''; const first = await names();
+	await button(page, /^Prototype/).click(); const all = page.getByRole('menuitemradio'); const at = (await all.evaluateAll((ones) => ones.map((one) => one.getAttribute('aria-checked')))).lastIndexOf('false'); await all.nth(at).click(); await until(page, 'the other one', async () => (await names()) !== first); console.log(`      ${first} to ${await names()}`); await popped(page, '', 'another prototype');
+}, { kind: 'one' });
+attempt('list: another version from the list pops nothing, and how many are new does', async (page, app) => {
+	await watchPops(page); await page.reload(); await settled(page); await popped(page, '', 'as it opens'); await list(page).click(); await row(page, /^A/).click(); await shows(page, 'A', 2); await popped(page, '', 'B v12 to A v2'); save(app, 'D', 5); await until(page, 'D is new', async () => (await listSays(page))?.endsWith('D has a new step')); await popped(page, '1 new', 'a new step elsewhere'); save(app, 'A', 3); await until(page, 'A v3', async () => (await listSays(page))?.includes('A, v3')); await popped(page, 'v3', 'a new step of the open one');
+	const arrows = await page.evaluate(() => [...document.querySelectorAll('.tools [data-button-menu-chevron] svg')].map((one) => getComputedStyle(one).color)); console.log(`      arrows ${arrows.join(' and ')}`); check(new Set(arrows).size === 1, arrows.join());
+}, { kind: 'many', steps: { A: 2, B: 12, D: 4 }, path: '/open/order?version=B' });
+attempt('list: History’s arrow is as gray with one version', async (page) => { const color = await page.evaluate(() => { const its = [...document.querySelectorAll('.tools button')].find((one) => /^History/.test(one.getAttribute('aria-label') ?? ''))!; return [...its.querySelectorAll('svg')].map((one) => getComputedStyle(one).color); }); console.log(`      ${color.join(' and ')}`); check(color.length === 2 && new Set(color).size === 1, color.join()); }, { kind: 'one' });
 // The one button that lists the versions: more than three, or where three don't fit.
 const list = (page: Page) => button(page, /^Version: /); const listSays = (page: Page) => list(page).getAttribute('aria-label');
 const has = (page: Page) => page.evaluate(() => { const at = document.activeElement; return `${at?.getAttribute('role') ?? at?.tagName} ${at?.getAttribute('aria-label') ?? at?.textContent?.trim().replace(/\s+/g, ' ')}`; });

@@ -28,7 +28,7 @@ const scenes: Record<string, Scene> = {
 	many: { ...many, at: ['app', 'browser', 'narrow', 'tablet', 'small', 'pane'] },
 	twelve: { kind: 'three', steps: { A: 2, B: 12, C: 11 }, seen: { A: 2, B: 12, C: 10 }, at: ['app', 'browser', 'small', 'phone', 'pane', 'slim'] },
 	history: { ...three, at: ['app', 'browser', 'tablet', 'small'], whole: true, does: (page) => press(page, past(page)) }, 'history-one': { kind: 'one', at: ['app'], whole: true, does: (page) => press(page, past(page)) },
-	rest: { ...many, seen: { ...many.seen, F: 2 }, at: ['app', 'browser', 'narrow', 'tablet', 'small'], whole: true, does: (page) => press(page, button(page, /^(More versions|Version: )/)) },
+	rest: { ...many, seen: { ...many.seen, F: 2 }, at: process.env.SIDE === 'before' ? ['narrow', 'small'] : ['app', 'browser', 'narrow', 'tablet', 'small'], whole: true, does: (page) => press(page, button(page, /^(More versions|Version: )/)) },
 	older: { ...three, at: ['app'], whole: true, does: async (page) => { await press(page, past(page)); await press(page, row(page, /^v2/)); } },
 	worked: { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: async (page) => { await press(page, letter(page, 'B')); await tell(page, 'Make the prices bigger in all three'); } },
 	'left-as-it-was': { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: (page) => tell(page, 'Make the prices bigger in all three, C has none') },
