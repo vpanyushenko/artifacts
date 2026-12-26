@@ -1050,6 +1050,7 @@
 		inset: 0;
 		cursor: crosshair;
 		pointer-events: auto;
+		-webkit-user-select: none;
 		user-select: none;
 		-webkit-touch-callout: none;
 	}
@@ -1066,6 +1067,8 @@
 		text-align: start;
 		white-space: pre-wrap;
 		cursor: text;
+		-webkit-user-select: text;
+		user-select: text;
 	}
 
 	.past {

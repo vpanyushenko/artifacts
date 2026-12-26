@@ -285,6 +285,7 @@
 		background: var(--color-background-100);
 		pointer-events: auto;
 		touch-action: manipulation;
+		-webkit-user-select: none;
 		user-select: none;
 	}
 
