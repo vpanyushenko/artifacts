@@ -6,15 +6,24 @@
 	import { type Size, sizes } from './sizes.ts';
 
 	/** What's laid over the screen is told of it. */
-	type Shown = { link: Link | undefined; version: number; scale: number; bounds: Rect };
+	type Shown = {
+		link: Link | undefined;
+		version: number;
+		/** That same number, when there's a newer one. */
+		older: number | undefined;
+		scale: number;
+		bounds: Rect;
+	};
 	type Props = {
 		prototype: Prototype;
+		/** The one of its versions to show, or its draft. */
+		version: Version;
 		size: Size;
 		over: Snippet<[Shown]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
-	const { prototype, size, over, onheard }: Props = $props();
+	const { prototype, version, size, over, onheard }: Props = $props();
 
 	let width = $state(0);
 	let height = $state(0);
@@ -29,13 +38,16 @@
 		height: height + 2 * pad,
 	});
 
-	const newest = $derived(prototype.versions.at(-1));
 	let loaded = $state.raw<Version>();
-	// A newer version loads out of sight over the one that shows, so nothing blanks between them.
-	const pages = $derived([
-		...(loaded && loaded.page !== newest?.page ? [loaded] : []),
-		...(newest ? [newest] : []),
-	]);
+	// Another version loads out of sight over the one that shows, so nothing blanks between them.
+	const pages = $derived([...(loaded && loaded.page !== version.page ? [loaded] : []), version]);
+	// It changes as the page does, not as that's asked for, and so does what's laid over the page.
+	let older = $state<number>();
+	$effect.pre(() => {
+		if (loaded?.page !== version.page) return;
+		const newest = prototype.versions.at(-1)?.number ?? version.number;
+		older = version.number === newest ? undefined : version.number;
+	});
 
 	const frames = new Map<string, HTMLIFrameElement>();
 	let links = $state.raw<Record<string, Link>>({});
@@ -59,13 +71,13 @@
 		links = { ...links, [page]: link };
 	}
 
-	async function arrive(version: Version) {
-		const { page } = version;
+	async function arrive(one: Version) {
+		const { page } = one;
 		if (!greeted.has(page)) await new Promise((done) => setTimeout(done, 300));
 		if (!greeted.delete(page) && opened.has(page)) return openAgain(page);
 		opened.add(page);
 		if (scrolls.length) await links[page]?.go(scrolls);
-		if (page === newest?.page) loaded = version;
+		if (page === version.page) loaded = one;
 	}
 
 	// A script that sends the page elsewhere leaves the browser's own error in the frame, as nothing
@@ -107,7 +119,7 @@
 
 <svelte:window onmessage={greet} />
 
-<div class="stage" style:padding="{pad}px" aria-busy={loaded?.page !== newest?.page}>
+<div class="stage" style:padding="{pad}px" aria-busy={loaded?.page !== version.page}>
 	<div class="room" bind:clientWidth={width} bind:clientHeight={height}>
 		<div
 			class="shown"
@@ -115,26 +127,31 @@
 			style:height="{screen.height * scale}px"
 		>
 			<div class="screen">
-				{#each pages as version (`${version.page} ${turns[version.page] ?? 0}`)}
+				{#each pages as one (`${one.page} ${turns[one.page] ?? 0}`)}
 					<iframe
-						src={version.page}
-						title="{prototype.title}, version {version.number}"
+						src={one.page}
+						title="{prototype.title}, version {one.number}"
 						sandbox="allow-scripts"
 						referrerpolicy="no-referrer"
-						class={{ waiting: version.page !== loaded?.page }}
+						class={{ waiting: one.page !== loaded?.page }}
 						style:width="{screen.width}px"
 						style:height="{screen.height}px"
 						style:scale
 						{@attach (frame: HTMLIFrameElement) => {
-							frames.set(version.page, frame);
-							return () => frames.get(version.page) === frame && frames.delete(version.page);
+							frames.set(one.page, frame);
+							return () => {
+								if (frames.get(one.page) !== frame) return;
+								frames.delete(one.page);
+								// Opened again later, as an older version can be, it's new.
+								opened.delete(one.page);
+							};
 						}}
-						onload={() => arrive(version)}
+						onload={() => arrive(one)}
 					></iframe>
 				{/each}
 			</div>
 			{#if loaded}
-				{@render over({ link: links[loaded.page], version: loaded.number, scale, bounds })}
+				{@render over({ link: links[loaded.page], version: loaded.number, older, scale, bounds })}
 			{/if}
 		</div>
 	</div>

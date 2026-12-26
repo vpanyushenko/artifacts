@@ -2,10 +2,16 @@
 export type Prototype = {
 	/** Its folder's name. */
 	id: string;
-	/** Its newest version's `<title>`, or its folder's name. */
+	/** Its newest page's `<title>`, or its folder's name. */
 	title: string;
-	/** Oldest first, and never empty. */
+	/** Oldest first. Empty until its first is made. */
 	versions: Version[];
+	/** Its first version while it's being made, once there's something to see. */
+	draft?: Version;
+	/** Whether an agent is at work on it. */
+	working: boolean;
+	/** When its newest page was saved, in milliseconds. */
+	changed: number;
 	comments: Comment[];
 };
 

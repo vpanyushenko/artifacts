@@ -1,5 +1,7 @@
 // What stands in front of the app's pages, the same for a built app and for `bun run dev`.
 import { join, resolve } from 'node:path';
+import { openChats } from '../src/lib/agents/chats.ts';
+import { serveChats } from '../src/lib/agents/http.ts';
 import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
 import type { Draw } from '../src/lib/core/drawing.ts';
 import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
@@ -13,6 +15,7 @@ export async function openArtifacts(
 	{ key, draw }: { key?: string; draw?: Draw } = {},
 ) {
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, draw);
+	const chats = openChats(prototypes);
 	const keys = makeKeys(key);
 	const steps = [
 		checkHost,
@@ -22,6 +25,7 @@ export async function openArtifacts(
 		checkOrigin,
 		serveFeed(prototypes),
 		serveComments(prototypes),
+		serveChats(chats),
 	];
 	const inFront: Middleware = (request, response, next) => {
 		const take = (at: number): void => {
@@ -31,5 +35,9 @@ export async function openArtifacts(
 		};
 		take(0);
 	};
-	return { inFront, link: keys.link, close: prototypes.close };
+	const close = () => {
+		chats.close();
+		prototypes.close();
+	};
+	return { inFront, link: keys.link, close };
 }

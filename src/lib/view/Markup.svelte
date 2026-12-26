@@ -21,6 +21,10 @@
 		/** The page that shows, once it can be talked with, and its version. */
 		link: Link | undefined;
 		version: number;
+		/** That same number, when there's a newer one: then its own comments alone show. */
+		older: number | undefined;
+		/** Whether that page is still a draft, which takes no comments. */
+		drafting: boolean;
 		size: Size;
 		scale: number;
 		/** The stage around the screen, from the screen's top left. */
@@ -33,6 +37,8 @@
 		comments: given,
 		link,
 		version,
+		older,
+		drafting,
 		size,
 		scale,
 		bounds,
@@ -71,7 +77,7 @@
 	const commented = $derived(open && open.kind !== 'new' ? open.comment : undefined);
 	/** Whether what is open is being written, which says itself when it was not kept. */
 	const writes = $derived(open?.kind === 'new' || open?.kind === 'edit');
-	const list = $derived(comments.list);
+	const list = $derived(comments.of(older));
 
 	$effect(() => {
 		link?.follow([
@@ -285,7 +291,7 @@
 			return;
 		}
 		if (!(await settle())) return;
-		const comment = comments.list.find((one) => one.id === back);
+		const comment = list.find((one) => one.id === back);
 		// One whose part is gone shows in the list alone.
 		if (comment && !listed && !(await show(comment)) && !open) listed = true;
 	}
@@ -487,7 +493,7 @@
 				listed = false;
 				document.querySelector<HTMLElement>(listButton)?.focus();
 			}
-		} else if (picked) tool = picked;
+		} else if (picked && !drafting) tool = picked;
 		else return false;
 		return true;
 	}
@@ -517,6 +523,11 @@
 	$effect(() => {
 		// With none left to list, and none to bring back or about to be.
 		if (listed && !list.length && !open && !removing) untrack(closeList);
+	});
+	// An older version opened over what's open for another. What was written is kept, on its own.
+	$effect(() => {
+		const one = drafted ?? commented;
+		if (older && one && one.version !== older) untrack(settle);
 	});
 	// One deleted in another window meanwhile.
 	$effect(() => {
@@ -575,7 +586,7 @@
 {/snippet}
 
 <div class="markup" bind:this={root}>
-	{#if tool !== 'use'}
+	{#if tool !== 'use' && !drafting}
 		<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 		<div

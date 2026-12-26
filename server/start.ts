@@ -9,6 +9,11 @@ if (process.argv.includes('--until-input-ends')) {
 	process.stdin.on('end', () => process.exit()).resume();
 }
 
+// Ended by a signal alone, it would leave the agents it runs behind.
+for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) {
+	process.on(signal, () => process.exit());
+}
+
 const port = Number(process.env.PORT ?? 3000);
 
 try {

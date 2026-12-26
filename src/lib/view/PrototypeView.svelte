@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Prototype } from '../core/types.ts';
+	import type { Prototype, Version } from '../core/types.ts';
 	import { Comments } from './comments.svelte.ts';
 	import Icon from './Icon.svelte';
 	import Markup from './Markup.svelte';
@@ -9,7 +9,13 @@
 	import type { Size } from './sizes.ts';
 	import { type Tool, tools } from './tools.ts';
 
-	let { prototype, size = $bindable() }: { prototype: Prototype; size: Size } = $props();
+	type Props = {
+		prototype: Prototype;
+		/** The one of its versions to show, or its draft. */
+		version: Version;
+		size: Size;
+	};
+	let { prototype, version, size = $bindable() }: Props = $props();
 
 	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
@@ -18,14 +24,34 @@
 		void id;
 		return false;
 	});
-	const count = $derived(comments.list.length);
+	const newest = $derived(prototype.versions.at(-1)?.number);
+	const count = $derived(
+		comments.of(version.number === newest ? undefined : version.number).length,
+	);
 	let tool = $state<Tool>('comment');
+	/** A comment belongs to a finished version, so a draft can only be used. */
+	const drafting = $derived(!newest);
+	const later = {
+		comment: 'You can comment once version 1 is ready',
+		draw: 'You can draw on it once version 1 is ready',
+	};
 	let markup = $state<ReturnType<typeof Markup>>();
 </script>
 
 <section aria-label="Prototype">
 	<div class="tools">
-		<Picker legend="Tool" options={tools} named bind:value={tool} />
+		<Picker
+			legend="Tool"
+			options={tools}
+			off={drafting ? later : undefined}
+			named
+			bind:value={
+				() => (drafting ? 'use' : tool),
+				(picked) => {
+					tool = picked;
+				}
+			}
+		/>
 		<div class="sizes"><SizePicker bind:size /></div>
 		{#if count || listed}
 			<button
@@ -42,9 +68,9 @@
 		{/if}
 	</div>
 	{#key id}
-		<Stage {prototype} {size} onheard={(told) => markup?.heard(told)}>
+		<Stage {prototype} {version} {size} onheard={(told) => markup?.heard(told)}>
 			{#snippet over(shown)}
-				<Markup {...shown} {comments} {size} bind:tool bind:listed bind:this={markup} />
+				<Markup {...shown} {comments} {size} {drafting} bind:tool bind:listed bind:this={markup} />
 			{/snippet}
 		</Stage>
 	{/key}

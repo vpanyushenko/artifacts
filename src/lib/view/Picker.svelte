@@ -10,10 +10,12 @@
 		legend: string;
 		options: Record<Value, Option>;
 		value: Value;
+		/** Those that can't be picked now, each with why. */
+		off?: { [option in Value]?: string };
 		/** Names beside the icons, where there's room, and the picked one filled. */
 		named?: boolean;
 	};
-	let { legend, options, value = $bindable(), named = false }: Props = $props();
+	let { legend, options, value = $bindable(), off = {}, named = false }: Props = $props();
 
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
@@ -22,8 +24,16 @@
 <fieldset class={{ named }}>
 	<legend>{legend}</legend>
 	{#each all as [option, { name, hint, icon }] (option)}
-		<label title={hint ?? name}>
-			<input type="radio" name={group} value={option} aria-label={name} bind:group={value}>
+		<label title={off[option] ?? hint ?? name}>
+			<input
+				type="radio"
+				name={group}
+				value={option}
+				aria-label={name}
+				title={off[option]}
+				disabled={Boolean(off[option])}
+				bind:group={value}
+			>
 			<svg viewBox="0 0 16 16" aria-hidden="true"><path d={icon} /></svg>
 			{#if named}
 				<span aria-hidden="true">{name}</span>
@@ -73,6 +83,12 @@
 	label:hover {
 		background: var(--surface);
 		color: var(--text);
+	}
+
+	label:has(:disabled) {
+		opacity: 0.45;
+		background: none;
+		color: var(--muted);
 	}
 
 	label:has(:checked) {

@@ -34,6 +34,11 @@ export class Comments {
 		return answered && (answered.fresh || answered.over === comments) ? answered.list : comments;
 	}
 
+	/** Those made on version `older`, or with none given, as while the newest is open, all of them. */
+	of(older: number | undefined): Comment[] {
+		return older ? this.list.filter(({ version }) => version === older) : this.list;
+	}
+
 	get canRestore() {
 		return this.#deleted.length > 0;
 	}

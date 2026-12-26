@@ -41,9 +41,9 @@ export const sealed = (policy: string) => ({
 export const servePages =
 	(prototypes: Prototypes): Middleware =>
 	async (request, response, next) => {
-		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+)(?:\?|$)/) ?? [];
+		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+|draft)(?:\?|$)/) ?? [];
 		if (!key) return next();
-		const html = await prototypes.page(key, Number(version));
+		const html = await prototypes.page(key, version === 'draft' ? version : Number(version));
 		const policy = seal("'unsafe-inline'", "'self'");
 		response.writeHead(html === undefined ? 404 : 200, sealed(policy));
 		response.end(html === undefined ? 'This version is gone.' : addFrameScript(html));
