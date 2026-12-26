@@ -43,18 +43,20 @@ const does: Record<string, Doing> = { Write: 'writing', Edit: 'writing' };
 /** Claude Code keeps a conversation for a month, unless told otherwise. */
 const isLost = (says: unknown) => /No conversation found/i.test(String(says));
 
-/** What the last line of a turn says went wrong. */
-function problemIn(result: Line, error: unknown): Problem {
+/** What the last line of a turn says went wrong. `resets` is when a limit it met is over, in seconds. */
+function problemIn(result: Line, error: unknown, resets: unknown): Problem {
 	if (error === 'authentication_failed' || error === 'oauth_org_not_allowed') return signedOut;
 	const says = result.result || result.errors?.[0];
 	return {
 		says: typeof says === 'string' ? says : 'Claude Code ended before it finished.',
 		...((error === 'rate_limit' || error === 'billing_error') && { lasts: 'limit' }),
+		...(error === 'rate_limit' && typeof resets === 'number' && { until: resets * 1000 }),
 	};
 }
 
 export const claude: Agent = {
 	id: 'claude',
+	host: 'api.anthropic.com',
 
 	async problem() {
 		const path = findTool('claude');
@@ -77,6 +79,7 @@ export const claude: Agent = {
 			let over = false;
 			let message = '';
 			let error: unknown;
+			let resets: unknown;
 			const end = (event: AgentEvent & { type: 'end' }) => {
 				if (over) return;
 				over = true;
@@ -116,10 +119,14 @@ export const claude: Agent = {
 					}
 					if (line.type === 'stream_event') readStream(line.event);
 					if (line.type === 'assistant') error = line.error;
+					if (line.type === 'rate_limit_event') {
+						const { status, resetsAt } = line.rate_limit_info ?? {};
+						resets = status === 'rejected' ? resetsAt : undefined;
+					}
 					if (line.type !== 'result') return;
 					if (!line.is_error) return end({ type: 'end', how: 'done' });
 					if (isLost(line.errors)) return end({ type: 'end', how: 'lost' });
-					end({ type: 'end', how: 'failed', problem: problemIn(line, error) });
+					end({ type: 'end', how: 'failed', problem: problemIn(line, error, resets) });
 				},
 				onEnd(wrong) {
 					tool = undefined;

@@ -95,8 +95,10 @@ export function readAbout(value: unknown): About | undefined {
 	if (!on || !place || (value.shape !== undefined && !shape)) return;
 	const at = readAt(value);
 	if (!at || !isNumber(width) || !isNumber(height)) return;
+	const { newest } = value;
 	return {
 		...at,
+		...(isNumber(newest) && newest > at.step && { newest }),
 		size: { name: readText(value.size.name, 40) ?? '', width, height },
 		on,
 		...(shape && { shape }),

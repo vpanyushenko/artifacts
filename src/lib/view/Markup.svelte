@@ -2,7 +2,7 @@
 	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
-	import { most, saysAny } from '../core/comment.ts';
+	import { isNew, most, saysAny } from '../core/comment.ts';
 	import {
 		around,
 		boxOn,
@@ -34,6 +34,7 @@
 	import type { Size } from './sizes.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
+	import { shortOf, wholeOf } from './waits.ts';
 
 	type Props = {
 		comments: Comments;
@@ -43,6 +44,8 @@
 		step: number;
 		/** That same number, when there's a newer one: then its own comments alone show. */
 		older: number | undefined;
+		/** The number of its version's newest step. */
+		newest: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
 		size: Size;
@@ -70,6 +73,7 @@
 		version,
 		step,
 		older,
+		newest,
 		drafting,
 		size,
 		screen,
@@ -207,13 +211,18 @@
 			return placed ? [{ one, ...placed }] : [];
 		}),
 	);
+	/** When one that isn't sent yet goes, in a few words. */
+	const waits = (comment: Comment) =>
+		isNew(comment) ? shortOf(comment.id, comments.going) : undefined;
 	const pins = $derived([
 		...kept.map(({ comment, number, box, rect }) => ({
 			id: comment.id,
 			number,
 			look: lookOf(comment),
-			says: `Comment ${number}, ${saysOf(comment)}: ${wordsOf(comment)}`,
 			rect: box ?? rect,
+			says: `Comment ${number}, ${(waits(comment) ?? saysOf(comment)).toLowerCase()}: ${wordsOf(comment)}`,
+			hint: waits(comment),
+			going: comments.going?.ids.includes(comment.id) ? comments.going : undefined,
 			onopen: () => read(comment),
 		})),
 		...half.map(({ one, box, rect }) => ({
@@ -453,9 +462,10 @@
 
 	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
 	async function settle(): Promise<boolean> {
-		// A drawing with nothing said of it goes, as a drag by mistake would. Its arrow adds it.
-		if (!writes || !(words.trim() || keeping)) close();
-		else if (comments.closed) close(true);
+		const isSent = Boolean(words.trim() || keeping);
+		// A drawing with nothing said of it stays as it is, half written: a stray tap doesn't lose it, nor add it.
+		if (!writes || !(isSent || (isFresh && isSaid))) close();
+		else if (comments.closed || !isSent) close(true);
 		else await keep();
 		return !open && !replaced;
 	}
@@ -479,6 +489,7 @@
 			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
 			comments.leave(subject.id, true);
 		}
+		comments.doing(false);
 		replaced = true;
 	});
 
@@ -576,6 +587,16 @@
 		else trouble = 'Not reopened. Check that artifacts is open, then try again.';
 	}
 
+	/** Whether the last ones weren't sent, for something nobody can tell the end of. */
+	const isStuck = $derived(comments.going?.is === 'stuck' && !comments.going.why?.ends);
+	async function tryAgain() {
+		const was = open;
+		trouble = '';
+		if (!(await comments.tryAgain()) && open === was) {
+			trouble = 'Not sent. Check that artifacts is open, then try again.';
+		}
+	}
+
 	async function restore(id?: string) {
 		const back = await comments.restore(id);
 		if (!back) {
@@ -622,6 +643,25 @@
 	export const of = () => version;
 	/** Whether someone's in the middle of something on it. */
 	export const isBusy = () => Boolean(open || press);
+
+	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
+	const isDrawn = $derived(Boolean(press && (lineOf(press) || dragged)));
+	const isWaiting = $derived(list.some((one) => one.id === commented?.id && isNew(one)));
+	/**
+	 * Whether someone's in the middle of something that changes a comment. It's the one place that says so:
+	 * while it is, no comment goes to the agent by itself, and the page that shows doesn't change under it.
+	 * Reading one that still waits is that too: they may be about to change it. Scrolling isn't.
+	 */
+	const doing = $derived(
+		isDrawn ||
+			Boolean(removing || (open && open.kind !== 'past' && (open.kind !== 'read' || isWaiting))),
+	);
+	export const isDoing = () => doing;
+	$effect(() => {
+		// Each of these is going on with it.
+		void [open, words, press];
+		comments.doing(doing);
+	});
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
 	let quietly = $state(false);
@@ -691,6 +731,8 @@
 		const about: About = {
 			version,
 			step,
+			// Made on an older one that was opened, it's for that one.
+			...(older && newest && { newest }),
 			size: { name: size, width: screen.width, height: screen.height },
 			on,
 			...(shape && { shape }),
@@ -1020,8 +1062,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked, and Send leaves what's being written.
-		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
+		// The list's own button does it when it's clicked.
+		if (!target.closest(listButton)) leave();
 	}}
 />
 
@@ -1086,6 +1128,8 @@
 		onremove={removeHalf}
 		off={noDelete}
 		{later}
+		going={comments.going}
+		ontryagain={isStuck ? tryAgain : undefined}
 		trouble={writes ? undefined : trouble}
 		onshow={show}
 		onedit={async (comment) => (await settle()) && edit(comment)}
@@ -1122,6 +1166,12 @@
 				</button>
 			{/snippet}
 		</TitleTooltip>
+		{#if isNew(now) && !begunOn(now)}
+			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, comments.going)}</p>
+			{#if isStuck}
+				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
+			{/if}
+		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
 			<div class={['answer', lookOf(now)]}>
 				<Answer
@@ -1187,7 +1237,7 @@
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
 		<Marks {marks} within={narrow.current ? width : undefined} />
-		<Pins {pins} {width} {height} edge={narrow.current ? 16 : 0} open={commented?.id} />
+		<Pins {pins} {width} {height} edge={narrow.current ? 20 : 0} open={commented?.id} />
 	</div>
 	{#if narrow.current}
 		{#if listed}

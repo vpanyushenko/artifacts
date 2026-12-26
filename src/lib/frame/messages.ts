@@ -47,10 +47,10 @@ export type Told = {
 	scrolls?: Scrolls;
 	/** A link that leads outside the prototype was clicked, or a form sent there. */
 	outside?: true;
-	/** The page was pressed. */
-	pressed?: true;
 	/** Whether the key that has a mouse draw is held. */
 	held?: boolean;
+	/** The page was pressed, or nothing presses it any more. */
+	pressed?: boolean;
 	/** A shortcut of the view's was pressed in the page, which had no use for it. */
 	key?: string;
 };

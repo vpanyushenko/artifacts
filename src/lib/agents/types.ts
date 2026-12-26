@@ -10,6 +10,8 @@ export type Problem = {
 	command?: string;
 	/** Set when whatever is asked next meets it too: until they sign in, or the limit is over. */
 	lasts?: 'signed out' | 'limit';
+	/** When a limit is over, in milliseconds, if its tool said so. */
+	until?: number;
 };
 
 /** An agent as the menu lists it. */

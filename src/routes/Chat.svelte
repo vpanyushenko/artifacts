@@ -12,6 +12,7 @@
 	import Button from '#lib/kit/Button.svelte';
 	import Menu from '#lib/kit/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
+	import type { Goings } from '#lib/view/going.svelte.ts';
 	import { nameOf, type Opened } from '#lib/view/opened.ts';
 	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
@@ -30,6 +31,8 @@
 		opened?: Opened;
 		/** Where what's written and not sent yet is kept. */
 		unsent: Unsent;
+		/** Hears that a message is being written, which holds back the comments on what it's about, and who's asked. */
+		going: Goings;
 		/** The agent picked the last time, if one was. */
 		picked?: AgentId;
 		onpick: (agent: AgentId) => void;
@@ -40,8 +43,19 @@
 		/** Called with a comment to show where it was. */
 		onshow: (comment: Comment) => void;
 	};
-	const { id, fresh, versions, opened, unsent, picked, onpick, onasked, onversion, onshow }: Props =
-		$props();
+	const {
+		id,
+		fresh,
+		versions,
+		opened,
+		unsent,
+		going,
+		picked,
+		onpick,
+		onasked,
+		onversion,
+		onshow,
+	}: Props = $props();
 
 	const chat = new Chat(() => id);
 	const agents = new Agents();
@@ -104,8 +118,10 @@
 	const agent = $derived(
 		picked ?? (problemOf('claude') && !problemOf('codex') ? 'codex' : 'claude'),
 	);
-	/** Who a message goes to now, as it says under the box. */
-	export const asks = () => agent;
+	// Comments go to who's asked here, too. Until they've been looked up, that isn't known.
+	$effect(() => {
+		if (picked || agents.now) going.pick(agent);
+	});
 	const problem = $derived(problemOf(agent));
 	const items = $derived(
 		Object.entries(names).map(([one, label]) => ({
@@ -136,6 +152,7 @@
 		unsent.of(prototype).find((one) => one.id === 'chat')?.words ?? '';
 	const write = (prototype: string, words: string) =>
 		unsent.write(prototype, { id: 'chat', words });
+	const writes = (is: boolean) => id && going.doing(id, 'chat', is, opened?.version);
 	const text = $derived(keptFor(about));
 	let sending = $state(false);
 	/**
@@ -166,6 +183,7 @@
 		const words = text;
 		sending = true;
 		write(to, '');
+		writes(false);
 		following = true;
 		const sent = await ask(id, { ask: words, agent, ...opened });
 		sending = false;
@@ -254,6 +272,7 @@
 						() => text,
 						(now) => {
 							write(about, now);
+							writes(Boolean(now.trim()));
 						}
 					}
 					onkeydown={press}

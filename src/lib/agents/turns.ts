@@ -1,7 +1,7 @@
 // A conversation's turns: how they're kept, their order, and what the history says of each step.
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
-import type { At, Story, Unchanged } from '../core/types.ts';
+import type { At, Comment, Story, Unchanged } from '../core/types.ts';
 import type { AgentId, Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
@@ -89,6 +89,23 @@ export function addMade(turns: Turn[], turn: Turn, made: Made) {
 	if (!from && version !== (turn.on?.version ?? firstLetter)) return;
 	const was = from ? { version, step: from } : turn.on;
 	for (const one of turns) if (!one.began && isSame(one.on, was)) one.on = { version, step };
+}
+
+/**
+ * The older step a comment is for, or nothing for its version's newest. One made on an older step is for
+ * that, and one made as an agent was changing that step for what came of it. So it never takes away
+ * what a newer step has, unless the person went back for that.
+ */
+export function olderOf(turns: Turn[], comment: Pick<Comment, 'version' | 'step' | 'newest'>) {
+	const { version, step, newest } = comment;
+	if (!newest) return;
+	const hasNext = turns.some(({ on, made = [] }) =>
+		made.some((one) => {
+			const from = one.from ?? (on?.version === version ? on.step : undefined);
+			return one.version === version && one.step > newest && from === step;
+		}),
+	);
+	return hasNext ? undefined : step;
 }
 
 /**

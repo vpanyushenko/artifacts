@@ -44,7 +44,7 @@
 		turn.state === 'done' &&
 			![turn.said, turn.made, turn.same, turn.removed].some((some) => some?.length),
 	);
-	/** Comments alone that nothing came of are to be sent again from the prototype instead. */
+	/** Comments alone that nothing came of go again from the prototype instead. */
 	const retry = $derived(canAskAgain(turn) ? { 'Ask again': onagain } : undefined);
 	/** What stays of one that was cut short, which versions it never came to, and where its comments are. */
 	const stays = $derived.by(() => {
@@ -53,7 +53,7 @@
 		return [
 			all.length && `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`,
 			left.length && notChanged(left),
-			!retry && 'Your comments are back on the prototype, to send again.',
+			!retry && 'Your comments are back on the prototype.',
 		]
 			.filter(Boolean)
 			.join(' ');
