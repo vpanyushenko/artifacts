@@ -16,6 +16,9 @@ const heardOf = (kept: Kept) => readWords(kept.heard);
 /** What the message the agent is at tells it: the comment's words, or that it's `gone`. */
 type Told = { in: string } & ({ words: string } | { gone: true });
 const toldOf = (kept: Kept): { in?: unknown; words?: unknown; gone?: unknown } => Object(kept.told);
+const tell = (kept: Kept, told: Told) => {
+	kept.told = told;
+};
 
 /** Changed or wanted again, so it's the person's to send. */
 export function takeOut(kept: Kept) {
@@ -73,14 +76,14 @@ export function keepSent(change: Change) {
 					if (!heard) return false;
 					const { id, on, version } = comment;
 					gone.push({ id, words: heard, on, version, ...(!answer && { undo: true }) });
-					kept.told = { in: message, gone: true } satisfies Told;
+					tell(kept, { in: message, gone: true });
 					return true;
 				}
 				const isChanged = Boolean(heard) && heard !== comment.words;
 				const isIn = sent?.in === message || (isChanged && isNew({ sent, answer }));
 				if (!isIn || isGone(kept)) return false;
 				kept.sent = { in: message, begun: true };
-				kept.told = { in: message, words: comment.words } satisfies Told;
+				tell(kept, { in: message, words: comment.words });
 				comments.push({
 					...comment,
 					...(heard && (isChanged ? { was: heard } : { again: true })),
