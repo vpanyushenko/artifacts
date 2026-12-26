@@ -110,7 +110,7 @@
 	const room = $derived.by(() => {
 		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
 		// row but for the letters. Then what `end` holds.
-		const [one, menu, tools, under] = touched.current ? [44, 84, 506, 244] : [32, 80, 456, 208];
+		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		const holds = (free: number) => Math.floor((free - 8) / one);
 		const fit = (free: number, rest = menu) =>
