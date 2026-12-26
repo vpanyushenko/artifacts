@@ -198,7 +198,8 @@
 
 	.save :global(button::after) {
 		position: absolute;
-		inset: -8px;
+		/* No further down than the box goes, which would have it scroll. */
+		inset: -8px -8px -6px;
 		content: "";
 	}
 
