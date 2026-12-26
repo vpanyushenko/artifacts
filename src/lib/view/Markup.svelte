@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { onDestroy, untrack } from 'svelte';
+	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
+	import { narrow } from '../narrow.ts';
 	import Answer from './Answer.svelte';
 	import { aboutOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
@@ -16,7 +17,10 @@
 	import Marks, { type Mark } from './Marks.svelte';
 	import Pins from './Pins.svelte';
 	import Popover from './Popover.svelte';
-	import { type Size, sizes } from './sizes.ts';
+	import Sheet from './Sheet.svelte';
+	import { say } from './say.ts';
+	import { sight } from './sight.svelte.ts';
+	import type { Size } from './sizes.ts';
 	import { type Tool, toolFor } from './tools.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
@@ -31,12 +35,16 @@
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
 		size: Size;
+		/** How big the page's screen is, in its own pixels, and how big it's shown. */
+		screen: { width: number; height: number };
 		scale: number;
 		/** The stage around the screen, from the screen's top left. */
 		bounds: Rect;
 		tool: Tool;
 		/** Whether the list of comments is open. */
 		listed: boolean;
+		/** How far down the page is to be moved, so what's open on a phone doesn't cover what it's on. */
+		shift: number;
 		/** One to show where it was, once the version it was made on does. */
 		pointed?: { comment: Comment };
 	};
@@ -47,17 +55,18 @@
 		older,
 		drafting,
 		size,
+		screen,
 		scale,
 		bounds,
 		tool = $bindable(),
 		listed = $bindable(),
+		shift = $bindable(),
 		pointed,
 	}: Props = $props();
 
 	// Another prototype has a layer of its own. What this one still sends stays with its own comments.
 	const comments = untrack(() => given);
 
-	const screen = $derived(sizes[size]);
 	const width = $derived(screen.width * scale);
 	const height = $derived(screen.height * scale);
 
@@ -71,6 +80,8 @@
 		page?: Promise<string | undefined>;
 	};
 	type Open =
+		/** Pressed just now: the page has still to say what's there. */
+		| { kind: 'begun'; isDrawn: boolean }
 		| { kind: 'new'; draft: Draft }
 		| { kind: 'read' | 'edit'; comment: Comment }
 		/** One shown from elsewhere that's on the prototype no more. */
@@ -84,15 +95,19 @@
 	let note = $state('');
 
 	let root: HTMLElement | undefined;
+	/** What moves with the page under it. */
+	let ground = $state<HTMLElement>();
 	let glass = $state<HTMLElement>();
 	let hover = $state.raw<Found>();
+	/** Whether the page said that nothing is there. */
+	let isBare = false;
 
 	const drafted = $derived(open?.kind === 'new' ? open.draft : undefined);
-	const commented = $derived(open && open.kind !== 'new' ? open.comment : undefined);
+	const commented = $derived(open && 'comment' in open ? open.comment : undefined);
 	/** What's open is about. */
 	const subject = $derived(drafted ? { id: drafted.id, ...drafted.about } : commented);
 	/** Whether what is open is being written, which says itself when it was not kept. */
-	const writes = $derived(open?.kind === 'new' || open?.kind === 'edit');
+	const writes = $derived(open && ['begun', 'new', 'edit'].includes(open.kind));
 	const list = $derived(comments.of(older));
 	/** New ones still being written, which aren't open here. */
 	const unsent = $derived(comments.newOnes(older).filter(({ id }) => id !== drafted?.id));
@@ -180,15 +195,20 @@
 		})),
 	]);
 
-	let press = $state.raw<{ id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] }>();
-	const slack = $derived(press?.touch ? 12 : 8);
+	type Press = { id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] };
+	let press = $state.raw<Press>();
+	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
+	let traced = $state.raw<Press[]>([]);
+	const trace = $derived(press ?? traced.at(-1));
+	/** How far a press can go and still be on one spot. A finger is less sure of it. */
+	const slackOf = (touch: boolean) => (touch ? 12 : 8);
 	const dragged = $derived.by(() => {
-		if (!press || press.line) return;
+		if (!trace || trace.line) return;
 		const box = around([
-			[press.from.x, press.from.y],
-			[press.to.x, press.to.y],
+			[trace.from.x, trace.from.y],
+			[trace.to.x, trace.to.y],
 		]);
-		return Math.max(box.width, box.height) > slack ? box : undefined;
+		return Math.max(box.width, box.height) > slackOf(trace.touch) ? box : undefined;
 	});
 
 	const marks = $derived.by((): Mark[] => {
@@ -206,7 +226,7 @@
 			const placed = placeOf(drafted.id, drafted.about.shape, drafted.over);
 			const name = aboutOf(drafted.about);
 			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
-		} else if (!open && !listed && !dragged && !press?.line && hover) {
+		} else if ((!open || open.kind === 'begun') && !listed && !dragged && !trace?.line && hover) {
 			const { name, rect } = hover;
 			shown.push({ id: 'hover', rect: scaled(rect, scale), paths: [], name, live: true });
 		}
@@ -217,8 +237,9 @@
 			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
 		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
-		if (press?.line) {
-			const { rect, paths } = placeShape({ lines: [press.line] }, unit);
+		const lines = [...traced, press].flatMap((one) => (one?.line ? [one.line] : []));
+		if (lines.length) {
+			const { rect, paths } = placeShape({ lines }, unit);
 			shown.push({ id: 'drawn', rect, paths });
 		}
 		return shown;
@@ -240,6 +261,44 @@
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
+	/** Where a phone's sheet starts, from the window's top. */
+	let sheetTop = $state<number>();
+	// What's written on stays in sight, over the sheet and the keyboard.
+	$effect(() => {
+		const from = root?.getBoundingClientRect().top ?? 0;
+		const { top, bottom, isTyping } = sight.now;
+		const over = narrow.current ? sheetTop : isTyping ? bottom : undefined;
+		if (!open || !near || over === undefined) {
+			shift = 0;
+			return;
+		}
+		const room = 12;
+		const first = Math.max(0, top - from) + room;
+		const last = over - from - room;
+		const { y } = near;
+		const end = y + near.height;
+		// The start of what's too tall for all of it.
+		if (end > last) shift = Math.round(Math.min(0, Math.max(last - end, first - y)));
+		else shift = Math.round(Math.max(0, first - y));
+	});
+
+	/** What of `bounds` a tablet's keyboard leaves in sight. */
+	let seen = $state.raw<Rect>();
+	$effect(() => {
+		const { left, top, right, bottom, isTyping } = sight.now;
+		const from = root?.getBoundingClientRect();
+		if (!from || !isTyping) {
+			seen = undefined;
+			return;
+		}
+		const x = Math.max(bounds.x, left - from.left);
+		const y = Math.max(bounds.y, top - from.top);
+		const width = Math.min(bounds.x + bounds.width, right - from.left) - x;
+		const height = Math.min(bounds.y + bounds.height, bottom - from.top) - y;
+		seen = { x, y, width, height };
+	});
+	const within = $derived(seen ?? bounds);
+
 	/** Whether a key was pressed last, not a mouse or a finger. */
 	let keyed = false;
 	/** Gives it the keyboard, with a ring only when that's in use: Safari shows one after a field anyway. */
@@ -258,7 +317,7 @@
 		const to =
 			(listed && root.querySelector<HTMLElement>('#comments')) ||
 			glass ||
-			root.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
+			ground?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
 			root
 				.closest('section')
 				?.querySelector<HTMLElement>(
@@ -273,6 +332,7 @@
 		if (subject && writes) comments.leave(subject.id, isKept);
 		open = undefined;
 		near = undefined;
+		traced = [];
 		words = '';
 		trouble = '';
 		note = '';
@@ -284,9 +344,11 @@
 	}
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
-	const closed = 'The app is closed. Your words are kept until it is back.';
-	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
-	const later = $derived(comments.closed ? 'You can do this once the app is back' : undefined);
+	const closed = $derived(`${comments.sign.says}. ${comments.sign.kept}`);
+	const noDelete = $derived(
+		comments.closed ? `It can be deleted ${comments.sign.once}` : undefined,
+	);
+	const later = $derived(comments.closed ? `You can do this ${comments.sign.once}` : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
@@ -298,6 +360,8 @@
 	}
 
 	async function send() {
+		// What it's on is still looked for, or a line just drawn on it.
+		if (finishing) await finishing;
 		const said = words.trim();
 		if (!said || !subject || comments.closed) return;
 		trouble = '';
@@ -402,7 +466,10 @@
 		const there = { ...about.place, x: Math.min(x, screen.width), y: Math.min(y, screen.height) };
 		near = over ? placeShape(about.shape, scaled(over, scale)).rect : scaled(there, scale);
 		// The page is as it was then only on the same version and size.
-		const isSame = about.version === version && about.size.name === size;
+		const isSame =
+			about.version === version &&
+			about.size.width === screen.width &&
+			about.size.height === screen.height;
 		words = written;
 		open = { kind: 'new', draft: { id, about, over, page: isSame ? page?.take() : undefined } };
 	}
@@ -493,21 +560,55 @@
 		listed = true;
 	}
 
+	/**
+	 * What the page finds there. Only just in sight, it can find nothing for a moment, whatever is
+	 * there, so it's asked again.
+	 */
+	async function find(what: Parameters<Link['pick']>[0]) {
+		const until = performance.now() + 500;
+		for (;;) {
+			const picked = await link?.pick(what);
+			if (picked || performance.now() > until) return picked;
+			await new Promise((done) => setTimeout(done, 80));
+		}
+	}
+
 	let begun = 0;
+	/** How many were begun: the last one counts. */
+	let turns = 0;
 	/** Starts a comment on what was pointed at, boxed or drawn on. */
 	async function begin(
 		what: Parameters<Link['pick']>[0],
 		shapeOf: (picked: Picked) => Shape | undefined = () => undefined,
 		id = newId(),
 	) {
+		turns += 1;
+		const turn = turns;
+		begun = performance.now();
+		const used = tool;
+		// As it's pressed, but where nothing is known to be: a phone gives a field its keyboard only then.
+		if (!open && !('spot' in what && isBare)) {
+			const spot = 'spot' in what ? { ...what.spot, width: 0, height: 0 } : undefined;
+			const over = 'box' in what ? what.box : (hover?.rect ?? spot);
+			near = over && scaled(over, scale);
+			open = { kind: 'begun', isDrawn: tool === 'draw' && 'box' in what };
+			flushSync();
+		}
+		const was = open;
+		const picked = await find(what);
+		// Closed, sent or taken back meanwhile, or another one was begun.
+		if (replaced || turn !== turns || open !== was) return;
+		if (!was && (listed || tool !== used)) return;
 		const page = link;
-		const picked = await page?.pick(what);
-		if (!page || !picked) return;
+		if (!page || !picked) {
+			if (was?.kind === 'begun') close();
+			if (!open) say('There’s nothing to comment on there. Drag a box around what you mean.');
+			return;
+		}
 		hover = undefined;
 		const { on, over, scroll } = picked;
 		const shape = shapeOf(picked);
 		near = placeShape(shape, scaled(over, scale)).rect;
-		begun = performance.now();
 		const { rect } = placeShape(shape, over);
 		const about: About = {
 			version,
@@ -516,17 +617,24 @@
 			...(shape && { shape }),
 			place: { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y },
 		};
+		// Where the page last said it is, is where it was with a line less.
+		const { [id]: _, ...others } = places;
+		places = others;
 		open = { kind: 'new', draft: { id, about, over, page: page.take() } };
 	}
 
 	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
 
+	/** Whether it's a drawing that's being commented on. */
+	const isDrawing = $derived.by(() => {
+		if (open?.kind === 'begun') return open.isDrawn;
+		return Boolean(drafted?.about.shape && 'lines' in drafted.about.shape);
+	});
 	/** Another line drawn while a drawing's comment is open is part of that drawing. */
-	const adding = $derived(
-		tool === 'draw' && !keeping && drafted?.about.shape && 'lines' in drafted.about.shape,
-	);
+	const adding = $derived(tool === 'draw' && !keeping && isDrawing);
 
-	function finish({ from, line }: NonNullable<typeof press>) {
+	/** `before` is the one before it, while that isn't done. */
+	async function finish({ from, line, touch }: Press, before?: Promise<unknown>) {
 		const tapped = { spot: { x: from.x / scale, y: from.y / scale } };
 		if (!line) {
 			if (!dragged) return begin(tapped);
@@ -534,17 +642,25 @@
 			return begin({ box }, ({ over }) => boxOn(box, over));
 		}
 		const drawn = around(line);
-		if (Math.max(drawn.width, drawn.height) <= slack) return adding ? settle() : begin(tapped);
+		if (Math.max(drawn.width, drawn.height) <= slackOf(touch)) {
+			return adding ? settle() : begin(tapped);
+		}
+		const joins = adding;
+		// Drawn while what the one before is on was still looked for, which it's to be part of.
+		if (joins && before) {
+			await before;
+			if (!isDrawing) return;
+		}
 		const place = drafted && places[drafted.id];
 		const over = typeof place === 'object' ? place : drafted?.over;
-		const before = adding && over ? linesAt(drafted?.about.shape, over) : [];
-		const lines = [...before, line.map(([x, y]): Point => [x / scale, y / scale])];
+		const others = joins && over ? linesAt(drafted?.about.shape, over) : [];
+		const lines = [...others, line.map(([x, y]): Point => [x / scale, y / scale])];
 		const box = around(lines.flat());
-		return begin({ box }, ({ over }) => linesOn(lines, over), adding ? drafted?.id : undefined);
+		return begin({ box }, ({ over }) => linesOn(lines, over), joins ? drafted?.id : undefined);
 	}
 
 	const spotOf = (event: MouseEvent): Spot => {
-		const { left = 0, top = 0 } = root?.getBoundingClientRect() ?? {};
+		const { left = 0, top = 0 } = ground?.getBoundingClientRect() ?? {};
 		return { x: event.clientX - left, y: event.clientY - top };
 	};
 
@@ -558,13 +674,16 @@
 		while (pointer && at !== pointer) {
 			at = pointer;
 			const found = await link?.at({ x: at.x / scale, y: at.y / scale });
-			if (tool !== 'use' && pointer) hover = found;
+			if (tool === 'use' || !pointer) continue;
+			hover = found;
+			isBare = !found;
 		}
 		looking = false;
 	}
 	function forget() {
 		pointer = undefined;
 		hover = undefined;
+		isBare = false;
 	}
 
 	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
@@ -574,15 +693,18 @@
 		if (event.button !== 0) return;
 		const from = spotOf(event);
 		const touch = event.pointerType === 'touch';
+		// A hand that rests on the screen as a pencil draws is no finger.
+		if (touch && press && !press.touch) return;
 		if (touch) fingers.set(event.pointerId, from);
-		if (fingers.size > 1) {
+		if (touch && fingers.size > 1) {
 			press = undefined;
 			forget();
 			return;
 		}
 		if (listed || (open && !adding)) {
 			// The second half of a double click, whose first has just opened it.
-			if (open?.kind === 'new' && !words && performance.now() - begun < 400) return;
+			const isTwice = performance.now() - begun < 400;
+			if ((open?.kind === 'new' || open?.kind === 'begun') && !words && isTwice) return;
 			leave();
 			return;
 		}
@@ -590,7 +712,9 @@
 		glass?.setPointerCapture(event.pointerId);
 		const line: Point[] | undefined = tool === 'draw' ? [[from.x, from.y]] : undefined;
 		press = { id: event.pointerId, touch, from, to: from, ...(line && { line }) };
-		if (touch && !line) {
+		// A finger or a pencil comes from nowhere, so what's under it is asked as it lands.
+		if (event.pointerType !== 'mouse') {
+			forget();
 			pointer = from;
 			look();
 		}
@@ -601,6 +725,8 @@
 		const was = fingers.get(event.pointerId);
 		if (was) fingers.set(event.pointerId, to);
 		if (was && fingers.size > 1) {
+			// Zoomed in on, it's the window that two fingers move, and the browser does that.
+			if (sight.now.isZoomed) return;
 			// Each finger's half of the way they went together.
 			const by = { dx: (was.x - to.x) / fingers.size, dy: (was.y - to.y) / fingers.size };
 			scroll(to, by.dx, by.dy);
@@ -619,13 +745,22 @@
 		}
 	}
 
+	/** The last press, until there's a comment on it. */
+	let finishing: Promise<unknown> | undefined;
 	function up(event: PointerEvent) {
 		fingers.delete(event.pointerId);
 		if (press?.id !== event.pointerId) return;
 		const done = press;
-		if (done.touch) pointer = undefined;
-		finish(done);
+		if (event.pointerType !== 'mouse') pointer = undefined;
+		traced = [...traced, done];
 		press = undefined;
+		const mine = finish(done, finishing).finally(() => {
+			traced = traced.filter((one) => one !== done);
+			if (finishing === mine) finishing = undefined;
+			// Lifted, a finger points at nothing.
+			if (!pointer) forget();
+		});
+		finishing = mine;
 	}
 
 	function cancel(event: PointerEvent) {
@@ -698,6 +833,9 @@
 		untrack(() => {
 			settle();
 			forget();
+			// What's pressed as the tool changes is over, though it may never be heard to end.
+			fingers.clear();
+			press = undefined;
 			stepped = '';
 			// The arrow keys then move between parts, but for who's moving between the tools with them.
 			if (!document.activeElement?.matches(':focus-visible')) {
@@ -756,7 +894,7 @@
 		{trouble}
 		{note}
 		off={comments.closed ? closed : undefined}
-		fresh={open?.kind === 'new'}
+		fresh={open?.kind !== 'edit'}
 		onsave={keep}
 		oncancel={() => {
 			const was = commented;
@@ -793,126 +931,162 @@
 	{/if}
 {/snippet}
 
-<div class="markup" bind:this={root}>
-	{#if tool !== 'use' && !drafting}
-		<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-		<div
-			class="glass rounded-lg outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-200"
-			tabindex={0}
-			role="application"
-			aria-label="Prototype. Arrow keys move between its parts, Enter comments on one."
-			bind:this={glass}
-			onpointerdown={down}
-			onpointermove={move}
-			onpointerup={up}
-			onpointercancel={cancel}
-			onpointerleave={() => !press && forget()}
-			onmousedown={(event) => event.preventDefault()}
-			onwheel={wheel}
-			onkeydown={step}
-		></div>
+{#snippet listing()}
+	<CommentList
+		comments={list}
+		{places}
+		{version}
+		bounds={narrow.current ? undefined : { ...bounds, y: within.y, height: within.height }}
+		editing={open?.kind === 'edit' ? open.comment.id : undefined}
+		editor={writing}
+		deleted={open?.kind === 'deleted' ? open.at : undefined}
+		undo={undoing}
+		{unsent}
+		ongoon={goOn}
+		off={noDelete}
+		{later}
+		trouble={writes ? undefined : trouble}
+		onshow={show}
+		onedit={async (comment) => (await settle()) && edit(comment)}
+		ondelete={async (comment) => (await settle()) && takeOff([comment], 'deleted')}
+		working={comments.working}
+		focuses={!quietly}
+		onclose={async (gone) => (await settle()) && takeOff(gone, 'closed')}
+		onreopen={async (comment) => (await settle()) && reopen(comment)}
+	/>
+{/snippet}
+
+{#snippet opened()}
+	{#if open?.kind === 'read'}
+		{const { comment } = $derived(open)}
+		{const now = $derived(list.find(({ id }) => id === comment.id) ?? comment)}
+		<header class="flex items-center gap-2">
+			{@render about(now)}
+			<CommentMenu
+				off={noDelete}
+				onedit={() => edit(now)}
+				ondelete={() => takeOff([now], 'deleted')}
+			/>
+		</header>
+		<TitleTooltip text="Edit">
+			{#snippet children(tooltip)}
+				<button
+					type="button"
+					class="words focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+					dir="auto"
+					onclick={() => edit(now)}
+					{@attach tooltip}
+				>
+					{now.words}
+				</button>
+			{/snippet}
+		</TitleTooltip>
+		{#if now.answer || (now.sent && !comments.working)}
+			<div class={['answer', lookOf(now)]}>
+				<Answer
+					comment={now}
+					off={later}
+					onclose={() => takeOff([now], 'closed')}
+					onreopen={() => reopen(now)}
+				/>
+			</div>
+		{/if}
+		{#if begunOn(now)}
+			<Button
+				label="Go on with your unsent change"
+				class="mb-0.5 -ml-1.5 px-1.5 text-blue-900"
+				onclick={() => edit(now)}
+			/>
+		{/if}
+		{@render troubled()}
+	{:else if open?.kind === 'past'}
+		{const { comment } = $derived(open)}
+		<header class="flex items-center gap-2">{@render about(comment)}</header>
+		<p class="words past" dir="auto">{comment.words}</p>
+		<div class={['answer', lookOf(comment)]}>
+			<Answer {comment} off={later} onreopen={() => reopen(comment)} />
+		</div>
+		{@render troubled()}
+	{:else if open?.kind === 'deleted'}
+		{@render undoing()}
+		{@render troubled('mt-3.5')}
+	{:else}
+		{@render writing()}
 	{/if}
-	<p class="sr-only" aria-live="polite">{stepped}</p>
-	<Marks {marks} />
-	<Pins {pins} {width} {height} open={commented?.id} />
-	{#if listed}
-		<CommentList
-			comments={list}
-			{places}
-			{version}
-			{bounds}
-			editing={open?.kind === 'edit' ? open.comment.id : undefined}
-			editor={writing}
-			deleted={open?.kind === 'deleted' ? open.at : undefined}
-			undo={undoing}
-			{unsent}
-			ongoon={goOn}
-			off={noDelete}
-			{later}
-			trouble={writes ? undefined : trouble}
-			onshow={show}
-			onedit={async (comment) => (await settle()) && edit(comment)}
-			ondelete={async (comment) => (await settle()) && takeOff([comment], 'deleted')}
-			working={comments.working}
-			focuses={!quietly}
-			onclose={async (gone) => (await settle()) && takeOff(gone, 'closed')}
-			onreopen={async (comment) => (await settle()) && reopen(comment)}
-		/>
+{/snippet}
+
+<div class="markup" bind:this={root}>
+	<div class="ground" style:translate={shift ? `0 ${shift}px` : undefined} bind:this={ground}>
+		{#if tool !== 'use' && !drafting}
+			<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+			<div
+				class="glass rounded-lg outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-200"
+				style:touch-action={sight.now.isZoomed ? 'pinch-zoom' : 'none'}
+				tabindex={0}
+				role="application"
+				aria-label="Prototype. Arrow keys move between its parts, Enter comments on one."
+				bind:this={glass}
+				onpointerdown={down}
+				onpointermove={move}
+				onpointerup={up}
+				onpointercancel={cancel}
+				onpointerleave={() => !press && forget()}
+				onmousedown={(event) => event.preventDefault()}
+				ontouchend={(event) => {
+					// No click follows a tap then: it would land on what the tap has just opened under it.
+					if (event.cancelable) event.preventDefault();
+				}}
+				onwheel={wheel}
+				onkeydown={step}
+			></div>
+		{/if}
+		<p class="sr-only" aria-live="polite">{stepped}</p>
+		<Marks {marks} within={narrow.current ? width : undefined} />
+		<Pins {pins} {width} {height} edge={narrow.current ? 16 : 0} open={commented?.id} />
+	</div>
+	{#if narrow.current}
+		{#if listed}
+			<Sheet bind:top={sheetTop}>{@render listing()}</Sheet>
+		{:else if open}
+			<Sheet
+				label={commented ? 'Comment' : 'New comment'}
+				writing={writes}
+				bind:element={popover}
+				bind:top={sheetTop}
+			>
+				{@render opened()}
+			</Sheet>
+		{/if}
+	{:else if listed}
+		{@render listing()}
 	{:else if open && nearby}
 		<Popover
-			label={open.kind === 'new' ? 'New comment' : 'Comment'}
+			label={commented ? 'Comment' : 'New comment'}
 			near={nearby}
-			{bounds}
+			bounds={{ ...within, y: within.y - shift }}
+			{shift}
 			writing={writes}
+			isPlaced={open.kind !== 'begun'}
 			bind:element={popover}
 		>
-			{#if open.kind === 'read'}
-				{const { comment } = $derived(open)}
-				{const now = $derived(list.find(({ id }) => id === comment.id) ?? comment)}
-				<header class="flex items-center gap-2">
-					{@render about(now)}
-					<CommentMenu
-						off={noDelete}
-						onedit={() => edit(now)}
-						ondelete={() => takeOff([now], 'deleted')}
-					/>
-				</header>
-				<TitleTooltip text="Edit">
-					{#snippet children(tooltip)}
-						<button
-							type="button"
-							class="words focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
-							dir="auto"
-							onclick={() => edit(now)}
-							{@attach tooltip}
-						>
-							{now.words}
-						</button>
-					{/snippet}
-				</TitleTooltip>
-				{#if now.answer || (now.sent && !comments.working)}
-					<div class={['answer', lookOf(now)]}>
-						<Answer
-							comment={now}
-							off={later}
-							onclose={() => takeOff([now], 'closed')}
-							onreopen={() => reopen(now)}
-						/>
-					</div>
-				{/if}
-				{#if begunOn(now)}
-					<Button
-						label="Go on with your unsent change"
-						class="mb-0.5 -ml-1.5 px-1.5 text-blue-900"
-						onclick={() => edit(now)}
-					/>
-				{/if}
-				{@render troubled()}
-			{:else if open.kind === 'past'}
-				{const { comment } = $derived(open)}
-				<header class="flex items-center gap-2">{@render about(comment)}</header>
-				<p class="words past" dir="auto">{comment.words}</p>
-				<div class={['answer', lookOf(comment)]}>
-					<Answer {comment} off={later} onreopen={() => reopen(comment)} />
-				</div>
-				{@render troubled()}
-			{:else if open.kind === 'deleted'}
-				{@render undoing()}
-				{@render troubled('mt-3.5')}
-			{:else}
-				{@render writing()}
-			{/if}
+			{@render opened()}
 		</Popover>
 	{/if}
 </div>
 
 <style>
 	/* What's pressed is the page under it, but on what takes the press itself. */
-	.markup {
+	.markup,
+	.ground {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
+	}
+
+	/* As its page does, in Stage.svelte. */
+	.ground {
+		transition: translate var(--motion-duration-base) var(--motion-ease-out);
 	}
 
 	.glass {
@@ -920,7 +1094,9 @@
 		inset: 0;
 		cursor: crosshair;
 		pointer-events: auto;
-		touch-action: none;
+		-webkit-user-select: none;
+		user-select: none;
+		-webkit-touch-callout: none;
 	}
 
 	/* The kit's button holds one line. This one holds a comment. */
@@ -935,6 +1111,8 @@
 		text-align: start;
 		white-space: pre-wrap;
 		cursor: text;
+		-webkit-user-select: text;
+		user-select: text;
 	}
 
 	.past {

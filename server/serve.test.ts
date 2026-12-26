@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { networkInterfaces } from 'node:os';
-import { type Running, serve } from './serve.ts';
+import { type Running, serve } from './listen.ts';
 
 const running: Running[] = [];
 const start = async (says: string, port?: number) => {

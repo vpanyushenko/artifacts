@@ -14,7 +14,8 @@
 		places: Record<string, Place>;
 		/** The version that shows. */
 		version: number;
-		bounds: Rect;
+		/** What it's placed in. In a sheet it has none, as that holds it. */
+		bounds?: Rect;
 		/** The one being edited, and what edits it. */
 		editing?: string;
 		editor: Snippet;
@@ -96,13 +97,19 @@
 <section
 	id="comments"
 	aria-label="Comments"
-	class="pointer-events-auto absolute z-3 w-75 overflow-auto overscroll-contain rounded-md bg-background-100 p-1 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400 outline-hidden focus-visible:ring-focus focus-visible:ring-primary pointer-coarse:w-85"
+	class={[
+		'text-sm text-gray-1000 outline-hidden',
+		bounds
+			? 'pointer-events-auto absolute z-3 w-75 overflow-auto overscroll-contain rounded-md bg-background-100 p-1 shadow-lg ring-1 ring-gray-alpha-400 focus-visible:ring-focus focus-visible:ring-primary pointer-coarse:w-85'
+			: '-mx-2 -my-1',
+	]}
 	tabindex="-1"
+	data-scrolls={bounds && ''}
 	bind:this={list}
-	style:right="{bounds.x + 8}px"
-	style:top="{bounds.y + 6}px"
-	style:max-width="{bounds.width - 16}px"
-	style:max-height="{bounds.height - 14}px"
+	style:right={bounds && `${bounds.x + 8}px`}
+	style:top={bounds && `${bounds.y + 6}px`}
+	style:max-width={bounds && `${bounds.width - 16}px`}
+	style:max-height={bounds && `${bounds.height - 14}px`}
 >
 	{#if says}
 		<header class="flex min-h-8 items-center justify-between gap-2 pr-1 pl-2">

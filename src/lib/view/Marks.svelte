@@ -18,7 +18,18 @@
 </script>
 
 <script lang="ts">
-	const { marks }: { marks: Mark[] } = $props();
+	type Props = {
+		marks: Mark[];
+		/** How wide the screen is, where there's nothing beside it for a box to stand out on. */
+		within?: number;
+	};
+	const { marks, within }: Props = $props();
+
+	const sides = ({ x, width }: Rect) => {
+		const [left, right] = [x - 2, x + width + 2];
+		if (within === undefined) return { left, width: right - left };
+		return { left: Math.max(0, left), width: Math.min(within, right) - Math.max(0, left) };
+	};
 </script>
 
 <div class="marks" aria-hidden="true">
@@ -32,9 +43,9 @@
 		{:else}
 			<span
 				class={['box', look, { live, unsent }]}
-				style:left="{rect.x - 2}px"
+				style:left="{sides(rect).left}px"
 				style:top="{rect.y - 2}px"
-				style:width="{rect.width + 4}px"
+				style:width="{sides(rect).width}px"
 				style:height="{rect.height + 4}px"
 			></span>
 		{/if}

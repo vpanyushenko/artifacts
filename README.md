@@ -71,6 +71,19 @@ It says **Live with the app** while it is. Close the app, and the page says so a
 
 What you're writing and haven't sent is kept too, a comment as much as a message to the agent: in `unsent.json` beside the prototype, and in the browser while the app is closed. When two windows change one comment at once, it keeps both.
 
+## On your phone
+
+Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with Use, Comment and Draw under your thumb. Tap a part, or drag a box or a line, and write in the sheet that comes up. What you do there shows in the app at once.
+
+- With **Use**, scroll and pinch as in any page. With **Comment** and **Draw**, two fingers scroll. Zoom in with Use first, and what you mark then is on the part you see.
+- An iPad has the browser's layout, and an Apple Pencil draws.
+
+Only then does the app listen on your Wi-Fi, at this Mac's address there. The button is blue while it does, and says how many phones are on. It stops as you press **Turn off** or quit, and by itself when the Mac goes to another network. Each time has a new key, so an old code opens nothing.
+
+**If nothing opens on the phone:** put it on the Mac's Wi-Fi, and not on a guest one, which often keeps devices apart. If the Mac's firewall is on, let `bun` in, in System Settings › Network › Firewall.
+
+While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them and send the comments to your agent, and nothing else: not the chat, nor your files. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
+
 ## Where prototypes are
 
 In `~/Library/Application Support/artifacts/prototypes`, a folder each:
@@ -103,7 +116,7 @@ To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere 
 
 An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the version you have open. When it's done, a page that changed is saved as the next version, and the ones before it stay as they were.
 
-A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
+A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key. Phones have one of their own, [when you ask for it](#on-your-phone).
 
 WebRTC, which calls and screen sharing use, isn't under the rules that keep a page off the network, so it's shut on its own: by the app in its window, by [a header Chrome follows](https://developer.chrome.com/blog/connection-allowlist-announcement) from version 152, and in every browser by a script that takes it out of the prototype's page before anything else runs there, with the frames that would bring it back. **In Safari, Firefox and an older Chrome that script is all there is**, so a page written to get around it might. A prototype can't hold a page within itself (`<iframe>`) or a shadow written in its HTML (`shadowrootmode`) because of it.
 

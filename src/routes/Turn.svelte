@@ -4,14 +4,11 @@
 	/** What a turn that made a version says of it: which one it came from, unless that's the one before. */
 	export const ready = ({ version, from }: Turn) =>
 		`Version ${version} is ready${from && version !== from + 1 ? `, from version ${from}` : ''}`;
-
-	/** Said ahead of what did that, when its page wasn't checked to the end. */
-	export const cutShort = 'Its check at every size was cut short.';
 </script>
 
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
-	import { stepName } from '#lib/core/step.ts';
+	import { cutShort, stepName } from '#lib/core/step.ts';
 	import type { Comment } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import Aside from './Aside.svelte';

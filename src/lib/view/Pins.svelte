@@ -21,10 +21,12 @@
 		pins: Pin[];
 		width: number;
 		height: number;
+		/** How far from the screen's edges they stay, where nothing's around it to show the rest of one. */
+		edge?: number;
 		/** The one that's open. */
 		open?: string;
 	};
-	const { pins, width, height, open }: Props = $props();
+	const { pins, width, height, edge = 0, open }: Props = $props();
 
 	/** Each on its mark's corner, within the screen, and beside any other already there. */
 	const placed = $derived.by(() => {
@@ -35,8 +37,8 @@
 					rect.x < width && rect.x + rect.width > 0 && rect.y < height && rect.y + rect.height > 0,
 			)
 			.map((pin) => {
-				let x = Math.min(pin.rect.x + pin.rect.width, width);
-				const y = Math.max(0, pin.rect.y);
+				let x = Math.min(pin.rect.x + pin.rect.width, width - edge);
+				const y = Math.max(edge, pin.rect.y);
 				while (taken.some((at) => Math.abs(at.x - x) < 24 && Math.abs(at.y - y) < 24)) x -= 26;
 				taken.push({ x, y });
 				return { ...pin, x, y };

@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { MessageSquare } from '@lucide/svelte';
 	import { type Snippet, untrack } from 'svelte';
 	import type { Comment, Prototype, Version } from '../core/types.ts';
-	import Button from '../kit/Button.svelte';
 	import { narrow } from '../narrow.ts';
+	import AllComments from './AllComments.svelte';
 	import Before from './Before.svelte';
 	import { Comments } from './comments.svelte.ts';
 	import type { Feed } from './feed.svelte.ts';
 	import Markup from './Markup.svelte';
 	import Picker from './Picker.svelte';
+	import Reach from './Reach.svelte';
 	import Send from './Send.svelte';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
@@ -50,7 +50,7 @@
 	/** How wide the view is, which says how much its tools can say. */
 	let width = $state(0);
 
-	/** A phone is the size itself. */
+	/** A phone is the size itself, and the prototype has all of it that's left. */
 	const size = $derived(narrow.current ? 'phone' : picked);
 
 	// Each prototype's comments have their own Undo, and their list starts closed.
@@ -59,7 +59,7 @@
 	const comments = $derived(
 		new Comments(id, () => prototype.comments, {
 			unsent: feed.unsent,
-			isClosed: () => closed,
+			now: () => feed.now,
 			isWorking: () => prototype.working,
 		}),
 	);
@@ -79,6 +79,28 @@
 		draw: 'You can draw on it once version 1 is ready',
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
+	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
+	let shift = $derived.by(() => {
+		void id;
+		return 0;
+	});
+
+	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
+	/** All its comments, and their list. On a phone the row above has them: its tools have no room. */
+	export const all = {
+		get count() {
+			return count;
+		},
+		get listed() {
+			return listed;
+		},
+		get off() {
+			return noList;
+		},
+		ontoggle: () => {
+			markup?.toggleList();
+		},
+	};
 
 	// The agent's answers open by themselves as they come, but not those that were there already.
 	// One sent again is answered again, in another message.
@@ -114,14 +136,14 @@
 	});
 </script>
 
-<section aria-label="Prototype" class="view" bind:clientWidth={width}>
+{#snippet row()}
 	<div class="tools">
 		<div class="tool">
 			<Picker
 				legend="Tool"
 				options={tools}
 				off={drafting ? later : undefined}
-				named={width > 640}
+				named={width > 640 && !narrow.current}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -134,33 +156,17 @@
 			<SizePicker bind:size={picked} />
 		{/if}
 		<div class="end">
-			{#if before && (!older || older === before)}
-				<Before
-					{before}
-					on={older === before}
-					named={width > 760}
-					off={closed ? 'You can do this once the app is back' : undefined}
-					onflip={() => onversion(older ? undefined : before)}
-				/>
-			{/if}
-			{#if count || listed}
-				<Button
-					icon={MessageSquare}
-					label={String(count)}
-					ariaLabel="All comments ({count})"
-					aria-controls="comments"
-					aria-expanded={listed}
-					tip="All comments"
-					off={closed && !markup
-						? feed.now === 'refused'
-							? 'Open this again from the app first'
-							: 'You can see them once the app is back'
-						: undefined}
-					placement="bottom"
-					size="medium"
-					class="px-2 font-medium tabular-nums text-gray-900 hover:text-gray-1000 aria-expanded:bg-gray-200 aria-expanded:text-gray-1000"
-					onclick={() => markup?.toggleList()}
-				/>
+			{#if !narrow.current}
+				{#if before && (!older || older === before)}
+					<Before
+						{before}
+						on={older === before}
+						named={width > 820}
+						off={closed ? `You can do this ${comments.sign.once}` : undefined}
+						onflip={() => onversion(older ? undefined : before)}
+					/>
+				{/if}
+				<AllComments {...all} />
 			{/if}
 			{#key id}
 				<Send
@@ -168,15 +174,33 @@
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={width > 860 ? 'all' : width >= 720 ? 'some' : 'least'}
+					room={narrow.current || width < 720 ? 'least' : width > 900 ? 'all' : 'some'}
 					onsaid={say}
 				/>
 			{/key}
 			{@render end?.()}
 		</div>
 	</div>
+{/snippet}
+
+<section
+	aria-label="Prototype"
+	class={['view', { phone: narrow.current }]}
+	bind:clientWidth={width}
+>
+	{#if !narrow.current}
+		{@render row()}
+	{/if}
 	{#key id}
-		<Stage {prototype} {version} {size} standing={feed.now} onheard={(told) => markup?.heard(told)}>
+		<Stage
+			{prototype}
+			{version}
+			{size}
+			fills={narrow.current}
+			{shift}
+			standing={feed.now}
+			onheard={(told) => markup?.heard(told)}
+		>
 			{#snippet over(shown)}
 				<Markup
 					{...shown}
@@ -186,6 +210,7 @@
 					{pointed}
 					bind:tool
 					bind:listed
+					bind:shift
 					bind:this={markup}
 				/>
 				{#if alone && prototype.trouble && told !== seen}
@@ -199,6 +224,9 @@
 			{/snippet}
 		</Stage>
 	{/key}
+	{#if narrow.current}
+		<Reach yields> {@render row()} </Reach>
+	{/if}
 </section>
 
 <style>
@@ -235,15 +263,36 @@
 		gap: 0.125rem;
 	}
 
-	/* A small phone has no room for the sizes in the middle. */
 	@media (pointer: coarse) {
 		.tools {
 			column-gap: 0.375rem;
 			padding-inline: 0.25rem;
 		}
+	}
 
-		.tool {
-			flex-grow: 0;
-		}
+	/* On a phone they're under the prototype, where a thumb is. What else comes in the row stands
+	   between the tools and the end, down to 360 px. */
+	.phone {
+		--foot: 3.5rem;
+		grid-template-rows: minmax(0, 1fr) var(--foot);
+	}
+
+	.phone .tools {
+		flex: none;
+		flex-wrap: nowrap;
+		column-gap: 0.25rem;
+		height: var(--foot);
+		padding-inline: 0.375rem 0.125rem;
+		border-top: 1px solid var(--color-gray-200);
+		border-bottom: 0;
+		background: var(--color-background-100);
+		pointer-events: auto;
+		touch-action: manipulation;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.phone .tool {
+		flex: none;
 	}
 </style>

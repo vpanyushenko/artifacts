@@ -53,8 +53,13 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 		}
 	}
 
-	const followers = new Set<(unsent: string) => void>();
-	const now = () => JSON.stringify(Object.fromEntries(all) satisfies UnsentNow);
+	/** Each with whether it's told what's being written to the agent. */
+	const followers = new Map<(unsent: string) => void, boolean>();
+	const now = (chat: boolean) => {
+		const told: UnsentNow = {};
+		for (const [of, some] of all) told[of] = some.filter(({ id }) => chat || id !== 'chat');
+		return JSON.stringify(told);
+	};
 
 	let saving: Promise<unknown> = Promise.resolve();
 	const save = (of: string) => {
@@ -74,7 +79,7 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 			of,
 			next.filter((each) => !old.includes(each)),
 		);
-		for (const follower of followers) follower(now());
+		for (const [follower, chat] of followers) if (chat || one.id !== 'chat') follower(now(chat));
 		return save(of);
 	};
 
@@ -91,35 +96,47 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 			await put(of, one);
 			return true;
 		},
-		/** Takes it out, once it's sent. */
+		/**
+		 * Takes it out, once it's sent, and says so to whoever still has its words. That's even with
+		 * none kept here: what was typed last can still be on its way.
+		 */
 		async drop(of: string, id: string) {
-			const before = all.get(of)?.find((one) => one.id === id);
-			if (before?.words) await put(of, { ...before, words: '' });
+			const { at = 0 } = all.get(of)?.find((one) => one.id === id) ?? {};
+			await put(of, { id, words: '', at: Math.max(Date.now(), at) });
 		},
-		/** Calls `follower` with all of it, as JSON, now and after each change, until the function it gives back is called. */
-		follow(follower: (unsent: string) => void) {
-			followers.add(follower);
-			follower(now());
+		/**
+		 * Calls `follower` with all of it, as JSON, now and after each change, until the function it
+		 * gives back is called. Without `chat`, what's being written to the agent is left out.
+		 */
+		follow(follower: (unsent: string) => void, chat: boolean) {
+			followers.set(follower, chat);
+			follower(now(chat));
 			return () => followers.delete(follower);
 		},
 	};
 }
 
-/** PUT /unsent, `{ of, unsent }`: `of` is the prototype's id, or '' for one still to be asked for. */
+/**
+ * PUT /unsent, `{ of, unsent }`: `of` is the prototype's id, or '' for one still to be asked for.
+ * Without `chat`, what's being written to the agent isn't taken.
+ */
 export const serveUnsent =
-	({
-		unsent,
-		commentsOf,
-	}: {
-		unsent: KeptUnsent;
-		commentsOf: (id: string) => { id: string }[] | undefined;
-	}): Middleware =>
+	(
+		{
+			unsent,
+			commentsOf,
+		}: {
+			unsent: KeptUnsent;
+			commentsOf: (id: string) => { id: string }[] | undefined;
+		},
+		{ chat }: { chat: boolean },
+	): Middleware =>
 	async (request, response, next) => {
 		if (request.url !== '/unsent' || request.method !== 'PUT') return next();
 		try {
 			const body = await readFields(request, 1_000_000);
 			const one = readUnsent(body.unsent);
-			if (!one || typeof body.of !== 'string')
+			if (!one || typeof body.of !== 'string' || (one.id === 'chat' && !chat))
 				return answer(response, 400, "That isn't a comment.");
 			// Sent meanwhile, from here or another window: what's left of it is old.
 			const sent = one.about && commentsOf(body.of)?.some(({ id }) => id === one.id);

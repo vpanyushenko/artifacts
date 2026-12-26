@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { addFrameScript } from '../frame/script.ts';
+import { beatsEvery } from './beat.ts';
 import type { Prototypes } from './prototypes.ts';
 
 /** Answers the request, or hands it on with `next`. */
@@ -55,10 +56,11 @@ export const servePages =
 
 /**
  * The live feed: every prototype, now and after each change, and as `unsent` what's being written. A
- * reader that lost it is up to date once it's back.
+ * reader that lost it is up to date once it's back. Without `chat`, what's being written to the agent
+ * isn't told.
  */
 export const serveFeed =
-	(prototypes: Prototypes): Middleware =>
+	(prototypes: Prototypes, { chat }: { chat: boolean }): Middleware =>
 	(request, response, next) => {
 		if (request.url !== '/feed') return next();
 		response.writeHead(200, {
@@ -67,11 +69,20 @@ export const serveFeed =
 		});
 		// Only asked whether it would be let in.
 		if (request.method === 'HEAD') return response.end();
+		// One that was ended here can take a while to close, as to a phone that's asleep.
+		const tell = (news: string) => {
+			if (!response.writableEnded) response.write(`${news}\n\n`);
+		};
+		// The first at once, so that whoever reads it knows to listen for more.
+		const beat = () => tell('event: beat\ndata: on');
+		beat();
+		const beating = setInterval(beat, beatsEvery);
 		const leaves = [
-			prototypes.unsent.follow((now) => response.write(`event: unsent\ndata: ${now}\n\n`)),
-			prototypes.follow((now) => response.write(`data: ${now}\n\n`)),
+			prototypes.unsent.follow((now) => tell(`event: unsent\ndata: ${now}`), chat),
+			prototypes.follow((now) => tell(`data: ${now}`)),
 		];
 		response.on('close', () => {
+			clearInterval(beating);
 			for (const leave of leaves) leave();
 		});
 	};

@@ -3,6 +3,7 @@
 	import { tick } from 'svelte';
 	import { TextareaInput } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
+	import { sight } from './sight.svelte.ts';
 
 	type Props = {
 		words: string;
@@ -23,10 +24,29 @@
 	const Save = $derived(fresh ? ArrowUp : Check);
 	const save = $derived(fresh ? 'Add comment (Enter)' : 'Save (Enter)');
 	let field: HTMLTextAreaElement | undefined;
+	function take() {
+		field?.focus({ preventScroll: true });
+		field?.setSelectionRange(field.value.length, field.value.length);
+	}
 	$effect(() => {
+		// At once, as a phone gives a field its keyboard only in the press itself. Then once more: a menu
+		// it was opened from gives the keyboard back to its button as it closes.
+		take();
+		tick().then(take);
+	});
+
+	// What scrolls around it, a sheet or the list, has less room once a keyboard is up.
+	$effect(() => {
+		const { isTyping, height } = sight.now;
+		if (!isTyping || !height) return;
 		tick().then(() => {
-			field?.focus({ preventScroll: true });
-			field?.setSelectionRange(field.value.length, field.value.length);
+			const holds = field?.closest('[data-scrolls]');
+			if (!field || !holds) return;
+			const room = 12;
+			const { top, bottom } = holds.getBoundingClientRect();
+			const at = field.getBoundingClientRect();
+			if (at.bottom > bottom - room) holds.scrollTop += at.bottom - bottom + room;
+			else if (at.top < top + room) holds.scrollTop -= top + room - at.top;
 		});
 	});
 
@@ -55,6 +75,7 @@
 			aria-label="Your comment"
 			placeholder={hint}
 			maxlength={10000}
+			enterkeyhint="done"
 			bind:value={words}
 			onkeydown={press}
 			class={[

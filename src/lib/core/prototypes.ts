@@ -56,7 +56,7 @@ export async function openPrototypes(
 	};
 	/** Those an agent is at work on, the version each started from, and the agent's name. */
 	const working = new Map<string, { from?: number; by?: string }>();
-	/** Why nothing came of the last message to an agent, by prototype, until the next. */
+	/** Why nothing came of the last message to an agent, or its page wasn't checked to the end, by prototype, until the next. */
 	const troubles = new Map<string, Trouble>();
 	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
@@ -203,19 +203,24 @@ export async function openPrototypes(
 			read: () => readFinished(root, id),
 			put: (finished: Finished) => keepFinished(root, id, finished),
 		}),
-		/** Saves `page` as the next version, unless it's the newest already, and gives its number. */
-		async addVersion(id: string, page: string) {
+		/**
+		 * Saves `page` as the next version, unless it's the newest already, and gives its number.
+		 * `unchecked` is what cut its check short.
+		 */
+		async addVersion(id: string, page: string, unchecked?: Trouble) {
 			await refresh();
 			const last = newest(id) ?? 0;
 			if (last && page === (await readVersion(root, id, last))) return last;
 			await writeWhole(join(root, id), `versions/${last + 1}.html`, page);
+			if (unchecked) troubles.set(id, { ...unchecked, version: last + 1 });
 			await refresh();
 			return last + 1;
 		},
 		/**
 		 * Ends that work. With `save`, a page that changed is the next version, whose number this gives.
 		 * `settle` keeps what came of it before anyone hears it's over, given that number and what the
-		 * agent wrote of the comments. `trouble` is why nothing did.
+		 * agent wrote of the comments. `trouble` is why nothing did, or what
+		 * cut its page's check short.
 		 */
 		async rest(
 			id: string,
@@ -223,17 +228,20 @@ export async function openPrototypes(
 			settle?: (version?: number, answers?: string) => Promise<unknown>,
 			trouble?: Trouble,
 		) {
+			let version: number | undefined;
 			try {
 				await refresh();
 				if (!save) {
 					await settle?.();
 					return;
 				}
-				const version = await saveDraft(root, id, newest(id), working.get(id)?.from);
+				version = await saveDraft(root, id, newest(id), working.get(id)?.from);
 				await settle?.(version, await readAnswers(root, id));
 				return version;
 			} finally {
-				if (trouble) troubles.set(id, trouble);
+				// One that was done says only what cut its version's check short.
+				if (trouble && !save) troubles.set(id, trouble);
+				else if (trouble && version) troubles.set(id, { ...trouble, version });
 				working.delete(id);
 				await refresh();
 			}

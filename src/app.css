@@ -8,6 +8,18 @@
 @layer base {
 	html {
 		background: var(--background-100);
+		/* Pulled down past its top, a phone would load the page again. */
+		overscroll-behavior-y: none;
+	}
+
+	/* A finger that rests on a control presses it. It doesn't select its words. */
+	@media (pointer: coarse) {
+		button,
+		header {
+			-webkit-touch-callout: none;
+			-webkit-user-select: none;
+			user-select: none;
+		}
 	}
 
 	/* The kit's own accent is Tailglow's orange. Here that's an answer that wasn't done. */
