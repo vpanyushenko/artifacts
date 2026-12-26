@@ -617,6 +617,9 @@
 			...(shape && { shape }),
 			place: { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y },
 		};
+		// Where the page last said it is, is where it was with a line less.
+		const { [id]: _, ...others } = places;
+		places = others;
 		open = { kind: 'new', draft: { id, about, over, page: page.take() } };
 	}
 
