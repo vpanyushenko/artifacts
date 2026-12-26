@@ -25,6 +25,12 @@ async function step(label, run) {
 		console.log(`ok  ${label}: ${(await run()) ?? ''} (${Date.now() - began} ms in all)`);
 	} catch (error) {
 		failed += 1;
+		const state = await b
+			.js(
+				'() => JSON.stringify({ field: document.querySelector("textarea[aria-label="Your comment"]")?.value, sign: document.querySelector("p.live,p.closed")?.textContent, note: document.querySelector("p.note")?.textContent, pins: [...document.querySelectorAll(".markup > button")].map((e) => e.getAttribute("aria-label")), local: Object.values(localStorage).join().slice(0, 200) })',
+			)
+			.catch((e) => e.message);
+		console.log(`    ${state} ${read('unsent.json').slice(0, 200)}`);
 		console.log(`NO  ${label}: ${String(error.message).slice(0, 400)}`);
 		await b.shot(`try-shots/${name}-NO-${failed}.png`).catch(() => {});
 		await app.page.screenshot({ path: `try-shots/${name}-app-NO-${failed}.png` }).catch(() => {});
