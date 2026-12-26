@@ -12,7 +12,7 @@ const press = async (page: Page, what: ReturnType<typeof past>) => ((await page.
 const tell = async (page: Page, words: string) => { const { x, y } = await middle(page, '#pay'); const isTouch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches); await (isTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); await page.getByRole('textbox', { name: 'Your comment' }).fill(words); await page.keyboard.press('Enter'); await page.waitForTimeout(400); await press(page, button(page, /^Send/)); await page.waitForTimeout(4500); };
 type Place = 'app' | 'browser' | 'narrow' | 'tablet' | 'phone' | 'small';
 const places: Record<Place, { path: string; size: string; clip?: { x: number; y: number; width: number; height: number } }> = {
-	app: { path: '/', size: 'desktop', clip: { x: 560, y: 0, width: 720, height: 220 } },
+	app: { path: '/', size: 'desktop', clip: { x: 500, y: 0, width: 780, height: 220 } },
 	browser: { path: '/open/order', size: 'desktop', clip: { x: 0, y: 0, width: 1280, height: 200 } },
 	narrow: { path: '/', size: 'narrow', clip: { x: 0, y: 0, width: 720, height: 220 } },
 	tablet: { path: '/open/order', size: 'tablet', clip: { x: 0, y: 0, width: 820, height: 240 } },
@@ -29,7 +29,7 @@ const scenes: Record<string, Scene> = {
 	history: { ...three, at: ['app', 'small'], whole: true, does: (page) => press(page, past(page)) },
 	rest: { ...many, at: ['narrow', 'small'], whole: true, does: (page) => press(page, button(page, /^More versions/)) },
 	older: { ...three, at: ['app', 'small'], whole: true, does: async (page) => { await press(page, past(page)); await press(page, row(page, /^v2/)); } },
-	worked: { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: (page) => tell(page, 'Make the prices bigger in all three') },
+	worked: { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: async (page) => { await press(page, letter(page, 'B')); await tell(page, 'Make the prices bigger in all three'); } },
 	'left-as-it-was': { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: (page) => tell(page, 'Make the prices bigger in all three, C has none') },
 };
 const only = process.env.GROUP?.split(','); const wrong: string[] = [];
@@ -41,8 +41,8 @@ await all(picked.flatMap(([name, { kind, steps, seen, at, own, whole, does }]) =
 	const page = await open(app, path, { ...widths[size], colorScheme, deviceScaleFactor: 2, reducedMotion: 'reduce' });
 	page.on('pageerror', (error) => wrong.push(`${shot}: ${error.message}`));
 	try {
-		if (seen) { await saw(page, seen); await page.reload(); }
-		if (kind !== 'one') { await letter(page, 'B').waitFor(); await press(page, letter(page, 'B')); }
+		if (seen && kind !== 'one') { await letter(page, 'B').waitFor(); await press(page, letter(page, 'B')); await page.waitForTimeout(500); await saw(page, seen); await page.reload(); }
+		if (kind !== 'one' && !seen) { await letter(page, 'B').waitFor(); await press(page, letter(page, 'B')); }
 		await page.waitForTimeout(600); await does?.(page, app); await page.waitForTimeout(700); await page.mouse.move(2, 400);
 		if (process.env.WAITS) await page.waitForTimeout(300);
 	} catch (error) { wrong.push(`${shot}: ${(error as Error).message.split('\n')[0]}`); }

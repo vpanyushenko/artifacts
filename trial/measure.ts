@@ -41,16 +41,16 @@ await all(Object.entries(states).flatMap(([state, one]) => Object.entries(places
 				const isHit = Boolean(dot && parts.some((part) => dot.left < part.right && dot.right > part.left && dot.top < part.top + 5 && dot.bottom > part.top + 5));
 				return { text: tab.textContent?.trim().replace(/\s+/g, ' '), width: round(at.width), side: label ? round(Math.min(label.left - at.left, at.right - label.right)) : 0, dot: dot ? `${round(at.right - dot.right)}` : '', isHit };
 			});
-			return { rows, tabs, all: innerWidth, wide: document.documentElement.scrollWidth };
+			const switches = [...document.querySelectorAll('.tools [role="tablist"]')].map((list) => [...new Set([...list.querySelectorAll('[role="tab"]')].map((tab) => round(tab.getBoundingClientRect().width)))].join('/')); return { rows, tabs, switches, all: innerWidth, wide: document.documentElement.scrollWidth };
 		});
 		const [tools, title] = seen.rows; const heights = (row: typeof tools) => [...new Set(row?.controls.map((one) => one.height))];
 		const says = (row: typeof tools) => (heights(row).length === 1 ? `${heights(row)[0]} px (${row?.controls.length})` : row?.controls.map((one) => `${one.is} ${one.height}`).join(', '));
 		const looks = (row: typeof tools) => `corners ${[...new Set(row?.controls.filter((one) => one.role !== 'status').map((one) => one.radius))].join('/')}, words ${[...new Set(row?.controls.map((one) => one.font).filter(Boolean))].join('/')}`;
 		const sides = seen.tabs.map((one) => one.side);
-		lines.push(`${name.padEnd(28)} tools ${says(tools)}, ${looks(tools)}; title ${says(title)}${seen.tabs.length ? `; ${seen.tabs.map((one) => `${one.text}${one.dot && '•'}`).join('|')} at ${[...new Set(seen.tabs.map((one) => one.width))].join('/')} px, ${Math.min(...sides)} to spare a side` : ''}; ends ${Math.max(...(tools?.controls.map((one) => one.right) ?? []))} of ${seen.all}`);
+		lines.push(`${name.padEnd(28)} tools ${says(tools)}, ${looks(tools)}; title ${says(title)}${seen.tabs.length ? `; ${seen.tabs.map((one) => `${one.text}${one.dot && '•'}`).join('|')} at ${[...new Set(seen.tabs.map((one) => one.width))].join('/')} px, ${Math.min(...sides)} to spare a side` : ''}; segments ${seen.switches.join(', ')}; ends ${Math.max(...(tools?.controls.map((one) => one.right) ?? []))} of ${seen.all}`);
 		const bad = [
 			heights(tools).some((height) => Math.abs(height - tall) > 0.1) && `tools are ${says(tools)}`, heights(title).some((height) => Math.abs(height - (tall === 44 ? 44 : 24)) > 0.1) && `the title's row is ${says(title)}`,
-			new Set(seen.tabs.map((one) => one.width)).size > 1 && `segments ${seen.tabs.map((one) => one.width)}`, seen.tabs.length && Math.min(...sides) < 1.5 && `a label has ${Math.min(...sides)} px at its side`,
+			seen.switches.some((one) => one.includes('/')) && `a switch has ${seen.switches.join(', ')}`, new Set(seen.tabs.map((one) => one.width)).size > 1 && `segments ${seen.tabs.map((one) => one.width)}`, seen.tabs.length && Math.min(...sides) < 1.5 && `a label has ${Math.min(...sides)} px at its side`,
 			seen.tabs.some((one) => one.isHit) && 'a dot is on a step', seen.wide > seen.all && `the window is ${seen.wide} wide`, (tools?.over ?? 0) > 0 && `the row is ${tools?.over} over`, Math.max(...(tools?.controls.map((one) => one.right) ?? [])) > seen.all && 'a control is off the window',
 		].filter(Boolean);
 		if (bad.length) { wrong.push(`${name}: ${bad.join('; ')}`); await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-')}.png`) }); }
