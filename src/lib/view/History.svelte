@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { History as HistoryIcon } from '@lucide/svelte';
 	import { untrack } from 'svelte';
+	import { Chip } from 'tglow-ui';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype } from '../core/types.ts';
+	import { chipClass } from '../kit/chip.ts';
 	import Menu, { type Item } from '../kit/Menu.svelte';
 	import { ago } from './ago.ts';
 	import type { Opened } from './opened.ts';
@@ -95,13 +97,21 @@
 {#if newest}
 	{const step = $derived(stepName(older ?? newest))}
 	{const isIcon = $derived(several || outlined)}
+	{const isFaced = $derived(outlined && !several)}
+	{#snippet face()}
+		<HistoryIcon class="mr-2 h-4 w-4 shrink-0 text-gray-900" />
+		{#if named}
+			<span class="mr-1.5">History</span>
+		{/if}
+		<Chip label={step} class={chipClass} />
+	{/snippet}
 	<!-- Among several, the switch says which step it is. With one, it's said here: in a chip, or in place of
 	     the icon where there's little room. -->
 	<Menu
 		name={several ? `History of ${letter}` : 'History'}
 		icon={isIcon ? HistoryIcon : undefined}
-		label={isIcon ? (named ? 'History' : undefined) : step}
-		chip={outlined && !several ? step : undefined}
+		label={isIcon && !isFaced ? (named ? 'History' : undefined) : step}
+		face={isFaced ? face : undefined}
 		{outlined}
 		{items}
 		{off}
