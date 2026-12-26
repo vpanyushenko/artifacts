@@ -141,7 +141,7 @@ The copy is never edited by hand, and `bun run lint` fails when it was. What thi
 bun run kit:update ../tailglow
 ```
 
-It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide's version in `package.json` follow the kit's.
+It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
 
 The kit is bigger than this app needs. Its unused code is left out by itself, and the styles of the parts named in `src/kit-unused.css`. A build that uses one of those stops.
 
