@@ -821,8 +821,8 @@
 	}
 
 	function wheel(event: WheelEvent) {
-		// The stage took it, to zoom or to move what's zoomed in on.
-		if (event.defaultPrevented) return;
+		// The stage took it, to zoom or to move what's zoomed in on. In a narrow window a pinch is the browser's.
+		if (event.defaultPrevented || event.ctrlKey) return;
 		event.preventDefault();
 		const line = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
 		scroll(spotOf(event), event.deltaX * line, event.deltaY * line);
