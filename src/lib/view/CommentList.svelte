@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import type { About, Comment, Rect, Unsent } from '../core/types.ts';
 	import type { Place } from '../frame/messages.ts';
+	import Button from '../kit/Button.svelte';
 	import Answer from './Answer.svelte';
 	import { whereOf } from './about.ts';
 	import Bubble from './Bubble.svelte';
@@ -77,12 +78,25 @@
 </script>
 
 {#snippet undoing()}
-	<li class="undo">{@render undo()}</li>
+	<li class="px-3 py-2">{@render undo()}</li>
+{/snippet}
+
+<!-- What a row says, and where that is. -->
+{#snippet said(words: string, where: string | undefined, answered = false)}
+	<span
+		class={['line-clamp-4 wrap-anywhere whitespace-pre-wrap', { 'text-gray-900': answered }]}
+		dir="auto"
+		>{words}</span
+	>
+	{#if where}
+		<small class="block text-xs wrap-anywhere">{where}</small>
+	{/if}
 {/snippet}
 
 <section
 	id="comments"
 	aria-label="Comments"
+	class="pointer-events-auto absolute z-3 w-75 overflow-auto overscroll-contain rounded-md bg-background-100 p-1 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400 outline-hidden focus-visible:ring-focus focus-visible:ring-primary pointer-coarse:w-85"
 	tabindex="-1"
 	bind:this={list}
 	style:right="{bounds.x + 8}px"
@@ -91,12 +105,15 @@
 	style:max-height="{bounds.height - 14}px"
 >
 	{#if says}
-		<header>
-			<h2>{says}</h2>
+		<header class="flex min-h-8 items-center justify-between gap-2 pr-1 pl-2">
+			<h2 class="text-sm font-semibold sm:text-sm sm:tracking-normal">{says}</h2>
 			{#if done.length > 1}
-				<button type="button" disabled={Boolean(later)} title={later} onclick={() => onclose(done)}>
-					Close {done.length} done
-				</button>
+				<Button
+					label="Close {done.length} done"
+					theme="outline"
+					off={later}
+					onclick={() => onclose(done)}
+				/>
 			{/if}
 		</header>
 	{/if}
@@ -104,28 +121,37 @@
 		{#each comments as comment, index (comment.id)}
 			{const place = $derived(places[comment.id])}
 			{const look = $derived(lookOf(comment))}
+			{const isGone = $derived(place === 'gone')}
 			{#if index === deleted}
 				{@render undoing()}
 			{/if}
-			<li>
-				<Bubble number={index + 1} {look} gone={place === 'gone'} />
+			<li class="row">
+				<Bubble number={index + 1} {look} gone={isGone} />
 				{#if comment.id === editing}
-					<div class="editor">{@render editor()}</div>
+					<div
+						class="-my-1 min-w-0 flex-1 rounded-md py-0.5 pr-0.5 pl-2 ring-1 ring-primary ring-inset"
+					>
+						{@render editor()}
+					</div>
 				{:else}
-					<div class="one">
+					<div class="min-w-0 flex-1">
+						<!-- Its own words say why it can't be shown. -->
 						<button
 							type="button"
-							class={['show', { tight: comment.answer }]}
-							disabled={place === 'gone'}
-							title={place === 'gone' ? undefined : 'Show it on the prototype'}
-							onclick={() => onshow(comment)}
+							class={[
+								'show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
+								{ tight: comment.answer },
+							]}
+							aria-disabled={isGone ? 'true' : undefined}
+							onclick={() => !isGone && onshow(comment)}
 						>
-							<span class={['words', { answered: comment.answer }]} dir="auto"
-								>{comment.words}</span
-							>
-							{#if !comment.answer}
-								<small>{look ? 'Sent · ' : ''}{whereOf(comment, place, version)}</small>
-							{/if}
+							{@render said(
+								comment.words,
+								comment.answer
+									? undefined
+									: `${look ? 'Sent · ' : ''}${whereOf(comment, place, version)}`,
+								Boolean(comment.answer),
+							)}
 						</button>
 						{#if comment.answer || (look && !working)}
 							<Answer
@@ -144,181 +170,61 @@
 			{@render undoing()}
 		{/if}
 		{#each unsent as one (one.id)}
-			<li>
+			<li class="row">
 				<Bubble />
-				<button type="button" class="show" title="Go on writing" onclick={() => ongoon(one)}>
-					<span class="words" dir="auto">{one.words}</span>
-					<small>Not added yet · {whereOf(one.about, places[one.id], version)}</small>
+				<button
+					type="button"
+					class="show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+					onclick={() => ongoon(one)}
+				>
+					{@render said(
+						one.words,
+						`Not added yet · ${whereOf(one.about, places[one.id], version)}`,
+					)}
 				</button>
 			</li>
 		{/each}
 	</ol>
 	{#if trouble}
-		<p role="alert">{trouble}</p>
+		<p class="mx-2 mt-1 mb-1.5 text-xs text-red-900" role="alert">{trouble}</p>
 	{/if}
 </section>
 
 <style>
-	section {
-		position: absolute;
-		z-index: 3;
-		pointer-events: auto;
-		width: 300px;
-		padding: 4px;
-		overflow: auto;
-		border: 1px solid var(--line-strong);
-		border-radius: 12px;
-		background: var(--background);
-		box-shadow: 0 8px 28px rgb(0 0 0 / 20%);
-		color: var(--text);
-		font-size: 0.875rem;
-		line-height: 1.45;
-		overscroll-behavior: contain;
-	}
-
-	section:focus-visible {
-		border-radius: 12px;
-		outline-offset: 0;
-	}
-
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		min-height: 32px;
-		padding: 0 4px 0 8px;
-	}
-
-	h2 {
-		margin: 0;
-		font-size: 0.875rem;
-		font-weight: 600;
-	}
-
-	header button {
-		padding: 4px 8px;
-		border: 0;
-		border-radius: 6px;
-		background: none;
-		color: var(--focus);
-		font: inherit;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
-
-	header button:hover {
-		background: var(--surface);
-	}
-
-	header button:disabled {
-		background: none;
-		color: var(--muted);
-		cursor: default;
-	}
-
-	header button:focus-visible {
-		outline-offset: -2px;
-	}
-
-	ol {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
+	.row {
 		display: flex;
 		align-items: start;
-		gap: 8px;
-		padding: 6px 4px 6px 8px;
-		border-radius: 8px;
+		gap: 0.5rem;
+		padding: 0.375rem 0.25rem 0.375rem 0.5rem;
+		border-radius: var(--radius-md);
+		transition: background-color var(--motion-duration-quick) var(--motion-ease-out);
 	}
 
-	li:has(.show:hover:enabled) {
-		background: var(--surface);
+	.row:has(.show:hover:not([aria-disabled])) {
+		background: var(--hover);
 	}
 
-	.one {
-		flex: 1;
-		min-width: 0;
-	}
-
+	/* The kit's button holds one line. This one holds a comment. */
 	.show {
-		flex: 1;
 		width: 100%;
 		min-width: 0;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
+		border-radius: var(--radius-sm);
 		text-align: start;
-		cursor: pointer;
 	}
 
-	.show:disabled {
+	.show[aria-disabled] {
 		cursor: default;
-	}
-
-	.words {
-		display: -webkit-box;
-		overflow: hidden;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 4;
-		line-clamp: 4;
-		overflow-wrap: anywhere;
-		white-space: pre-wrap;
-	}
-
-	/* What the agent said of it comes first now. */
-	.answered {
-		color: var(--muted);
-	}
-
-	small {
-		display: block;
-		color: var(--muted);
-		font-size: 0.78125rem;
-		overflow-wrap: anywhere;
-	}
-
-	.editor {
-		flex: 1;
-		min-width: 0;
-		margin: -3px 0;
-		padding: 2px 2px 2px 8px;
-		border: 1px solid var(--mark);
-		border-radius: 10px;
-		background: var(--background);
-	}
-
-	.undo {
-		display: block;
-		padding: 9px 12px;
-	}
-
-	p {
-		margin: 4px 8px 6px;
-		color: var(--bad);
-		font-size: 0.78125rem;
 	}
 
 	@media (pointer: coarse) {
-		section {
-			width: 340px;
+		.show {
+			min-height: 2.75rem;
 		}
 
 		/* Its one line of words stays beside its number, however tall it is to a finger. */
 		.tight,
-		li:has(.tight) > :global(button) {
-			margin-block: -11px;
-		}
-
-		.show,
-		header button {
-			min-height: 44px;
+		.row:has(.tight) > :global(.tg-dropdown-wrapper) {
+			margin-block: -0.6875rem;
 		}
 	}
 </style>

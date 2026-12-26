@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Comment } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
 
 	type Props = {
 		comment: Comment;
@@ -10,70 +11,22 @@
 		onreopen: () => void;
 	};
 	const { comment, off, onclose, onreopen }: Props = $props();
+
+	const quiet = 'px-1.5 font-medium text-gray-900 hover:text-gray-1000';
 </script>
 
 {#if comment.answer}
-	<p dir="auto">{comment.answer.says}</p>
+	<p class="wrap-anywhere" dir="auto">{comment.answer.says}</p>
 {/if}
-<div>
+<div class="mt-0.5 -ml-1.5 flex gap-0.5">
 	{#if onclose}
-		<button type="button" disabled={Boolean(off)} title={off} onclick={onclose}>Close</button>
+		<Button label="Close" {off} class={quiet} onclick={onclose} />
 	{/if}
-	<button
-		type="button"
-		disabled={Boolean(off)}
-		title={off ?? 'Send it again, with more to say if you like'}
+	<Button
+		label="Reopen"
+		tip="Send it again, with more to say if you like"
+		{off}
+		class={quiet}
 		onclick={onreopen}
-	>
-		Reopen
-	</button>
+	/>
 </div>
-
-<style>
-	p {
-		margin: 0;
-		overflow-wrap: anywhere;
-	}
-
-	div {
-		display: flex;
-		gap: 2px;
-		margin: 1px 0 0 -6px;
-	}
-
-	button {
-		padding: 3px 6px;
-		border: 0;
-		border-radius: 6px;
-		background: none;
-		color: var(--muted);
-		font: inherit;
-		font-size: 0.78125rem;
-		font-weight: 500;
-		cursor: pointer;
-	}
-
-	button:hover {
-		background: color-mix(in srgb, currentColor 12%, transparent);
-		color: var(--text);
-	}
-
-	button:disabled {
-		background: none;
-		color: var(--muted);
-		opacity: 0.6;
-		cursor: default;
-	}
-
-	button:focus-visible {
-		outline-offset: -2px;
-	}
-
-	@media (pointer: coarse) {
-		button {
-			min-width: 60px;
-			text-align: start;
-			min-height: 44px;
-		}
-	}
-</style>

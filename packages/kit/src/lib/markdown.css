@@ -1,0 +1,81 @@
+@reference "./app.css";
+
+/* In the base layer, so a code block inside `prose` text keeps that text's own size. */
+@layer base {
+  pre:has(code) {
+    @apply relative rounded-md p-4 text-sm ring-1 ring-gray-400;
+  }
+}
+
+.catalog-code-block pre:has(code) {
+  @apply overflow-x-auto;
+}
+
+/* Keyed to KeyObserver's keyboard flag, as every `focus-visible:` ring is (tailwind.css). */
+[data-keyboard] .catalog-code-block pre:focus-visible {
+  @apply ring-focus ring-primary outline-hidden ring-inset;
+}
+
+.catalog-source,
+.catalog-code-block {
+  @apply max-w-full min-w-0;
+}
+
+.catalog-source pre:has(code) {
+  @apply m-0 max-w-full overflow-x-auto rounded-none p-4 pr-14 ring-0;
+}
+
+.catalog-source pre code {
+  @apply font-mono text-xs leading-5;
+}
+
+/* Syntax is intentionally quieter than the component palette. Identifiers stay neutral while
+   structure and literals use one related hue each, avoiding a rainbow effect in larger samples.
+   Every role points at the shared palette, so a new theme inherits syntax colors automatically. */
+:root {
+  --shiki-foreground: var(--color-gray-1000);
+  --shiki-background: var(--background-200);
+  --shiki-token-constant: var(--color-teal-900);
+  --shiki-token-string: var(--color-teal-900);
+  --shiki-token-comment: var(--color-gray-900);
+  --shiki-token-keyword: var(--color-blue-900);
+  --shiki-token-parameter: var(--color-gray-900);
+  --shiki-token-function: var(--color-gray-1000);
+  --shiki-token-string-expression: var(--color-teal-900);
+  --shiki-token-punctuation: var(--color-gray-900);
+  --shiki-token-link: var(--color-blue-900);
+
+  /* ANSI output follows the same theme-backed scales instead of a fixed terminal palette. */
+  --shiki-ansi-black: var(--color-gray-900);
+  --shiki-ansi-black-dim: var(--color-gray-800);
+  --shiki-ansi-red: var(--color-red-900);
+  --shiki-ansi-red-dim: var(--color-red-800);
+  --shiki-ansi-green: var(--color-green-900);
+  --shiki-ansi-green-dim: var(--color-green-800);
+  --shiki-ansi-yellow: var(--color-amber-900);
+  --shiki-ansi-yellow-dim: var(--color-amber-800);
+  --shiki-ansi-blue: var(--color-blue-900);
+  --shiki-ansi-blue-dim: var(--color-blue-800);
+  --shiki-ansi-magenta: var(--color-purple-900);
+  --shiki-ansi-magenta-dim: var(--color-purple-800);
+  --shiki-ansi-cyan: var(--color-teal-900);
+  --shiki-ansi-cyan-dim: var(--color-teal-800);
+  --shiki-ansi-white: var(--color-gray-1000);
+  --shiki-ansi-white-dim: var(--color-gray-900);
+  --shiki-ansi-bright-black: var(--color-gray-900);
+  --shiki-ansi-bright-black-dim: var(--color-gray-800);
+  --shiki-ansi-bright-red: var(--color-red-1000);
+  --shiki-ansi-bright-red-dim: var(--color-red-900);
+  --shiki-ansi-bright-green: var(--color-green-1000);
+  --shiki-ansi-bright-green-dim: var(--color-green-900);
+  --shiki-ansi-bright-yellow: var(--color-amber-1000);
+  --shiki-ansi-bright-yellow-dim: var(--color-amber-900);
+  --shiki-ansi-bright-blue: var(--color-blue-1000);
+  --shiki-ansi-bright-blue-dim: var(--color-blue-900);
+  --shiki-ansi-bright-magenta: var(--color-purple-1000);
+  --shiki-ansi-bright-magenta-dim: var(--color-purple-900);
+  --shiki-ansi-bright-cyan: var(--color-teal-1000);
+  --shiki-ansi-bright-cyan-dim: var(--color-teal-900);
+  --shiki-ansi-bright-white: var(--color-gray-1000);
+  --shiki-ansi-bright-white-dim: var(--color-gray-900);
+}

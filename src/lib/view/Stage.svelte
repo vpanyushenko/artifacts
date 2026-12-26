@@ -2,9 +2,12 @@
 	import { type Snippet, untrack } from 'svelte';
 	import type { Prototype, Rect, Version } from '../core/types.ts';
 	import type { Scrolls, Told } from '../frame/messages.ts';
+	import type { Standing } from '../live.svelte.ts';
 	import Notice from '../Notice.svelte';
 	import { Link } from './link.svelte.ts';
+	import { say } from './say.ts';
 	import { type Size, sizes } from './sizes.ts';
+	import { signs } from './standing.ts';
 
 	/** What's laid over the screen is told of it. */
 	type Shown = {
@@ -20,13 +23,14 @@
 		/** The one of its versions to show, or its draft. */
 		version: Version;
 		size: Size;
-		/** Whether the app is, so no page can come now. */
-		closed: boolean;
+		/** Whether the app is heard: when it isn't, no page can come. */
+		standing: Standing;
 		over: Snippet<[Shown]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
-	const { prototype, version, size, closed, over, onheard }: Props = $props();
+	const { prototype, version, size, standing, over, onheard }: Props = $props();
+	const closed = $derived(standing === 'closed' || standing === 'refused');
 
 	let width = $state(0);
 	let height = $state(0);
@@ -73,12 +77,14 @@
 		});
 		links = { ...links, [page]: link };
 		// Later than it's waited for, on a slow machine.
-		if (page === missed && page === version.page) arrive(version);
+		if (page === missed && page === version.page) arrive(version, frames.get(page));
 	}
 
-	async function arrive(one: Version) {
+	async function arrive(one: Version, frame: HTMLIFrameElement | undefined) {
 		const { page } = one;
 		if (!greeted.has(page)) await new Promise((done) => setTimeout(done, 300));
+		// It was loaded once more meanwhile, in a frame of its own.
+		if (frames.get(page) !== frame) return;
 		if (!greeted.delete(page)) return opened.has(page) ? openAgain(page) : miss(page);
 		missed = undefined;
 		opened.add(page);
@@ -137,30 +143,28 @@
 			}
 		});
 	});
-
-	let said = $state('');
-	let saying: ReturnType<typeof setTimeout> | undefined;
-	/** Says something at the prototype's foot for a moment. */
-	export function say(what: string) {
-		clearTimeout(saying);
-		said = what;
-		saying = setTimeout(() => {
-			said = '';
-		}, 4000);
-	}
-	$effect(() => () => clearTimeout(saying));
 </script>
 
 <svelte:window onmessage={greet} />
 
-<div class="stage" style:padding="{pad}px" aria-busy={loaded?.page !== version.page}>
-	<div class="room" bind:clientWidth={width} bind:clientHeight={height}>
+<div
+	class="relative min-h-0 overflow-hidden bg-background-200"
+	style:padding="{pad}px"
+	aria-busy={loaded?.page !== version.page}
+>
+	<div
+		class="grid size-full place-items-center"
+		bind:clientWidth={width}
+		bind:clientHeight={height}
+	>
 		<div
-			class="shown"
+			class="relative"
 			style:width="{screen.width * scale}px"
 			style:height="{screen.height * scale}px"
 		>
-			<div class="screen">
+			<div
+				class="absolute inset-0 overflow-hidden rounded-lg bg-background-100 shadow-md ring-1 ring-gray-alpha-300"
+			>
 				{#each pages as one (`${one.page} ${turns[one.page] ?? 0}`)}
 					<iframe
 						src={one.page}
@@ -180,12 +184,12 @@
 								opened.delete(one.page);
 							};
 						}}
-						onload={() => arrive(one)}
+						onload={({ currentTarget }) => arrive(one, currentTarget as HTMLIFrameElement)}
 					></iframe>
 				{/each}
 				{#if closed && !loaded}
-					<div class="none">
-						<Notice title="The app is closed">Open artifacts, and this goes on by itself.</Notice>
+					<div class="absolute inset-0 grid p-6">
+						<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
 					</div>
 				{/if}
 			</div>
@@ -194,72 +198,19 @@
 			{/if}
 		</div>
 	</div>
-	<p role="status" class={{ said }}>{said}</p>
 </div>
 
 <style>
-	.stage {
-		position: relative;
-		overflow: hidden;
-		min-height: 0;
-		background: var(--surface);
-	}
-
-	.room {
-		display: grid;
-		place-items: center;
-		width: 100%;
-		height: 100%;
-	}
-
-	.shown {
-		position: relative;
-	}
-
-	.screen {
-		position: absolute;
-		inset: 0;
-		overflow: hidden;
-		border-radius: 10px;
-		background: var(--background);
-		box-shadow:
-			0 1px 3px rgb(0 0 0 / 14%),
-			0 8px 26px rgb(0 0 0 / 10%);
-	}
-
-	.none {
-		position: absolute;
-		inset: 0;
-		display: grid;
-		padding: 1.5rem;
-	}
-
+	/* The prototype's own page. Nothing of the app's reaches into it. */
 	iframe {
 		position: absolute;
 		inset: 0 auto auto 0;
+		max-width: none;
 		border: 0;
 		transform-origin: 0 0;
 	}
 
 	.waiting {
 		visibility: hidden;
-	}
-
-	p {
-		position: absolute;
-		inset: auto 16px 14px;
-		width: fit-content;
-		margin: 0 auto;
-		pointer-events: none;
-	}
-
-	.said {
-		padding: 8px 14px;
-		border-radius: 18px;
-		background: #26262b;
-		box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
-		color: #fff;
-		font-size: 0.8125rem;
-		text-align: center;
 	}
 </style>

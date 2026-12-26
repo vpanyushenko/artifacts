@@ -1,0 +1,1196 @@
+@import "./tailwind.css";
+
+/* Appearance type-set wiring. A type-set sets these vars; the default is the OS stack, so an
+   unset appearance renders in the system font. Headings follow --font-heading (defaults to body).
+   Paired with the `--font-sans` and `--font-mono` theme defaults in tailwind.css, and `fonts.css`
+   for the faces. */
+@layer base {
+  :root {
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-heading: var(--font-sans);
+
+    /* Effective UI scale = the raw --ui-scale (set by the app bootstrap / appearance picker),
+       gated by viewport. rem-based content multiplies the browser base font (1em honors the user's
+       accessibility base-font setting) by this; the layout frame divides its rem by the same value
+       so it stays put. Default 1 = no change. See SCALES in utils/hooks.js. */
+    --ui-scale-effective: var(--ui-scale, 1);
+
+    /* Every keyboard focus ring, through `ring-focus` and `outline-focus` (tailwind.css). */
+    --focus-ring-width: 1.5px;
+
+    /* Chat text's line height, in the composer (RichTextarea) and in a sent message (ChatMessage)
+       alike, so a message reads the same typed and sent. An app sets its own here. */
+    --chat-line-height: 1.625rem;
+  }
+
+  /* Below md (phones): pin scale to 1. Shrinking content buys no density on a single-column
+     layout, it would only make text small — so scaling kicks in at md+ (tablet/desktop) only. A
+     desktop-only app opts out with data-ui-scale="every-width" on <html> (see SCALES), so a
+     half-width window keeps its scale instead of jumping to full size. */
+  @media (max-width: 767.98px) {
+    :root:not([data-ui-scale="every-width"]) {
+      --ui-scale-effective: 1;
+    }
+  }
+
+  html,
+  [data-theme-preview] {
+    @apply text-gray-1000;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    font-size: calc(1em * var(--ui-scale-effective));
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
+}
+
+@layer base {
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* The forms plugin draws fields in Tailwind's blue. A field Kit does not style takes the primary
+   color for its checked fill and focus ring instead, and a clicked checkbox or radio keeps no ring,
+   as Kit's own do. */
+@layer base {
+  [type="checkbox"],
+  [type="radio"] {
+    color: hsla(var(--primary-hsla) / 1);
+  }
+
+  [type="checkbox"]:focus,
+  [type="radio"]:focus {
+    --tw-ring-color: hsla(var(--primary-hsla) / 1);
+  }
+}
+
+/* The rules below that take a ring or outline away are in no layer, so they win over the utilities
+   that draw one. */
+[type="checkbox"]:focus:not(:focus-visible),
+[type="radio"]:focus:not(:focus-visible),
+html:not([data-keyboard]) [type="checkbox"]:focus,
+html:not([data-keyboard]) [type="radio"]:focus {
+  box-shadow: none;
+}
+
+/* An app that opts out of rings on clicked text fields (KeyObserver focusRings="navigating"):
+   outside keyboard mode a focused field keeps its resting edge, which the forms plugin would
+   otherwise draw in primary on any focus, and no browser outline. */
+html[data-focus-rings="navigating"]:not([data-keyboard]) :is(input, textarea, select):focus {
+  --tw-ring-inset: inset;
+  --tw-ring-color: hsla(var(--gray-400-hsla) / 1);
+}
+
+html[data-focus-rings="navigating"]:not([data-keyboard]) :focus-visible {
+  outline: none;
+}
+
+/* Kit's keyboard-only focus (the focus-visible variants in tailwind.css): until KeyObserver has seen
+   focus move by keyboard, a control Chrome still counts as keyboard-focused (after a shortcut, or
+   when the window comes forward) draws no browser outline either, as its ring waits. Text fields are
+   left alone, with the same list as the variant's. */
+html:not([data-keyboard])
+  :focus-visible:not(
+    textarea,
+    [contenteditable],
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="button"],
+      [type="submit"],
+      [type="reset"],
+      [type="image"]
+    )
+  ) {
+  outline: none;
+}
+
+@layer base {
+  [inert] ::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Thin and quiet wherever a scrollbar takes room (Windows, or a Mac set to always show them).
+     A scrollbar that floats over the content, as on a Mac by default, stays as the system draws it. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-alpha-500) transparent;
+  }
+
+  /* Line heights are set directly: a `leading-*` here would also set the line height of a heading's
+     own `text-*` size, on the call site or at a breakpoint. */
+  h1 {
+    @apply text-5xl font-bold text-gray-1000;
+    line-height: 2.25rem;
+    @apply sm:truncate sm:text-4xl sm:tracking-tight;
+  }
+
+  h2 {
+    @apply text-2xl font-bold text-gray-1000;
+    line-height: 1.75rem;
+    @apply sm:truncate sm:text-3xl sm:tracking-tight;
+  }
+
+  h3 {
+    @apply text-lg font-semibold text-gray-1000 sm:tracking-tight;
+    line-height: 1.5rem;
+  }
+
+  h4 {
+    @apply text-base font-semibold text-gray-1000 sm:tracking-tight;
+    line-height: 1.5rem;
+  }
+
+  h5 {
+    @apply text-sm font-medium text-gray-1000;
+    line-height: 1.5rem;
+  }
+
+  h6 {
+    @apply text-xs text-gray-1000;
+    line-height: 1.5rem;
+  }
+
+  p {
+    @apply text-sm;
+  }
+
+  a {
+    @apply text-sm;
+  }
+
+  /* A link inside running text takes the sentence's size; the text-sm default is for links on their own. */
+  :is(p, li, small, label) a {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  li {
+    @apply text-sm;
+  }
+
+  small {
+    @apply text-sm text-gray-900;
+  }
+
+  code {
+    @apply font-mono text-xs;
+  }
+}
+
+/* :root {
+  view-transition-name: none;
+} */
+
+::selection {
+  color: theme("colors.white");
+  background: theme("colors.primary");
+}
+
+/* markdown code */
+/* @layer base {
+  :root {
+    --shiki-background: theme(colors.background.200);
+    --shiki-foreground: theme(colors.gray.1000);
+    --shiki-color-text: theme(colors.gray.1000);
+    --shiki-color-background: theme(colors.background.200);
+    --shiki-token-keyword: theme(colors.red.900);
+    --shiki-token-string: theme(colors.amber.900);
+    --shiki-token-constant: theme(colors.blue.900);
+    --shiki-token-comment: theme(colors.gray.600);
+    --shiki-token-parameter: theme(colors.pink.900);
+    --shiki-token-function: theme(colors.purple.900);
+    --shiki-token-link: theme(colors.blue.900);
+    --shiki-token-punctuation: theme(colors.gray.900);
+    --shiki-token-string-expression: theme(colors.green.900);
+  }
+} */
+
+/* Shiki's css-variables theme in a chat code block, colored as markdown.css colors the catalog's.
+   Set on the block rather than :root, so each color resolves against the theme around the block
+   (dark, a tinted preview) instead of the page's. */
+[data-chat-code-block] {
+  --shiki-foreground: theme(colors.gray.1000);
+  --shiki-background: theme(colors.background.100);
+  --shiki-token-constant: theme(colors.teal.900);
+  --shiki-token-string: theme(colors.teal.900);
+  --shiki-token-comment: theme(colors.gray.900);
+  --shiki-token-keyword: theme(colors.blue.900);
+  --shiki-token-parameter: theme(colors.gray.900);
+  --shiki-token-function: theme(colors.gray.1000);
+  --shiki-token-string-expression: theme(colors.teal.900);
+  --shiki-token-punctuation: theme(colors.gray.900);
+  --shiki-token-link: theme(colors.blue.900);
+  --shiki-ansi-black: theme(colors.gray.900);
+  --shiki-ansi-black-dim: theme(colors.gray.800);
+  --shiki-ansi-red: theme(colors.red.900);
+  --shiki-ansi-red-dim: theme(colors.red.800);
+  --shiki-ansi-green: theme(colors.green.900);
+  --shiki-ansi-green-dim: theme(colors.green.800);
+  --shiki-ansi-yellow: theme(colors.amber.900);
+  --shiki-ansi-yellow-dim: theme(colors.amber.800);
+  --shiki-ansi-blue: theme(colors.blue.900);
+  --shiki-ansi-blue-dim: theme(colors.blue.800);
+  --shiki-ansi-magenta: theme(colors.purple.900);
+  --shiki-ansi-magenta-dim: theme(colors.purple.800);
+  --shiki-ansi-cyan: theme(colors.teal.900);
+  --shiki-ansi-cyan-dim: theme(colors.teal.800);
+  --shiki-ansi-white: theme(colors.gray.1000);
+  --shiki-ansi-white-dim: theme(colors.gray.900);
+  --shiki-ansi-bright-black: theme(colors.gray.900);
+  --shiki-ansi-bright-black-dim: theme(colors.gray.800);
+  --shiki-ansi-bright-red: theme(colors.red.1000);
+  --shiki-ansi-bright-red-dim: theme(colors.red.900);
+  --shiki-ansi-bright-green: theme(colors.green.1000);
+  --shiki-ansi-bright-green-dim: theme(colors.green.900);
+  --shiki-ansi-bright-yellow: theme(colors.amber.1000);
+  --shiki-ansi-bright-yellow-dim: theme(colors.amber.900);
+  --shiki-ansi-bright-blue: theme(colors.blue.1000);
+  --shiki-ansi-bright-blue-dim: theme(colors.blue.900);
+  --shiki-ansi-bright-magenta: theme(colors.purple.1000);
+  --shiki-ansi-bright-magenta-dim: theme(colors.purple.900);
+  --shiki-ansi-bright-cyan: theme(colors.teal.1000);
+  --shiki-ansi-bright-cyan-dim: theme(colors.teal.900);
+  --shiki-ansi-bright-white: theme(colors.gray.1000);
+  --shiki-ansi-bright-white-dim: theme(colors.gray.900);
+}
+
+/* markdown code */
+.tg-markdown {
+  @apply space-y-4;
+}
+
+.tg-markdown .tg-code-title {
+  @apply rounded-t-lg bg-background-100 p-2 font-mono text-sm font-semibold text-gray-1000 ring-1 ring-gray-300;
+}
+
+.tg-markdown .tg-code-title + pre {
+  @apply mt-0! rounded-t-none!; /* Ensure no margin-top on the pre element */
+}
+
+.tg-markdown pre {
+  @apply rounded-lg p-4 ring-1 ring-gray-300;
+}
+
+/* Remove the margin-top that space-y-4 adds between the .tg-code-title and pre */
+.tg-markdown .tg-code-title:not(:last-child) {
+  margin-bottom: 0;
+}
+
+@layer base {
+  :root,
+  [data-theme-preview="light"] {
+    --gray-100-hsla: 0deg 0% 95%;
+    --gray-200-hsla: 0deg 0% 92%;
+    --gray-300-hsla: 0deg 0% 90%;
+    --gray-400-hsla: 0deg 0% 92%;
+    --gray-500-hsla: 0deg 0% 79%;
+    --gray-600-hsla: 0deg 0% 66%;
+    --gray-700-hsla: 0deg 0% 56%;
+    --gray-800-hsla: 0deg 0% 49%;
+    --gray-900-hsla: 0deg 0% 40%;
+    --gray-1000-hsla: 0deg 0% 9%;
+    --blue-100-hsla: 212deg 100% 97%;
+    --blue-200-hsla: 210deg 100% 96%;
+    --blue-300-hsla: 210deg 100% 94%;
+    --blue-400-hsla: 209deg 100% 90%;
+    --blue-500-hsla: 209deg 100% 80%;
+    --blue-600-hsla: 208deg 100% 66%;
+    --blue-700-hsla: 212deg 100% 48%;
+    --blue-800-hsla: 212deg 100% 41%;
+    --blue-900-hsla: 211deg 100% 42%;
+    --blue-1000-hsla: 211deg 100% 15%;
+    --red-100-hsla: 0deg 10% 97%;
+    --red-200-hsla: 0deg 10% 96%;
+    --red-300-hsla: 0deg 10% 95%;
+    --red-400-hsla: 0deg 90% 92%;
+    --red-500-hsla: 0deg 82% 85%;
+    --red-600-hsla: 359deg 90% 71%;
+    --red-700-hsla: 358deg 75% 59%;
+    --red-800-hsla: 358deg 70% 52%;
+    --red-900-hsla: 358deg 66% 48%;
+    --red-1000-hsla: 355deg 49% 15%;
+    --amber-100-hsla: 46deg 100% 95%;
+    --amber-200-hsla: 51deg 100% 92%;
+    --amber-300-hsla: 50deg 96% 90%;
+    --amber-400-hsla: 49deg 100% 78%;
+    --amber-500-hsla: 45deg 100% 71%;
+    --amber-600-hsla: 44deg 100% 64%;
+    --amber-700-hsla: 46deg 100% 57%;
+    --amber-800-hsla: 42deg 100% 52%;
+    --amber-900-hsla: 37deg 100% 32%;
+    --amber-1000-hsla: 27deg 79% 17%;
+    --green-100-hsla: 120deg 60% 96%;
+    --green-200-hsla: 120deg 60% 95%;
+    --green-300-hsla: 120deg 60% 91%;
+    --green-400-hsla: 122deg 60% 86%;
+    --green-500-hsla: 124deg 60% 75%;
+    --green-600-hsla: 125deg 60% 64%;
+    --green-700-hsla: 131deg 41% 46%;
+    --green-800-hsla: 132deg 43% 39%;
+    --green-900-hsla: 133deg 50% 32%;
+    --green-1000-hsla: 128deg 29% 15%;
+    --teal-100-hsla: 169deg 70% 96%;
+    --teal-200-hsla: 167deg 70% 94%;
+    --teal-300-hsla: 168deg 70% 90%;
+    --teal-400-hsla: 170deg 70% 85%;
+    --teal-500-hsla: 170deg 70% 72%;
+    --teal-600-hsla: 170deg 70% 57%;
+    --teal-700-hsla: 173deg 80% 36%;
+    --teal-800-hsla: 173deg 83% 30%;
+    --teal-900-hsla: 174deg 91% 25%;
+    --teal-1000-hsla: 171deg 80% 13%;
+    --purple-100-hsla: 276deg 10% 97%;
+    --purple-200-hsla: 277deg 87% 97%;
+    --purple-300-hsla: 274deg 78% 95%;
+    --purple-400-hsla: 276deg 71% 92%;
+    --purple-500-hsla: 274deg 70% 82%;
+    --purple-600-hsla: 273deg 72% 73%;
+    --purple-700-hsla: 272deg 51% 54%;
+    --purple-800-hsla: 272deg 47% 45%;
+    --purple-900-hsla: 274deg 71% 43%;
+    --purple-1000-hsla: 276deg 10% 15%;
+    --pink-100-hsla: 330deg 10% 96%;
+    --pink-200-hsla: 340deg 90% 96%;
+    --pink-300-hsla: 340deg 82% 94%;
+    --pink-400-hsla: 341deg 76% 91%;
+    --pink-500-hsla: 340deg 75% 84%;
+    --pink-600-hsla: 341deg 75% 73%;
+    --pink-700-hsla: 336deg 80% 58%;
+    --pink-800-hsla: 336deg 74% 51%;
+    --pink-900-hsla: 336deg 65% 45%;
+    --pink-1000-hsla: 333deg 74% 15%;
+    --orange-100-hsla: 30deg 100% 96%;
+    --orange-200-hsla: 30deg 100% 94%;
+    --orange-300-hsla: 29deg 100% 91%;
+    --orange-400-hsla: 28deg 100% 87%;
+    --orange-500-hsla: 27deg 100% 80%;
+    --orange-600-hsla: 25deg 95% 67%;
+    --orange-700-hsla: 24deg 95% 55%;
+    --orange-800-hsla: 21deg 95% 48%;
+    --orange-900-hsla: 18deg 85% 38%;
+    --orange-1000-hsla: 15deg 70% 15%;
+    --lime-100-hsla: 78deg 78% 96%;
+    --lime-200-hsla: 78deg 78% 95%;
+    --lime-300-hsla: 78deg 78% 91%;
+    --lime-400-hsla: 80deg 78% 86%;
+    --lime-500-hsla: 82deg 78% 75%;
+    --lime-600-hsla: 83deg 78% 64%;
+    --lime-700-hsla: 89deg 59% 46%;
+    --lime-800-hsla: 90deg 61% 39%;
+    --lime-900-hsla: 91deg 68% 32%;
+    --lime-1000-hsla: 86deg 47% 15%;
+    --indigo-100-hsla: 240deg 10% 97%;
+    --indigo-200-hsla: 241deg 95% 97%;
+    --indigo-300-hsla: 238deg 86% 95%;
+    --indigo-400-hsla: 240deg 79% 92%;
+    --indigo-500-hsla: 238deg 78% 82%;
+    --indigo-600-hsla: 237deg 80% 73%;
+    --indigo-700-hsla: 236deg 59% 54%;
+    --indigo-800-hsla: 236deg 55% 45%;
+    --indigo-900-hsla: 238deg 79% 43%;
+    --indigo-1000-hsla: 240deg 10% 15%;
+    --fuchsia-100-hsla: 292deg 10% 96%;
+    --fuchsia-200-hsla: 302deg 90% 96%;
+    --fuchsia-300-hsla: 302deg 82% 94%;
+    --fuchsia-400-hsla: 303deg 76% 91%;
+    --fuchsia-500-hsla: 302deg 75% 84%;
+    --fuchsia-600-hsla: 303deg 75% 73%;
+    --fuchsia-700-hsla: 298deg 80% 58%;
+    --fuchsia-800-hsla: 298deg 74% 51%;
+    --fuchsia-900-hsla: 298deg 65% 45%;
+    --fuchsia-1000-hsla: 295deg 74% 15%;
+
+    --gray-alpha-100: rgba(0, 0, 0, 0.05);
+    --gray-alpha-200: rgba(0, 0, 0, 0.08);
+    --gray-alpha-300: rgba(0, 0, 0, 0.1);
+    --gray-alpha-400: rgba(0, 0, 0, 0.08);
+    --gray-alpha-500: rgba(0, 0, 0, 0.21);
+    --gray-alpha-600: rgba(0, 0, 0, 0.34);
+    --gray-alpha-700: rgba(0, 0, 0, 0.44);
+    --gray-alpha-800: rgba(0, 0, 0, 0.51);
+    --gray-alpha-900: rgba(0, 0, 0, 0.61);
+    --gray-alpha-1000: rgba(0, 0, 0, 0.91);
+
+    /* Semantic hover overlay: the single tint every interactive row/item/menu hover
+       uses (table rows, ghost + outline buttons, sidebar, tabs, calendar, typeahead,
+       breadcrumbs, command palette). Alpha so it darkens whatever surface sits under
+       it regardless of that surface's color; each theme retints it (warm ink for Paper). */
+    --hover: rgba(0, 0, 0, 0.05);
+
+    /* Segmented-control track ("well"). Must sit darker than the card/header surface it lives in.
+       Light uses gray-200; Paper + dark step to gray-300 below, where gray-200 collides with
+       background-200. References the gray scale so it re-tints per theme. */
+    --segment-track: hsla(var(--gray-200-hsla) / 1);
+
+    --background-100: #fff;
+    --background-200: #fafafa;
+
+    /* Accent + error live as their own vars so a theme (or the accent picker) can
+       swap them without changing the named color scales. Default = orange-500 / red-500. */
+    --primary-hsla: 25deg 95% 53%;
+    --error-hsla: 0deg 84% 60%;
+  }
+}
+
+@layer base {
+  :root.dark,
+  [data-theme-preview="dark"],
+  [data-theme-preview="dim"],
+  [data-theme-preview="midnight"] {
+    --gray-100-hsla: 0deg 0% 10%;
+    --gray-200-hsla: 0deg 0% 12%;
+    --gray-300-hsla: 0deg 0% 16%;
+    --gray-400-hsla: 0deg 0% 18%;
+    --gray-500-hsla: 0deg 0% 27%;
+    --gray-600-hsla: 0deg 0% 53%;
+    --gray-700-hsla: 0deg 0% 56%;
+    --gray-800-hsla: 0deg 0% 49%;
+    --gray-900-hsla: 0deg 0% 63%;
+    --gray-1000-hsla: 0deg 0% 93%;
+    --blue-100-hsla: 216deg 50% 12%;
+    --blue-200-hsla: 214deg 59% 15%;
+    --blue-300-hsla: 213deg 71% 20%;
+    --blue-400-hsla: 212deg 78% 23%;
+    --blue-500-hsla: 211deg 86% 27%;
+    --blue-600-hsla: 206deg 100% 50%;
+    --blue-700-hsla: 212deg 100% 48%;
+    --blue-800-hsla: 212deg 100% 41%;
+    --blue-900-hsla: 210deg 100% 66%;
+    --blue-1000-hsla: 206deg 100% 96%;
+    --red-100-hsla: 357deg 37% 12%;
+    --red-200-hsla: 357deg 46% 16%;
+    --red-300-hsla: 356deg 54% 22%;
+    --red-400-hsla: 357deg 55% 26%;
+    --red-500-hsla: 357deg 60% 32%;
+    --red-600-hsla: 358deg 75% 59%;
+    --red-700-hsla: 358deg 75% 59%;
+    --red-800-hsla: 358deg 69% 52%;
+    --red-900-hsla: 358deg 100% 69%;
+    --red-1000-hsla: 353deg 90% 96%;
+    --amber-100-hsla: 42deg 100% 8%;
+    --amber-200-hsla: 39deg 100% 10%;
+    --amber-300-hsla: 40deg 100% 15%;
+    --amber-400-hsla: 42deg 100% 17%;
+    --amber-500-hsla: 42deg 91% 22%;
+    --amber-600-hsla: 46deg 85% 49%;
+    --amber-700-hsla: 46deg 100% 57%;
+    --amber-800-hsla: 42deg 100% 52%;
+    --amber-900-hsla: 42deg 100% 52%;
+    --amber-1000-hsla: 47deg 94% 93%;
+    --green-100-hsla: 136deg 50% 9%;
+    --green-200-hsla: 137deg 50% 12%;
+    --green-300-hsla: 136deg 50% 14%;
+    --green-400-hsla: 135deg 70% 16%;
+    --green-500-hsla: 135deg 70% 23%;
+    --green-600-hsla: 135deg 70% 34%;
+    --green-700-hsla: 131deg 41% 46%;
+    --green-800-hsla: 132deg 43% 39%;
+    --green-900-hsla: 131deg 43% 57%;
+    --green-1000-hsla: 136deg 73% 94%;
+    --teal-100-hsla: 169deg 78% 7%;
+    --teal-200-hsla: 170deg 74% 9%;
+    --teal-300-hsla: 171deg 75% 13%;
+    --teal-400-hsla: 171deg 85% 13%;
+    --teal-500-hsla: 172deg 85% 20%;
+    --teal-600-hsla: 172deg 85% 32%;
+    --teal-700-hsla: 173deg 80% 36%;
+    --teal-800-hsla: 173deg 83% 30%;
+    --teal-900-hsla: 174deg 90% 41%;
+    --teal-1000-hsla: 166deg 71% 93%;
+    --purple-100-hsla: 283deg 30% 12%;
+    --purple-200-hsla: 281deg 38% 16%;
+    --purple-300-hsla: 279deg 44% 23%;
+    --purple-400-hsla: 277deg 46% 28%;
+    --purple-500-hsla: 274deg 49% 35%;
+    --purple-600-hsla: 272deg 51% 54%;
+    --purple-700-hsla: 272deg 51% 54%;
+    --purple-800-hsla: 272deg 47% 45%;
+    --purple-900-hsla: 275deg 80% 71%;
+    --purple-1000-hsla: 281deg 73% 96%;
+    --pink-100-hsla: 335deg 32% 12%;
+    --pink-200-hsla: 335deg 43% 16%;
+    --pink-300-hsla: 335deg 47% 21%;
+    --pink-400-hsla: 335deg 51% 22%;
+    --pink-500-hsla: 335deg 57% 27%;
+    --pink-600-hsla: 336deg 75% 40%;
+    --pink-700-hsla: 336deg 80% 58%;
+    --pink-800-hsla: 336deg 74% 51%;
+    --pink-900-hsla: 341deg 90% 67%;
+    --pink-1000-hsla: 333deg 90% 96%;
+    --orange-100-hsla: 24deg 40% 12%;
+    --orange-200-hsla: 24deg 50% 16%;
+    --orange-300-hsla: 24deg 58% 22%;
+    --orange-400-hsla: 24deg 62% 26%;
+    --orange-500-hsla: 24deg 70% 32%;
+    --orange-600-hsla: 25deg 90% 52%;
+    --orange-700-hsla: 25deg 95% 55%;
+    --orange-800-hsla: 22deg 95% 48%;
+    --orange-900-hsla: 26deg 100% 66%;
+    --orange-1000-hsla: 30deg 90% 95%;
+    --lime-100-hsla: 94deg 68% 9%;
+    --lime-200-hsla: 95deg 68% 12%;
+    --lime-300-hsla: 94deg 68% 14%;
+    --lime-400-hsla: 93deg 88% 16%;
+    --lime-500-hsla: 93deg 88% 23%;
+    --lime-600-hsla: 93deg 88% 34%;
+    --lime-700-hsla: 89deg 59% 46%;
+    --lime-800-hsla: 90deg 61% 39%;
+    --lime-900-hsla: 89deg 61% 57%;
+    --lime-1000-hsla: 94deg 91% 94%;
+    --indigo-100-hsla: 247deg 38% 12%;
+    --indigo-200-hsla: 245deg 46% 16%;
+    --indigo-300-hsla: 243deg 52% 23%;
+    --indigo-400-hsla: 241deg 54% 28%;
+    --indigo-500-hsla: 238deg 57% 35%;
+    --indigo-600-hsla: 236deg 59% 54%;
+    --indigo-700-hsla: 236deg 59% 54%;
+    --indigo-800-hsla: 236deg 55% 45%;
+    --indigo-900-hsla: 239deg 88% 71%;
+    --indigo-1000-hsla: 245deg 81% 96%;
+    --fuchsia-100-hsla: 297deg 32% 12%;
+    --fuchsia-200-hsla: 297deg 43% 16%;
+    --fuchsia-300-hsla: 297deg 47% 21%;
+    --fuchsia-400-hsla: 297deg 51% 22%;
+    --fuchsia-500-hsla: 297deg 57% 27%;
+    --fuchsia-600-hsla: 298deg 75% 40%;
+    --fuchsia-700-hsla: 298deg 80% 58%;
+    --fuchsia-800-hsla: 298deg 74% 51%;
+    --fuchsia-900-hsla: 303deg 90% 67%;
+    --fuchsia-1000-hsla: 295deg 90% 96%;
+
+    --gray-alpha-100: hsla(0, 0%, 100%, 0.06);
+    --gray-alpha-200: hsla(0, 0%, 100%, 0.09);
+    --gray-alpha-300: hsla(0, 0%, 100%, 0.13);
+    --gray-alpha-400: hsla(0, 0%, 100%, 0.14);
+    --gray-alpha-500: hsla(0, 0%, 100%, 0.24);
+    --gray-alpha-600: hsla(0, 0%, 100%, 0.51);
+    --gray-alpha-700: hsla(0, 0%, 100%, 0.54);
+    --gray-alpha-800: hsla(0, 0%, 100%, 0.47);
+    --gray-alpha-900: hsla(0, 0%, 100%, 0.61);
+    --gray-alpha-1000: hsla(0, 0%, 100%, 0.92);
+
+    /* Dark family hover overlay (light ink). Dim + Midnight inherit this. */
+    --hover: hsla(0, 0%, 100%, 0.06);
+    --segment-track: hsla(var(--gray-300-hsla) / 1);
+
+    --background-100: #111111;
+    --background-200: #0e0e0e;
+  }
+}
+
+/* Themes are value-only overrides: the semantic names (green-800, background-100,
+   gray-alpha-500, ...) never change, only their HSL values. Each theme lists only the
+   vars that differ from its base (Light for light-family, Dark for dark-family), so the
+   diff below IS the theme's character. `family` also drives the .dark class + app.darkMode. */
+
+/* Dim — soft dark. Base = Dark. Lifts backgrounds off pure black and eases contrast. */
+@layer base {
+  :root.dark[data-theme="dim"],
+  [data-theme-preview="dim"] {
+    --gray-100-hsla: 240deg 5% 13%;
+    --gray-200-hsla: 240deg 5% 15%;
+    --gray-300-hsla: 240deg 4% 19%;
+    --gray-400-hsla: 240deg 4% 23%;
+    --gray-500-hsla: 240deg 3% 31%;
+    --gray-900-hsla: 240deg 3% 66%;
+    --gray-1000-hsla: 240deg 6% 88%;
+
+    --background-100: #1b1b1d;
+    --background-200: #151517;
+  }
+}
+
+/* Midnight — cool dark. Base = Dark. Folds a navy tint into backgrounds + neutrals. */
+@layer base {
+  :root.dark[data-theme="midnight"],
+  [data-theme-preview="midnight"] {
+    --gray-100-hsla: 222deg 24% 14%;
+    --gray-200-hsla: 221deg 22% 16%;
+    --gray-300-hsla: 220deg 20% 21%;
+    --gray-400-hsla: 220deg 18% 25%;
+    --gray-500-hsla: 219deg 16% 33%;
+    --gray-600-hsla: 218deg 14% 55%;
+    --gray-700-hsla: 218deg 14% 60%;
+    --gray-800-hsla: 218deg 14% 54%;
+    --gray-900-hsla: 219deg 20% 68%;
+    --gray-1000-hsla: 214deg 32% 92%;
+
+    --background-100: #0f1523;
+    --background-200: #0c1120;
+  }
+}
+
+/* Paper — warm light. Base = Light. Warm low-glare backgrounds + warm neutrals. */
+@layer base {
+  :root[data-theme="paper"],
+  [data-theme-preview="paper"] {
+    --gray-100-hsla: 40deg 30% 95%;
+    --gray-200-hsla: 40deg 26% 92%;
+    --gray-300-hsla: 38deg 22% 89%;
+    --gray-400-hsla: 38deg 22% 90%;
+    --gray-500-hsla: 36deg 16% 76%;
+    --gray-600-hsla: 34deg 12% 62%;
+    --gray-700-hsla: 32deg 11% 52%;
+    --gray-800-hsla: 30deg 11% 44%;
+    --gray-900-hsla: 30deg 12% 35%;
+    --gray-1000-hsla: 30deg 18% 12%;
+
+    --background-100: #fbf9f5;
+    --background-200: #f3efe7;
+
+    /* Saturated warm tan so the hover reads beige over cream, not muddy gray. A dark
+       low-sat ink desaturates to gray at low alpha; a mid-tone, high-sat tan keeps its
+       warmth as it composites. */
+    --hover: hsla(35, 40%, 45%, 0.1);
+    --segment-track: hsla(var(--gray-300-hsla) / 1);
+  }
+}
+
+/* The frame: the color an app's frame wears (its sidebar, its window's edge), for a surface that
+   stands off the page, as a toast does on a dark page. It takes the accent's hue, pale in a light
+   theme with dark labels and deep in a dark one with light labels, and its green, amber and red are
+   shades that read on it. An app that tints its own frame sets --frame-surface and its labels to that
+   tint. Declared on every theme preview too, so a preview's frame follows the preview's mode. */
+@layer base {
+  :root,
+  [data-theme-preview] {
+    --frame-tint-share: 14%;
+    --frame-ring: rgb(255 255 255 / 0.7);
+    --frame-surface: color-mix(
+      in oklab,
+      hsla(var(--primary-hsla) / 1) var(--frame-tint-share),
+      var(--background-100)
+    );
+    --frame-label: color-mix(
+      in oklab,
+      hsla(var(--primary-hsla) / 1) 25%,
+      hsla(var(--gray-1000-hsla) / 1)
+    );
+    /* The label pulled toward the surface: quieter, and still 4.5:1 on it in every theme. */
+    --frame-label-muted: color-mix(in oklab, var(--frame-label) 75%, var(--frame-surface));
+    --frame-hover: color-mix(in oklab, var(--frame-label) 10%, transparent);
+    --frame-pressed: color-mix(in oklab, var(--frame-label) 16%, transparent);
+    --frame-green: color-mix(
+      in oklab,
+      hsla(var(--green-900-hsla) / 1) 70%,
+      hsla(var(--gray-1000-hsla) / 1)
+    );
+    --frame-amber: color-mix(
+      in oklab,
+      hsla(var(--amber-900-hsla) / 1) 70%,
+      hsla(var(--gray-1000-hsla) / 1)
+    );
+    --frame-red: color-mix(
+      in oklab,
+      hsla(var(--red-900-hsla) / 1) 70%,
+      hsla(var(--gray-1000-hsla) / 1)
+    );
+  }
+
+  :root.dark,
+  [data-theme-preview="dark"],
+  [data-theme-preview="dim"],
+  [data-theme-preview="midnight"] {
+    --frame-tint-share: 26%;
+    --frame-ring: rgb(255 255 255 / 0.12);
+  }
+}
+
+/* Motion. Every Kit transition reads these (CSS directly, Svelte through utils/motion.js), so an app
+   or theme restyles all motion by setting them. A spring is a linear() curve over the time it takes
+   to settle. Under reduced motion nothing moves while fades stay: springs land at once, and the
+   rise and scale a transition travels go to nothing. */
+@layer base {
+  :root {
+    --motion-duration-instant: 0ms;
+    --motion-duration-quick: 120ms;
+    --motion-duration-base: 200ms;
+    --motion-duration-gentle: 300ms;
+    --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-spring-snappy: linear(
+      0,
+      0.033,
+      0.1101,
+      0.2076,
+      0.3109,
+      0.4113,
+      0.5039,
+      0.5865,
+      0.6585,
+      0.72,
+      0.772,
+      0.8153,
+      0.851,
+      0.8804,
+      0.9043,
+      0.9237,
+      0.9393,
+      0.9519,
+      0.9619,
+      0.97,
+      0.9763,
+      0.9814,
+      0.9854,
+      0.9885,
+      0.991,
+      0.993,
+      0.9945,
+      0.9957,
+      0.9967,
+      0.9974,
+      0.998,
+      0.9984,
+      0.9988,
+      1
+    );
+    --motion-spring-snappy-duration: 370ms;
+    /* A highlight gliding after the pointer (a menu's, the sidebar's hover), on the snappy curve:
+       quicker than a press springing back, so it keeps up with the pointer. */
+    --motion-glide-duration: 240ms;
+    --motion-spring-smooth: linear(
+      0,
+      0.0136,
+      0.0486,
+      0.0977,
+      0.1556,
+      0.2181,
+      0.2823,
+      0.346,
+      0.4078,
+      0.4666,
+      0.5217,
+      0.5729,
+      0.62,
+      0.6629,
+      0.7019,
+      0.737,
+      0.7685,
+      0.7967,
+      0.8218,
+      0.8441,
+      0.8638,
+      0.8812,
+      0.8965,
+      0.91,
+      0.9218,
+      0.9321,
+      0.9412,
+      0.9491,
+      0.9559,
+      0.9619,
+      0.9671,
+      0.9716,
+      0.9755,
+      0.9789,
+      0.9818,
+      0.9843,
+      0.9865,
+      0.9884,
+      0.9901,
+      0.9915,
+      0.9927,
+      0.9937,
+      0.9946,
+      0.9954,
+      0.996,
+      0.9966,
+      0.9971,
+      0.9975,
+      0.9979,
+      0.9982,
+      0.9984,
+      0.9987,
+      0.9989,
+      1
+    );
+    --motion-spring-smooth-duration: 590ms;
+    --motion-spring-lively: linear(
+      0,
+      0.0109,
+      0.04,
+      0.0824,
+      0.1342,
+      0.1922,
+      0.2537,
+      0.3166,
+      0.3792,
+      0.4404,
+      0.4992,
+      0.5549,
+      0.607,
+      0.6553,
+      0.6997,
+      0.7401,
+      0.7766,
+      0.8094,
+      0.8386,
+      0.8644,
+      0.8871,
+      0.9069,
+      0.9241,
+      0.9389,
+      0.9516,
+      0.9624,
+      0.9714,
+      0.979,
+      0.9853,
+      0.9904,
+      0.9945,
+      0.9978,
+      1.0004,
+      1.0024,
+      1.0039,
+      1.0049,
+      1.0056,
+      1.0061,
+      1.0063,
+      1.0063,
+      1.0062,
+      1.0059,
+      1.0057,
+      1.0053,
+      1.0049,
+      1.0046,
+      1.0042,
+      1.0038,
+      1.0034,
+      1.003,
+      1.0027,
+      1.0024,
+      1.0021,
+      1.0018,
+      1.0015,
+      1.0013,
+      1.0011,
+      1
+    );
+    --motion-spring-lively-duration: 630ms;
+    --motion-rise: 0.375rem;
+    --motion-scale-from: 0.96;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --motion-spring-snappy-duration: 0ms;
+      --motion-glide-duration: 0ms;
+      --motion-spring-smooth-duration: 0ms;
+      --motion-spring-lively-duration: 0ms;
+      --motion-rise: 0rem;
+      --motion-scale-from: 1;
+    }
+  }
+}
+
+/* A pointer's hover fades in and out over quick, whatever lights the control: its colors, a ring or
+   shadow, a filter or its opacity. Keyboard focus and a press light it at once and leave over
+   quick. A press goes in on quick and springs back on snappy; `--tg-press-scale` sets how far.
+   Buttons press; rows as wide as their container (table rows, sidebar items) only light, under a
+   press as on hover. A Tailwind transition class on the same element replaces it. */
+@layer components {
+  .tg-hoverable,
+  .tg-pressable {
+    transition-property: color, background-color, border-color, box-shadow, filter, opacity, scale;
+    transition-timing-function:
+      var(--motion-ease-out), var(--motion-ease-out), var(--motion-ease-out),
+      var(--motion-ease-out), var(--motion-ease-out), var(--motion-ease-out),
+      var(--motion-spring-snappy);
+    transition-duration:
+      var(--motion-duration-quick), var(--motion-duration-quick), var(--motion-duration-quick),
+      var(--motion-duration-quick), var(--motion-duration-quick), var(--motion-duration-quick),
+      var(--motion-spring-snappy-duration);
+  }
+
+  /* Keyboard focus takes the hover light, on itself or on a control inside (a table row's switch),
+     and comes in at once, as a menu's highlighted item does; so does a press. */
+  .tg-hoverable:is(:active, :has(:active)),
+  :where([data-keyboard])
+    :is(.tg-hoverable, .tg-pressable):is(:focus-visible, :has(:focus-visible)) {
+    transition-duration: 0ms, 0ms, 0ms, 0ms, 0ms, 0ms, var(--motion-spring-snappy-duration);
+  }
+
+  .tg-pressable:active {
+    scale: var(--tg-press-scale, 0.96);
+    transition-timing-function: var(--motion-ease-out);
+    transition-duration: 0ms, 0ms, 0ms, 0ms, 0ms, 0ms, var(--motion-duration-quick);
+  }
+
+  /* A Button other than ghost grows a little under a resting pointer on the same spring, and its
+     press goes only to 99%, as far from there as a resting press to 96%. A touch, which never
+     hovers, keeps the 96% press. `--tg-hover-scale` sets the growth; 1 turns it off. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tg-grows {
+      --tg-press-scale: 0.99;
+    }
+
+    .tg-pressable.tg-grows:hover {
+      scale: var(--tg-hover-scale, 1.01);
+    }
+
+    .tg-pressable.tg-grows:active {
+      scale: var(--tg-press-scale);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tg-pressable:active {
+      scale: none;
+    }
+  }
+}
+
+/* Skeletons are built entirely from semantic surfaces shared by every theme. New themes inherit
+   the same loading treatment by defining their normal background and gray-alpha tokens.
+   The shimmer is a layer 220% of the skeleton's width that slides across it by transform, which the
+   compositor runs: a moving background-position would repaint on the main thread every frame. Its
+   ends, ±109.09% of its own width, are the old background-position of 200% and -200%. */
+@keyframes tg-skeleton-shimmer {
+  from {
+    transform: translateX(-109.0909%);
+  }
+  to {
+    transform: translateX(109.0909%);
+  }
+}
+
+@layer components {
+  /* A translucent fill shows on any surface, a background-200 chat thread as well as the page. */
+  .tg-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--gray-alpha-200);
+  }
+
+  .tg-skeleton::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 220%;
+    pointer-events: none;
+    background-image: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in srgb, var(--background-100) 55%, transparent) 50%,
+      transparent 80%
+    );
+    transform: translateX(-109.0909%);
+    animation: tg-skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tg-skeleton::after {
+      content: none;
+    }
+  }
+}
+
+/*
+ * A footer's action row.
+ *
+ * The child combinator is the whole design. Only a stack the footer renders DIRECTLY becomes the
+ * action row, so a stack nested inside anything else -- a VStack of rows, a PaginationWrapper, a
+ * future container nobody has written yet -- is ordinary content automatically. There is nothing
+ * for a container author to know or opt out of, which is what a DOM ancestor check buys that
+ * neither a lifecycle hook nor Svelte context can: context passes straight through an intervening
+ * component, so both of those needed every wrapper to remember to close the surface.
+ *
+ * `:where()` holds specificity at zero so any utility class on the call site still wins, which is
+ * how `justify-between` on a footer stack keeps working.
+ */
+@layer components {
+  :where([data-tg-card-footer]) > :where([data-tg-hstack]) {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* On a phone the actions share the row evenly. */
+  :where([data-tg-card-footer]) > :where([data-tg-hstack]) > * {
+    flex: 1 1 0%;
+  }
+
+  @media (min-width: 640px) {
+    :where([data-tg-card-footer]) > :where([data-tg-hstack]) > * {
+      flex: none;
+      width: auto;
+    }
+  }
+
+  /* A drawer stays a narrow panel on the widest monitor, so its actions never consult the
+     breakpoint. Ordered last so it overrides the min-width rule above at equal specificity. */
+  :where(.data-tg-drawer-footer) > :where([data-tg-hstack]) > * {
+    flex: 1 1 0%;
+    width: auto;
+  }
+}
+
+/*
+ * Form field widths. A form becomes a 12-column grid only once one of its fields sets `width`, so
+ * every form without one keeps its stacked layout. Fields share a row in markup order while their
+ * widths fit in 12; anything without a width takes a whole row. The form is the container its
+ * fields measure, so a form in a narrow drawer stacks on a wide screen, and under 480px every field
+ * is full width.
+ */
+@layer components {
+  :where([data-tg-form]):has(> [data-width]) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 0.5rem;
+    row-gap: 1.5rem;
+    container-type: inline-size;
+  }
+
+  :where([data-tg-form]:has(> [data-width])) > * {
+    grid-column: 1 / -1;
+  }
+
+  @container (min-width: 480px) {
+    :where([data-tg-form]) > [data-width="1"] {
+      grid-column: span 1 / span 1;
+    }
+    :where([data-tg-form]) > [data-width="2"] {
+      grid-column: span 2 / span 2;
+    }
+    :where([data-tg-form]) > [data-width="3"] {
+      grid-column: span 3 / span 3;
+    }
+    :where([data-tg-form]) > [data-width="4"] {
+      grid-column: span 4 / span 4;
+    }
+    :where([data-tg-form]) > [data-width="5"] {
+      grid-column: span 5 / span 5;
+    }
+    :where([data-tg-form]) > [data-width="6"] {
+      grid-column: span 6 / span 6;
+    }
+    :where([data-tg-form]) > [data-width="7"] {
+      grid-column: span 7 / span 7;
+    }
+    :where([data-tg-form]) > [data-width="8"] {
+      grid-column: span 8 / span 8;
+    }
+    :where([data-tg-form]) > [data-width="9"] {
+      grid-column: span 9 / span 9;
+    }
+    :where([data-tg-form]) > [data-width="10"] {
+      grid-column: span 10 / span 10;
+    }
+    :where([data-tg-form]) > [data-width="11"] {
+      grid-column: span 11 / span 11;
+    }
+  }
+}
+
+/* The grid's row gap replaces Form's `space-y-6`, whose selector this outweighs. */
+@layer utilities {
+  [data-tg-form]:has(> [data-width]) > :not([hidden]):not(:first-child) {
+    margin-block-start: 0;
+  }
+}
+
+/* Override @tailwindcss/typography prose colors to use kit theme tokens */
+.prose {
+  --tw-prose-body: theme("colors.gray.1000");
+  --tw-prose-headings: theme("colors.gray.1000");
+  --tw-prose-lead: theme("colors.gray.700");
+  --tw-prose-links: theme("colors.gray.1000");
+  --tw-prose-bold: theme("colors.gray.1000");
+  --tw-prose-counters: theme("colors.gray.700");
+  --tw-prose-bullets: theme("colors.gray.700");
+  --tw-prose-hr: theme("colors.gray.300");
+  --tw-prose-quotes: theme("colors.gray.900");
+  --tw-prose-quote-borders: theme("colors.gray.300");
+  --tw-prose-captions: theme("colors.gray.700");
+  --tw-prose-kbd: theme("colors.gray.1000");
+  --tw-prose-kbd-shadows: theme("colors.gray.1000");
+  --tw-prose-code: theme("colors.gray.1000");
+  --tw-prose-pre-code: theme("colors.gray.1000");
+  --tw-prose-pre-bg: var(--background-100);
+  --tw-prose-th-borders: theme("colors.gray.300");
+  --tw-prose-td-borders: theme("colors.gray.200");
+}
+
+/* Inline code is a soft pill without the typography plugin's backticks; code blocks are light
+   panels like a pasted-text block; a key keeps Kit's KBD shape, darker so it reads in a sentence and
+   sized in em so it follows the prose size. */
+.prose :where(code):not(:where(pre *)) {
+  font-weight: 400;
+  padding: 0.125rem 0.3rem;
+  border-radius: 0.25rem;
+  background: var(--gray-alpha-100);
+}
+
+.prose :where(code):not(:where(pre *))::before,
+.prose :where(code):not(:where(pre *))::after {
+  content: none;
+}
+
+.prose :where(pre) {
+  box-shadow: inset 0 0 0 1px var(--gray-alpha-300);
+}
+
+.prose :where(kbd) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2em;
+  height: 2em;
+  padding: 0 0.5em;
+  border: 1px solid theme("colors.gray.900");
+  border-radius: 0.25rem;
+  box-shadow: none;
+  font-family: var(--font-sans, ui-sans-serif), system-ui, sans-serif;
+  font-size: 0.75em;
+  font-weight: 400;
+  line-height: 1;
+  color: theme("colors.gray.900");
+  vertical-align: 0.1em;
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.no-scrollbar {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+/* In the components layer: over the forms plugin's arrow, which sits in base, and under a select's
+   own bg-* utility, which any unlayered rule would beat. */
+@layer components {
+  select {
+    appearance: none;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    background: none;
+  }
+}
+
+/* A dark site icon on a web link Kit drew as markup (a chat message's links, renderRichLinkHtml in an
+   app's own HTML), on the white it was drawn for in a dark theme: the plate reaches 1px past the
+   icon, and the margin keeps it as far from the words beside it as a bare icon sits. */
+:root.dark [data-rich-link-icon-plate] {
+  margin-inline: 1px;
+  border-radius: 3px;
+  background: white;
+  box-shadow: 0 0 0 1px white;
+}

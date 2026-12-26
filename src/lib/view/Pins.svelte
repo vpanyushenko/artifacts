@@ -1,6 +1,7 @@
 <script lang="ts">
+	import { Check, Pencil } from '@lucide/svelte';
+	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import type { Rect } from '../core/types.ts';
-	import Icon from './Icon.svelte';
 	import type { Look } from './look.ts';
 
 	type Pin = {
@@ -44,31 +45,41 @@
 </script>
 
 {#each placed as { id, number, look, says, x, y, onopen } (id)}
-	<button
-		type="button"
-		class={[look, { unsent: !number }]}
-		aria-label={says}
-		title={number ? undefined : 'Go on writing'}
-		aria-expanded={id === open}
-		style:left="{x}px"
-		style:top="{y}px"
-		onclick={onopen}
-	>
-		{#if look === 'done'}
-			<Icon name="save" />
-		{:else if look === 'undone'}
-			!
-		{:else if number}
-			{number}
-		{:else}
-			<Icon name="draw" />
-		{/if}
-	</button>
+	<TitleTooltip text={number ? '' : 'Go on writing'}>
+		{#snippet children(tooltip)}
+			<button
+				type="button"
+				class={[
+					look,
+					{ unsent: !number },
+					'text-xs leading-none font-semibold pointer-coarse:text-sm pointer-coarse:leading-none',
+					'focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
+				]}
+				aria-label={says}
+				aria-expanded={id === open}
+				style:left="{x}px"
+				style:top="{y}px"
+				onclick={onopen}
+				{@attach tooltip}
+			>
+				{#if look === 'done'}
+					<Check class="size-3 stroke-3" />
+				{:else if look === 'undone'}
+					!
+				{:else if number}
+					{number}
+				{:else}
+					<Pencil class="size-2.5" />
+				{/if}
+			</button>
+		{/snippet}
+	</TitleTooltip>
 {/each}
 
 <style>
 	button {
 		--size: 22px;
+		--color: var(--color-mark);
 		display: grid;
 		place-items: center;
 		position: absolute;
@@ -77,59 +88,42 @@
 		width: var(--size);
 		height: var(--size);
 		margin: calc(var(--size) / -2);
-		padding: 0;
-		border: 0;
 		border-radius: 50%;
-		background: var(--mark);
+		background: var(--color);
 		box-shadow: 0 0 0 1.5px #fff;
 		color: #fff;
-		font:
-			600 0.71875rem / 1 system-ui,
-			sans-serif;
-		cursor: pointer;
+		transition: background-color var(--motion-duration-quick) var(--motion-ease-out);
 	}
 
 	.done {
-		--mark: var(--done);
+		--color: var(--color-mark-done);
 	}
 
 	.undone {
-		--mark: var(--undone);
+		--color: var(--color-mark-undone);
 	}
 
 	.sent {
-		--mark: #71717a;
-		background: #fff;
-		box-shadow: 0 0 0 1.5px var(--mark);
-		color: #52525b;
+		--color: var(--color-mark-sent);
 	}
 
+	.sent,
 	.unsent {
 		background: #fff;
-		box-shadow: 0 0 0 1.5px var(--mark);
-		color: var(--mark);
-	}
-
-	button > :global(svg) {
-		width: 12px;
-		height: 12px;
+		box-shadow: 0 0 0 1.5px var(--color);
+		color: var(--color);
 	}
 
 	button:hover,
 	button[aria-expanded="true"] {
-		background: color-mix(in srgb, var(--mark), #000 18%);
+		background: color-mix(in srgb, var(--color), #000 18%);
 		color: #fff;
-	}
-
-	button:focus-visible {
-		border-radius: 50%;
 	}
 
 	/* Easy to hit with a finger, and no bigger to look at. */
 	@media (pointer: coarse) {
 		button {
 			--size: 28px;
-			font-size: 0.8125rem;
 		}
 
 		button::before {

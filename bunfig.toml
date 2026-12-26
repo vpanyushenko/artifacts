@@ -1,0 +1,3 @@
+[install]
+# The app and the UI kit in packages/ share one copy of Svelte and of Tailwind.
+linker = "hoisted"

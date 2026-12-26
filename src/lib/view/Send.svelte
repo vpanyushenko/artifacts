@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Marker } from 'tglow-ui';
+	import Button from '../kit/Button.svelte';
 	import type { Comments } from './comments.svelte.ts';
 
 	type Props = {
@@ -9,14 +11,17 @@
 		agent?: string;
 		/** Who's at work on the prototype. */
 		by?: string;
+		/** How much room there's for its words: `least` for the fewest. */
+		room: 'all' | 'some' | 'least';
 		/** Called with what there is to say of it. */
 		onsaid: (says: string) => void;
 	};
-	const { comments, older, agent, by, onsaid }: Props = $props();
+	const { comments, older, agent, by, room, onsaid }: Props = $props();
 
 	const ready = $derived(comments.ready(older));
 	const unfinished = $derived(comments.unfinished(older));
 	const left = $derived(unfinished === 1 ? '1 is' : `${unfinished} are`);
+	const many = $derived(ready.length === 1 ? '1 comment' : `${ready.length} comments`);
 	let sending = $state(false);
 
 	async function send() {
@@ -31,115 +36,27 @@
 </script>
 
 {#if ready.length}
-	{#if unfinished}
-		<small>{unfinished} unfinished</small>
+	{#if unfinished && room === 'all'}
+		<small class="whitespace-nowrap">{unfinished} unfinished</small>
 	{/if}
-	<button
-		type="button"
+	<Button
 		data-keeps-open
-		disabled={sending || comments.closed}
-		title={comments.closed
-			? 'The app is closed. You can send once it is back.'
-			: unfinished
-				? `${left} still unfinished, and ${unfinished === 1 ? 'stays' : 'stay'} here`
-				: undefined}
+		theme="solid"
+		size="medium"
+		label={room === 'least' ? `Send ${ready.length}` : `Send ${many}`}
+		ariaLabel="Send {many}"
+		aria-busy={sending}
+		tip={unfinished
+			? `${left} still unfinished, and ${unfinished === 1 ? 'stays' : 'stay'} here`
+			: undefined}
+		off={comments.closed ? 'The app is closed. You can send once it is back.' : undefined}
+		placement="bottom"
+		class="mx-1 h-8 tabular-nums"
 		onclick={send}
-	>
-		Send {ready.length}<span>{ready.length === 1 ? ' comment' : ' comments'}</span>
-	</button>
+	/>
 {:else if by}
-	<p role="status"><span>{by} is on it</span><span class="short">On it</span></p>
+	<p role="status" class="flex items-center gap-2 px-1.5 text-sm whitespace-nowrap text-gray-900">
+		<Marker color="primary" animation="pulse" />
+		{room === 'least' ? 'On it' : `${by} is on it`}
+	</p>
 {/if}
-
-<style>
-	button {
-		height: 32px;
-		margin-inline: 4px;
-		padding: 0 12px;
-		border: 0;
-		border-radius: 16px;
-		background: var(--mark);
-		color: #fff;
-		font: inherit;
-		font-size: 0.78125rem;
-		font-variant-numeric: tabular-nums;
-		font-weight: 600;
-		white-space: nowrap;
-		cursor: pointer;
-	}
-
-	button:hover {
-		background: color-mix(in srgb, var(--mark), #000 14%);
-	}
-
-	button:disabled {
-		background: var(--surface);
-		color: var(--muted);
-		cursor: default;
-	}
-
-	button:focus-visible {
-		border-radius: 16px;
-		outline-offset: 2px;
-	}
-
-	small {
-		color: var(--muted);
-		font-size: 0.78125rem;
-		white-space: nowrap;
-	}
-
-	p {
-		display: flex;
-		align-items: center;
-		gap: 0.25em;
-		margin: 0;
-		padding-inline: 6px;
-		color: var(--muted);
-		font-size: 0.78125rem;
-		white-space: nowrap;
-	}
-
-	p::before {
-		width: 7px;
-		height: 7px;
-		margin-right: 3px;
-		border-radius: 50%;
-		background: var(--mark);
-		animation: breathe 1.6s ease-in-out infinite;
-		content: "";
-	}
-
-	@keyframes breathe {
-		50% {
-			opacity: 0.3;
-		}
-	}
-
-	.short {
-		display: none;
-	}
-
-	@container (max-width: 740px) {
-		small {
-			display: none;
-		}
-	}
-
-	@container (max-width: 700px) {
-		span {
-			display: none;
-		}
-
-		.short {
-			display: inline;
-		}
-	}
-
-	@media (pointer: coarse) {
-		button {
-			height: 44px;
-			border-radius: 22px;
-		}
-	}
-</style>

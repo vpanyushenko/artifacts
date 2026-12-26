@@ -7,8 +7,11 @@
 </script>
 
 <script lang="ts">
+	import { ChatMessage } from 'tglow-ui';
 	import { stepName } from '#lib/core/step.ts';
 	import type { Comment } from '#lib/core/types.ts';
+	import Button from '#lib/kit/Button.svelte';
+	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
 	import SentComments from './SentComments.svelte';
 
@@ -38,136 +41,58 @@
 	const told = $derived(
 		turn.state === 'failed' || turn.state === 'stopped' ? [] : (turn.gone ?? []),
 	);
+	/** With words of their own, they can be asked again. Without, the comments are to be sent again. */
+	const retry = $derived(turn.ask ? { 'Ask again': onagain } : undefined);
+	const isBack = 'Your comments are back on the prototype, to send again.';
 	// The last of what it said tells what changed, so it goes with the version.
 	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
 </script>
 
-{#snippet more()}
-	{#if turn.ask}
-		<button type="button" onclick={onagain}>Ask again</button>
-	{:else}
-		Your comments are back on the prototype, to send again.
-	{/if}
+{#snippet reply(text: string)}
+	<ChatMessage variant="plain">
+		<p class="wrap-anywhere whitespace-pre-line" dir="auto">{text}</p>
+	</ChatMessage>
 {/snippet}
 
-<article>
+<article class="flex flex-col gap-3">
 	{#if turn.ask}
-		<p class={['you', { unsent }]}>{turn.ask}</p>
+		<ChatMessage side="end" isPending={unsent}>
+			<p class="wrap-anywhere whitespace-pre-wrap" dir="auto">{turn.ask}</p>
+		</ChatMessage>
 	{/if}
 	{#if turn.comments}
 		<SentComments comments={turn.comments} {title} {unsent} {onshow} />
 	{/if}
 	{#if turn.pictured}
-		<p class="aside end">Pictures went with {turn.pictured} of them, the most one message takes.</p>
+		<Aside end>Pictures went with {turn.pictured} of them, the most one message takes.</Aside>
 	{/if}
 	{#each told as one (one.id)}
-		<p class="aside end">Told that you deleted “{one.words}”</p>
+		<Aside end>Told that you deleted “{one.words}”</Aside>
 	{/each}
 	{#each earlier as text, at (at)}
-		<p>{text}</p>
+		{@render reply(text)}
 	{/each}
 	{#if version}
-		<p>
-			<button type="button" onclick={() => onversion(version)}>{ready(turn)}</button>
-			{turn.said.at(-1)}
-		</p>
+		<div class="flex flex-col items-start gap-1.5">
+			<Button label={ready(turn)} theme="outline" onclick={() => onversion(version)} />
+			{@render reply(turn.said.at(-1) ?? '')}
+		</div>
 	{:else if turn.state === 'done' && !turn.said.length}
-		<p class="aside">Nothing changed.</p>
+		<Aside>Nothing changed.</Aside>
 	{:else if turn.state === 'stopped'}
-		<p class="aside">
-			You stopped this.
-			{@render more()}
-		</p>
+		<Aside does={retry}>You stopped this. {turn.ask ? '' : isBack}</Aside>
 	{:else if turn.state === 'failed'}
-		<p class="aside">
+		<Aside does={retry}>
 			{#if turn.problem}
 				<Problem problem={turn.problem} />
 			{/if}
-			{@render more()}
-		</p>
+			{turn.ask ? '' : isBack}
+		</Aside>
 	{:else if turn.state === 'waiting'}
-		<p class="aside end">
-			Waits its turn{which}.
-			<button type="button" onclick={ontakeback}>Take back</button>
-		</p>
+		<Aside end does={{ 'Take back': ontakeback }}>Waits its turn{which}.</Aside>
 	{:else if turn.state === 'held'}
-		<p class="aside end">
+		<Aside end does={{ 'Send now': onagain, 'Take back': ontakeback }}>
 			Not sent yet{which}.
-			<button type="button" onclick={onagain}>Send now</button>
-			<button type="button" onclick={ontakeback}>Take back</button>
-		</p>
+		</Aside>
 	{/if}
 </article>
-
-<style>
-	article {
-		display: grid;
-		gap: 10px;
-	}
-
-	p {
-		margin: 0;
-		overflow-wrap: anywhere;
-		white-space: pre-line;
-	}
-
-	.you {
-		justify-self: end;
-		max-width: 92%;
-		padding: 8px 11px;
-		border-radius: 12px;
-		background: var(--surface);
-		white-space: pre-wrap;
-	}
-
-	.unsent {
-		background: none;
-		box-shadow: inset 0 0 0 1px var(--line-strong);
-		color: var(--muted);
-	}
-
-	.aside {
-		color: var(--muted);
-		font-size: 0.78125rem;
-		white-space: normal;
-	}
-
-	.end {
-		justify-self: end;
-	}
-
-	button {
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--text);
-		font: inherit;
-		font-weight: 500;
-	}
-
-	button:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-
-	.aside button {
-		margin-right: 6px;
-		text-decoration: underline;
-		text-decoration-color: var(--line-strong);
-		text-underline-offset: 3px;
-	}
-
-	.aside button:last-child {
-		margin-right: 0;
-	}
-
-	.aside button:hover {
-		text-decoration-color: currentColor;
-	}
-
-	@media (pointer: coarse) {
-		button {
-			min-height: 44px;
-		}
-	}
-</style>

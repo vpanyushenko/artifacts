@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Prototype } from '#lib/core/types.ts';
-	import Menu, { type Item } from '#lib/Menu.svelte';
+	import Menu, { type Item } from '#lib/kit/Menu.svelte';
 	import { narrow } from '#lib/narrow.ts';
 	import { ago } from './ago.ts';
 	import VersionMenu from './VersionMenu.svelte';
@@ -56,9 +56,9 @@
 
 	/** A version's id among the prototypes', in the one menu a phone has room for. No folder's either. */
 	const asOne = '/version/';
-	const both = $derived<Item[]>([
-		...versionItems(versions, older, now).map((one) => ({ ...one, id: asOne + one.id })),
-		...list.map((one, index) => ({ ...one, apart: index === 0 && versions.length > 0 })),
+	const both = $derived<Item[][]>([
+		versionItems(versions, older, now).map((one) => ({ ...one, id: asOne + one.id })),
+		list,
 	]);
 	const pickEither = (id: string) => {
 		if (!id.startsWith(asOne)) return pick(id);
@@ -68,33 +68,27 @@
 </script>
 
 {#if narrow.current}
-	<Menu name="Prototype and version" items={both} gives {off} onopen={look} onpick={pickEither}>
-		<span class="title">{title}</span>
-		{#if newest}
-			<span class={{ older }}>· version {older ?? newest}</span>
-		{/if}
-	</Menu>
+	<Menu
+		name="Prototype and version"
+		label={newest ? `${title} · version ${older ?? newest}` : title}
+		items={both}
+		{off}
+		class="w-auto min-w-0"
+		onopen={look}
+		onpick={pickEither}
+	/>
 {:else}
-	<Menu name="Prototype" items={list} gives {off} onopen={look} onpick={pick}>
-		<span class="title" title={off ?? prototype?.title}>{title}</span>
-	</Menu>
+	<Menu
+		name="Prototype"
+		label={title}
+		items={list}
+		{off}
+		class="w-auto min-w-0"
+		onopen={look}
+		onpick={pick}
+	/>
 	{#if newest}
-		<span class="dot" aria-hidden="true">·</span>
+		<span class="mx-0.5" aria-hidden="true">·</span>
 		<VersionMenu {versions} {older} {off} {onversion} />
 	{/if}
 {/if}
-
-<style>
-	.title {
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.dot {
-		margin-inline: 2px;
-	}
-
-	.older {
-		color: var(--text);
-	}
-</style>

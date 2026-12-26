@@ -9,10 +9,15 @@
 	const { children, end }: Props = $props();
 </script>
 
-<header>
+<header
+	class={[
+		'flex items-center border-b border-gray-200 bg-background-200 text-sm text-gray-900',
+		end ? 'justify-start px-1.5' : 'justify-center',
+	]}
+>
 	{@render children()}
 	{#if end}
-		<div class="end">{@render end()}</div>
+		<div class="ml-auto shrink-0">{@render end()}</div>
 	{/if}
 </header>
 
@@ -20,21 +25,12 @@
 	/* In the desktop app this is the window's own bar: it holds the window's buttons and moves it.
 	   app/main.ts centers the buttons in its height. */
 	header {
-		display: flex;
-		align-items: center;
-		justify-content: center;
 		height: 38px;
-		padding-inline: max(1rem, env(titlebar-area-x, 0px));
-		border-bottom: 1px solid var(--line);
-		background: var(--surface);
-		color: var(--muted);
-		font-size: 0.78125rem;
 		-webkit-app-region: drag;
 	}
 
-	header:has(> .end) {
-		justify-content: start;
-		padding-inline: 6px;
+	header.justify-center {
+		padding-inline: max(1rem, env(titlebar-area-x, 0px));
 	}
 
 	header :global(button) {
@@ -42,13 +38,8 @@
 	}
 
 	/* A press on what moves the window never reaches the page, so a menu that's open wouldn't close. */
-	header:has(:global(:popover-open)) {
+	header:has(:global([data-tg-popover-surface])) {
 		-webkit-app-region: no-drag;
-	}
-
-	.end {
-		flex: none;
-		margin-left: auto;
 	}
 
 	/* Room for buttons a finger can hit. */

@@ -6,17 +6,9 @@
 
 {problem.says}
 {#if problem.command}
-	Run <code>{problem.command}</code> in Terminal, then come back here.
+	Run
+	<code class="rounded-sm bg-gray-alpha-200 px-1 py-px wrap-anywhere text-gray-1000 select-all"
+		>{problem.command}</code
+	>
+	in Terminal, then come back here.
 {/if}
-
-<style>
-	code {
-		padding: 1px 4px;
-		border-radius: 4px;
-		background: var(--surface);
-		color: var(--text);
-		font-size: 0.75rem;
-		overflow-wrap: anywhere;
-		user-select: all;
-	}
-</style>

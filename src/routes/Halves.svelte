@@ -94,7 +94,7 @@
 
 	.left {
 		overflow: auto;
-		border-right: 1px solid var(--line);
+		border-right: 1px solid var(--color-gray-200);
 	}
 
 	hr {
@@ -113,10 +113,10 @@
 		position: absolute;
 		inset: 0 auto 0 3px;
 		width: 3px;
-		background: var(--focus);
+		background: var(--color-primary);
 		content: "";
 		opacity: 0;
-		transition: opacity 120ms;
+		transition: opacity var(--motion-duration-quick) var(--motion-ease-out);
 	}
 
 	hr:hover::after,

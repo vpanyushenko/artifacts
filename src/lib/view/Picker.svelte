@@ -1,134 +1,85 @@
 <script lang="ts" generics="Value extends string">
+	import type { Component } from 'svelte';
+	import { on } from 'svelte/events';
+	import { TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
+	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+
 	type Option = {
 		name: string;
 		/** What its tooltip says, when that's more than its name. */
 		hint?: string;
-		/** Its icon's path in a box of 16. */
-		icon: string;
+		icon: Component<{ class?: string }>;
 	};
 	type Props = {
+		/** What it picks, for a screen reader. */
 		legend: string;
 		options: Record<Value, Option>;
 		value: Value;
 		/** Those that can't be picked now, each with why. */
 		off?: { [option in Value]?: string };
-		/** Names beside the icons, where there's room, and the picked one filled. */
+		/** Names beside the icons. */
 		named?: boolean;
 	};
 	let { legend, options, value = $bindable(), off = {}, named = false }: Props = $props();
 
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
+	const idOf = (option: Value) => `${group}-${option}`;
+
+	/** The kit's switch takes any press, so one on what's off is stopped on its way there. */
+	const holdOff = (node: HTMLElement) =>
+		on(
+			node,
+			'click',
+			(event) => {
+				const { target } = event;
+				if (target instanceof Element && target.closest('[aria-disabled="true"]')) {
+					event.stopPropagation();
+				}
+			},
+			{ capture: true },
+		);
 </script>
 
-<fieldset class={{ named }}>
-	<legend>{legend}</legend>
-	{#each all as [option, { name, hint, icon }] (option)}
-		<label title={off[option] ?? hint ?? name}>
-			<input
-				type="radio"
-				name={group}
-				value={option}
-				aria-label={name}
-				title={off[option]}
-				disabled={Boolean(off[option])}
-				bind:group={value}
-			>
-			<svg viewBox="0 0 16 16" aria-hidden="true"><path d={icon} /></svg>
-			{#if named}
-				<span aria-hidden="true">{name}</span>
-			{/if}
-		</label>
-	{/each}
+<fieldset aria-label={legend} {@attach holdOff}>
+	<TabsWrapper
+		class="w-fit pointer-coarse:h-11"
+		bind:activeId={
+			() => idOf(value),
+			(id) => {
+				const picked = all.find(([option]) => idOf(option) === id)?.[0];
+				if (picked && picked !== value) value = picked;
+			}
+		}
+	>
+		{#each all as [option, { name, hint, icon }] (option)}
+			{const why = $derived(off[option])}
+			<TitleTooltip text={why ?? hint ?? name} placement="bottom">
+				{#snippet children(tooltip)}
+					<!-- On a touch screen it's as tall as the switch, to a finger. -->
+					<TabsButton
+						id={idOf(option)}
+						useIdAsLabel={false}
+						{icon}
+						aria-label={name}
+						aria-disabled={why ? 'true' : undefined}
+						aria-describedby={why ? `${idOf(option)}-off` : undefined}
+						class={[
+							'flex-none px-2.5 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+							'pointer-coarse:min-w-11 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1',
+						].join(' ')}
+						{@attach tooltip}
+					>
+						{#if named}
+							<span>{name}</span>
+						{/if}
+						{#if why}
+							<span id="{idOf(option)}-off" hidden>{why}</span>
+						{/if}
+					</TabsButton>
+				{/snippet}
+			</TitleTooltip>
+		{/each}
+		<TabsActive />
+	</TabsWrapper>
 </fieldset>
-
-<style>
-	fieldset {
-		position: relative;
-		display: flex;
-		gap: 2px;
-		margin: 0;
-		padding: 0;
-		border: 0;
-	}
-
-	legend,
-	input {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-	}
-
-	label {
-		position: relative;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		gap: 6px;
-		min-width: 32px;
-		height: 32px;
-		border-radius: 8px;
-		color: var(--muted);
-		font-size: 0.78125rem;
-		font-weight: 500;
-	}
-
-	.named label {
-		padding-inline: 8px;
-	}
-
-	label:hover {
-		background: var(--surface);
-		color: var(--text);
-	}
-
-	label:has(:disabled) {
-		opacity: 0.45;
-		background: none;
-		color: var(--muted);
-	}
-
-	label:has(:checked) {
-		background: var(--surface);
-		box-shadow: inset 0 0 0 1px var(--line-strong);
-		color: var(--text);
-	}
-
-	label:has(:focus-visible) {
-		outline: 2px solid var(--focus);
-		outline-offset: 2px;
-	}
-
-	.named label:has(:checked) {
-		background: var(--mark);
-		box-shadow: none;
-		color: #fff;
-	}
-
-	svg {
-		width: 16px;
-		height: 16px;
-		fill: none;
-		stroke: currentColor;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-		stroke-width: 1.6;
-	}
-
-	/* In a narrow half there's room for the icons alone. */
-	@container (max-width: 620px) {
-		span {
-			display: none;
-		}
-	}
-
-	@media (pointer: coarse) {
-		label {
-			min-width: 44px;
-			height: 44px;
-		}
-	}
-</style>

@@ -31,7 +31,7 @@ function openWindow() {
 		minWidth: 720,
 		minHeight: 480,
 		show: false,
-		backgroundColor: nativeTheme.shouldUseDarkColors ? '#131314' : '#ffffff',
+		backgroundColor: nativeTheme.shouldUseDarkColors ? '#111111' : '#ffffff',
 		// On a Mac the page draws its own bar around the window's buttons, which Electron centers in
 		// this height. It's the bar's own, in src/routes/TitleBar.svelte.
 		...(mac && { titleBarStyle: 'hidden', titleBarOverlay: { height: 38 } }),

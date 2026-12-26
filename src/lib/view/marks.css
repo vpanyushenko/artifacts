@@ -1,0 +1,8 @@
+/* The colors of comments on a prototype. They're the same in light and dark, as what's under them is
+   the prototype's page. An app that shows the view imports this after the UI kit's stylesheet. */
+@theme inline static {
+	--color-mark: hsla(var(--primary-hsla) / 1);
+	--color-mark-sent: hsl(0deg 0% 44%);
+	--color-mark-done: hsl(132deg 50% 32%);
+	--color-mark-undone: hsl(30deg 100% 35%);
+}

@@ -5,6 +5,13 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="text-scale" content="scale">
 		<meta name="color-scheme" content="light dark">
+		<script nonce="%sveltekit.nonce%">
+			// The UI kit goes dark by a class. Set here, it's there before anything is drawn.
+			const dark = matchMedia('(prefers-color-scheme: dark)');
+			const follow = () => document.documentElement.classList.toggle('dark', dark.matches);
+			follow();
+			dark.addEventListener('change', follow);
+		</script>
 		%sveltekit.head%
 	</head>
 	<body>

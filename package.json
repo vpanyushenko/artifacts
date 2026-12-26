@@ -7,6 +7,9 @@
 	"type": "module",
 	"main": "app/main.ts",
 	"packageManager": "bun@1.5.0",
+	"workspaces": [
+		"packages/*"
+	],
 	"imports": {
 		"#lib/*": "./src/lib/*"
 	},
@@ -16,25 +19,30 @@
 		"build": "vite build",
 		"start": "vite build && bun server/start.ts",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-		"lint": "bun --bun biome check --error-on-warnings",
+		"lint": "bun --bun biome check --error-on-warnings && bun scripts/kit/check.ts",
 		"format": "bun --bun biome check --write",
 		"test": "bun test",
 		"test:browser": "playwright test --project browser",
 		"shots": "playwright test --project shots",
 		"browsers": "PLAYWRIGHT_SKIP_BROWSER_GC=1 playwright install --only-shell chromium",
+		"kit:update": "bun scripts/kit/update.ts",
 		"prepare": "bun scripts/needs-node.ts && svelte-kit sync"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
 		"@playwright/test": "^1.66.1",
+		"@lucide/svelte": "0.562.0",
 		"@sveltejs/adapter-node": "^6.0.8",
 		"@sveltejs/kit": "^3.7.0",
 		"@sveltejs/ts-content-mapper": "^0.2.2",
 		"@sveltejs/vite-plugin-svelte": "^7.4.0",
+		"@tailwindcss/vite": "4.3.5",
 		"@types/bun": "1.5.0",
 		"electron": "45.8.2",
 		"svelte": "^5.63.0",
 		"svelte-check": "^4.8.2",
+		"tailwindcss": "4.3.5",
+		"tglow-ui": "workspace:*",
 		"typescript": "7.1.2",
 		"vite": "^8.4.5"
 	},
