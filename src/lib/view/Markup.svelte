@@ -280,6 +280,8 @@
 
 	const notKept = 'Not saved. Check that artifacts is open, then try again.';
 	const closed = 'The app is closed. Your words are kept until it is back.';
+	const noDelete = $derived(comments.closed ? 'It can be deleted once the app is back' : undefined);
+	const later = $derived(comments.closed ? 'You can do this once the app is back' : undefined);
 
 	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
@@ -799,7 +801,8 @@
 			undo={undoing}
 			{unsent}
 			ongoon={goOn}
-			off={comments.closed ? closed : undefined}
+			off={noDelete}
+			{later}
 			trouble={writes ? undefined : trouble}
 			onshow={show}
 			onedit={async (comment) => (await settle()) && edit(comment)}
@@ -824,7 +827,7 @@
 					<strong>You</strong>
 					<small title={aboutOf(now)}>{aboutOf(now)}</small>
 					<CommentMenu
-						off={comments.closed ? closed : undefined}
+						off={noDelete}
 						onedit={() => edit(now)}
 						ondelete={() => takeOff([now], 'deleted')}
 					/>
@@ -836,7 +839,7 @@
 					<div class={['answer', lookOf(now)]}>
 						<Answer
 							comment={now}
-							off={comments.closed ? closed : undefined}
+							off={later}
 							onclose={() => takeOff([now], 'closed')}
 							onreopen={() => reopen(now)}
 						/>
@@ -858,11 +861,7 @@
 				</header>
 				<p class="words past" dir="auto">{comment.words}</p>
 				<div class={['answer', lookOf(comment)]}>
-					<Answer
-						{comment}
-						off={comments.closed ? closed : undefined}
-						onreopen={() => reopen(comment)}
-					/>
+					<Answer {comment} off={later} onreopen={() => reopen(comment)} />
 				</div>
 				{#if trouble}
 					<p role="alert">{trouble}</p>
@@ -993,6 +992,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.begun {
+			min-height: 44px;
+		}
+
 		.words {
 			font-size: 1rem;
 		}

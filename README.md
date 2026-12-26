@@ -80,6 +80,8 @@ An agent works in a prototype's `draft` folder, and can write nowhere else. Its 
 
 A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
 
+WebRTC, which calls and screen sharing use, isn't under the rules that keep a page off the network, so it's shut on its own: by the app in its window, by [a header Chrome follows](https://developer.chrome.com/blog/connection-allowlist-announcement) from version 152, and in every browser by a script that takes it out of the prototype's page before anything else runs there, with the frames that would bring it back. **In Safari, Firefox and an older Chrome that script is all there is**, so a page written to get around it might. A prototype can't hold a page within itself (`<iframe>`) or a shadow written in its HTML (`shadowrootmode`) because of it.
+
 ## Work on it
 
 `bun run dev` prints a link to the same page in a browser, with changes showing as you save. Its prototypes are in `.data`, in this checkout. Add `--port 4000` for another port. Like the app, it answers this Mac alone.

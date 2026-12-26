@@ -24,8 +24,9 @@
 		/** New ones still being written, which come last, and what goes on with one. */
 		unsent: (Unsent & { about: About })[];
 		ongoon: (one: Unsent) => void;
-		/** Why none can be changed now. */
+		/** Why none can be deleted now, and why nothing else can be done either. */
 		off?: string;
+		later?: string;
 		/** Whether an agent is at work, so one that's sent can still get its answer. */
 		working: boolean;
 		/** Whether it takes the keyboard as it opens. */
@@ -49,6 +50,7 @@
 		unsent,
 		ongoon,
 		off,
+		later,
 		working,
 		focuses,
 		onshow,
@@ -92,7 +94,7 @@
 		<header>
 			<h2>{says}</h2>
 			{#if done.length > 1}
-				<button type="button" disabled={Boolean(off)} title={off} onclick={() => onclose(done)}>
+				<button type="button" disabled={Boolean(later)} title={later} onclick={() => onclose(done)}>
 					Close {done.length} done
 				</button>
 			{/if}
@@ -128,7 +130,7 @@
 						{#if comment.answer || (look && !working)}
 							<Answer
 								{comment}
-								{off}
+								off={later}
 								onclose={() => onclose([comment])}
 								onreopen={() => onreopen(comment)}
 							/>
