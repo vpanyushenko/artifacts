@@ -1,0 +1,64 @@
+      one v3 in 720:
+        340 two rows,  at 0 px, sides 99, dot 99 off, “13”
+        383.2 two rows,  at 0 px, sides 99, dot 99 off, “Send 13”
+ok    every place of the divider, one at v3, a window of 720: nothing meets or sticks out (2308 ms)
+      three v12 in 720:
+        340 two rows, B v12• 2 more at 60 px, sides 10.4, dot 3.2 off, “14”
+        383.2 two rows, A v12•|B v12•|C v11 at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+ok    every place of the divider, three at v12, a window of 720: nothing meets or sticks out (2773 ms)
+      three v3 in 720:
+        340 two rows, B v3• 2 more at 51 px, sides 10.4, dot 3.2 off, “14”
+        354.4 two rows, A v3•|B v3•|C v2 at 51 px, sides 9.9, dot 2.9 off, “14”
+        383.2 two rows, A v3•|B v3•|C v2 at 51 px, sides 9.9, dot 2.9 off, “Send 14”
+ok    every place of the divider, three at v3, a window of 720: nothing meets or sticks out (2778 ms)
+      one v3 in 1280:
+        340 two rows,  at 0 px, sides 99, dot 99 off, “13”
+        391.2 two rows,  at 0 px, sides 99, dot 99 off, “Send 13”
+        570.4 one row,  at 0 px, sides 99, dot 99 off, “Send 13”
+        877.6 one row,  at 0 px, sides 99, dot 99 off, “Send 13 comments”
+ok    every place of the divider, one at v3, a window of 1280: nothing meets or sticks out (4590 ms)
+      three v3 in 1280:
+        340 two rows, B v3• 2 more at 51 px, sides 10.4, dot 3.2 off, “14”
+        365.6 two rows, A v3•|B v3•|C v2 at 51 px, sides 9.9, dot 2.9 off, “14”
+        391.2 two rows, A v3•|B v3•|C v2 at 51 px, sides 9.9, dot 2.9 off, “Send 14”
+        724 one row, A v3•|B v3•|C v2 at 51 px, sides 9.9, dot 2.9 off, “Send 14”
+ok    every place of the divider, three at v3, a window of 1280: nothing meets or sticks out (4867 ms)
+(node:3256) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+      many v3 in 720:
+        340 two rows, B v3• 6 more at 52 px, sides 10.9, dot 3.6 off, “14”
+        383.2 two rows, B v3• 6 more at 52 px, sides 10.9, dot 3.6 off, “Send 14”
+        397.6 two rows, A v3•|B v3• 5 more at 52 px, sides 10.5, dot 3.3 off, “Send 14”
+ok    every place of the divider, many at v3, a window of 720: nothing meets or sticks out (1949 ms)
+      many v12 in 720:
+        340 two rows, B v12• 6 more at 60 px, sides 10.4, dot 3.2 off, “14”
+        383.2 two rows, B v12• 6 more at 60 px, sides 10.4, dot 3.2 off, “Send 14”
+        412 two rows, A v12•|B v12• 5 more at 60 px, sides 10, dot 2.8 off, “Send 14”
+ok    every place of the divider, many at v12, a window of 720: nothing meets or sticks out (1573 ms)
+      three v12 in 1280:
+        340 two rows, B v12• 2 more at 60 px, sides 10.4, dot 3.2 off, “14”
+        391.2 two rows, A v12•|B v12•|C v11 at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        749.6 one row, A v12•|B v12•|C v11 at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+ok    every place of the divider, three at v12, a window of 1280: nothing meets or sticks out (4040 ms)
+      many v3 in 1280:
+        340 two rows, B v3• 6 more at 52 px, sides 10.9, dot 3.6 off, “14”
+        391.2 two rows, A v3•|B v3• 5 more at 52 px, sides 10.5, dot 3.3 off, “Send 14”
+        442.4 two rows, A v3•|B v3•|C v2 4 more at 52 px, sides 10.4, dot 3.3 off, “Send 14”
+        493.6 two rows, A v3•|B v3•|C v2|D 3 more at 52 px, sides 10.4, dot 3.3 off, “Send 14”
+        570.4 two rows, A v3•|B v3•|C v2|D|E|F•|G at 52 px, sides 10.4, dot 3.3 off, “Send 14”
+        928.8 one row, A v3•|B v3•|C v2|D|E 2 more at 52 px, sides 10.4, dot 3.3 off, “Send 14”
+        954.4 one row, A v3•|B v3•|C v2|D|E|F•|G at 52 px, sides 10.4, dot 3.3 off, “Send 14”
+ok    every place of the divider, many at v3, a window of 1280: nothing meets or sticks out (3692 ms)
+      many v12 in 1280:
+        340 two rows, B v12• 6 more at 60 px, sides 10.4, dot 3.2 off, “14”
+        391.2 two rows, B v12• 6 more at 60 px, sides 10.4, dot 3.2 off, “Send 14”
+        416.8 two rows, A v12•|B v12• 5 more at 60 px, sides 10, dot 2.8 off, “Send 14”
+        468 two rows, A v12•|B v12•|C v11 4 more at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        544.8 two rows, A v12•|B v12•|C v11|D 3 more at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        596 two rows, A v12•|B v12•|C v11|D|E 2 more at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        621.6 two rows, A v12•|B v12•|C v11|D|E|F•|G at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        954.4 one row, A v12•|B v12•|C v11|D|E 2 more at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+        1000 one row, A v12•|B v12•|C v11|D|E|F•|G at 60 px, sides 9.8, dot 2.8 off, “Send 14”
+ok    every place of the divider, many at v12, a window of 1280: nothing meets or sticks out (3026 ms)
+
+All as it should be
