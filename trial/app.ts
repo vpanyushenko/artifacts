@@ -120,3 +120,9 @@ export async function all(jobs: (() => Promise<void>)[], most = 6) {
 	const left = [...jobs];
 	await Promise.all(Array.from({ length: most }, async () => { for (let job = left.shift(); job; job = left.shift()) await job(); }));
 }
+/** Opens B, in the switch or in the button that lists them. */
+export async function openB(page: Page) {
+	const tab = letter(page, 'B'); const one = button(page, /^Version: /); await tab.or(one).first().waitFor(); const isTouch = await page.evaluate(() => matchMedia('(pointer: coarse)').matches); const press = (what: typeof tab) => (isTouch ? what.tap() : what.click());
+	if (await tab.count()) return press(tab);
+	await press(one); await press(row(page, /^B\b/));
+}

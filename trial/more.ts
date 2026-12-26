@@ -74,7 +74,7 @@ export const drawn = (page: Page) => page.evaluate(() => {
 	const uneven = [...row.querySelectorAll('[role="tablist"]')].some((list) => new Set([...list.querySelectorAll('[role="tab"]')].map((tab) => Math.round(tab.getBoundingClientRect().width * 10))).size > 1);
 	const named = (what: RegExp) => [...row.querySelectorAll('button')].find((one) => what.test(one.getAttribute('aria-label') ?? ''))?.innerText.trim();
 	return { two: row.classList.contains('two'), height: row.offsetHeight, over: Math.max(...all.map((at) => at.right)) > row.getBoundingClientRect().right + 0.5 || Math.min(...all.map((at) => at.left)) < row.getBoundingClientRect().left - 0.5, meets, uneven, wide: round(row.getBoundingClientRect().width),
-		reads: tabs.map((one) => one.text).join('|'), rest: named(/^More versions/) ?? '', each: tabs[0]?.width ?? 0, dot: round(Math.min(99, ...tabs.map((one) => one.far ?? 99))), side: tabs.length ? round(Math.min(...tabs.map((one) => one.side))) : 99, send: named(/^Send/) ?? '' };
+		reads: tabs.map((one) => one.text).join('|'), rest: named(/^(More versions|Version: )/) ?? '', each: tabs[0]?.width ?? 0, dot: round(Math.min(99, ...tabs.map((one) => one.far ?? 99))), side: tabs.length ? round(Math.min(...tabs.map((one) => one.side))) : 99, send: named(/^Send/) ?? '' };
 });
 /** The switch as it reads: `A v2* | B v3 | C`, with a star at what's blue. */
 export const reads = async (page: Page) => {

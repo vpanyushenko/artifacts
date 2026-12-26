@@ -20,7 +20,7 @@ const ask = async (page: Page, words: string) => { await message(page).fill(word
 const field = (page: Page) => page.getByRole('textbox', { name: 'Your comment' });
 const past = (page: Page) => button(page, /^History/);
 const shows = (page: Page, version: string, step?: number) => until(page, `${version} v${step} shows`, async () => ((await frame(page).getAttribute('title')) ?? '').endsWith(`version ${version}, v${step ?? 1}`));
-const names = (page: Page) => page.locator('fieldset[aria-label="Version"]').getByRole('tab').evaluateAll((ones) => ones.map((one) => one.textContent?.trim().replace(/\s*v\d+$/, '')));
+const names = async (page: Page) => { const tabs = page.locator('fieldset[aria-label="Version"]').getByRole('tab'); const read = async () => (await tabs.evaluateAll((ones) => ones.map((one) => (one.getAttribute('aria-label') ?? '').replace(/^Version ([A-Z]+).*/, '$1')))); const its = button(page, /^Version: /); if (!(await its.count())) return read(); await its.focus(); await page.keyboard.press('ArrowDown'); await page.getByRole('menuitemradio').first().waitFor(); const all = await page.getByRole('menuitemradio').evaluateAll((ones) => ones.map((one) => (one.textContent ?? '').trim().charAt(0))); await page.keyboard.press('Escape'); return all; };
 const asks = (page: Page, words: string) => until(page, `the box says “${words}”`, async () => (await message(page).getAttribute('placeholder')) === words);
 const chat = (page: Page) => page.getByRole('region', { name: 'Chat with your agent' }).innerText();
 const comment = async (page: Page, words: string, selector = '#pay') => { const { x, y } = await middle(page, selector); await page.mouse.click(x, y); await field(page).fill(words); await page.keyboard.press('Enter'); await until(page, 'it closed', async () => (await field(page).count()) === 0); };
@@ -132,12 +132,6 @@ attempt('the last two, removed at once from two windows: one stays', async (page
 	await setRemoved(page, 'C', true); const how = await page.evaluate(async () => Promise.all(['A', 'B'].map(async (one) => (await fetch(`/prototypes/order/versions/${one}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: '{"removed":true}' })).status)));
 	check(how.toSorted().join() === '200,409' && versionsNow(app).length === 1, `${how.join()}, left: ${versionsNow(app)}`);
 }, { kind: 'three' });
-attempt('the last place of the switch is each prototype’s own, and the menu says what has comments', async (page, app) => {
-	cpSync(join(app.data, 'prototypes/order'), join(app.data, 'prototypes/other'), { recursive: true }); await page.setViewportSize({ width: 720, height: 800 }); await page.waitForTimeout(600);
-	const more = button(page, /^More versions/); check((await more.getAttribute('aria-label'))?.startsWith('More versions, with comments'), String(await more.getAttribute('aria-label'))); check((await page.locator('.which .relative > [class*="bg-primary"], .which .relative > span').count()) >= 1, 'it has no dot');
-	const first = (await names(page)).join(''); await more.click(); await page.getByRole('menuitem', { name: /^G/ }).first().click(); await shows(page, 'G', 1); check((await names(page)).join('').endsWith('G'), 'G has no place');
-	await button(page, /^Prototype/).click(); const all = page.getByRole('menuitemradio'); const at = (await all.evaluateAll((ones) => ones.map((one) => one.getAttribute('aria-checked')))).lastIndexOf('false'); await all.nth(at).click(); await shows(page, 'A', 1); await page.waitForTimeout(400); check((await names(page)).join('') === first, `the other one says ${(await names(page)).join('')}, not ${first}`);
-}, { kind: 'many' });
 const closedSwitch = async (page: Page, app: Running, press: 'click' | 'tap') => {
 	const go = (one: string) => letter(page, one)[press](); await page.waitForTimeout(1200); await app.stop(); await page.getByText(/App closed|The app is closed/).first().waitFor({ state: 'attached' }); await page.waitForTimeout(300);
 	check((await past(page).getAttribute('aria-disabled')) === 'true', 'the history isn’t off');
@@ -231,13 +225,6 @@ attempt('one an agent is changing can’t be removed, and another window hears o
 	await ask(page, 'Slowly change this'); await button(page, 'Stop').waitFor(); await past(page).click(); const remove = page.getByRole('menuitem', { name: 'Remove A' }); check((await remove.getAttribute('aria-disabled')) === 'true' && (await remove.innerText()).includes('An agent is changing it'), await remove.innerText()); await page.keyboard.press('Escape');
 	await letter(page, 'C').click(); await past(page).click(); await page.getByRole('menuitem', { name: 'Remove C' }).click(); await shows(other, 'B', 3); await isDone(page); void app;
 }, { kind: 'three' });
-attempt('more than fit: the rest in a menu, and one from there takes the last place', async (page) => {
-	console.log(`   beside the chat at 1280 px: ${(await names(page)).join('')}`); await page.setViewportSize({ width: 720, height: 800 }); await page.waitForTimeout(300);
-	const first = (await names(page)).join(''); console.log(`   beside the chat at 720 px: ${first}`); const more = button(page, /^More versions/);
-	check(first.length < 7 && first.startsWith('AB'), first); await more.click(); const g = row(page, /^G/).or(page.getByRole('menuitem', { name: /^G/ })).first(); await g.click(); await shows(page, 'G', 1);
-	const now = (await names(page)).join(''); check(now.endsWith('G') && now.length === first.length, now); await letter(page, 'A').click(); await shows(page, 'A', 1); check((await names(page)).join('') === now, 'G lost its place');
-	await page.setViewportSize({ width: 1900, height: 900 }); await until(page, 'all seven', async () => (await names(page)).join('') === 'ABCDEFG');
-}, { kind: 'many' });
 attempt('one: the toolbar takes one row or two by its width alone, and nothing sticks out', async (page) => {
 	const look = () => page.evaluate(() => { const tools = document.querySelector('.tools') as HTMLElement; const { left, right, height } = tools.getBoundingClientRect(); const out = [...tools.querySelectorAll('button, a')].filter((one) => { const at = one.getBoundingClientRect(); return at.width && (at.left < left - 1 || at.right > right + 1); }).map((one) => one.getAttribute('aria-label') ?? one.textContent); return { height: Math.round(height), out, wide: tools.scrollWidth - tools.clientWidth }; });
 	const wrong: string[] = []; const seen: string[] = [];

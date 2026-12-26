@@ -2,7 +2,7 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
-import { all, button, letter, middle, open, out, quit, row, type Running, widths } from './app.ts';
+import { all, button, letter, openB, middle, open, out, quit, row, type Running, widths } from './app.ts';
 import { filled, saw } from './more.ts';
 
 mkdirSync(join(out, 'shots'), { recursive: true });
@@ -28,7 +28,7 @@ const scenes: Record<string, Scene> = {
 	many: { ...many, at: ['app', 'browser', 'narrow', 'tablet', 'small', 'pane'] },
 	twelve: { kind: 'three', steps: { A: 2, B: 12, C: 11 }, seen: { A: 2, B: 12, C: 10 }, at: ['app', 'browser', 'small', 'phone', 'pane', 'slim'] },
 	history: { ...three, at: ['app', 'browser', 'tablet', 'small'], whole: true, does: (page) => press(page, past(page)) }, 'history-one': { kind: 'one', at: ['app'], whole: true, does: (page) => press(page, past(page)) },
-	rest: { ...many, seen: { ...many.seen, F: 2 }, at: ['narrow', 'small'], whole: true, does: (page) => press(page, button(page, /^More versions/)) },
+	rest: { ...many, seen: { ...many.seen, F: 2 }, at: ['app', 'browser', 'narrow', 'tablet', 'small'], whole: true, does: (page) => press(page, button(page, /^(More versions|Version: )/)) },
 	older: { ...three, at: ['app'], whole: true, does: async (page) => { await press(page, past(page)); await press(page, row(page, /^v2/)); } },
 	worked: { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: async (page) => { await press(page, letter(page, 'B')); await tell(page, 'Make the prices bigger in all three'); } },
 	'left-as-it-was': { kind: 'three', at: ['small', 'browser'], own: true, whole: true, does: (page) => tell(page, 'Make the prices bigger in all three, C has none') },
@@ -42,8 +42,8 @@ await all(picked.flatMap(([name, { kind, steps, seen, at, own, whole, does }]) =
 	const page = await open(app, path, { ...widths[size], colorScheme, deviceScaleFactor: 2, reducedMotion: 'reduce' });
 	page.on('pageerror', (error) => wrong.push(`${shot}: ${error.message}`));
 	try {
-		if (seen && kind !== 'one') { await letter(page, 'B').waitFor(); await press(page, letter(page, 'B')); await page.waitForTimeout(500); await saw(page, seen); await page.reload(); }
-		if (kind !== 'one' && !seen) { await letter(page, 'B').waitFor(); await press(page, letter(page, 'B')); }
+		if (seen && kind !== 'one') { await openB(page); await page.waitForTimeout(500); await saw(page, seen); await page.reload(); }
+		if (kind !== 'one' && !seen) { await openB(page); }
 		if (pulled) { await page.locator('hr[tabindex]').focus(); await page.keyboard.press('End'); await page.locator('hr[tabindex]').evaluate((node) => (node as HTMLElement).blur()); }
 		await page.waitForTimeout(600); await does?.(page, app); await page.waitForTimeout(700); await page.mouse.move(2, 400);
 		if (process.env.WAITS) await page.waitForTimeout(300);
