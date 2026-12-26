@@ -1,17 +1,31 @@
 import type { Prototype } from '../core/types.ts';
+import { Live, type Standing } from '../live.svelte.ts';
+import { Unsent } from './unsent.svelte.ts';
 
 /** Follows the live feed for as long as the component that makes it shows. */
 export class Feed {
 	/** Every prototype as it is now. Undefined until the feed's first word. */
 	prototypes = $state.raw<Prototype[]>();
+	#live = $state.raw<Live>();
+	/** What's being written, here and in other windows. */
+	readonly unsent: Unsent;
 
-	constructor() {
+	/** `remembers` is where this window keeps which comment it has open, to open it again. */
+	constructor(remembers: () => Storage) {
+		this.unsent = new Unsent(() => this.now === 'live', remembers);
 		$effect(() => {
-			const source = new EventSource('/feed');
-			source.onmessage = ({ data }) => {
-				this.prototypes = JSON.parse(data);
-			};
-			return () => source.close();
+			const live = new Live('/feed', {
+				message: (data) => {
+					this.prototypes = JSON.parse(data);
+				},
+				unsent: (data) => this.unsent.hear(JSON.parse(data)),
+			});
+			this.#live = live;
+			return () => live.close();
 		});
+	}
+
+	get now(): Standing {
+		return this.#live?.now ?? 'opening';
 	}
 }

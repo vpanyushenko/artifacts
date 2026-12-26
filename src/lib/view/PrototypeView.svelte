@@ -1,6 +1,9 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import type { Prototype, Version } from '../core/types.ts';
+	import { narrow } from '../narrow.ts';
 	import { Comments } from './comments.svelte.ts';
+	import type { Feed } from './feed.svelte.ts';
 	import Icon from './Icon.svelte';
 	import Markup from './Markup.svelte';
 	import Picker from './Picker.svelte';
@@ -13,21 +16,30 @@
 		prototype: Prototype;
 		/** The one of its versions to show, or its draft. */
 		version: Version;
+		/** The feed it came from. */
+		feed: Feed;
 		size: Size;
+		/** What's at the end of its tools. */
+		end?: Snippet;
 	};
-	let { prototype, version, size = $bindable() }: Props = $props();
+	let { prototype, version, feed, size: picked = $bindable(), end }: Props = $props();
+
+	/** A phone is the size itself. */
+	const size = $derived(narrow.current ? 'phone' : picked);
 
 	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
-	const comments = $derived(new Comments(id, () => prototype.comments));
+	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
+	const comments = $derived(
+		new Comments(id, () => prototype.comments, { unsent: feed.unsent, isClosed: () => closed }),
+	);
 	let listed = $derived.by(() => {
 		void id;
 		return false;
 	});
 	const newest = $derived(prototype.versions.at(-1)?.number);
-	const count = $derived(
-		comments.of(version.number === newest ? undefined : version.number).length,
-	);
+	const older = $derived(version.number === newest ? undefined : version.number);
+	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
 	let tool = $state<Tool>('comment');
 	/** A comment belongs to a finished version, so a draft can only be used. */
 	const drafting = $derived(!newest);
@@ -52,23 +64,28 @@
 				}
 			}
 		/>
-		<div class="sizes"><SizePicker bind:size /></div>
-		{#if count || listed}
-			<button
-				type="button"
-				class="list"
-				title="All comments"
-				aria-label="All comments ({count})"
-				aria-controls="comments"
-				aria-expanded={listed}
-				onclick={() => markup?.toggleList()}
-			>
-				<Icon name="comment" />{count}
-			</button>
+		{#if !narrow.current}
+			<div class="sizes"><SizePicker bind:size={picked} /></div>
 		{/if}
+		<div class="end">
+			{#if count || listed}
+				<button
+					type="button"
+					class="list"
+					title="All comments"
+					aria-label="All comments ({count})"
+					aria-controls="comments"
+					aria-expanded={listed}
+					onclick={() => markup?.toggleList()}
+				>
+					<Icon name="comment" />{count}
+				</button>
+			{/if}
+			{@render end?.()}
+		</div>
 	</div>
 	{#key id}
-		<Stage {prototype} {version} {size} onheard={(told) => markup?.heard(told)}>
+		<Stage {prototype} {version} {size} {closed} onheard={(told) => markup?.heard(told)}>
 			{#snippet over(shown)}
 				<Markup {...shown} {comments} {size} {drafting} bind:tool bind:listed bind:this={markup} />
 			{/snippet}
@@ -99,11 +116,19 @@
 		grid-column: 2;
 	}
 
+	.end {
+		display: flex;
+		grid-column: 3;
+		align-items: center;
+		justify-self: end;
+		gap: 2px;
+	}
+
 	.list {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		justify-self: end;
+
 		gap: 5px;
 		min-width: 32px;
 		height: 32px;

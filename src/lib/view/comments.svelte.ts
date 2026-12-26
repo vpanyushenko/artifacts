@@ -1,4 +1,5 @@
-import type { Comment, NewComment, Rect } from '../core/types.ts';
+import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
+import type { Unsent } from './unsent.svelte.ts';
 
 /** A name for a new comment. `randomUUID` isn't there on a phone, which has no https here. */
 export const newId = () =>
@@ -10,6 +11,10 @@ export const newId = () =>
 export class Comments {
 	readonly #prototype: string;
 	readonly #fed: () => Comment[];
+	readonly #unsent: Unsent;
+	readonly #isClosed: () => boolean;
+	/** The one that is being written here. */
+	#open = $state<string>();
 	/**
 	 * What the last change answered with. The feed comes on a connection of its own, so for a moment
 	 * it can still say what was before: this holds `fresh` that long, and then until the feed says
@@ -23,9 +28,54 @@ export class Comments {
 	#deleted: string[] = [];
 
 	/** The comments on the prototype of that id, which the feed gives with `fed`. */
-	constructor(prototype: string, fed: () => Comment[]) {
+	constructor(
+		prototype: string,
+		fed: () => Comment[],
+		{ unsent, isClosed }: { unsent: Unsent; isClosed: () => boolean },
+	) {
 		this.#prototype = prototype;
 		this.#fed = fed;
+		this.#unsent = unsent;
+		this.#isClosed = isClosed;
+	}
+
+	/** Whether the app is, so nothing can be sent now. What's written is kept until it's back. */
+	get closed() {
+		return this.#isClosed();
+	}
+
+	/** What someone is still writing, here or in another window: new comments, and changes to one. */
+	get unsent(): One[] {
+		return this.#unsent.of(this.#prototype).filter(({ id }) => id !== 'chat');
+	}
+
+	/** The new ones among them that aren't open here, on the versions `of` gives. */
+	newOnes(older: number | undefined): (One & { about: About })[] {
+		return this.unsent.flatMap(({ about, ...one }) => {
+			if (!about || one.id === this.#open || (older && about.version !== older)) return [];
+			// For a moment after it's sent, it's both.
+			return this.list.some(({ id }) => id === one.id) ? [] : [{ ...one, about }];
+		});
+	}
+
+	/** Keeps what's being written as it is now, and that this window has it open. */
+	keep(one: Omit<One, 'at'>) {
+		this.#open = one.id;
+		this.#unsent.write(this.#prototype, one);
+		this.#unsent.open = { of: this.#prototype, id: one.id };
+	}
+
+	/** This window has it open no more. It's kept for later, or gone. */
+	leave(id: string, isKept: boolean) {
+		this.#open = undefined;
+		this.#unsent.open = undefined;
+		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
+	}
+
+	/** The one this window had open when it was closed or loaded again. */
+	get left(): One | undefined {
+		const { of, id } = this.#unsent.open ?? {};
+		return of === this.#prototype ? this.unsent.find((one) => one.id === id) : undefined;
 	}
 
 	get list(): Comment[] {
@@ -80,8 +130,9 @@ export class Comments {
 		return (await this.#send('POST', '', comment)) === 'kept';
 	}
 
-	async edit(id: string, words: string) {
-		return (await this.#send('PATCH', `/${id}`, { words })) === 'kept';
+	/** `was` is what it said when the change was begun: another window can have changed it since. */
+	async edit(id: string, words: string, was: string) {
+		return (await this.#send('PATCH', `/${id}`, { words, was })) === 'kept';
 	}
 
 	async remove(id: string) {

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -7,6 +7,7 @@ import { makeFolder, openDraft, saveDraft } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
 import { type Folder, readDraft, readFolders, readVersion } from './folder.ts';
 import type { Prototype } from './types.ts';
+import { keepUnsent, unsentFile } from './unsent.ts';
 
 /** One save is several events, and a page can be written in parts. */
 const settles = 60;
@@ -15,18 +16,21 @@ export type Prototypes = Awaited<ReturnType<typeof openPrototypes>>;
 
 /**
  * Reads the prototypes in `root` and follows their changes. A `root` not there yet starts as a copy
- * of `samples`. `draw` takes the comments' pictures; without it they have none.
+ * of `samples`. `draw` takes the comments' pictures; without it they have none. With the same
+ * `secret` as the last time, their pages are where they were.
  */
-export async function openPrototypes(root: string, samples: string, draw?: Draw) {
+export async function openPrototypes(
+	root: string,
+	samples: string,
+	{ draw, secret = randomBytes(24).toString('base64url') }: { draw?: Draw; secret?: string } = {},
+) {
 	await begin(root, samples);
 
 	// Each prototype's pages have a key of their own. A page can read its own address, so the key it
 	// finds there opens its own versions and nothing else.
-	const keys = new Map<string, string>();
 	const ids = new Map<string, string>();
 	const keyOf = (id: string) => {
-		const key = keys.get(id) ?? randomBytes(24).toString('base64url');
-		keys.set(id, key);
+		const key = createHmac('sha256', secret).update(id).digest('base64url');
 		ids.set(key, id);
 		return key;
 	};
@@ -74,9 +78,17 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 		return reading;
 	};
 	const newest = (id: string) => list.find((one) => one.id === id)?.versions.at(-1)?.number;
+	const isThere = (id: string) => list.some((one) => one.id === id);
+	const unsent = await keepUnsent(
+		root,
+		list.map(({ id }) => id),
+		isThere,
+	);
 
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const watcher = watch(root, { recursive: true }, () => {
+	const watcher = watch(root, { recursive: true }, (_, name) => {
+		// It has a feed of its own, and changes as someone types.
+		if (name?.includes(unsentFile)) return;
 		clearTimeout(timer);
 		timer = setTimeout(refresh, settles);
 	});
@@ -87,6 +99,8 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 	return {
 		/** Changes comments. Each change is in the feed by the time it's done. */
 		comments: keepComments(root, refresh, drawings.draw),
+		/** What's being written and isn't sent. */
+		unsent,
 		/** A prototype's comments as the feed last said them. */
 		commentsOf: (id: string) => list.find((one) => one.id === id)?.comments,
 		/** A page to take a picture of, by its key. */
@@ -107,7 +121,7 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 			return page.catch(() => undefined);
 		},
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
-		folder: (id: string) => (list.some((one) => one.id === id) ? join(root, id) : undefined),
+		folder: (id: string) => (isThere(id) ? join(root, id) : undefined),
 		/** The number of a prototype's newest version, or nothing before its first. */
 		newest,
 		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */

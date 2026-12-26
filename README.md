@@ -34,6 +34,14 @@ What would need your permission is refused, not asked.
 
 Both were tried on one of GitHub's Macs, signed out and against a stand-in for their models: the limits above held. **Three things haven't been seen yet:** a real sign-in, a real model following what the app tells it, and a real usage limit.
 
+## In your browser
+
+The button at the end of the tools opens the prototype in your default browser: the same prototype, tools and sizes at full width, without the chat. What you do there shows in the app at once, and the other way around.
+
+It says **Live with the app** while it is. Close the app, and the page says so and keeps what you write. It goes on by itself once the app is open again, on the same address, which is kept with its keys in `server.json`.
+
+What you're writing and haven't sent is kept too, a comment as much as a message to the agent: in `unsent.json` beside the prototype, and in the browser while the app is closed. When two windows change one comment at once, it keeps both.
+
 ## Where prototypes are
 
 In `~/Library/Application Support/artifacts/prototypes`, a folder each:
@@ -47,6 +55,7 @@ order/
   pictures/
     3f0c….png
   chat.json
+  unsent.json
   draft/
     index.html
 ```
@@ -61,7 +70,9 @@ To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere 
 
 An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the version you have open. When it's done, a page that changed is saved as the next version, and the ones before it stay as they were.
 
-A prototype is sealed in its frame: in the app's window it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
+A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
+
+WebRTC, which calls and screen sharing use, isn't under the rules that keep a page off the network, so it's shut on its own: by the app in its window, by [a header Chrome follows](https://developer.chrome.com/blog/connection-allowlist-announcement) from version 152, and in every browser by a script that takes it out of the prototype's page before anything else runs there, with the frames that would bring it back. **In Safari, Firefox and an older Chrome that script is all there is**, so a page written to get around it might. A prototype can't hold a page within itself (`<iframe>`) or a shadow written in its HTML (`shadowrootmode`) because of it.
 
 ## Work on it
 

@@ -2,13 +2,19 @@
 	import Icon from './Icon.svelte';
 	import RoundButton from './RoundButton.svelte';
 
-	const { onedit, ondelete }: { onedit: () => void; ondelete: () => void } = $props();
+	type Props = {
+		/** Why it can't be deleted now. */
+		off?: string;
+		onedit: () => void;
+		ondelete: () => void;
+	};
+	const { off, onedit, ondelete }: Props = $props();
 
 	const id = $props.id();
 	let menu: HTMLElement;
 	let open = $state(false);
 
-	const items = () => [...menu.querySelectorAll('button')];
+	const items = () => [...menu.querySelectorAll<HTMLButtonElement>('button:enabled')];
 	function press(event: KeyboardEvent) {
 		// The note under it stays open.
 		if (event.key === 'Escape') event.stopPropagation();
@@ -47,7 +53,14 @@
 	<button type="button" role="menuitem" onclick={() => pick(onedit)}>
 		<Icon name="draw" />Edit
 	</button>
-	<button type="button" role="menuitem" class="delete" onclick={() => pick(ondelete)}>
+	<button
+		type="button"
+		role="menuitem"
+		class="delete"
+		disabled={Boolean(off)}
+		title={off}
+		onclick={() => pick(ondelete)}
+	>
 		<Icon name="delete" />Delete
 	</button>
 </div>
@@ -93,7 +106,13 @@
 		outline-offset: -2px;
 	}
 
-	.delete {
+	button:disabled {
+		background: none;
+		color: var(--muted);
+		cursor: default;
+	}
+
+	.delete:enabled {
 		color: var(--bad);
 	}
 

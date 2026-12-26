@@ -66,3 +66,24 @@ export type Comment = {
 
 /** What's sent to make one. */
 export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture'>;
+
+/** What it's on, and where and how that was seen. */
+export type About = Omit<NewComment, 'id' | 'words'>;
+
+/**
+ * What someone is writing and hasn't sent: a message to the agent, whose id is `chat`; a comment
+ * still to be added, with what it's `about`; or a change to one, with the words it had, `was`. With
+ * no words it was sent or taken back, which a tab that was closed or out of sight then has to hear:
+ * it can still have the words.
+ */
+export type Unsent = {
+	id: string;
+	words: string;
+	/** When it was last typed in, in milliseconds. */
+	at: number;
+	was?: string;
+	about?: About;
+};
+
+/** All of it, by prototype, with '' for one still to be asked for. */
+export type UnsentNow = Record<string, Unsent[]>;

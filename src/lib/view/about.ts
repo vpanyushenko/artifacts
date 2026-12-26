@@ -11,7 +11,11 @@ export function aboutOf({ on, shape }: Pick<Comment, 'on' | 'shape'>): string {
 }
 
 /** The same, or why the prototype can't show it, with `version` the one that shows. */
-export function whereOf(comment: Comment, place: Place | undefined, version: number): string {
+export function whereOf(
+	comment: Pick<Comment, 'on' | 'shape' | 'version'>,
+	place: Place | undefined,
+	version: number,
+): string {
 	const about = aboutOf(comment);
 	if (place === 'hidden') return `${about} · not showing now`;
 	if (place !== 'gone') return about;

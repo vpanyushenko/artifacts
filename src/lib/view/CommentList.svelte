@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import type { Comment, Rect } from '../core/types.ts';
+	import type { About, Comment, Rect, Unsent } from '../core/types.ts';
 	import type { Place } from '../frame/messages.ts';
 	import { whereOf } from './about.ts';
 	import CommentMenu from './CommentMenu.svelte';
+	import Icon from './Icon.svelte';
 
 	type Props = {
 		comments: Comment[];
@@ -18,6 +19,11 @@
 		deleted?: number;
 		undo: Snippet;
 		trouble?: string;
+		/** New ones still being written, which come last, and what goes on with one. */
+		unsent: (Unsent & { about: About })[];
+		ongoon: (one: Unsent) => void;
+		/** Why none can be deleted now. */
+		off?: string;
 		onshow: (comment: Comment) => void;
 		onedit: (comment: Comment) => void;
 		ondelete: (comment: Comment) => void;
@@ -32,6 +38,9 @@
 		deleted,
 		undo,
 		trouble,
+		unsent,
+		ongoon,
+		off,
 		onshow,
 		onedit,
 		ondelete,
@@ -76,13 +85,22 @@
 						<span class="words" dir="auto">{comment.words}</span>
 						<small>{whereOf(comment, place, version)}</small>
 					</button>
-					<CommentMenu onedit={() => onedit(comment)} ondelete={() => ondelete(comment)} />
+					<CommentMenu {off} onedit={() => onedit(comment)} ondelete={() => ondelete(comment)} />
 				{/if}
 			</li>
 		{/each}
 		{#if deleted !== undefined && deleted >= comments.length}
 			{@render undoing()}
 		{/if}
+		{#each unsent as one (one.id)}
+			<li>
+				<span class="number unsent" aria-hidden="true"><Icon name="draw" /></span>
+				<button type="button" class="show" title="Go on writing" onclick={() => ongoon(one)}>
+					<span class="words" dir="auto">{one.words}</span>
+					<small>Not added yet · {whereOf(one.about, places[one.id], version)}</small>
+				</button>
+			</li>
+		{/each}
 	</ol>
 	{#if trouble}
 		<p role="alert">{trouble}</p>
@@ -148,6 +166,19 @@
 		background: none;
 		box-shadow: inset 0 0 0 1.5px var(--muted);
 		color: var(--muted);
+	}
+
+	.unsent {
+		display: grid;
+		place-items: center;
+		background: none;
+		box-shadow: inset 0 0 0 1.5px var(--focus);
+		color: var(--focus);
+	}
+
+	.unsent > :global(svg) {
+		width: 11px;
+		height: 11px;
 	}
 
 	.show {
