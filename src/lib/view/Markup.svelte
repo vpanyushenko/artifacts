@@ -1108,7 +1108,7 @@
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
 		<Marks {marks} within={narrow.current ? width : undefined} />
-		<Pins {pins} {width} {height} edge={narrow.current ? 16 : 0} open={commented?.id} />
+		<Pins {pins} {width} {height} edge={narrow.current ? 20 : 0} open={commented?.id} />
 	</div>
 	{#if narrow.current}
 		{#if listed}

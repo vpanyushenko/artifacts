@@ -354,7 +354,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		delete turn.doing;
 		delete turn.making;
 		if (turn.state === 'failed') await giveBack(chat, hold(chat.turns));
-		// Stopped as its page was checked, it's done all the same. Its limit can be over by then, too.
+		// Stopped or at its limit as its page was checked, it's done all the same. What's next would meet that.
 		const byPerson = chat.now?.stopping || undefined;
 		const met = turn.made?.at(-1)?.unchecked;
 		const problem = byPerson ? stopped : (turn.problem ?? (met?.lasts && met));

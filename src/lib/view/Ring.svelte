@@ -11,6 +11,8 @@
 	};
 	const { going, bare = false }: Props = $props();
 
+	/** Closer in a list, where the words begin right beside it. */
+	const r = $derived(bare ? 12.75 : 14.75);
 	const until = $derived(going.until);
 	let left = $state<SVGCircleElement>();
 	// It runs down as long as the server waits, and is whole while that waits for someone. Without motion
@@ -28,12 +30,12 @@
 </script>
 
 <!-- What's left of the time until a comment goes, around its number. -->
-<svg viewBox="0 0 36 36" aria-hidden="true">
+<svg class={{ bare }} viewBox={bare ? '4 4 28 28' : '0 0 36 36'} aria-hidden="true">
 	{#if !bare}
 		<circle class="under" cx="18" cy="18" r="14.5" />
 	{/if}
-	<circle class="track" cx="18" cy="18" r="14.75" />
-	<circle class="left" cx="18" cy="18" r="14.75" pathLength="100" bind:this={left} />
+	<circle class="track" cx="18" cy="18" {r} />
+	<circle class="left" cx="18" cy="18" {r} pathLength="100" bind:this={left} />
 </svg>
 
 <style>
@@ -45,6 +47,12 @@
 		rotate: -90deg;
 		fill: none;
 		pointer-events: none;
+	}
+
+	.bare {
+		inset: -4px;
+		width: calc(100% + 8px);
+		height: calc(100% + 8px);
 	}
 
 	/* Whatever the prototype has there, it's seen. */
