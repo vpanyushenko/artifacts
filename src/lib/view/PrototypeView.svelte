@@ -155,8 +155,10 @@
 		const most = Math.min(9, fit(isOne ? beside : width - under));
 		const its = several ? most * each + 16 + (most < versions.length ? menu : 0) : 0;
 		const spare = isOne ? beside - its : 0;
-		const sends = spare > 330 ? 'all' : spare > 230 ? 'some' : 'least';
-		const past = isOne ? spare > 385 : width - under - its > 60;
+		// The tools' names come first, then the history's, then Send's words.
+		const name = several ? 60 : 0;
+		const sends = spare > 330 + name ? 'all' : spare > 230 + name ? 'some' : 'least';
+		const past = (isOne ? spare - 150 : width - under - its) > 60;
 		return { most, two: !isOne, spare, sends, past } as const;
 	});
 
