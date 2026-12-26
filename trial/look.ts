@@ -26,6 +26,8 @@ const scenes: Record<string, Scene> = {
 	one: { kind: 'one', at: ['app', 'browser', 'narrow', 'tablet', 'small'] },
 	three: { ...three, at: ['app', 'browser', 'narrow', 'tablet', 'small', 'phone', 'pane', 'slim'] },
 	many: { ...many, at: ['app', 'browser', 'narrow', 'tablet', 'small', 'pane'] },
+	still: { ...many, seen: { A: 9, B: 9, C: 9, D: 9, E: 9, F: 9, G: 9 }, at: ['app', 'narrow', 'tablet', 'pane'] }, 'still-three': { ...three, seen: { A: 9, B: 9, C: 9 }, at: ['pane'] },
+	'still-first': { ...many, seen: { A: 9, B: 9, C: 9, D: 9, E: 9, F: 9, G: 9 }, at: ['app', 'narrow', 'tablet', 'pane'], does: async (page) => { if (process.env.SIDE === 'before') return press(page, letter(page, 'C')); await press(page, button(page, /^Version: /)); await press(page, row(page, /^C/)); } },
 	twelve: { kind: 'three', steps: { A: 2, B: 12, C: 11 }, seen: { A: 2, B: 12, C: 10 }, at: ['app', 'browser', 'small', 'phone', 'pane', 'slim'] },
 	history: { ...three, at: ['app', 'browser', 'tablet', 'small'], whole: true, does: (page) => press(page, past(page)) }, 'history-one': { kind: 'one', at: ['app'], whole: true, does: (page) => press(page, past(page)) },
 	rest: { ...many, seen: { ...many.seen, F: 2 }, at: process.env.SIDE === 'before' ? ['narrow', 'small'] : ['app', 'browser', 'narrow', 'tablet', 'small'], whole: true, does: (page) => press(page, button(page, /^(More versions|Version: )/)) },

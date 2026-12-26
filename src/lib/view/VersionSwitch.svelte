@@ -76,9 +76,14 @@
 		isNew.length > 0 &&
 			`${listOf(isNew)} ${isNew.length > 1 ? 'have new steps' : 'has a new step'}`,
 	);
+	/** What “9 new” takes with the gap ahead of it, in pixels. */
+	const newRoom = 54;
 	const says = $derived([letter, open?.step, open?.comments].filter(Boolean).join(', '));
 
-	const pick = (picked: string) => onversion({ version: picked });
+	/** The open one picked again stays as it is, at an older step too. */
+	const pick = (picked: string) => {
+		if (picked !== letter) onversion({ version: picked });
+	};
 
 	// A fourth version can come, or one can go, while the focus is here: what takes the place of the one
 	// that had it has it then.
@@ -120,19 +125,20 @@
 			onpick={pick}
 		>
 			{#snippet face()}
-				<!-- As wide whichever is open, with room for what's new, so nothing beside it moves. The widest was
-				     measured in whole pixels, and can be a part of one more. -->
-				<span class="flex" style:min-width="{widest + 1}px">
+				<!-- As wide whichever is open, and however many are new once one is, so nothing beside it moves as
+				     one is picked. The widest was measured in whole pixels, and can be a part of one more. -->
+				<span
+					class="flex items-center"
+					style:min-width="{widest + 1 + (isNew.length ? newRoom : 0)}px"
+				>
 					{#key letter}
 						<Stepped {letter} step={open?.step} />
 					{/key}
-				</span>
-				<span class="ml-1.5 flex min-w-12 justify-end">
 					<!-- Here before there's any, as the letter's own is, so it pops for the first too. -->
 					<Chip
 						label={isNew.length ? `${isNew.length} new` : undefined}
 						color="blue"
-						class="{chipClass} {isNew.length ? '' : 'hidden'}"
+						class="{chipClass} ml-1.5 {isNew.length ? '' : 'hidden'}"
 					/>
 				</span>
 			{/snippet}
