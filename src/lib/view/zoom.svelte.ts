@@ -64,6 +64,7 @@ export class Zoom {
 		this.#by = by;
 		this.#left = within(left, 0, by - 1);
 		this.#top = within(top, 0, by - 1);
+		if (by === 1) this.#side = 'right';
 	}
 
 	/** Zooms to `by`, with what's at a spot staying there. */
@@ -137,7 +138,6 @@ export class Zoom {
 	/** Has the way back out from under the pointer, so that a press there is on what was zoomed in on. */
 	#keepClear(x: number, y: number) {
 		const { width, height } = this.#stage();
-		if (!this.isIn) this.#side = 'right';
 		if (y < height - corner.height) return;
 		if (x > width - corner.width) this.#side = 'left';
 		else if (x < corner.width) this.#side = 'right';

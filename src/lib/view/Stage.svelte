@@ -67,7 +67,7 @@
 	const width = $derived(Math.ceil(room?.width ?? 0));
 	const height = $derived(Math.ceil(room?.height ?? 0));
 	const pad = $derived(fills ? 0 : 18);
-	const screen = $derived(fills || size === 'fill' ? { width, height } : sizes[size]);
+	const screen = $derived(isWhole || size === 'fill' ? { width, height } : sizes[size]);
 	/** How big it's shown with all of it in sight. */
 	const fit = $derived(fills ? 1 : Math.min(1, width / screen.width, height / screen.height));
 	const all = $derived({ width: width + 2 * pad, height: height + 2 * pad });
