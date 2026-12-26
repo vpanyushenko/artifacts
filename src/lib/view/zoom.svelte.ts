@@ -74,12 +74,15 @@ export class Zoom {
 	#glide(x: number, y: number, to: number) {
 		cancelAnimationFrame(this.#frame);
 		this.#to = to;
-		if (prefersReducedMotion.current) return this.#around(x, y, to);
+		if (prefersReducedMotion.current) {
+			this.#around(x, y, to);
+			return;
+		}
 		const from = this.#by;
 		const began = performance.now();
 		const draw = (now: number) => {
 			const at = within((now - began) / glide.ms, 0, 1);
-			this.#around(x, y, from * (to / from) ** glide.ease(at));
+			this.#around(x, y, at < 1 ? from * (to / from) ** glide.ease(at) : to);
 			if (at < 1) this.#frame = requestAnimationFrame(draw);
 		};
 		this.#frame = requestAnimationFrame(draw);
@@ -104,7 +107,10 @@ export class Zoom {
 	/** Does what was asked at a spot. Gives what of a move is left at the edge, for the page to scroll. */
 	hear(asked: Zooming): { dx: number; dy: number } | undefined {
 		if ('key' in asked) {
-			if (asked.key === '0') return this.leave();
+			if (asked.key === '0') {
+				this.leave();
+				return;
+			}
 			const { width, height } = this.#stage();
 			const to = within(this.#to * (asked.key === '+' ? step : 1 / step), 1, most);
 			if (to !== this.#to) this.#glide(width / 2, height / 2, to);
