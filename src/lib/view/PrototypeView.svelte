@@ -126,14 +126,14 @@
 	/**
 	 * Whether the tools take two rows, and how many versions the switch between them has room for: the
 	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
-	 * and goes. One row is for when it holds every version, or five and the menu. `spare` is what's left for
-	 * the words of the other tools, `sends` how many of them Send has, and `past` whether the history has
-	 * its name.
+	 * and goes. One row is for when it holds every version, or five and the menu. What's left is for words:
+	 * whether the tools are `named`, and the history, `past`, and how many Send has.
 	 */
 	const room = $derived.by(() => {
 		// In pixels: a tool, the menu of the rest, the other tools with a number and Send, and the size's row
-		// but for the versions. Then what `end` holds.
+		// but for the versions. Then what the tools' names take, each as wide as the widest, and what `end` holds.
 		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
+		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		const holds = (free: number) => Math.floor((free - 8) / each);
 		const fit = (free: number) =>
@@ -146,7 +146,8 @@
 			const left = free - (short ? 60 : 88);
 			const all = versions.length <= holds(left);
 			const most = all ? versions.length : Math.max(1, holds(left - each));
-			return { most, two: false, spare: 0, sends: short ? 'none' : 'least', past: false } as const;
+			const sends = short ? 'none' : 'least';
+			return { most, two: false, named: false, sends, past: false } as const;
 		}
 		const beside = width - others;
 		const isOne = several
@@ -156,10 +157,10 @@
 		const its = several ? most * each + 16 + (most < versions.length ? menu : 0) : 0;
 		const spare = isOne ? beside - its : 0;
 		// The tools' names come first, then the history's, then Send's words.
-		const name = several ? 60 : 0;
-		const sends = spare > 330 + name ? 'all' : spare > 230 + name ? 'some' : 'least';
-		const past = (isOne ? spare - 150 : width - under - its) > 60;
-		return { most, two: !isOne, spare, sends, past } as const;
+		const words = spare - names - (several ? 60 : 0);
+		const sends = words > 180 ? 'all' : words > 80 ? 'some' : 'least';
+		const past = (isOne ? spare - names : width - under - its) > 60;
+		return { most, two: !isOne, named: spare > names, sends, past } as const;
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -281,7 +282,7 @@
 				legend="Tool"
 				options={tools}
 				off={drafting ? onceReady : undefined}
-				named={room.spare > 150}
+				named={room.named}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {

@@ -27,7 +27,7 @@
 		off?: { [option in Value]?: string };
 		/** Names beside the icons. */
 		named?: boolean;
-		/** How wide each one is, in pixels, whatever it shows. Without it, as wide as that. */
+		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
 		each?: number;
 	};
 	let { legend, options, value = $bindable(), off = {}, named = false, each }: Props = $props();
@@ -51,9 +51,10 @@
 		);
 </script>
 
+<!-- As the kit's own: each is as wide as the widest needs, whatever they show. -->
 <fieldset aria-label={legend} {@attach holdOff}>
 	<TabsWrapper
-		class="w-fit pointer-coarse:h-11"
+		class="grid w-fit auto-cols-fr grid-flow-col pointer-coarse:h-11"
 		bind:activeId={
 			() => idOf(value),
 			(id) => {
@@ -74,9 +75,9 @@
 						aria-label={name}
 						aria-disabled={why ? 'true' : undefined}
 						aria-describedby={why ? `${idOf(option)}-off` : undefined}
-						style={each ? `min-width: ${each}px; width: ${each}px` : undefined}
+						style={each ? `min-width: ${each}px` : undefined}
 						class={[
-							'min-w-8 flex-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+							'min-w-8 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
 							each ? 'px-0' : 'px-2.5',
 							// The kit's tab shows no focus. A ring would be under the mark of the one that's picked.
 							'focus-visible:outline-focus focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-solid',
