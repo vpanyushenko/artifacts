@@ -99,6 +99,8 @@
 	let ground = $state<HTMLElement>();
 	let glass = $state<HTMLElement>();
 	let hover = $state.raw<Found>();
+	/** Whether the page said that nothing is there. */
+	let isBare = false;
 
 	const drafted = $derived(open?.kind === 'new' ? open.draft : undefined);
 	const commented = $derived(open && 'comment' in open ? open.comment : undefined);
@@ -195,9 +197,9 @@
 
 	type Press = { id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] };
 	let press = $state.raw<Press>();
-	/** What was boxed or drawn last, until there's a comment on it, so it stays in sight meanwhile. */
-	let traced = $state.raw<Press>();
-	const trace = $derived(press ?? traced);
+	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
+	let traced = $state.raw<Press[]>([]);
+	const trace = $derived(press ?? traced.at(-1));
 	/** How far a press can go and still be on one spot. A finger is less sure of it. */
 	const slackOf = (touch: boolean) => (touch ? 12 : 8);
 	const dragged = $derived.by(() => {
@@ -235,8 +237,9 @@
 			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
 		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
-		if (trace?.line) {
-			const { rect, paths } = placeShape({ lines: [trace.line] }, unit);
+		const lines = [...traced, press].flatMap((one) => (one?.line ? [one.line] : []));
+		if (lines.length) {
+			const { rect, paths } = placeShape({ lines }, unit);
 			shown.push({ id: 'drawn', rect, paths });
 		}
 		return shown;
@@ -311,6 +314,7 @@
 		if (subject && writes) comments.leave(subject.id, isKept);
 		open = undefined;
 		near = undefined;
+		traced = [];
 		words = '';
 		trouble = '';
 		note = '';
@@ -338,6 +342,8 @@
 	}
 
 	async function send() {
+		// What it's on is still looked for, or a line just drawn on it.
+		if (finishing) await finishing;
 		const said = words.trim();
 		if (!said || !subject || comments.closed) return;
 		trouble = '';
@@ -561,20 +567,23 @@
 		turns += 1;
 		const turn = turns;
 		begun = performance.now();
-		const at: Open = { kind: 'begun', isDrawn: tool === 'draw' && 'box' in what };
-		// As it's pressed where something is known to be: a phone gives a field its keyboard only then.
-		if (!open && (hover || !('spot' in what))) {
-			near = 'box' in what ? scaled(what.box, scale) : hover && scaled(hover.rect, scale);
-			open = at;
+		const used = tool;
+		// As it's pressed, but where nothing is known to be: a phone gives a field its keyboard only then.
+		if (!open && !('spot' in what && isBare)) {
+			const spot = 'spot' in what ? { ...what.spot, width: 0, height: 0 } : undefined;
+			const over = 'box' in what ? what.box : (hover?.rect ?? spot);
+			near = over && scaled(over, scale);
+			open = { kind: 'begun', isDrawn: tool === 'draw' && 'box' in what };
 			flushSync();
 		}
-		const isEarly = open === at;
+		const was = open;
 		const picked = await find(what);
-		// Closed meanwhile, or another one was begun.
-		if (replaced || turn !== turns || (isEarly && open !== at)) return;
+		// Closed, sent or taken back meanwhile, or another one was begun.
+		if (replaced || turn !== turns || open !== was) return;
+		if (!was && (listed || tool !== used)) return;
 		const page = link;
 		if (!page || !picked) {
-			if (isEarly) close();
+			if (was?.kind === 'begun') close();
 			if (!open) say('There’s nothing to comment on there. Drag a box around what you mean.');
 			return;
 		}
@@ -595,14 +604,16 @@
 
 	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
 
-	/** Another line drawn while a drawing's comment is open is part of that drawing. */
-	const adding = $derived.by(() => {
-		if (tool !== 'draw' || keeping) return false;
+	/** Whether it's a drawing that's being commented on. */
+	const isDrawing = $derived.by(() => {
 		if (open?.kind === 'begun') return open.isDrawn;
 		return Boolean(drafted?.about.shape && 'lines' in drafted.about.shape);
 	});
+	/** Another line drawn while a drawing's comment is open is part of that drawing. */
+	const adding = $derived(tool === 'draw' && !keeping && isDrawing);
 
-	async function finish({ from, line, touch }: Press, before: Promise<unknown>) {
+	/** `before` is the one before it, while that isn't done. */
+	async function finish({ from, line, touch }: Press, before?: Promise<unknown>) {
 		const tapped = { spot: { x: from.x / scale, y: from.y / scale } };
 		if (!line) {
 			if (!dragged) return begin(tapped);
@@ -613,17 +624,18 @@
 		if (Math.max(drawn.width, drawn.height) <= slackOf(touch)) {
 			return adding ? settle() : begin(tapped);
 		}
+		const joins = adding;
 		// Drawn while what the one before is on was still looked for, which it's to be part of.
-		if (open?.kind === 'begun') {
+		if (joins && before) {
 			await before;
-			if (!adding) return;
+			if (!isDrawing) return;
 		}
 		const place = drafted && places[drafted.id];
 		const over = typeof place === 'object' ? place : drafted?.over;
-		const others = adding && over ? linesAt(drafted?.about.shape, over) : [];
+		const others = joins && over ? linesAt(drafted?.about.shape, over) : [];
 		const lines = [...others, line.map(([x, y]): Point => [x / scale, y / scale])];
 		const box = around(lines.flat());
-		return begin({ box }, ({ over }) => linesOn(lines, over), adding ? drafted?.id : undefined);
+		return begin({ box }, ({ over }) => linesOn(lines, over), joins ? drafted?.id : undefined);
 	}
 
 	const spotOf = (event: MouseEvent): Spot => {
@@ -641,13 +653,16 @@
 		while (pointer && at !== pointer) {
 			at = pointer;
 			const found = await link?.at({ x: at.x / scale, y: at.y / scale });
-			if (tool !== 'use' && pointer) hover = found;
+			if (tool === 'use' || !pointer) continue;
+			hover = found;
+			isBare = !found;
 		}
 		looking = false;
 	}
 	function forget() {
 		pointer = undefined;
 		hover = undefined;
+		isBare = false;
 	}
 
 	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
@@ -676,7 +691,9 @@
 		glass?.setPointerCapture(event.pointerId);
 		const line: Point[] | undefined = tool === 'draw' ? [[from.x, from.y]] : undefined;
 		press = { id: event.pointerId, touch, from, to: from, ...(line && { line }) };
-		if (touch && !line) {
+		// A finger or a pencil comes from nowhere, so what's under it is asked as it lands.
+		if (event.pointerType !== 'mouse') {
+			forget();
 			pointer = from;
 			look();
 		}
@@ -707,17 +724,22 @@
 		}
 	}
 
-	let finishing: Promise<unknown> = Promise.resolve();
+	/** The last press, until there's a comment on it. */
+	let finishing: Promise<unknown> | undefined;
 	function up(event: PointerEvent) {
 		fingers.delete(event.pointerId);
 		if (press?.id !== event.pointerId) return;
 		const done = press;
-		if (done.touch) pointer = undefined;
-		traced = done;
+		if (event.pointerType !== 'mouse') pointer = undefined;
+		traced = [...traced, done];
 		press = undefined;
-		finishing = finish(done, finishing).finally(() => {
-			if (traced === done) traced = undefined;
+		const mine = finish(done, finishing).finally(() => {
+			traced = traced.filter((one) => one !== done);
+			if (finishing === mine) finishing = undefined;
+			// Lifted, a finger points at nothing.
+			if (!pointer) forget();
 		});
+		finishing = mine;
 	}
 
 	function cancel(event: PointerEvent) {

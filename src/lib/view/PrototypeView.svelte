@@ -80,7 +80,10 @@
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
 	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
-	let shift = $state(0);
+	let shift = $derived.by(() => {
+		void id;
+		return 0;
+	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
 	/** All its comments, and their list. On a phone the row above has them: its tools have no room. */

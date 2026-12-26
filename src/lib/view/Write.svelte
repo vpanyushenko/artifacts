@@ -23,11 +23,15 @@
 	const Save = $derived(fresh ? ArrowUp : Check);
 	const save = $derived(fresh ? 'Add comment (Enter)' : 'Save (Enter)');
 	let field: HTMLTextAreaElement | undefined;
+	function take() {
+		field?.focus({ preventScroll: true });
+		field?.setSelectionRange(field.value.length, field.value.length);
+	}
 	$effect(() => {
-		tick().then(() => {
-			field?.focus({ preventScroll: true });
-			field?.setSelectionRange(field.value.length, field.value.length);
-		});
+		// At once, as a phone gives a field its keyboard only in the press itself. Then once more: a menu
+		// it was opened from gives the keyboard back to its button as it closes.
+		take();
+		tick().then(take);
 	});
 
 	function press(event: KeyboardEvent) {

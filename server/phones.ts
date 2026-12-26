@@ -33,7 +33,9 @@ const linger = 3000;
 /** All a phone's page asks for. The app's own page and its chat aren't there, nor is this switch. */
 const forPhones = /^\/(open|_app|page|prototypes|send)\/|^\/(feed|unsent)$/;
 const within: Middleware = ({ url = '' }, response, next) => {
-	if (forPhones.test(url.replace(/\?.*$/s, ''))) return next();
+	const path = url.replace(/\?.*$/s, '');
+	// One with `..` in it leads elsewhere, and no browser asks for it so.
+	if (forPhones.test(path) && new URL(path, 'http://phone').pathname === path) return next();
 	response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
 	response.end('There is nothing here.');
 };
