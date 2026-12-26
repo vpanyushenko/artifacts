@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype } from '../core/types.ts';
 	import Menu, { type Item } from '../kit/Menu.svelte';
@@ -49,6 +50,11 @@
 
 	let menu = $state<ReturnType<typeof Menu>>();
 	export const focus = () => menu?.focus();
+	// Removed in another window as this is open, it would be another version's, to remove by mistake.
+	$effect(() => {
+		void letter;
+		untrack(() => menu?.close());
+	});
 
 	function pick(id: string) {
 		if (id !== remove) {

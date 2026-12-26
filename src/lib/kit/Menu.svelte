@@ -69,6 +69,7 @@
 
 	const id = $props.id();
 	export const focus = () => document.getElementById(`${id}-opens`)?.focus();
+	export const close = () => hideDropdown(id);
 	const open = $derived(app.dropdownId === id);
 	const lists = $derived(
 		((Array.isArray(items[0]) ? items : [items]) as Item[][]).filter((list) => list.length),
@@ -128,8 +129,9 @@
 			{#if index}
 				<Divider class="my-2 shrink-0" />
 			{/if}
+			<!-- On a phone it's as wide as there's room beside its button, which can be less. -->
 			<Menu
-				class={['max-w-80 gap-0.5', list.some((one) => one.caption) && 'min-w-60']
+				class={['max-w-80 gap-0.5', list.some((one) => one.caption) && 'sm:min-w-60']
 					.filter(Boolean)
 					.join(' ')}
 				aria-label={name}
