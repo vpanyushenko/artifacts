@@ -51,14 +51,19 @@ const added = addFrameScript('').split('\n').length - 1;
 const scriptFor = (width: number, touch: boolean) =>
 	`(${watchPage})((${makeParts})(), ${JSON.stringify({ width, touch })})`;
 
-function foundIn({ found, errors, left, stuck }: Seen): Found[] {
-	const thrown = errors.map(({ says, line }) => ({
-		kind: 'error' as const,
-		what: line && line > added ? `${says}, at line ${line - added}` : says,
-	}));
+function foundIn({ found, errors, left, stuck }: Seen, path: string): Found[] {
+	const thrown = errors
+		// The browser saying it will draw the rest in the next frame. Nothing is broken by it.
+		.filter(({ says }) => !says.includes('ResizeObserver loop'))
+		.map(({ says, line }) => ({
+			kind: 'error' as const,
+			what: line && line > added ? `${says}, at line ${line - added}` : says,
+		}));
 	const gone = left.map((to) => ({
 		kind: 'out' as const,
-		what: `The page goes to ${to} by itself`,
+		what: to.endsWith(path)
+			? 'The page loads itself again'
+			: `The page goes to ${to.slice(0, 120)} by itself`,
 	}));
 	const still = {
 		kind: 'error' as const,
@@ -94,7 +99,7 @@ export async function check(look: Look, path: string, pictures = few): Promise<C
 	for (const [at, size] of names.entries()) {
 		const one = seen[at];
 		if (!one) continue;
-		for (const { kind, what } of foundIn(one)) {
+		for (const { kind, what } of foundIn(one, path)) {
 			const key = `${kind} ${what}`;
 			const finding = findings.get(key) ?? { kind, what, sizes: [] };
 			findings.set(key, finding);
