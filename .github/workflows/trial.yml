@@ -22,6 +22,9 @@ jobs:
           - { name: "First time, keys, touch", keeps: first, group: first }
           - { name: "The wait, Safari", keeps: wait-webkit, group: wait, browser: webkit }
           - { name: "First time, keys, touch, Safari", keeps: first-webkit, group: first, browser: webkit }
+          - { name: "No internet", keeps: offline, script: offline, root: true }
+          - { name: "Pictures", keeps: look, script: look }
+          - { name: "Pictures before", keeps: look-before, script: look, side: before, sha: fd1d5ce1 }
     defaults:
       run:
         shell: bash
@@ -41,7 +44,12 @@ jobs:
           bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
           wait $browsers
       - run: trial/fonts.sh
-      - run: node trial/${{ matrix.script || 'going' }}.ts 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+      - if: matrix.sha
+        run: |
+          git fetch -q --depth 1 origin feat-17-steps-as-chips-history-outlined
+          git worktree add -q ../before FETCH_HEAD
+          cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
+      - run: ${{ matrix.root && 'sudo -E unshare -n env "PATH=$PATH" "HOME=$HOME" bash -c "ip link set lo up; exec ' || '' }}node trial/${{ matrix.script || 'going' }}.ts${{ matrix.root && '"' || '' }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
         timeout-minutes: 9
         env:
           GROUP: ${{ matrix.group }}

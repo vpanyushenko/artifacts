@@ -97,7 +97,7 @@ export const widths: Record<string, BrowserContextOptions> = {
 	small: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
 };
 export async function open(app: Running, path: string, options: BrowserContextOptions): Promise<Page> {
-	browser ??= await (isSafari ? webkit : chromium).launch();
+	browser ??= await (isSafari ? webkit : chromium).launch(process.getuid?.() === 0 ? { args: ['--no-sandbox'] } : {});
 	const context = await browser.newContext({ baseURL: app.origin, ...options });
 	context.setDefaultTimeout(6000);
 	const page = await context.newPage();

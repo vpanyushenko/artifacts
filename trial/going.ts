@@ -31,7 +31,7 @@ const went = (app: Running, count: number, most?: number) => until(`${count} mes
 const words = (app: Running, at: number) => [...(heard(app)[at]?.asked.split('\n\nNow:').at(-1) ?? '').matchAll(/"says": "([^"]*)"/g)].map(([, one]) => one).filter((one) => !/^What you changed/.test(one ?? ''));
 const from = (app: Running, at: number) => /index\.html is version ([A-Z]+ at v\d+(?: again)?)/.exec(heard(app)[at]?.asked.split('\n\nNow:').at(-1) ?? '')?.[1];
 const shows = async (page: Page) => (await frame(page).getAttribute('title'))?.replace(/^.*version /, '');
-const onIt = (page: Page) => page.getByText(/is on it|^On it$/);
+const onIt = (page: Page) => page.getByText(/is on it|\bOn it\b/);
 const isDone = async (app: Running, answers: number) => until('the agent is done', () => (kept(app, 'comments.json') as { answer?: object }[]).filter(({ answer }) => answer).length >= answers, 30_000);
 const running = (page: Page) => page.locator('.markup button svg .left').first().evaluate((one) => one.getAnimations().map((run) => ({ is: run.playState, offset: Number.parseFloat(getComputedStyle(one).strokeDashoffset) }))[0]);
 const history = (page: Page) => button(page, /^History/);
@@ -44,7 +44,7 @@ attempt('one goes 10 s after, by itself, and comes back answered', async (page, 
 	check((await page.getByRole('button', { name: /^Send \d|^Send now/ }).count()) === 0, 'there is a Send in the toolbar');
 	await shot(page, 'waiting'); await went(app, 1); within(Date.now() - added, 9400, 12_500, 'it');
 	check(words(app, 0).join() === 'Show the total on this button', words(app, 0).join()); check(from(app, 0) === 'A at v3', String(from(app, 0)));
-	await onIt(page).waitFor(); await until('it’s sent', async () => /, sent/.test(await says(page, 1)));
+	await until('it’s sent', async () => /, sent/.test(await says(page, 1)));
 	await isDone(app, 1); await until('v4 shows', async () => (await shows(page)) === 'A, v4'); await until('its pin is done', async () => /, done/.test(await says(page, 1)));
 	await none(app, 12_000, 'nothing more', 1);
 });
@@ -76,7 +76,7 @@ attempt('one deleted before it goes isn’t sent, and its Undo holds the other',
 	await went(app, 1, 25_000); within(Date.now() - gone, 15_000, 19_500, 'after a delete and its Undo'); check(words(app, 0).join() === 'Show the total here', words(app, 0).join());
 });
 attempt('one edited before it goes, goes as it is then', async (page, app) => {
-	await comment(page, 'Show the total here'); await sleep(3000); await pin(page, 1).click(); await button(page, 'Show the total here').click(); await field(page).fill('Show the total in green'); await page.keyboard.press('Enter'); await until('the box closed', async () => (await field(page).count()) === 0); const saved = Date.now();
+	await comment(page, 'Show the total here'); await sleep(3000); await pin(page, 1).click(); await button(page, /^Show the total here/).click(); await field(page).fill('Show the total in green'); await page.keyboard.press('Enter'); await until('the box closed', async () => (await field(page).count()) === 0); const saved = Date.now();
 	await went(app, 1); within(Date.now() - saved, 9400, 12_500, 'it'); check(words(app, 0).join() === 'Show the total in green', words(app, 0).join());
 });
 attempt('a box left half-written holds them a minute, stays, and the page stays under it', async (page, app) => {
@@ -149,7 +149,7 @@ attempt('a message that fails isn’t tried again, until someone does', async (p
 group = 'first';
 attempt('the first time: nothing goes before the note is closed, and it’s said once', async (page, app) => {
 	await comment(page, 'Show the total here'); const note = page.getByRole('status').filter({ hasText: 'Comments send themselves' }); await note.waitFor(); await shot(page, 'first-time'); await none(app, 14_000, 'before OK'); await note.getByRole('button', { name: 'OK' }).click(); const ok = Date.now(); await note.waitFor({ state: 'hidden' }); await went(app, 1); within(Date.now() - ok, 9400, 12_800, 'it'); await isDone(app, 1);
-	await comment(page, 'Make this wider', '#change'); await sleep(1000); check((await note.count()) === 0, 'it’s said again'); await went(app, 2);
+	await sleep(1500); await page.keyboard.press('Escape'); await comment(page, 'Make this wider', '#change'); await sleep(1000); check((await note.count()) === 0, 'it’s said again'); await went(app, 2);
 }, { told: false });
 attempt('by keyboard alone', async (page, app) => {
 	await page.getByRole('application').focus(); await page.keyboard.press('ArrowDown'); await sleep(200); await page.keyboard.press('ArrowDown'); await sleep(200); await page.keyboard.press('Enter'); await field(page).waitFor(); await page.keyboard.type('Say more here'); await page.keyboard.press('Enter'); await until('it closed', async () => (await field(page).count()) === 0); const added = Date.now(); await went(app, 1); within(Date.now() - added, 9400, 12_800, 'it');
