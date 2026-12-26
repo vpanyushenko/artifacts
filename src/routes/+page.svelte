@@ -85,7 +85,7 @@
 					bind:this={chat}
 					id={shown?.id}
 					fresh={Boolean(feed.prototypes) && !shown && open !== made}
-					from={isOlder ? newest?.number : undefined}
+					from={isOlder ? version?.number : undefined}
 					picked={agent}
 					onpick={(picked) => {
 						agent = picked;

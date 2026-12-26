@@ -1,6 +1,6 @@
 // Where an agent works: the prototype's `draft` folder, and nowhere else. Its page there is
-// index.html, which starts as the newest version. An agent can leave a link in place of a file or of
-// the folder itself, so nothing here is written through one.
+// index.html, which starts as the version it's to change. An agent can leave a link in place of a
+// file or of the folder itself, so nothing here is written through one.
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -51,16 +51,16 @@ export async function makeFolder(root: string, ask: string): Promise<string> {
 }
 
 /**
- * Readies the draft: the newest version, or with none yet, whatever was left of the first. Gives the
+ * Readies the draft: version `from`, or with none yet, whatever was left of the first. Gives the
  * folder's path.
  */
-export async function openDraft(root: string, id: string, newest?: number): Promise<string> {
+export async function openDraft(root: string, id: string, from?: number): Promise<string> {
 	const folder = join(root, id, 'draft');
 	if (!(await own(root, id, 'draft'))?.isDirectory()) {
 		await rm(folder, { force: true });
 		await mkdir(folder);
 	}
-	const page = newest && (await readVersion(root, id, newest));
+	const page = from && (await readVersion(root, id, from));
 	if (page) {
 		await rm(join(folder, 'index.html'), { recursive: true, force: true });
 		await writeWhole(join(root, id), 'draft/index.html', page);
@@ -68,10 +68,15 @@ export async function openDraft(root: string, id: string, newest?: number): Prom
 	return folder;
 }
 
-/** Saves the draft as the next version, if it changed, and gives its number. */
-export async function saveDraft(root: string, id: string, newest = 0): Promise<number | undefined> {
+/** Saves the draft as the one after `newest`, if it's no longer version `from`, and gives its number. */
+export async function saveDraft(
+	root: string,
+	id: string,
+	newest = 0,
+	from?: number,
+): Promise<number | undefined> {
 	const page = await readDraft(root, id);
-	if (!page?.trim() || (newest && page === (await readVersion(root, id, newest)))) return;
+	if (!page?.trim() || (from && page === (await readVersion(root, id, from)))) return;
 	await writeWhole(join(root, id), `versions/${newest + 1}.html`, page);
 	return newest + 1;
 }

@@ -1,5 +1,12 @@
-<script lang="ts">
+<script module lang="ts">
 	import type { Turn } from '#lib/agents/types.ts';
+
+	/** What a turn that made a version says of it. */
+	export const ready = ({ version, from }: Turn) =>
+		`Version ${version} is ready${from ? `, from version ${from}` : ''}.`;
+</script>
+
+<script lang="ts">
 	import Problem from './Problem.svelte';
 
 	type Props = {
@@ -10,7 +17,7 @@
 	};
 	const { turn, onagain, ontakeback, onversion }: Props = $props();
 
-	const { version } = $derived(turn);
+	const { version, from } = $derived(turn);
 	const unsent = $derived(turn.state === 'waiting' || turn.state === 'held');
 	// The last of what it said tells what changed, so it goes with the version.
 	const earlier = $derived(version ? turn.said.slice(0, -1) : turn.said);
@@ -23,7 +30,7 @@
 	{/each}
 	{#if version}
 		<p>
-			<button type="button" onclick={() => onversion(version)}>Version {version} is ready.</button>
+			<button type="button" onclick={() => onversion(version)}>{ready(turn)}</button>
 			{turn.said.at(-1)}
 		</p>
 	{:else if turn.state === 'done' && !turn.said.length}
@@ -41,11 +48,12 @@
 		</p>
 	{:else if turn.state === 'waiting'}
 		<p class="aside end">
-			Waits its turn. <button type="button" onclick={ontakeback}>Take back</button>
+			Waits its turn{from ? `, for version ${from}` : ''}.
+			<button type="button" onclick={ontakeback}>Take back</button>
 		</p>
 	{:else if turn.state === 'held'}
 		<p class="aside end">
-			Not sent yet.
+			Not sent yet{from ? `, for version ${from}` : ''}.
 			<button type="button" onclick={onagain}>Send now</button>
 			<button type="button" onclick={ontakeback}>Take back</button>
 		</p>

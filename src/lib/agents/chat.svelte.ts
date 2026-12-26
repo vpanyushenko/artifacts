@@ -5,8 +5,11 @@ export class Chat {
 	/** Undefined until the first word of the one that's open. */
 	turns = $state.raw<Turn[]>();
 
-	/** `id` is the prototype whose it is, or nothing when there's none yet. */
-	constructor(id: () => string | undefined) {
+	/**
+	 * `id` is the prototype whose it is, or nothing when there's none yet. `onmade` is called with each
+	 * turn that makes a version while this follows it.
+	 */
+	constructor(id: () => string | undefined, onmade: (turn: Turn) => void) {
 		$effect(() => {
 			const open = id();
 			this.turns = open ? undefined : [];
@@ -14,10 +17,15 @@ export class Chat {
 			const source = new EventSource(`/chat/of/${encodeURIComponent(open)}`);
 			source.onmessage = ({ data }) => {
 				const news: ChatNews = JSON.parse(data);
+				const before = this.turns;
 				this.turns =
 					'turns' in news
 						? news.turns
-						: this.turns?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
+						: before?.map((turn) => (turn.id === news.turn.id ? news.turn : turn));
+				for (const turn of this.turns ?? []) {
+					const was = before?.find((one) => one.id === turn.id);
+					if (was && !was.version && turn.version) onmade(turn);
+				}
 			};
 			return () => source.close();
 		});
@@ -44,8 +52,14 @@ async function post(path: string, said: object = {}): Promise<{ id?: string } | 
 	return answer?.ok ? answer.json() : undefined;
 }
 
-/** Asks for a change to a prototype, or for a new one. Gives its id, or nothing when it wasn't sent. */
-export async function ask(id: string | undefined, said: { ask: string; agent: AgentId }) {
+/**
+ * Asks for a change to a prototype, to its version `from` when that's an older one, or for a new
+ * prototype. Gives its id, or nothing when it wasn't sent.
+ */
+export async function ask(
+	id: string | undefined,
+	said: { ask: string; agent: AgentId; from?: number },
+) {
 	const sent = await post(id ? `ask/${encodeURIComponent(id)}` : 'ask', said);
 	return sent && (id ?? sent.id);
 }

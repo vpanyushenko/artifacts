@@ -25,7 +25,8 @@ export async function openPrototypes(root: string, samples: string) {
 		ids.set(key, id);
 		return key;
 	};
-	const working = new Set<string>();
+	/** Those an agent is at work on, and the version each started from. */
+	const working = new Map<string, number | undefined>();
 	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
 		title,
@@ -101,20 +102,28 @@ export async function openPrototypes(root: string, samples: string) {
 			await refresh();
 			return id;
 		},
-		/** Opens a prototype's draft for an agent to work in: its folder, and the version it starts from. */
-		async work(id: string) {
+		/**
+		 * Opens a prototype's draft for an agent to work in, starting from the `older` version, or from
+		 * the newest without one. Gives the draft's folder, that version and the newest.
+		 */
+		async work(id: string, older?: number) {
 			await refresh();
-			const from = newest(id);
+			const last = newest(id);
+			const from = older ?? last;
+			const { versions = [] } = folders.find((one) => one.id === id) ?? {};
+			if (older && !versions.some(({ number }) => number === older)) {
+				throw new Error(`Version ${older} is gone.`);
+			}
 			const folder = await openDraft(root, id, from);
-			working.add(id);
+			working.set(id, from);
 			await refresh();
-			return { folder, from };
+			return { folder, from, newest: last };
 		},
 		/** Ends that work. With `save`, a page that changed is the next version, whose number this gives. */
 		async rest(id: string, save: boolean) {
 			try {
 				await refresh();
-				return save ? await saveDraft(root, id, newest(id)) : undefined;
+				return save ? await saveDraft(root, id, newest(id), working.get(id)) : undefined;
 			} finally {
 				working.delete(id);
 				await refresh();

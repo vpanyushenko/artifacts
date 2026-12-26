@@ -30,6 +30,13 @@
 		return `${newest ? `Version ${newest.number}` : 'No version yet'}, ${ago(changed, now)}`;
 	}
 
+	/** The newest is said to be. An older one has its time alone, which then starts the line. */
+	function aboutVersion(number: number, saved: number) {
+		const then = ago(saved, now);
+		if (number === newest) return `The newest, ${then}`;
+		return then.charAt(0).toUpperCase() + then.slice(1);
+	}
+
 	const newest = $derived(prototype?.versions.at(-1)?.number);
 	const list = $derived<Item[]>([
 		{ id: fresh, label: 'New', adds: true, checked: !prototype },
@@ -48,7 +55,7 @@
 			id: String(number),
 			label: `Version ${number}`,
 			checked: number === (older ?? newest),
-			detail: `${number === newest ? 'The newest, ' : ''}${ago(saved, now)}`,
+			detail: aboutVersion(number, saved),
 		})),
 	);
 </script>

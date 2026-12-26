@@ -21,10 +21,12 @@ Bun installs the packages and runs the server and the scripts. Vite, SvelteKit's
 
 The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and hands Claude Code none it finds in your environment.
 
-What keeps each to its folder:
+Each can write in its prototype's folder alone. Reading differs: **Codex can read the rest of your Mac**, as it does in your terminal, and Claude Code reads that folder alone.
+
+What keeps each to that:
 
 - **Claude Code** gets its file tools alone, in its restricted mode: no commands, and none of your own settings, hooks or MCP servers.
-- **Codex** runs commands in the sandbox macOS enforces, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there. It can read the rest of your Mac, as it does in your terminal.
+- **Codex** runs commands in the sandbox macOS enforces, which limits what they write, not what they read, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there.
 
 What would need your permission is refused, not asked.
 
@@ -47,7 +49,7 @@ Each version is one whole HTML page, with its styles, scripts and pictures insid
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-An agent works in a prototype's `draft` folder, and can write nowhere else. When it's done, a page that changed is saved as the next version.
+An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the version you have open. When it's done, a page that changed is saved as the next version, and the ones before it stay as they were.
 
 A prototype is sealed in its frame: in the app's window it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key.
 

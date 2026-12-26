@@ -19,6 +19,8 @@ export type Turn = {
 	id: string;
 	ask: string;
 	agent: AgentId;
+	/** The older version it was asked on. Without one, it goes on from the newest there is by then. */
+	from?: number;
 	/**
 	 * `waiting` for the turn before it to end; `held` when that one was stopped, or the app closed, so
 	 * it waits for the person's word; `stopped` by the person; `failed` with a `problem`.

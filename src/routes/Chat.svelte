@@ -6,7 +6,7 @@
 	import Menu from '#lib/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
 	import Problem from './Problem.svelte';
-	import Turn from './Turn.svelte';
+	import Turn, { ready } from './Turn.svelte';
 	import Working from './Working.svelte';
 
 	type Props = {
@@ -14,18 +14,25 @@
 		id?: string;
 		/** Whether what's asked for makes a new prototype. */
 		fresh: boolean;
-		/** The version a change starts from, while an older one shows. */
+		/** The older version that's open, which a change starts from. Nothing for the newest. */
 		from?: number;
 		/** The agent picked the last time, if one was. */
 		picked?: AgentId;
 		onpick: (agent: AgentId) => void;
-		/** Called with the prototype's id once an agent has been asked. */
+		/** Called with a new prototype's id, once it's been asked for. */
 		onasked: (id: string) => void;
-		onversion: (number: number) => void;
+		/** Called with the version to show, or nothing for the newest. */
+		onversion: (number?: number) => void;
 	};
 	const { id, fresh, from, picked, onpick, onasked, onversion }: Props = $props();
 
-	const chat = new Chat(() => id);
+	const chat = new Chat(
+		() => id,
+		(turn) => {
+			// Still on the older version this was made from: on to what came of it.
+			if (turn.from && turn.from === from) onversion();
+		},
+	);
 	const agents = new Agents();
 
 	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
@@ -34,7 +41,7 @@
 	const news = $derived.by(() => {
 		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
 		if (latest.problem) return latest.problem.says;
-		return `${latest.version ? `Version ${latest.version} is ready.` : ''} ${latest.said.at(-1) ?? ''}`;
+		return `${latest.version ? ready(latest) : ''} ${latest.said.at(-1) ?? ''}`;
 	});
 
 	const problemOf = (one: AgentId) => agents.now?.find((agent) => agent.id === one)?.problem;
@@ -72,11 +79,11 @@
 		const words = text;
 		sending = true;
 		written[to] = '';
-		const sent = await ask(id, { ask: words, agent });
+		const sent = await ask(id, { ask: words, agent, from });
 		sending = false;
 		unsent = !sent;
-		if (sent) onasked(sent);
-		else written[to] ||= words;
+		if (!sent) written[to] ||= words;
+		else if (!to) onasked(sent);
 	}
 
 	function press(event: KeyboardEvent) {
