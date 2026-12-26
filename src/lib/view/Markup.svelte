@@ -1236,21 +1236,18 @@
 		position: absolute;
 		inset: 0;
 		cursor: crosshair;
-	}
-
-	/* A pencil, by its point. */
-	.pencil {
-		cursor:
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='white' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E")
-			2 22,
-			crosshair;
-	}
-
-	.glass {
 		pointer-events: auto;
 		-webkit-user-select: none;
 		user-select: none;
 		-webkit-touch-callout: none;
+	}
+
+	/* A pencil, held by its point. */
+	.pencil {
+		cursor:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='white' stroke='%23006bff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E")
+			2 22,
+			crosshair;
 	}
 
 	/* The kit's button holds one line. This one holds a comment. */
