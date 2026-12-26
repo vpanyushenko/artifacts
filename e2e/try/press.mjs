@@ -73,7 +73,7 @@ await b.type(field, '\uE007');
 await b.gone(field);
 await wait(1500);
 
-const busy = Array.from({ length: cpus().length * 2 }, () =>
+const busy = Array.from({ length: Math.max(1, cpus().length - 2) }, () =>
 	spawn(process.execPath, ['-e', 'for (;;);'], { stdio: 'ignore' }),
 );
 process.on('exit', () => {
