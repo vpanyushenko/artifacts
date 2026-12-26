@@ -1,0 +1,158 @@
+// What round 2 of the review found, and the moments around it, each on a server and data of its own.
+import { data, nap, need, part, say, serve, view } from './hand.mjs';
+
+const engine = process.argv[2];
+const browser = await need('@playwright/test')[engine].launch();
+const problems = [];
+const fresh = async () => {
+	const kept = data();
+	const { child, link } = await serve(kept.folder);
+	const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+	const page = await context.newPage();
+	page.setDefaultTimeout(6000);
+	page.on('pageerror', (e) => problems.push(e.message));
+	await page.goto(link);
+	const see = view(page);
+	await see.ready();
+	const press = async (key) => { await page.keyboard.press(key); await nap(200); };
+	const spot = async (selector) => {
+		const [x, y, wide] = await page.frames().at(-1).locator(selector).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, innerWidth]; });
+		const b = await page.locator('.screen').boundingBox();
+		return [b.x + (x * b.width) / wide, b.y + (y * b.width) / wide];
+	};
+	const click = async (selector) => { await page.mouse.click(...(await spot(selector))); await nap(250); };
+	const comment = async (selector, words) => { await click(selector); await page.keyboard.type(words); await press('Enter'); };
+	const button = () => page.locator('.list').click();
+	/** Every different thing shown, frame by frame, until it's asked for. */
+	const watch = async () => {
+		await page.evaluate(() => {
+			window.seen = [];
+			const look = () => {
+				const list = document.querySelector('#comments');
+				const on = document.querySelector('.markup > section:not(#comments)');
+				const what = (e, name) => e && `${name} ${e.querySelector('textarea') ? 'editor' : 'reads'}${e.querySelector('[role=alert]') ? ' + NOT SAVED' : ''}${e.innerText.includes('Undo') ? ' + Undo' : ''}`;
+				const now = [what(list, 'list'), what(on, 'popover')].filter(Boolean).join(' & ') || 'nothing';
+				if (window.seen.at(-1) !== now) window.seen.push(now);
+				window.looking = requestAnimationFrame(look);
+			};
+			look();
+		});
+		return () => page.evaluate(() => { cancelAnimationFrame(window.looking); return window.seen.join('  →  '); });
+	};
+	const who = () => page.evaluate(() => { const e = document.activeElement; const says = e.getAttribute('aria-label') ?? e.innerText.replace(/\s*\n+\s*/g, ' | '); return `${e.localName} “${(e === document.body ? 'NOWHERE' : says).slice(0, 46)}”, ring: ${getComputedStyle(e.type === 'radio' ? e.parentElement : e).outlineStyle}`; });
+	/** How changes to a comment go from here: as they are, slowly, or not at all. */
+	const line = async (how) => {
+		await page.unroute('**/comments**');
+		if (how === 'cut') await page.route('**/comments**', (route) => route.abort());
+		if (how === 'slow') await page.route('**/comments**', async (route) => { await nap(500); await route.continue().catch(() => {}); });
+	};
+	const row = (n) => page.locator('#comments li').nth(n - 1);
+	const edit = async (n, words) => { await menu(page, row(n), 'Edit'); await see.field().fill(words); await nap(100); };
+	const words = () => kept.comments().filter((c) => !c.deleted).map((c) => c.words);
+	const close = async () => { await context.close(); child.kill(); };
+	return { kept, page, see, press, click, comment, button, watch, who, line, row, edit, words, close };
+};
+const menu = async (page, within, item) => { await within.getByRole('button', { name: 'Edit or delete' }).click(); await page.getByRole('menuitem', { name: item }).click(); };
+
+await part('1.1 clicking away from an edit in the list, saved slowly', async () => {
+	const { page, see, press, click, comment, button, watch, who, line, edit, words, close } = await fresh();
+	await comment('h2:text("Flat white")', 'One'); await comment('#total', 'Two');
+	const ways = {
+		'on the prototype, Comment': ['c', () => click('h1')],
+		'on the prototype, Draw': ['d', () => click('h1')],
+		'on the prototype, Use': ['v', () => click('h1')],
+		'on the chat': ['c', () => page.mouse.click(120, 400)],
+		'on a tool': ['c', () => page.locator('.tools label').nth(2).click()],
+		'on the count': ['c', button],
+		'on the other number': ['c', () => see.pin(2).click()],
+	};
+	for (const [name, [key, away]] of Object.entries(ways)) {
+		await press(key); await line('well'); await button(); await nap(200); await edit(1, `One, ${name}`); await line('slow');
+		const seen = await watch(); await away(); await nap(1300);
+		say(name, await seen()); say('', `${words()[0]} / ${await who()}`);
+		await press('Escape'); await press('Escape');
+	}
+	await close();
+});
+await part('1.1 and when it cannot be saved', async () => {
+	const { kept, see, press, click, comment, button, watch, line, edit, words, close } = await fresh();
+	await comment('h2:text("Banana bread")', 'Goes'); await comment('#total', 'Stays');
+	kept.next(2); await see.ready(2); await nap(300);
+	for (const before of ['nothing opened before', 'another opened before']) {
+		if (before.startsWith('another')) { await see.pin(1).click(); await nap(200); await press('Escape'); }
+		await button(); await nap(200); await edit(1, `Its part is gone, ${before}`); await line('cut');
+		const seen = await watch(); await click('h1'); await nap(500);
+		say(before, await seen()); say('its words', (await see.field().count()) ? await see.field().inputValue() : 'OFF SCREEN');
+		await button(); await nap(400); say('the count clicked too', await see.says());
+		await line('well'); await click('h1'); await nap(500); say('once it can be, and a click away', [await see.says(), words()[0]]);
+		await click('h1'); say('and the next click', await see.says()); await press('Escape');
+	}
+	await close();
+});
+await part('1.1 a new comment that cannot be saved, and the count', async () => {
+	const { page, see, press, click, comment, button, watch, who, line, words, close } = await fresh();
+	await comment('#total', 'One');
+	const ways = { 'by mouse': button, 'by keyboard': async () => { await page.locator('.list').focus(); await press('Enter'); } };
+	for (const [name, open] of Object.entries(ways)) {
+		await click('h2:text("Flat white")'); await page.keyboard.type(`New ${name}`); await line('cut');
+		const seen = await watch(); await open(); await nap(500); say(name, await seen());
+		await line('well'); await open(); await nap(500); say('once it can be', [await see.says(), words()]);
+		say('the keyboard', await who()); await press('Escape'); await press('Escape');
+	}
+	await close();
+});
+await part('1.2 the last one deleted by keyboard, and Undo left', async () => {
+	const { page, see, press, comment, who, words, close } = await fresh();
+	const drop = async (key) => {
+		await press(key); await page.locator('.list').focus();
+		for (const next of ['Enter', 'Tab', 'Tab', 'Enter', 'ArrowDown', 'Enter']) await press(next);
+		await nap(300);
+	};
+	await comment('#total', 'Last');
+	for (const [tool, key] of [['Comment', 'c'], ['Draw', 'd'], ['Use', 'v']]) {
+		await drop(key); say(`${tool}: deleted`, await who());
+		await press('Escape'); await nap(200); say('Escape', `${await who()}, ${await see.says()}`);
+		await press('ControlOrMeta+z'); await nap(500); say('the shortcut', [await who(), words()]); await press('Escape'); await press('Escape');
+		await drop(key); await nap(6600); say('and left 6 s', `${await who()}, ${await see.says()}`);
+		await press('ControlOrMeta+z'); await nap(500); await press('Escape'); await press('Escape');
+	}
+	await close();
+});
+await part('from its number: deleted by keyboard', async () => {
+	const { see, press, comment, who, close } = await fresh();
+	await comment('#total', 'One'); await comment('h2:text("Flat white")', 'Two');
+	for (const [tool, key] of [['Use', 'v'], ['Comment', 'c']]) {
+		await press(key); await see.pin(1).focus(); await press('Enter'); say(`${tool}: open`, await who());
+		for (const next of ['Tab', 'Enter', 'ArrowDown', 'Enter']) await press(next);
+		await nap(300); say('deleted', await who());
+		await press('Escape'); say('Escape', await who());
+		await press('ControlOrMeta+z'); await nap(400); await press('Escape'); await press('Escape');
+	}
+	await close();
+});
+await part('left before the delete is answered', async () => {
+	const { kept, page, see, press, click, comment, button, watch, line, row, words, close } = await fresh();
+	await comment('h2:text("Banana bread")', 'Goes'); await comment('#total', 'Stays');
+	kept.next(2); await see.ready(2); await nap(300);
+	await button(); await nap(200); await line('slow'); const seen = await watch();
+	await menu(page, row(1), 'Delete'); await nap(100); await click('h1'); await nap(900); say('in the list, its part gone', await seen());
+	await line('well'); await click('h1'); say('the next click', await see.says()); await press('Escape');
+	await press('ControlOrMeta+z'); await nap(500); say('the shortcut', [words(), await see.says()]); await press('Escape'); await press('Escape');
+	await see.pin(1).click(); await nap(200); await line('slow'); await menu(page, page.locator('.markup section'), 'Delete'); await nap(100);
+	await click('h1'); await click('h2:text("Flat white")'); await page.keyboard.type('Started meanwhile'); await nap(900);
+	say('a new one started meanwhile', [await see.says(), (await see.field().count()) ? await see.field().inputValue() : 'ITS WORDS ARE LOST']);
+	await close();
+});
+await part('a note, its edit and the keyboard', async () => {
+	const { page, see, press, comment, who, words, close } = await fresh();
+	await comment('h2:text("Flat white")', 'One'); await see.pin(1).click(); await nap(200);
+	const box = async () => { const b = await page.locator('.markup section').boundingBox(); return [Math.round(b.x), Math.round(b.y)]; };
+	const at = await box(); await page.locator('.markup .words').click(); await see.field().fill('Not this'); await press('Escape');
+	say('cancelled: the note is back, in place', [await see.says(), at, await box()]);
+	await page.locator('.markup .words').click(); await see.field().fill('One, sent with its button'); await press('Tab'); await press('Tab'); say('Tab, Tab', await who());
+	await press('Enter'); await nap(300); say('Enter', [await who(), words(), await see.says()]);
+	await press('ArrowDown'); await nap(200); say('an arrow key', await see.name());
+	await close();
+});
+say('\nproblems in the page', [...new Set(problems)]);
+await browser.close(); process.exit();

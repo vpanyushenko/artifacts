@@ -1,0 +1,72 @@
+// What both scripts use: a folder of data, the server, and a hand on the prototype.
+import { spawn } from 'node:child_process';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+export const here = process.cwd();
+export const need = createRequire(join(here, 'package.json'));
+export const say = (what, how) => console.log(`${what.padEnd(44)} ${typeof how === 'string' ? how : JSON.stringify(how)}`);
+export const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+export const until = async (test, ms = 6000) => {
+	const from = performance.now();
+	while (performance.now() - from < ms) {
+		const got = await Promise.resolve().then(test).catch(() => undefined);
+		if (got) return got;
+		await nap(25);
+	}
+};
+export const part = async (name, run) => {
+	console.log(`\n== ${name}`);
+	try { await Promise.race([run(), new Promise((_, no) => setTimeout(() => no(new Error("this part hung")), 100_000))]); } catch (e) { say('!! FAILED', String(e.message ?? e).split('\n').slice(0, 5).join(' / ')); }
+};
+export const send = (name, bytes) => {
+	const text = bytes.toString('base64');
+	for (let at = 0; at < text.length; at += 4000) console.log(`PICTURE ${name} ${text.slice(at, at + 4000)}`);
+};
+export function data() {
+	const folder = mkdtempSync(join(tmpdir(), 'try-'));
+	cpSync(join(here, 'samples'), join(folder, 'prototypes'), { recursive: true });
+	const order = join(folder, 'prototypes/order');
+	const first = readFileSync(join(order, 'versions/1.html'), 'utf8');
+	return {
+		folder,
+		comments: () => JSON.parse(readFileSync(join(order, 'comments.json'), 'utf8')),
+		pictures: () => { try { return readdirSync(join(order, 'pictures')).map((name) => join(order, 'pictures', name)); } catch { return []; } },
+		/** The sample again, with more rows, so it scrolls, and without Banana bread. */
+		next: (number) => {
+			const more = Array.from({ length: 9 }, (_, i) => `{ name: 'Roast ${i + 1}', about: 'Beans', cents: 900, count: 0 },`).join('');
+			const html = first.replace(/\{ name: 'Banana bread'.*/, more).replace("{ name: 'Flat white'", "{ name: 'Cortado', about: 'Whole milk', cents: 420, count: 0 }, { name: 'Flat white'");
+			writeFileSync(join(order, `versions/${number}.html`), html);
+		},
+	};
+}
+export async function serve(folder, port = 0) {
+	const child = spawn('bun', ['server/start.ts'], { cwd: here, env: { ...process.env, PORT: String(port), ARTIFACTS_DATA: folder, NODE_ENV: 'production' }, stdio: ['ignore', 'pipe', 'inherit'] });
+	let text = '';
+	child.stdout.on('data', (d) => { text += d; });
+	const link = await until(() => text.match(/running at (\S+)/)?.[1], 15_000);
+	return { child, link };
+}
+/** What's on the page, read the way a person would. */
+export const view = (page) => {
+	const box = () => page.locator('.screen').boundingBox();
+	const at = async (x, y) => { const b = await box(); return [b.x + x, b.y + y]; };
+	const popover = () => page.locator('.markup section');
+	return {
+		at,
+		ready: async (version = 1) => { await until(async () => (await page.title()).includes(`version ${version}`) && (await page.locator('.stage[aria-busy=false]').count()) && (await page.locator('.markup').count()), 12_000); await nap(300); },
+		says: async () => ((await popover().count()) ? (await popover().first().innerText()).replace(/\s*\n+\s*/g, ' | ') : 'nothing open'),
+		name: async () => ((await page.locator('.marks em').count()) ? page.locator('.marks em').first().innerText() : 'no mark'),
+		field: () => page.locator('.markup textarea'),
+		pin: (n) => page.locator('.markup > button').nth(n - 1),
+		pins: async () => page.locator('.markup > button').evaluateAll((all) => all.map((one) => one.getAttribute('aria-label'))),
+		mouse: async (points) => {
+			const [first, ...rest] = await Promise.all(points.map(([x, y]) => at(x, y)));
+			await page.mouse.move(...first); await page.mouse.down();
+			for (const to of rest) await page.mouse.move(...to, { steps: 4 });
+			await page.mouse.up(); await nap(250);
+		},
+	};
+};

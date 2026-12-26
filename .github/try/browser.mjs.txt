@@ -1,0 +1,149 @@
+import { data, nap, need, part, say, send, serve, until, view } from './hand.mjs';
+
+const engine = process.argv[2];
+const browser = await need('@playwright/test')[engine].launch();
+const kept = data();
+let { child, link } = await serve(kept.folder);
+const problems = [];
+const open = async (options) => {
+	const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...options });
+	const page = await context.newPage();
+	page.setDefaultTimeout(6000);
+	page.on('pageerror', (e) => problems.push(e.message));
+	page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+	await page.goto(link);
+	const see = view(page);
+	await see.ready();
+	return { context, page, see };
+};
+const { page, see } = await open();
+const press = async (key) => { await page.keyboard.press(key); await nap(200); };
+
+await part('mouse: click, write, edit', async () => {
+	await page.mouse.move(...(await see.at(250, 646))); await nap(200);
+	say('pointing at Check out', await see.name());
+	await see.mouse([[250, 646]]);
+	say('focus in the field', String(await see.field().evaluate((f) => f === document.activeElement)));
+	await page.keyboard.type('Show the total'); await page.keyboard.press('Shift+Enter'); await page.keyboard.type('on this button'); await press('Enter');
+	say('kept, in two lines', kept.comments().map((c) => c.words));
+	await see.pin(1).click(); say('its note', await see.says());
+	await page.locator('.markup .words').click(); await see.field().fill('Show the total on this button'); await press('Enter');
+	say('edited', kept.comments().map((c) => `${c.words}, edited ${Boolean(c.edited)}`));
+	await see.mouse([[60, 192]]); await page.keyboard.type('Bigger name'); await see.mouse([[150, 560]]);
+	say('clicking away keeps it', [await see.says(), await see.pins()]);
+	await page.mouse.dblclick(...(await see.at(60, 192))); await nap(300); say('a double click leaves it open', await see.name()); await press('Escape');
+	await page.keyboard.press('v'); await nap(100); await page.mouse.click(...(await see.at(270, 323))); await nap(300); say('Use: the page takes the click', await page.frames().at(-1).locator('#count').innerText()); await press('c');
+	await see.mouse([[60, 192]]); await press('Escape'); say('Escape on an empty one', [await see.says(), (await see.pins()).length]);
+});
+await part('box, drawing, tap with Draw', async () => {
+	await see.mouse([[8, 290], [160, 320], [306, 353]]); say('box', await see.name());
+	await page.keyboard.type('A photo here'); await press('Enter');
+	await press('d');
+	await see.mouse(Array.from({ length: 30 }, (_, i) => [165 + 30 * Math.cos(i / 4.4), 95 + 26 * Math.sin(i / 4.4)])); say('drawing', await see.name());
+	await see.mouse([[225, 60], [195, 85]]); say('a second line of it', String(await page.locator('.marks path').count()));
+	await page.keyboard.type('Closer in, I can’t tell which corner it is'); await press('Enter');
+	await see.mouse([[60, 22]]); say('a click with Draw', await see.name()); await press('Escape');
+	say('comments', kept.comments().map((c) => [c.words, c.on.map((p) => p.name), Object.keys(c.shape ?? {})[0] ?? 'whole']));
+	send(`${engine}-marked`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+});
+await part('delete, Undo, its clock', async () => {
+	await press('c');
+	const remove = async (n) => { await see.pin(n).click(); await page.getByRole('button', { name: 'Edit or delete' }).click(); await page.getByRole('menuitem', { name: 'Delete' }).click(); await nap(150); };
+	const gone = () => page.locator('.markup section').count().then((n) => !n);
+	await remove(2); say('says', await see.says());
+	await page.getByRole('button', { name: 'Undo' }).click(); await nap(300); say('Undo, by its button', (await see.pins()).length + ' pins');
+	await press('Escape');
+	await remove(2); await page.mouse.move(5, 400); let from = performance.now(); await until(gone, 9000); say('leaves after', `${Math.round((performance.now() - from) / 100) / 10} s`);
+	await press('ControlOrMeta+z'); say('the shortcut after it left', [await see.says(), (await see.pins()).length]);
+	await press('Escape');
+	await remove(2); await page.getByText('Comment deleted').hover(); from = performance.now(); await nap(7500); say('pointed at for 7.5 s', await see.says());
+	await page.mouse.move(5, 400); await until(gone, 9000); say('then leaves after', `${Math.round((performance.now() - from) / 100) / 10} s in all`);
+	await press('ControlOrMeta+z'); await press('Escape');
+	await page.emulateMedia({ reducedMotion: 'reduce' }); await remove(2); await page.mouse.move(5, 400); from = performance.now();
+	say('less motion: the line', await page.locator('.markup section i').evaluate((i) => getComputedStyle(i).visibility));
+	await until(gone, 9000); say('less motion: leaves after', `${Math.round((performance.now() - from) / 100) / 10} s`);
+	await press('ControlOrMeta+z'); await press('Escape'); await page.emulateMedia({ reducedMotion: 'no-preference' });
+});
+await part('the list', async () => {
+	await page.locator('.list').click(); await nap(200); say('list', await see.says());
+	await page.locator('#comments li').nth(1).getByRole('button', { name: 'Edit or delete' }).click(); await nap(150);
+	send(`${engine}-menu`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+	await page.getByRole('menuitem', { name: 'Edit' }).click(); await see.field().fill('A bigger name'); await press('Enter'); say('edited in it', kept.comments()[1].words);
+	await page.locator('#comments li').nth(1).getByRole('button', { name: 'Edit or delete' }).click(); await page.getByRole('menuitem', { name: 'Delete' }).click(); await nap(200); say('deleted in it', await see.says());
+	await page.getByRole('button', { name: 'Undo' }).click(); await nap(300); say('back in it', await see.says());
+	await page.locator('#comments .show').first().click(); await nap(400); say('shown from it', await see.says()); await press('Escape');
+});
+await part('keyboard alone', async () => {
+	await page.keyboard.press('v'); await page.keyboard.press('c'); const names = [];
+	for (let i = 0; i < 6; i++) { await press('ArrowDown'); names.push(await see.name()); }
+	say('arrows', names); await press('Enter'); say('Enter', await see.name()); await page.keyboard.type('From the keyboard'); await press('Enter');
+	say('kept', kept.comments().at(-1).words); await press('ArrowDown'); say('arrows go on', await see.name());
+	await press('ControlOrMeta+z');
+});
+await part('a second window, live, at every size', async () => {
+	const other = await open({ colorScheme: 'dark' });
+	say('it shows', (await other.see.pins()).length + ' pins');
+	await see.mouse([[290, 32]]); await page.keyboard.type('Say when'); const from = performance.now(); await press('Enter');
+	await until(async () => (await other.see.pins()).some((p) => p.includes('Say when'))); say('a new one there after', `${Math.round(performance.now() - from - 200)} ms`);
+	for (const size of ['Tablet', 'Desktop', 'Phone']) {
+		await other.page.getByRole('radio', { name: size }).check({ force: true }); await nap(500);
+		const far = await other.page.evaluate(() => [...document.querySelectorAll('.markup > button')].length);
+		say(`${size}: pins`, String(far)); send(`${engine}-${size}`, await other.page.screenshot({ type: 'jpeg', quality: 70 }));
+	}
+	await other.context.close();
+});
+await part('the narrowest window', async () => {
+	const { context, page, see } = await open({ viewport: { width: 720, height: 480 } });
+	await see.mouse([[30, 20]]); say('on', await see.name()); await page.keyboard.type('A long comment that goes on for a while, to see how a small window holds it all'); await nap(150);
+	send(`${engine}-narrow`, await page.screenshot({ type: 'jpeg', quality: 80 })); await page.keyboard.press('Escape');
+	await page.locator('.list').click(); await nap(200); send(`${engine}-narrow-list`, await page.screenshot({ type: 'jpeg', quality: 80 }));
+	say('inside the stage', String(await page.evaluate(() => { const a = document.querySelector('#comments').getBoundingClientRect(), b = document.querySelector('.stage').getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.bottom <= b.bottom; })));
+	await context.close();
+});
+await part('a new version, scrolled', async () => {
+	kept.next(2); await see.ready(2); await nap(300);
+	await page.locator('.list').click(); await nap(200); say('list', await see.says()); await press('Escape');
+	const frame = () => page.frames().at(-1);
+	await page.mouse.move(...(await see.at(150, 300))); await page.mouse.wheel(0, 200); await nap(400);
+	const scrolled = await frame().evaluate(() => scrollY); say('the wheel scrolls it with Comment picked', String(scrolled));
+	kept.next(3); await see.ready(3); await nap(300); say('version 3 opens at', String(await frame().evaluate(() => scrollY)));
+	send(`${engine}-v3`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+});
+if (engine !== 'firefox') await part('touch', async () => {
+	const { context, page, see } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+	await see.ready(3);
+	const small = await page.locator('.tools label, .tools button').evaluateAll((all) => all.map((one) => one.getBoundingClientRect()).filter((r) => r.width < 44 || r.height < 44).length);
+	say('tools under 44 px', String(small)); say('sideways scroll', String(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)));
+	const tap = async (x, y) => { await page.touchscreen.tap(...(await see.at(x, y))); await nap(300); };
+	await tap(60, 22); say('tap', await see.name()); await see.field().fill('Tapped');
+	say('round buttons', await page.locator('.markup section button').evaluateAll((all) => all.map((one) => `${one.offsetWidth}x${one.offsetHeight}`)));
+	send(`${engine}-touch-write`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+	await page.getByRole('button', { name: 'Add comment' }).tap(); await nap(400);
+	const wire = engine === 'chromium' ? await context.newCDPSession(page) : undefined;
+	const finger = async (type, ...points) => wire.send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+	const slide = async (...points) => { const all = await Promise.all(points.map(([x, y]) => see.at(x, y))); await finger('touchStart', all[0]); for (const p of all.slice(1)) { await finger('touchMove', p); await nap(16); } await finger('touchEnd'); await nap(300); };
+	const way = (a, b) => Array.from({ length: 12 }, (_, i) => [a[0] + ((b[0] - a[0]) * i) / 11, a[1] + ((b[1] - a[1]) * i) / 11]);
+	if (wire) {
+		const frame = () => page.frames().at(-1);
+		const top = () => frame().evaluate(() => Math.round(scrollY));
+		await slide(...way([10, 270], [340, 340])); say('drag', await see.name()); await see.field().fill('Dragged'); await page.getByRole('button', { name: 'Add comment' }).tap(); await nap(300);
+		await page.getByRole('radio', { name: 'Draw' }).check({ force: true }); await nap(200);
+		await slide(...way([60, 90], [200, 130])); say('draw', await see.name()); await see.field().fill('Drawn'); await page.getByRole('button', { name: 'Add comment' }).tap(); await nap(300);
+		await tap(60, 22); say('tap with Draw', await see.name()); await page.getByRole('button', { name: 'Cancel' }).tap(); await nap(200);
+		const before = await top(); const [a, b] = [await see.at(100, 500), await see.at(220, 500)];
+		await finger('touchStart', a, b); for (let i = 1; i <= 10; i++) { await finger('touchMove', [a[0], a[1] - i * 12], [b[0], b[1] - i * 12]); await nap(16); } await finger('touchEnd'); await nap(300);
+		say('two fingers with Draw scroll', `${before} to ${await top()}, open: ${await see.says()}`);
+		await page.getByRole('radio', { name: 'Use' }).check({ force: true }); await nap(200); const was = await top();
+		await slide(...way([150, 250], [150, 480])); await nap(500); say('one finger with Use scrolls', `${was} to ${await top()}`);
+		send(`${engine}-touch-marked`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+	}
+	await context.close();
+});
+await part('the server gone', async () => {
+	await press('c'); await see.mouse([[60, 22]]); await page.keyboard.type('Words not to lose');
+	child.kill(); await nap(300); await press('Enter'); await nap(300);
+	say('says', await see.says()); say('words still there', await see.field().inputValue());
+	send(`${engine}-not-kept`, await page.screenshot({ type: 'jpeg', quality: 70 }));
+});
+say('\nproblems in the page', [...new Set(problems)]);
+child.kill(); await browser.close(); process.exit();
