@@ -1,10 +1,10 @@
 import { isNew } from '../core/comment.ts';
-import type { Going } from '../core/going.ts';
 import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
 import type { Standing } from '../live.svelte.ts';
 import type { Goings } from './going.svelte.ts';
 import { signs } from './standing.ts';
 import type { Unsent } from './unsent.svelte.ts';
+import type { Waiting } from './waits.ts';
 
 /** A name for a new comment. `randomUUID` isn't there on a phone, which has no https here. */
 export const newId = () =>
@@ -137,7 +137,7 @@ export class Comments {
 	}
 
 	/** How those on this version stand that wait to go. Nothing with none, or while the app isn't heard. */
-	get going(): Going | undefined {
+	get going(): Waiting | undefined {
 		const going = this.closed ? undefined : this.#goings.of(this.#prototype);
 		const ids = going?.ids.filter((id) => this.list.some((one) => one.id === id && isNew(one)));
 		return going && ids?.length ? { ...going, ids } : undefined;

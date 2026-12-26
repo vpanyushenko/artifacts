@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
-import type { Doing, Going, GoingNow } from '../core/going.ts';
+import type { Doing, GoingNow } from '../core/going.ts';
 import { newId } from './comments.svelte.ts';
+import type { Waiting } from './waits.ts';
 
 /** How often it's said that someone goes on with what they're in the middle of, in milliseconds. */
 const saysEvery = 1000;
@@ -20,7 +21,7 @@ type Mine = {
  * back.
  */
 export class Goings {
-	#all = $state.raw<GoingNow>({});
+	#all = $state.raw<Record<string, Waiting>>({});
 	readonly #isLive: () => boolean;
 	readonly #window = newId();
 	readonly #mine = new Map<string, Mine>();
@@ -52,11 +53,17 @@ export class Goings {
 	}
 
 	hear(now: GoingNow) {
-		this.#all = now;
+		const heard = performance.now();
+		this.#all = Object.fromEntries(
+			Object.entries(now).map(([id, going]) => {
+				const until = going.is === 'soon' ? heard + (going.in ?? 0) : undefined;
+				return [id, { ...going, until }];
+			}),
+		);
 	}
 
 	/** How a prototype's stand. Nothing, when there are none. */
-	of(prototype: string): Going | undefined {
+	of(prototype: string): Waiting | undefined {
 		return this.#all[prototype];
 	}
 

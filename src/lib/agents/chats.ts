@@ -52,7 +52,7 @@ type Chat = Kept & {
 type About = { version?: string; step?: number };
 
 /** How a message ended: its agent, and the `problem` that cut it short, or the person did. */
-export type Ended = { agent: AgentId; problem?: Problem; byPerson?: true };
+export type Ended = { agent: AgentId; problem?: Problem; byPerson?: boolean };
 
 /** Words come many at a time. They're sent on, and saved, this often. */
 const sendsEvery = 40;
@@ -355,13 +355,13 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		delete turn.making;
 		if (turn.state === 'failed') await giveBack(chat, hold(chat.turns));
 		// Stopped as its page was checked, it's done all the same. Its limit can be over by then, too.
-		const { stopping: byPerson } = chat.now;
+		const byPerson = chat.now?.stopping || undefined;
 		const met = turn.made?.at(-1)?.unchecked;
 		const problem = byPerson ? stopped : (turn.problem ?? (met?.lasts && met));
 		chat.finished = undefined;
 		chat.now = undefined;
 		if (over) return;
-		rests(id, { agent: turn.agent, problem, ...(byPerson && { byPerson }) });
+		rests(id, { agent: turn.agent, problem, byPerson });
 		changed(chat);
 		return work(chat);
 	}

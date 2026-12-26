@@ -1,6 +1,9 @@
 // What's said of comments that aren't sent yet: when they are, or why they aren't.
 import { type Going, goesIn, type NotGone } from '../core/going.ts';
 
+/** How they stand, with when they go, by `performance.now()` here. */
+export type Waiting = Going & { until?: number };
+
 const timeOf = (at: number) =>
 	new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 

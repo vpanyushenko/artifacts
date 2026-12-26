@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { Check, Pencil } from '@lucide/svelte';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
-	import type { Going } from '../core/going.ts';
 	import type { Rect } from '../core/types.ts';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
+	import type { Waiting } from './waits.ts';
 
 	type Pin = {
 		id: string;
@@ -17,7 +17,7 @@
 		/** What there is to know of it that it doesn't show. */
 		hint?: string;
 		/** When it goes to the agent, while it waits for that. */
-		going?: Going;
+		going?: Waiting;
 		/** Where what it's on is. */
 		rect: Rect;
 		onopen: () => void;

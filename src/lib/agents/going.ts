@@ -22,7 +22,7 @@ type Stuck = {
 	agent: AgentId;
 	problem: Problem;
 	/** The person did that: stopped the agent, or took them back. */
-	byPerson?: true;
+	byPerson?: boolean;
 	/** Whether the chat says so already. */
 	inChat?: true;
 	/** Whether it can be told when it's over. They go by themselves then, and otherwise with the next one. */
@@ -111,7 +111,13 @@ export async function openGoings(
 		if (stuck) {
 			const { problem, ends, byPerson, inChat } = stuck;
 			const { says, command, until } = problem;
-			const why = { says, command, byPerson, inChat, ...(ends && { ends: until ?? true }) };
+			const why = {
+				says,
+				command,
+				byPerson,
+				inChat,
+				...(ends && { ends: until ?? (true as const) }),
+			};
 			return { going: { ...as('stuck'), why }, due: [] };
 		}
 		if (!remembers.told) return { going: as('new'), due: [] };

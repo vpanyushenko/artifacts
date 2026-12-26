@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Check, Pencil } from '@lucide/svelte';
-	import type { Going } from '../core/going.ts';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
+	import type { Waiting } from './waits.ts';
 
 	type Props = {
 		/** None for one still being written. */
@@ -11,7 +11,7 @@
 		/** Its part isn't on the page that shows. */
 		gone?: boolean;
 		/** When it goes to the agent, while it waits for that. */
-		going?: Going;
+		going?: Waiting;
 	};
 	const { number, look, gone = false, going }: Props = $props();
 

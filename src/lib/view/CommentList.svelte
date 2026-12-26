@@ -8,7 +8,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { isNew } from '../core/comment.ts';
-	import type { Going } from '../core/going.ts';
 	import type { About, Comment, Rect, Unsent } from '../core/types.ts';
 	import type { Place } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
@@ -17,7 +16,7 @@
 	import Bubble from './Bubble.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { lookOf } from './look.ts';
-	import { nextOf, shortOf } from './waits.ts';
+	import { nextOf, shortOf, type Waiting } from './waits.ts';
 
 	type Props = {
 		comments: Comment[];
@@ -40,7 +39,7 @@
 		off?: string;
 		later?: string;
 		/** How those stand that aren't sent yet, and what tries them again when they'd stay otherwise. */
-		going?: Going;
+		going?: Waiting;
 		ontryagain?: () => void;
 		/** Whether an agent is at work, so one that's sent can still get its answer. */
 		working: boolean;

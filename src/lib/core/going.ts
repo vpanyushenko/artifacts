@@ -33,7 +33,7 @@ export type NotGone = {
 	/** They go by themselves once that's over, and when, in milliseconds, if that's known. */
 	ends?: true | number;
 	/** The person did it: stopped the agent, or took them back. */
-	byPerson?: true;
+	byPerson?: boolean;
 	/** The chat says it already. */
 	inChat?: true;
 };
