@@ -93,6 +93,7 @@
 	section {
 		position: absolute;
 		z-index: 3;
+		pointer-events: auto;
 		width: 300px;
 		padding: 4px;
 		overflow: auto;

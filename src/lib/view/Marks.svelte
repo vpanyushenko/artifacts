@@ -46,11 +46,6 @@
 </div>
 
 <style>
-	.marks,
-	.marks :global(*) {
-		pointer-events: none;
-	}
-
 	.marks {
 		position: absolute;
 		inset: 0;
@@ -88,6 +83,8 @@
 	/* It starts where its part does, or as far before that as it takes to fit. */
 	.name {
 		position: absolute;
+		/* Over the numbers. */
+		z-index: 2;
 		display: flex;
 		width: 100%;
 	}

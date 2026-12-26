@@ -48,6 +48,7 @@
 		--size: 22px;
 		position: absolute;
 		z-index: 1;
+		pointer-events: auto;
 		width: var(--size);
 		height: var(--size);
 		margin: calc(var(--size) / -2);

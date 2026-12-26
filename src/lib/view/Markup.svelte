@@ -552,21 +552,18 @@
 </div>
 
 <style>
-	/* With Use picked, what's pressed is the page under it, but for a number or a note. */
+	/* What's pressed is the page under it, but on what takes the press itself. */
 	.markup {
 		position: absolute;
 		inset: 0;
 		pointer-events: none;
 	}
 
-	.markup > :global(*) {
-		pointer-events: auto;
-	}
-
 	.glass {
 		position: absolute;
 		inset: 0;
 		cursor: crosshair;
+		pointer-events: auto;
 		touch-action: none;
 	}
 

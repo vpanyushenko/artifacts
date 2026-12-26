@@ -45,6 +45,7 @@
 	section {
 		position: absolute;
 		z-index: 2;
+		pointer-events: auto;
 		width: 264px;
 		padding: 9px 12px;
 		border: 1px solid var(--line-strong);
