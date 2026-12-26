@@ -1,15 +1,10 @@
 // What stands in front of the app's pages, the same for a built app and for `bun run dev`.
 import { join, resolve } from 'node:path';
+import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
 import type { Draw } from '../src/lib/core/drawing.ts';
-import {
-	type Middleware,
-	serveComments,
-	serveDrawings,
-	serveFeed,
-	servePages,
-} from '../src/lib/core/http.ts';
+import { type Middleware, serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
-import { checkHost, makeKeys } from './guard.ts';
+import { checkHost, checkOrigin, makeKeys } from './guard.ts';
 
 const samples = resolve(import.meta.dirname, '../samples');
 
@@ -24,6 +19,7 @@ export async function openArtifacts(
 		servePages(prototypes),
 		serveDrawings(prototypes),
 		keys.check,
+		checkOrigin,
 		serveFeed(prototypes),
 		serveComments(prototypes),
 	];

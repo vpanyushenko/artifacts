@@ -329,7 +329,8 @@
 			scroll(to, by.dx, by.dy);
 		} else if (press?.id === event.pointerId) {
 			const line = press.line && [...press.line];
-			for (const one of line ? (event.getCoalescedEvents?.() ?? [event]) : []) {
+			const between = line ? (event.getCoalescedEvents?.() ?? []) : [];
+			for (const one of [...between, event]) {
 				const { x, y } = spotOf(one);
 				const [lastX, lastY] = line?.at(-1) ?? [x, y];
 				if (Math.hypot(x - lastX, y - lastY) > 1.5) line?.push([x, y]);
@@ -422,7 +423,7 @@
 		});
 	});
 	$effect(() => {
-		if (listed) untrack(settle);
+		if (listed) untrack(() => open && settle());
 		// With none left to list, and none to bring back.
 		if (listed && !list.length && open?.kind !== 'deleted') listed = false;
 	});
