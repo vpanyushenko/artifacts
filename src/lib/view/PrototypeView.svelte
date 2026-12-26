@@ -132,7 +132,7 @@
 	const room = $derived.by(() => {
 		// In pixels: a tool, the menu of the rest, the other tools with a number and Send, and the size's row
 		// but for the versions. Then what the tools' names take, each as wide as the widest, and what `end` holds.
-		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
+		const [one, menu, tools, under] = touched.current ? [44, 92, 528, 244] : [32, 88, 482, 208];
 		const names = 230;
 		const others = tools + (alone ? (end ? 160 : 0) : 76);
 		const holds = (free: number) => Math.floor((free - 8) / each);
