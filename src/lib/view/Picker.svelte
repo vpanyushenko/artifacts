@@ -29,8 +29,18 @@
 		named?: boolean;
 		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
 		each?: number;
+		/** How much of that the widest leaves free, on both sides together. The kit's own have 20. */
+		spare?: number;
 	};
-	let { legend, options, value = $bindable(), off = {}, named = false, each }: Props = $props();
+	let {
+		legend,
+		options,
+		value = $bindable(),
+		off = {},
+		named = false,
+		each,
+		spare = 20,
+	}: Props = $props();
 
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
@@ -86,13 +96,18 @@
 						{@attach tooltip}
 					>
 						{#if text}
-							<Lettered {text} {tail} {fresh} />
+							<Lettered {text} {tail} {fresh} close={spare < 8} />
 						{:else if named}
 							<span>{name}</span>
 						{/if}
 						{#if dot}
-							<!-- In the letter's corner, so the switch is as wide with it as without. -->
-							<Marker color="primary" size="xs" class="absolute top-1 right-1" />
+							<!-- In the letter's corner, so the switch is as wide with it as without: beside what's
+							     written, or further into the corner, over it, where there's no room beside it. -->
+							<Marker
+								color="primary"
+								size="xs"
+								class="absolute {spare < 20 ? 'top-0.5 right-0.5' : 'top-1 right-1'}"
+							/>
 						{/if}
 						{#if why}
 							<span id="{idOf(option)}-off" hidden>{why}</span>
