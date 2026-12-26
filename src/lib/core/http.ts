@@ -11,11 +11,12 @@ export type Middleware = (
 
 // What seals a prototype's page, wherever it's opened. `sandbox` gives it an origin of its own, so
 // it can't reach the app's page or cookies even in a tab by itself. `default-src 'none'` keeps it
-// off the network: what it shows is in its own HTML. WebRTC is the one way out no policy shuts in
+// off the network: what it shows is in its own HTML. A form works for the page's own script, and
+// `form-action 'none'` keeps it from sending anything. WebRTC is the one way out no policy shuts in
 // Chromium, so whoever shows the page shuts it, as the app's window does (app/main.ts).
 export const seal = (scripts: string, shownBy: string) =>
 	[
-		'sandbox allow-scripts',
+		'sandbox allow-scripts allow-forms',
 		"default-src 'none'",
 		`script-src ${scripts}`,
 		"style-src 'unsafe-inline'",

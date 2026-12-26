@@ -1,0 +1,344 @@
+import type { Parts } from '../frame/parts.ts';
+
+/** What the check looks for, by what's wrong. */
+export type Kind = 'wide' | 'cut' | 'small' | 'out' | 'error' | 'network';
+export type Found = { kind: Kind; what: string };
+
+/**
+ * Looks a page over from inside, a screenful at a time, for what's plainly broken. Like the frame's
+ * own scripts it's sent there as its text (check.ts), so it uses only what it's given. It runs apart
+ * from the page's scripts, which see nothing of it.
+ */
+export function watchPage(parts: Parts, screen: { width: number; touch: boolean }) {
+	const found = new Map<string, Found>();
+	const add = (kind: Kind, what: string) => found.set(`${kind} ${what}`, { kind, what });
+	const point = (element: Element) => `${parts.nameOf(element)} (${parts.selectorOf(element)})`;
+	const short = (text: string) => (text.length > 120 ? `${text.slice(0, 119)}…` : text);
+	const root = document.documentElement;
+	const page = () => document.scrollingElement ?? root;
+
+	const things: Record<string, string> = {
+		'style-src-elem': 'a stylesheet',
+		'script-src-elem': 'a script',
+		'img-src': 'a picture',
+		'font-src': 'a font',
+		'media-src': 'a video or a sound',
+		'connect-src': 'data',
+		'frame-src': 'a page',
+	};
+	const askedFor = (address: string) => {
+		if (!URL.canParse(address)) return `from a ${address}: address`;
+		const { origin, pathname } = new URL(address);
+		// A file beside the page: said as the page wrote it, less the address it's served at.
+		return `from ${short(origin === location.origin ? pathname.replace(/^\/page\/[\w-]+\//, '') : address)}`;
+	};
+	addEventListener(
+		'securitypolicyviolation',
+		({ blockedURI, effectiveDirective }) => {
+			// Those two are the script's own error, which says more.
+			if (/eval$/.test(blockedURI)) return;
+			add('network', `${things[effectiveDirective] ?? 'something'} ${askedFor(blockedURI)}`);
+		},
+		true,
+	);
+
+	/** Whether the page itself can't be scrolled that way, so what's past the edge is out of reach. */
+	const isHeld = (way: 'overflowX' | 'overflowY') => {
+		const own = getComputedStyle(root)[way];
+		const over = own === 'visible' ? getComputedStyle(document.body)[way] : own;
+		return over === 'hidden' || over === 'clip';
+	};
+
+	type Line = { left: number; top: number; right: number; bottom: number; height: number };
+	type Words = { text: string; element: Element; lines: Line[] };
+	/** Every piece of text that isn't hidden, with where its lines are. */
+	const allWords = (): Words[] => {
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		const range = document.createRange();
+		const all: Words[] = [];
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const element = node.parentElement;
+			const text = node.textContent?.trim();
+			if (!text || !element) continue;
+			if (!element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+			range.selectNodeContents(node);
+			const lines = [...range.getClientRects()].filter(({ width, height }) => width && height);
+			if (lines.length) all.push({ text, element, lines });
+		}
+		return all;
+	};
+
+	/** The room `element` has for what's in it, inside its borders. */
+	const roomIn = (element: Element) => {
+		const { left, top } = element.getBoundingClientRect();
+		const x = left + element.clientLeft;
+		const y = top + element.clientTop;
+		const { clientWidth: width, clientHeight: height } = element;
+		return { left: x, top: y, right: x + width, bottom: y + height, width, height };
+	};
+	/** A side bearing, or the end of a slanted letter, can be past the edge with nothing lost. */
+	const spare = 4;
+	const isCutAcross = (line: Line, room: { left: number; right: number }) =>
+		line.left < room.right &&
+		line.right > room.left &&
+		(line.right - room.right > spare || room.left - line.left > spare);
+	/**
+	 * A line is taller than its letters, so only one that loses a third of itself is cut. One that's
+	 * wholly past the end is lost too, unless it was put there: a slide, a menu that's shut.
+	 */
+	const isCutDown = (line: Line, room: { top: number; bottom: number }, flows: boolean) => {
+		const past = Math.max(line.bottom - room.bottom, room.top - line.top);
+		const isPartly = line.top < room.bottom && line.bottom > room.top;
+		return isPartly ? past > line.height / 3 : flows && line.top >= room.bottom;
+	};
+
+	/** Whether something cuts a line of `element`'s text off, with no way to scroll to the rest. */
+	const isCut = (element: Element, line: Line): boolean => {
+		// Whether nothing on the way up scrolls to it, each way.
+		let across = true;
+		let down = true;
+		// Whether it's where the page's own flow puts it.
+		let flows = true;
+		let apart = '';
+		for (let at: Element | null = element; at && at !== document.body; at = at.parentElement) {
+			const style = getComputedStyle(at);
+			const moved = style.transform !== 'none' || style.translate !== 'none';
+			// What's placed by an element further up isn't held by the ones between.
+			const holds = !apart || style.position !== 'static' || moved;
+			if (holds && style.display !== 'inline') {
+				apart = '';
+				if (style.clipPath !== 'none') return false;
+				const room = roomIn(at);
+				const clipsX = style.overflowX !== 'visible';
+				const clipsY = style.overflowY !== 'visible';
+				// Folded up, or there for a screen reader alone.
+				if ((clipsX && room.width <= 2) || (clipsY && room.height <= 2)) return false;
+				if (/auto|scroll/.test(style.overflowX) || style.textOverflow === 'ellipsis')
+					across = false;
+				else if (across && clipsX) {
+					if (isCutAcross(line, room)) return true;
+					if (line.left >= room.right || line.right <= room.left) return false;
+				}
+				if (/auto|scroll/.test(style.overflowY) || style.webkitLineClamp !== 'none') down = false;
+				else if (down && clipsY) {
+					if (isCutDown(line, room, flows)) return true;
+					if (line.top >= room.bottom || line.bottom <= room.top) return false;
+				}
+			}
+			if (moved) flows = false;
+			if (style.position === 'absolute') {
+				apart = style.position;
+				flows = false;
+			}
+			if (style.position === 'fixed') {
+				// It stays where it is on the screen, whatever scrolls.
+				const room = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+				const isOn = at.getBoundingClientRect().top < room.bottom;
+				return (
+					(across && isCutAcross(line, room)) || (down && isCutDown(line, room, flows && isOn))
+				);
+			}
+		}
+		const room = { left: 0, top: 0, right: root.clientWidth, bottom: root.clientHeight };
+		return (
+			(across && isHeld('overflowX') && isCutAcross(line, room)) ||
+			(down && isHeld('overflowY') && isCutDown(line, room, flows))
+		);
+	};
+
+	const lookForCutText = () => {
+		const cut = new Set<Element>();
+		for (const { element, lines } of allWords()) {
+			if (!cut.has(element) && lines.some((line) => isCut(element, line))) cut.add(element);
+		}
+		for (const element of cut) add('cut', point(element));
+	};
+
+	const lookForWidth = () => {
+		const room = root.clientWidth;
+		if (room > screen.width + 1) {
+			const tag = '<meta name="viewport" content="width=device-width, initial-scale=1">';
+			return add('wide', `The page is laid out ${room} px wide, then shrunk. It needs ${tag}`);
+		}
+		const past = page().scrollWidth - room;
+		if (past <= 1 || isHeld('overflowX')) return;
+		const isPast = (element: Element | null) => {
+			if (!element || element === document.body || !element.checkVisibility()) return false;
+			const { left, right, width } = element.getBoundingClientRect();
+			return width > 0 && (right > room + 1 || left < -1);
+		};
+		const isHeldIn = (element: Element) => {
+			for (let at = element.parentElement; at && at !== document.body; at = at.parentElement) {
+				if (getComputedStyle(at).overflowX !== 'visible') return true;
+			}
+			return false;
+		};
+		const causes = [...document.body.querySelectorAll('*')]
+			.filter((one) => isPast(one) && !isPast(one.parentElement) && !isHeldIn(one))
+			.slice(0, 3);
+		// A long word sticks out of a box that doesn't.
+		if (!causes.length) {
+			const word = allWords().find(({ lines }) => lines.some(({ right }) => right > room + 1));
+			if (word) causes.push(word.element);
+		}
+		const by = causes.length ? `, past ${causes.map(point).join(' and ')}` : '';
+		add('wide', `The page scrolls ${past} px sideways${by}`);
+	};
+
+	/** As small as a finger can be sure of, less what rounding takes. */
+	const least = 43.5;
+	const judged = new Set<Element>();
+	/** What pressing it can land on: a box to tick is as big as its label. */
+	const targetsOf = (control: Element) => {
+		const ticks =
+			control instanceof HTMLInputElement && /^(checkbox|radio|file)$/.test(control.type);
+		const all = ticks ? [control, ...(control.labels ?? [])] : [control];
+		return all.filter(
+			(one) =>
+				parts.isShown(one) &&
+				one.checkVisibility({ opacityProperty: true, visibilityProperty: true }) &&
+				getComputedStyle(one).pointerEvents !== 'none',
+		);
+	};
+	/** Whether a press that far around its middle still lands on it: padding can be drawn past its box. */
+	const reaches = (targets: Element[]) => {
+		const [target] = targets;
+		if (!target) return true;
+		const scrolled: [Element, number, number][] = [];
+		for (let at: Element | null = target; at; at = at.parentElement) {
+			scrolled.push([at, at.scrollLeft, at.scrollTop]);
+		}
+		target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+		const { x, y, width, height } = target.getBoundingClientRect();
+		const half = least / 2;
+		const isWide = [
+			[-half, 0],
+			[half, 0],
+			[0, -half],
+			[0, half],
+		].every(([dx = 0, dy = 0]) => {
+			const hit = document.elementFromPoint(x + width / 2 + dx, y + height / 2 + dy);
+			return targets.some((one) => one.contains(hit));
+		});
+		for (const [element, left, top] of scrolled) {
+			element.scrollTo({ left, top, behavior: 'instant' });
+		}
+		return isWide;
+	};
+	const lookForSmall = () => {
+		if (!screen.touch) return;
+		for (const control of document.querySelectorAll(parts.controls)) {
+			if (judged.has(control) || control.matches('label') || control.closest('[inert]')) continue;
+			if (control.parentElement?.closest(parts.controls)?.matches(':not(label)')) continue;
+			const targets = targetsOf(control);
+			if (!targets.length) continue;
+			judged.add(control);
+			// A link in a sentence is as tall as the sentence's lines.
+			const isInText =
+				control.matches('a, [role="link"]') &&
+				getComputedStyle(control).display === 'inline' &&
+				[...(control.parentElement?.childNodes ?? [])].some(
+					(node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim(),
+				);
+			const rects = targets.map((one) => one.getBoundingClientRect());
+			const isBig = rects.some(({ width, height }) => width >= least && height >= least);
+			if (isInText || isBig || reaches(targets)) continue;
+			const { width, height } = rects[0] ?? { width: 0, height: 0 };
+			add('small', `${Math.round(width)} by ${Math.round(height)} px: ${point(control)}`);
+		}
+	};
+
+	const lookForWaysOut = () => {
+		for (const element of document.querySelectorAll('a[href], area[href], form[action]')) {
+			const to = (element.getAttribute('href') ?? element.getAttribute('action'))?.trim();
+			if (!to || /^(#|javascript:)/i.test(to)) continue;
+			add('out', `${point(element)} leads to ${short(to)}`);
+		}
+	};
+
+	const nextFrame = () => new Promise((done) => requestAnimationFrame(done));
+	const wait = (time: number) => new Promise((done) => setTimeout(done, time));
+	/** Waits until its fonts and pictures are there and what moves has stopped, if it does. */
+	const settle = async () => {
+		await nextFrame();
+		await nextFrame();
+		await wait(100);
+		const moves = document
+			.getAnimations()
+			.filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
+			.map(({ finished }) => finished.catch(() => undefined));
+		const pictures = [...document.images].map((one) => one.decode().catch(() => undefined));
+		await Promise.race([Promise.all([document.fonts.ready, ...moves, ...pictures]), wait(1500)]);
+		await nextFrame();
+	};
+
+	/** What the screen says now. */
+	const seen = () =>
+		allWords()
+			.filter(({ lines }) =>
+				lines.some(
+					({ left, top, right, bottom }) =>
+						right > 0 && bottom > 0 && left < root.clientWidth && top < root.clientHeight,
+				),
+			)
+			.map(({ text }) => text)
+			.join('\n');
+
+	/** What scrolls to show the rest: the page, or most of the screen inside it. */
+	const scrollerFor = (way: 'x' | 'y') => {
+		const [size, room, over] =
+			way === 'y'
+				? (['scrollHeight', 'clientHeight', 'overflowY'] as const)
+				: (['scrollWidth', 'clientWidth', 'overflowX'] as const);
+		if (way === 'y' && page()[size] > page()[room] + 1 && !isHeld(over)) return page();
+		return [...document.body.querySelectorAll('*')].find(
+			(one) =>
+				one[size] > one[room] + 1 &&
+				one.clientWidth * one.clientHeight > root.clientWidth * root.clientHeight * 0.4 &&
+				/auto|scroll/.test(getComputedStyle(one)[over]),
+		);
+	};
+	/** Scrolls on by a screenful, and says whether there was more. */
+	const scrollOn = () => {
+		const down = scrollerFor('y');
+		const scroller = down ?? scrollerFor('x');
+		if (!scroller) return false;
+		const { scrollLeft, scrollTop } = scroller;
+		// What was half shown at the end of one is whole in the next.
+		const by = down ? { top: scroller.clientHeight - 60 } : { left: scroller.clientWidth };
+		scroller.scrollBy({ ...by, behavior: 'instant' });
+		return scroller.scrollLeft !== scrollLeft || scroller.scrollTop !== scrollTop;
+	};
+	/** Turns to the next slide, as a presentation does at an arrow key. */
+	const turnOn = async () => {
+		const before = seen();
+		const key = { key: 'ArrowRight', code: 'ArrowRight', bubbles: true, cancelable: true };
+		(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', key));
+		(document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keyup', key));
+		await settle();
+		return seen() !== before;
+	};
+
+	let screens = 0;
+	let turns = false;
+	return {
+		/** Goes on to the next screenful, or slide, and looks it over. False when there's none. */
+		async next() {
+			if (!screens || (!turns && scrollOn())) await settle();
+			// One that scrolls has shown all it has once it's at its end.
+			else if (!turns && screens > 1) return false;
+			else {
+				turns = true;
+				if (!(await turnOn())) return false;
+			}
+			screens += 1;
+			lookForWidth();
+			lookForCutText();
+			lookForSmall();
+			lookForWaysOut();
+			await nextFrame();
+			return true;
+		},
+		found: () => [...found.values()],
+	};
+}

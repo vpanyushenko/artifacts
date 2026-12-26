@@ -334,7 +334,7 @@ export function makeParts() {
 		return [holder && !isPage(holder) ? holder : document.body];
 	};
 
-	return { all, at, describe, find, inBox, isShown, nameOf, rectOf, selectorOf, union };
+	return { all, at, controls, describe, find, inBox, isShown, nameOf, rectOf, selectorOf, union };
 }
 
 export type Parts = ReturnType<typeof makeParts>;

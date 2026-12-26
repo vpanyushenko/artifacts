@@ -6,10 +6,12 @@ import { join } from 'node:path';
 import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
 import type { Prototypes } from '../core/prototypes.ts';
+import type { Look } from '../guide/check.ts';
+import { guide } from '../guide/guide.ts';
 import type { AgentEvent, Session } from './agent.ts';
 import { brief, type Start } from './brief.ts';
-import { guide } from './guide.ts';
 import { agents } from './index.ts';
+import { lookOver } from './look-over.ts';
 import { names } from './names.ts';
 import type { AgentId, ChatNews, Turn } from './types.ts';
 
@@ -25,6 +27,9 @@ type Chat = Kept & {
 	/** Set while an agent is at work here. */
 	now?: { stopping: boolean; session?: Session };
 };
+
+/** What an agent is shown of its page. */
+type Shown = { text: string; pictures: Uint8Array[] };
 
 /** Words come many at a time. They're sent on, and saved, this often. */
 const sendsEvery = 40;
@@ -45,7 +50,8 @@ function hold(turns: Turn[]) {
 
 export type Chats = ReturnType<typeof openChats>;
 
-export function openChats(prototypes: Prototypes) {
+/** `look` opens a page for the check. Without it, pages are shown as their agents leave them. */
+export function openChats(prototypes: Prototypes, look?: Look) {
 	const chats = new Map<string, Promise<Chat | undefined>>();
 	let over = false;
 
@@ -111,8 +117,8 @@ export function openChats(prototypes: Prototypes) {
 		return save(chat);
 	};
 
-	/** Has the turn's agent do it, and gives how it ended. */
-	function ask(chat: Chat, turn: Turn, folder: string, start: Start) {
+	/** Has the turn's agent do it, or see to its page once it's been looked over. Gives how it ended. */
+	function ask(chat: Chat, turn: Turn, folder: string, start: Start, seen?: Shown) {
 		return new Promise<AgentEvent & { type: 'end' }>((resolve) => {
 			const { now } = chat;
 			if (over || !now || now.stopping) return resolve({ type: 'end', how: 'stopped' });
@@ -132,7 +138,8 @@ export function openChats(prototypes: Prototypes) {
 					}
 					if (event.type === 'session') chat.sessions[turn.agent] = event.id;
 					if (event.type === 'does') turn.doing = event.what;
-					if (event.type === 'says') {
+					// What it says of its page then is to the app, not to the person.
+					if (event.type === 'says' && !seen) {
 						if (event.piece !== piece) turn.said.push('');
 						piece = event.piece;
 						turn.said.push((turn.said.pop() ?? '') + event.text);
@@ -144,7 +151,8 @@ export function openChats(prototypes: Prototypes) {
 					}, sendsEvery);
 				},
 			});
-			now.session.send(brief(chat.turns, turn, before !== undefined, start));
+			if (seen) now.session.send(seen.text, seen.pictures);
+			else now.session.send(brief(chat.turns, turn, before !== undefined, start));
 		});
 	}
 
@@ -159,10 +167,22 @@ export function openChats(prototypes: Prototypes) {
 		try {
 			const { folder, ...start } = await prototypes.work(chat.id, turn.from);
 			turn.from = start.from;
+			const draft = prototypes.draft(chat.id);
+			const before = await draft.read();
 			let end = await ask(chat, turn, folder, start);
 			if (end.how === 'lost') {
 				delete chat.sessions[turn.agent];
 				end = await ask(chat, turn, folder, start);
+			}
+			if (look && end.how === 'done' && (await draft.read()) !== before) {
+				// It has said what it did. The rest of the turn is spent on its page.
+				tell(chat, { turn });
+				await lookOver({
+					look,
+					draft,
+					ask: async (text, pictures) =>
+						(await ask(chat, turn, folder, start, { text, pictures })).how === 'done',
+				});
 			}
 			if (end.how === 'failed') turn.problem = end.problem;
 			if (end.how === 'lost') {

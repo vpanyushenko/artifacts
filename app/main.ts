@@ -2,7 +2,6 @@
 import { join } from 'node:path';
 import { app, BrowserWindow, dialog, nativeTheme, session } from 'electron';
 import { dataFolder } from '../server/data.ts';
-import { drawPage } from './draw.ts';
 import { type Server, startServer } from './server.ts';
 
 const mac = process.platform === 'darwin';
@@ -52,7 +51,7 @@ function keepTo(origin: string) {
 /** Shows the server's page. When the server ends under it, offers to start another. */
 async function run(window: BrowserWindow) {
 	while (!quitting) {
-		server = startServer(data, drawPage);
+		server = startServer(data);
 		const link = await server.link;
 		keepTo(new URL(link).origin);
 		await window.loadURL(link);

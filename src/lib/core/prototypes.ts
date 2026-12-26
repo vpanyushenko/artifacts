@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
 import { makeFolder, openDraft, saveDraft } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
-import { type Folder, readDraft, readFolders, readVersion } from './folder.ts';
+import { type Folder, readDraft, readFolders, readVersion, writeOwn } from './folder.ts';
 import type { Prototype } from './types.ts';
 
 /** One save is several events, and a page can be written in parts. */
@@ -134,6 +134,12 @@ export async function openPrototypes(root: string, samples: string, draw?: Draw)
 			await refresh();
 			return { folder, from, newest: last };
 		},
+		/** The page being worked on there: where it's served, what it is now, and how to put one back. */
+		draft: (id: string) => ({
+			path: `/page/${keyOf(id)}/draft`,
+			read: () => readDraft(root, id),
+			put: (page: string) => writeOwn(root, [id, 'draft', 'index.html'], page),
+		}),
 		/** Ends that work. With `save`, a page that changed is the next version, whose number this gives. */
 		async rest(id: string, save: boolean) {
 			try {

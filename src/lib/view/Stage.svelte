@@ -131,7 +131,7 @@
 					<iframe
 						src={one.page}
 						title="{prototype.title}, version {one.number}"
-						sandbox="allow-scripts"
+						sandbox="allow-scripts allow-forms"
 						referrerpolicy="no-referrer"
 						class={{ waiting: one.page !== loaded?.page }}
 						style:width="{screen.width}px"

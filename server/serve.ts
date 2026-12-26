@@ -1,8 +1,8 @@
 import { createServer, type RequestListener } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
-import type { Draw } from '../src/lib/core/drawing.ts';
 import { openArtifacts } from './artifacts.ts';
+import type { Browser } from './browser.ts';
 
 export type Running = { url: string; stop: () => Promise<void> };
 
@@ -33,11 +33,11 @@ export async function serveBuild(
 	dir: string,
 	data: string,
 	port?: number,
-	draw?: Draw,
+	browser?: Browser,
 ): Promise<Running> {
 	process.env.PROTOCOL_HEADER = 'x-forwarded-proto';
 	const { handler } = await import(join(dir, 'handler.js'));
-	const { inFront, link, close } = await openArtifacts(data, { draw });
+	const { inFront, link, close } = await openArtifacts(data, { browser });
 	const server = await serve(
 		(request, response) => inFront(request, response, () => handler(request, response)),
 		port,
