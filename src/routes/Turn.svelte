@@ -98,16 +98,24 @@
 		font-weight: 500;
 	}
 
+	button:hover {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
 	.aside button {
-		margin-left: 4px;
+		margin-right: 6px;
 		text-decoration: underline;
 		text-decoration-color: var(--line-strong);
 		text-underline-offset: 3px;
 	}
 
-	button:hover {
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.aside button:last-child {
+		margin-right: 0;
+	}
+
+	.aside button:hover {
+		text-decoration-color: currentColor;
 	}
 
 	@media (pointer: coarse) {

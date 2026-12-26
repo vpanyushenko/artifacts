@@ -188,6 +188,7 @@
 	section {
 		display: grid;
 		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr);
 		height: 100%;
 		font-size: 0.84375rem;
 	}
@@ -225,6 +226,7 @@
 	form {
 		display: grid;
 		gap: 8px;
+		grid-template-columns: minmax(0, 1fr);
 		padding: 8px 12px 6px;
 	}
 
