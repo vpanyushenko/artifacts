@@ -14,6 +14,9 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
+/** What's in the copy's folder and isn't of the copy: its notice is this repo's own word on it. */
+const ours = ['node_modules', 'NOTICE.md'];
+
 /** Where the kit is in Tailglow's repo, and here. */
 export const kitFolder = 'packages/kit';
 
@@ -41,11 +44,12 @@ const filesIn = (folder: string) =>
 		.filter((path) => !/(^|\/)(node_modules\/|\.DS_Store$)/.test(path))
 		.sort();
 
-/** One hash of all of a copy but SOURCE, which holds it. */
+/** One hash of all of a copy but SOURCE, which holds it, and what's ours. */
 export function digestOf(folder: string): string {
 	const hash = createHash('sha256');
 	for (const path of filesIn(folder)) {
-		if (path !== 'SOURCE') hash.update(`${path}\0`).update(readFileSync(join(folder, path)));
+		if (path !== 'SOURCE' && !ours.includes(path))
+			hash.update(`${path}\0`).update(readFileSync(join(folder, path)));
 	}
 	return hash.digest('hex');
 }
@@ -180,10 +184,10 @@ export function copyKit(from: string, commit: string, to: string) {
 		writeFileSync(join(copy, 'package.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
 		writeFileSync(join(copy, 'SOURCE'), `commit ${commit}\nsha256 ${digestOf(copy)}\n`);
 
-		// What's installed in it stays.
+		// What's ours stays.
 		mkdirSync(to, { recursive: true });
 		for (const name of readdirSync(to)) {
-			if (name !== 'node_modules') rmSync(join(to, name), { recursive: true });
+			if (!ours.includes(name)) rmSync(join(to, name), { recursive: true });
 		}
 		cpSync(copy, to, { recursive: true });
 	} finally {

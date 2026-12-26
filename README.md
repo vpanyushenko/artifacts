@@ -158,4 +158,4 @@ To add a screen, add its line to [e2e/screens.ts](e2e/screens.ts).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. [Its notice](packages/kit/NOTICE.md) says so too.
