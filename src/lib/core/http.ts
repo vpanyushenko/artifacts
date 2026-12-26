@@ -42,16 +42,20 @@ export const sealed = (policy: string) => ({
 	'x-dns-prefetch-control': 'off',
 });
 
+/** `/page/<key>/B2` is v2 of B, `/page/<key>/draft` what an agent is at, and `/page/<key>/draft-C` a new version. */
+const pageAddress = /^\/page\/([\w-]+)\/(?:([A-Z]{1,2})(\d+)|draft(?:-([A-Z]{1,2}))?)(?:\?|$)/;
+
 /** The prototypes' own pages. Each address holds its prototype's key, so these need no other. */
 export const servePages =
 	(prototypes: Prototypes): Middleware =>
 	async (request, response, next) => {
-		const [, key, version] = request.url?.match(/^\/page\/([\w-]+)\/(\d+|draft)(?:\?|$)/) ?? [];
+		const [, key, version, step, drafted] = request.url?.match(pageAddress) ?? [];
 		if (!key) return next();
-		const html = await prototypes.page(key, version === 'draft' ? version : Number(version));
+		const which = version ? { version, step: Number(step) } : { drafted };
+		const html = await prototypes.page(key, which);
 		const policy = seal("'unsafe-inline'", "'self'");
 		response.writeHead(html === undefined ? 404 : 200, sealed(policy));
-		response.end(html === undefined ? 'This version is gone.' : addFrameScript(html));
+		response.end(html === undefined ? 'This page is gone.' : addFrameScript(html));
 	};
 
 /**

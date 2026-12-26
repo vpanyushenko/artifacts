@@ -6,13 +6,17 @@
 
 	const { turn, onstop }: { turn: Turn; onstop: () => void } = $props();
 
-	const does: Record<Doing, string> = {
+	/** Which one it's making, when they're several. */
+	const one = $derived(
+		turn.making ? `${turn.making.version}, ${turn.making.at} of ${turn.making.of}` : 'the page',
+	);
+	const does = $derived<Record<Doing, string>>({
 		thinking: 'is thinking',
-		reading: 'is reading the page',
-		writing: 'is writing the page',
-		working: 'is working',
+		reading: `is reading ${turn.making ? 'the pages' : 'the page'}`,
+		writing: `is writing ${one}`,
+		working: turn.making ? `is making ${one}` : 'is working',
 		retrying: 'got no answer, and is trying again',
-	};
+	});
 
 	let stopping = $state(false);
 	let now = $state(Date.now());

@@ -1,5 +1,6 @@
 // Reads a comment out of what a page, a file or a request holds. None of the three is trusted: a
 // prototype's own script can send anything, and an agent can write anything in its folder.
+import { readAt } from './letters.ts';
 import type { About, Answer, Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
 
 type Fields = Record<string, unknown>;
@@ -75,9 +76,10 @@ export function readAbout(value: unknown): About | undefined {
 	const place = readRect(value.place);
 	const shape = readShape(value.shape);
 	if (!on || !place || (value.shape !== undefined && !shape)) return;
-	if (!Number.isSafeInteger(value.version) || !isNumber(width) || !isNumber(height)) return;
+	const at = readAt(value);
+	if (!at || !isNumber(width) || !isNumber(height)) return;
 	return {
-		version: value.version as number,
+		...at,
 		size: { name: readText(value.size.name, 40) ?? '', width, height },
 		on,
 		...(shape && { shape }),
@@ -104,8 +106,8 @@ export function readAnswer(value: unknown): Answer | undefined {
 	if (!isFields(value) || typeof value.done !== 'boolean') return;
 	const says = readText(value.says, 2000)?.trim();
 	if (!says) return;
-	const { done, version } = value;
-	return { says, done, ...(Number.isSafeInteger(version) && { version: version as number }) };
+	const { done, step } = value;
+	return { says, done, ...(Number.isSafeInteger(step) && { step: step as number }) };
 }
 
 export function readComment(value: unknown): Comment | undefined {

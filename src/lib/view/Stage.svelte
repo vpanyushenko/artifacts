@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
-	import type { Prototype, Rect, Version } from '../core/types.ts';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { byLetter } from '../core/letters.ts';
+	import { stepName } from '../core/step.ts';
+	import type { Prototype, Rect, Step } from '../core/types.ts';
 	import type { Scrolls, Told } from '../frame/messages.ts';
 	import type { Standing } from '../live.svelte.ts';
 	import Notice from '../Notice.svelte';
@@ -12,7 +15,9 @@
 	/** What's laid over the screen is told of it. */
 	type Shown = {
 		link: Link | undefined;
-		version: number;
+		/** The version whose page shows, by its letter, and the number of its step. */
+		version: string;
+		step: number;
 		/** That same number, when there's a newer one. */
 		older: number | undefined;
 		/** How big the screen is, in the prototype's own pixels. */
@@ -22,8 +27,9 @@
 	};
 	type Props = {
 		prototype: Prototype;
-		/** The one of its versions to show, or its draft. */
-		version: Version;
+		/** The version to show, by its letter, and its step, or the draft of the first. */
+		letter: string;
+		step: Step;
 		size: Size;
 		/** Whether its screen is the whole stage, as on a phone, and not one of that size on it. */
 		fills?: boolean;
@@ -37,7 +43,8 @@
 	};
 	const {
 		prototype,
-		version,
+		letter,
+		step,
 		size,
 		fills = false,
 		shift = 0,
@@ -60,15 +67,46 @@
 		height: height + 2 * pad,
 	});
 
-	let loaded = $state.raw<Version>();
-	// Another version loads out of sight over the one that shows, so nothing blanks between them.
-	const pages = $derived([...(loaded && loaded.page !== version.page ? [loaded] : []), version]);
+	/** A step's page, and the letter of its version. */
+	type Page = { letter: string; step: Step };
+	let loaded = $state.raw<Page>();
+	const shown = $derived(loaded?.step.page);
+
+	/** The most pages that are kept ready besides the one that shows. */
+	const most = 8;
+	/**
+	 * Every version's newest, out of sight and already loaded, so another one shows at once and as it
+	 * was left. They come after the first that shows, and the nearest first when they're many. With the
+	 * app closed nothing more can come, so those that are here stay, near or not.
+	 */
+	const beside = $derived.by((): Page[] => {
+		if (!shown) return [];
+		const { versions } = prototype;
+		const newest = versions.flatMap(({ letter, steps }, place) => {
+			const step = steps.at(-1);
+			return step ? [{ letter, step, place }] : [];
+		});
+		if (closed) return newest.filter((one) => ready.has(one.step.page));
+		const at = versions.findIndex((one) => one.letter === letter);
+		const far = ({ place }: { place: number }) => Math.abs(place - at);
+		return newest.sort((a, b) => far(a) - far(b)).slice(0, most);
+	});
+	// The next one loads out of sight over the one that shows, so nothing blanks between them. They keep
+	// one order: a frame that's moved in the page loads again.
+	const pages = $derived.by(() => {
+		const all = [...beside, ...(loaded ? [loaded] : []), { letter, step }];
+		const each = new Map(all.map((one) => [one.step.page, one]));
+		return [...each.values()].sort(
+			(a, b) => byLetter(a.letter, b.letter) || a.step.number - b.step.number,
+		);
+	});
 	// It changes as the page does, not as that's asked for, and so does what's laid over the page.
 	let older = $state<number>();
 	$effect.pre(() => {
-		if (loaded?.page !== version.page) return;
-		const newest = prototype.versions.at(-1)?.number ?? version.number;
-		older = version.number === newest ? undefined : version.number;
+		if (shown !== step.page) return;
+		const steps = prototype.versions.find((one) => one.letter === letter)?.steps;
+		const newest = steps?.at(-1)?.number ?? step.number;
+		older = step.number === newest ? undefined : step.number;
 	});
 
 	const frames = new Map<string, HTMLIFrameElement>();
@@ -76,7 +114,11 @@
 	/** The pages whose script has said hello since they last loaded, and those that loaded before. */
 	const greeted = new Set<string>();
 	const opened = new Set<string>();
-	/** How far the page that shows is scrolled, where the next version opens. */
+	/** Those that can show. */
+	const ready = new SvelteSet<string>();
+	/** Whether that page is here already, so it opens with the app closed too. */
+	export const has = (page: string) => ready.has(page);
+	/** How far the page that shows is scrolled, where the next one opens, whatever it is. */
 	let scrolls: Scrolls = [];
 
 	function greet({ data, ports: [port], source }: MessageEvent) {
@@ -85,70 +127,87 @@
 		links[page]?.close();
 		greeted.add(page);
 		const link = new Link(port, (told) => {
-			if (page !== loaded?.page) return;
+			if (page !== shown) return;
 			if (told.scrolls) scrolls = told.scrolls;
 			if (told.outside) say('That leads outside the prototype.');
 			onheard(told);
 		});
 		links = { ...links, [page]: link };
 		// Later than it's waited for, on a slow machine.
-		if (page === missed && page === version.page) arrive(version, frames.get(page));
+		if (missed.has(page)) arrive(page, frames.get(page));
 	}
 
-	async function arrive(one: Version, frame: HTMLIFrameElement | undefined) {
-		const { page } = one;
+	async function arrive(page: string, frame: HTMLIFrameElement | undefined) {
 		if (!greeted.has(page)) await new Promise((done) => setTimeout(done, 300));
 		// It was loaded once more meanwhile, in a frame of its own.
 		if (frames.get(page) !== frame) return;
 		if (!greeted.delete(page)) return opened.has(page) ? openAgain(page) : miss(page);
-		missed = undefined;
+		missed.delete(page);
 		opened.add(page);
-		if (scrolls.length) await links[page]?.go(scrolls);
-		if (page === version.page) loaded = one;
+		ready.add(page);
+		if (page === step.page) show(page);
 	}
+
+	/** Shows a page that's ready, where the one before it was. One that's busy shows where it is. */
+	async function show(page: string) {
+		const late = new Promise((done) => setTimeout(done, 300));
+		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
+		if (page !== step.page || !ready.has(page)) return;
+		// Nobody hears where the last one's comments are now.
+		if (shown && shown !== page) links[shown]?.follow([]);
+		loaded = { letter, step };
+	}
+	$effect(() => {
+		const { page } = step;
+		untrack(() => {
+			if (page !== shown && ready.has(page)) show(page);
+		});
+	});
 
 	/** How many times each page was loaded once more. */
 	let turns = $state.raw<Record<string, number>>({});
 	function loadAgain(page: string) {
-		missed = undefined;
+		missed.delete(page);
 		opened.delete(page);
+		ready.delete(page);
 		links[page]?.close();
 		turns = { ...turns, [page]: (turns[page] ?? 0) + 1 };
 	}
 
 	// A script that sends the page elsewhere leaves the browser's own error in the frame, as nothing
 	// but the prototype opens there. The prototype is put back, but for one that leaves each time.
-	let left: number[] = [];
+	let left: { page: string; at: number }[] = [];
 	function openAgain(page: string) {
-		left = [...left.filter((at) => at > Date.now() - 10_000), Date.now()];
-		if (left.length > 3) return;
+		left = [...left.filter(({ at }) => at > Date.now() - 10_000), { page, at: Date.now() }];
+		if (left.filter((one) => one.page === page).length > 3) return;
 		loadAgain(page);
-		say('That leads outside the prototype, so it was opened again.');
+		if (page === step.page) say('That leads outside the prototype, so it was opened again.');
 	}
 
 	// With the app closed there's the browser's own error in place of the page. It never shows: what
 	// did stays until the page has come.
-	let missed: string | undefined;
+	const missed = new Set<string>();
 	function miss(page: string) {
-		missed = page;
+		missed.add(page);
 		// Closed for less than anyone noticed. For longer, it's loaded once the app is back.
 		setTimeout(() => {
-			if (page === missed && frames.has(page) && !closed) loadAgain(page);
+			if (missed.has(page) && frames.has(page) && !closed) loadAgain(page);
 		}, 1000);
 	}
 	let wasClosed = false;
 	$effect(() => {
 		if (wasClosed && !closed) {
 			untrack(() => {
-				const { page } = version;
-				if (loaded?.page !== page || missed === page) loadAgain(page);
+				for (const { page } of pages.map((one) => one.step)) {
+					if (missed.has(page) || (page === step.page && !ready.has(page))) loadAgain(page);
+				}
 			});
 		}
 		wasClosed = closed;
 	});
 
 	$effect(() => {
-		const showing = pages.map(({ page }) => page);
+		const showing = pages.map((one) => one.step.page);
 		untrack(() => {
 			for (const [page, link] of Object.entries(links)) {
 				if (showing.includes(page)) continue;
@@ -165,7 +224,7 @@
 <div
 	class="relative min-h-0 overflow-hidden bg-background-200"
 	style:padding="{pad}px"
-	aria-busy={loaded?.page !== version.page}
+	aria-busy={shown !== step.page}
 >
 	<div
 		class="grid size-full place-items-center"
@@ -184,26 +243,31 @@
 				]}
 				style:translate={shift ? `0 ${shift}px` : undefined}
 			>
-				{#each pages as one (`${one.page} ${turns[one.page] ?? 0}`)}
+				{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
+					{const waits = $derived(page !== shown)}
+					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
 					<iframe
-						src={one.page}
-						title="{prototype.title}, version {one.number}"
+						src={page}
+						title="{prototype.title}, version {of}, {stepName(number)}"
 						sandbox="allow-scripts allow-forms"
 						referrerpolicy="no-referrer"
-						class={{ waiting: one.page !== loaded?.page }}
+						class={{ waiting: waits }}
+						inert={waits}
 						style:width="{screen.width}px"
 						style:height="{screen.height}px"
 						style:scale
 						{@attach (frame: HTMLIFrameElement) => {
-							frames.set(one.page, frame);
+							// It's the same for as long as the frame is there, however often the pages are gone through.
+							const its = untrack(() => page);
+							frames.set(its, frame);
 							return () => {
-								if (frames.get(one.page) !== frame) return;
-								frames.delete(one.page);
-								// Opened again later, as an older version can be, it's new.
-								opened.delete(one.page);
+								if (frames.get(its) !== frame) return;
+								frames.delete(its);
+								// Opened again later, as an older step can be, it's new.
+								for (const all of [opened, ready, missed]) all.delete(its);
 							};
 						}}
-						onload={({ currentTarget }) => arrive(one, currentTarget as HTMLIFrameElement)}
+						onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
 					></iframe>
 				{/each}
 				{#if closed && !loaded}
@@ -214,8 +278,9 @@
 			</div>
 			{#if loaded}
 				{@render over({
-					link: links[loaded.page],
-					version: loaded.number,
+					link: links[loaded.step.page],
+					version: loaded.letter,
+					step: loaded.step.number,
 					older,
 					screen,
 					scale,

@@ -1,17 +1,20 @@
 <script lang="ts">
 	import { TriangleAlert, X } from '@lucide/svelte';
-	import { cutShort, stepName } from '../core/step.ts';
+	import { cutShort } from '../core/step.ts';
 	import type { Trouble } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
+	import { ready } from './ready.ts';
 
-	/** Why nothing came of what was sent, or its version wasn't checked to the end, where there's no chat to say so. */
-	const { trouble, onclose }: { trouble: Trouble; onclose: () => void } = $props();
+	type Props = {
+		/** Why nothing came of what was sent, or its page wasn't checked to the end, where there's no chat to say so. */
+		trouble: Trouble;
+		/** Whether there are several versions, to say which. */
+		several: boolean;
+		onclose: () => void;
+	};
+	const { trouble, several, onclose }: Props = $props();
 
-	const came = $derived.by(() => {
-		if (!trouble.version) return;
-		const name = stepName(trouble.version);
-		return `${name.charAt(0).toUpperCase()}${name.slice(1)} is ready.`;
-	});
+	const came = $derived(trouble.at && `${ready(trouble.at, undefined, several)}.`);
 </script>
 
 <!-- As the kit's notices look, and it stays until it's closed. The kit's banner stands in a page: in

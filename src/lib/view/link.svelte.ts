@@ -43,6 +43,7 @@ function readTold(value: unknown): Told {
 		...(Array.isArray(scrolls) && {
 			scrolls: scrolls.slice(0, 30).map((scroll) => ({
 				selector: String(fieldsOf(scroll).selector ?? ''),
+				main: fieldsOf(scroll).main === true,
 				...readSpot(scroll),
 			})),
 		}),

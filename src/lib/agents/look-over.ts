@@ -17,6 +17,8 @@ const unseen: Problem = { says: "The app couldn't open the page." };
 type Setting = {
 	look: Look;
 	draft: ReturnType<Prototypes['draft']>;
+	/** The page's file in the draft, as its agent knows it. */
+	file: string;
 	/** What its agent has finished. */
 	finished: Finished;
 	/** Comes when the person stops the agent. */
@@ -33,7 +35,7 @@ type Setting = {
  * cut it short.
  */
 export async function lookOver(setting: Setting): Promise<Problem | undefined> {
-	const { look, draft, signal, keep, ask } = setting;
+	const { look, draft, file, signal, keep, ask } = setting;
 	let { finished } = setting;
 	let cut: Problem | undefined;
 	try {
@@ -43,7 +45,9 @@ export async function lookOver(setting: Setting): Promise<Problem | undefined> {
 			const seen = await check(look, draft.path, signal);
 			// It has seen its pictures by now, and what was found is put right.
 			if (before && !seen.findings.length) break;
-			const end = await ask(showing(seen, before, finished.answers !== undefined));
+			// What it said of the comments is of the page they're on.
+			const answered = finished.answers !== undefined && file === 'index.html';
+			const end = await ask(showing(seen, before, { answered, file }));
 			before = seen;
 			if (end.how !== 'done') {
 				cut = end.how === 'failed' ? end.problem : end.how === 'lost' ? lost : stopped;

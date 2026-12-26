@@ -6,14 +6,17 @@
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
-	import { cutShort } from '#lib/core/step.ts';
-	import type { Comment } from '#lib/core/types.ts';
+	import { firstLetter } from '#lib/core/letters.ts';
+	import { atName, cutShort, stepName } from '#lib/core/step.ts';
+	import type { Comment, Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import Menu from '#lib/kit/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
+	import { nameOf, type Opened } from '#lib/view/opened.ts';
+	import { ready } from '#lib/view/ready.ts';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
 	import Problem from './Problem.svelte';
-	import Turn, { ready } from './Turn.svelte';
+	import Turn from './Turn.svelte';
 	import Working from './Working.svelte';
 
 	type Props = {
@@ -21,10 +24,10 @@
 		id?: string;
 		/** Whether what's asked for makes a new prototype. */
 		fresh: boolean;
-		/** The older version that's open, which a change starts from. Nothing for the newest. */
-		from?: number;
-		/** The number of the newest version, once there's one. */
-		newest?: number;
+		/** Its versions, once there's one. */
+		versions: Version[];
+		/** The one that's open, which a change goes to, and its step when that's an older one. */
+		opened?: Opened;
 		/** Where what's written and not sent yet is kept. */
 		unsent: Unsent;
 		/** The agent picked the last time, if one was. */
@@ -32,12 +35,12 @@
 		onpick: (agent: AgentId) => void;
 		/** Called with a new prototype's id, once it's been asked for. */
 		onasked: (id: string) => void;
-		/** Called with the version to show, or nothing for the newest. */
-		onversion: (number?: number) => void;
+		/** Called with what to show. */
+		onversion: (to: Opened) => void;
 		/** Called with a comment to show where it was. */
 		onshow: (comment: Comment) => void;
 	};
-	const { id, fresh, from, newest, unsent, picked, onpick, onasked, onversion, onshow }: Props =
+	const { id, fresh, versions, opened, unsent, picked, onpick, onasked, onversion, onshow }: Props =
 		$props();
 
 	const chat = new Chat(() => id);
@@ -45,25 +48,50 @@
 
 	const working = $derived(chat.turns?.find(({ state }) => state === 'working'));
 	const latest = $derived(chat.turns?.findLast(({ began }) => began));
+	const several = $derived(versions.length > 1);
+	/**
+	 * Whether what came of each message names its version. That's so once there were ever several, as
+	 * what was said of one doesn't change when it's removed, and from the first of those being made.
+	 */
+	const named = $derived(
+		several ||
+			chat.turns?.some(({ on, made = [], making }) => {
+				const isOther = [on, ...made].some((at) => at && at.version !== firstLetter);
+				return Boolean(making) || isOther;
+			}) === true,
+	);
+	/** What a message is for, as far as that has to be told. */
+	const target = $derived(opened && nameOf(opened, several));
 	/** For a screen reader, once a turn ends: what it says as it goes would be read over itself. */
 	const news = $derived.by(() => {
 		if (!latest || working) return working ? `${names[working.agent]} is at work.` : '';
-		if (latest.problem) return latest.problem.says;
-		const { version, said, unchecked } = latest;
-		const cut = version && unchecked ? `${cutShort} ${unchecked.says}` : '';
-		return `${version ? `${ready(latest)}.` : ''} ${said.at(-1) ?? ''} ${cut}`;
+		const { made = [], said, problem, on } = latest;
+		const is = made.map((one) => `${ready(one, on, named)}.`);
+		if (problem) return [...is, problem.says].join(' ');
+		const cut = made.find(({ unchecked }) => unchecked)?.unchecked;
+		return [...is, said.at(-1), cut && `${cutShort} ${cut.says}`].filter(Boolean).join(' ');
 	});
 
 	/**
-	 * The version a turn that isn't sent yet is for, when that isn't plain: it's for the same one as
-	 * the turn right ahead of it, or with nothing ahead, for the newest.
+	 * What a turn that isn't sent yet is for, when that isn't plain: which of several versions, and its
+	 * step when that's not the one the turn ahead of it starts from, or with nothing ahead, the newest.
 	 */
-	function forVersion(turn: TurnOf) {
+	function forWhich({ id: of, on }: TurnOf) {
+		if (!on) return;
 		const all = chat.turns ?? [];
 		const ahead = all
-			.slice(0, all.indexOf(turn))
-			.findLast(({ state }) => state === 'working' || state === 'waiting');
-		return turn.from === (ahead ? ahead.from : newest) ? undefined : turn.from;
+			.slice(
+				0,
+				all.findIndex((one) => one.id === of),
+			)
+			.findLast(
+				(one) =>
+					(one.state === 'working' || one.state === 'waiting') && one.on?.version === on.version,
+			);
+		const newest = versions.find(({ letter }) => letter === on.version)?.steps.at(-1)?.number;
+		const isPlain = on.step === (ahead?.on?.step ?? newest);
+		if (!several) return isPlain ? undefined : stepName(on.step);
+		return isPlain ? on.version : atName(on);
 	}
 
 	const problemOf = (one: AgentId) => agents.now?.find((agent) => agent.id === one)?.problem;
@@ -124,7 +152,7 @@
 	/** Whether it's known yet what a message would be about. */
 	const known = $derived(Boolean(id) || fresh);
 	const hint = $derived(
-		fresh ? 'Ask for a prototype…' : `Ask for a change${from ? ` to version ${from}` : ''}…`,
+		fresh ? 'Ask for a prototype…' : `Ask for a change${target ? ` to ${target}` : ''}…`,
 	);
 
 	async function send() {
@@ -134,7 +162,7 @@
 		sending = true;
 		write(to, '');
 		following = true;
-		const sent = await ask(id, { ask: words, agent, from });
+		const sent = await ask(id, { ask: words, agent, ...opened });
 		sending = false;
 		if (sent) failed.delete(to);
 		else failed.add(to);
@@ -171,7 +199,7 @@
 	{:else if chat.turns && !chat.turns.length}
 		<div class="grid overflow-auto p-6">
 			<Notice title="Ask for a change">
-				{names[agent]} makes the next version. The one you have stays.
+				{names[agent]} makes its next step, or more versions to compare. What you have stays.
 			</Notice>
 		</div>
 	{:else}
@@ -180,10 +208,12 @@
 				{#each chat.turns as turn (turn.id)}
 					<Turn
 						{turn}
+						{versions}
+						{named}
 						{onversion}
 						{onshow}
-						on={forVersion(turn)}
-						onagain={() => change((id) => again(id, turn.id, { agent, from }))}
+						which={forWhich(turn)}
+						onagain={() => change((id) => again(id, turn.id, { agent, ...opened }))}
 						ontakeback={() => change((id) => takeBack(id, turn.id))}
 					/>
 				{/each}
@@ -239,7 +269,7 @@
 					type="submit"
 					theme="solid"
 					ariaLabel="Send"
-					tip="Send (Enter)"
+					tip={several && target ? `Change ${target} (Enter)` : 'Send (Enter)'}
 					{off}
 					class="h-8 min-w-8 rounded-full"
 				>

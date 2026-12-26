@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Middleware } from '../core/http.ts';
+import { isLetter } from '../core/letters.ts';
 import type { Chats } from './chats.ts';
 import { agentsNow } from './index.ts';
 import { isAgent } from './names.ts';
@@ -28,6 +29,12 @@ function answer(response: ServerResponse, status: number, said: unknown = {}) {
 	response.end(JSON.stringify(said));
 }
 
+/** The version it's about, and the step of it when that isn't the newest. */
+export const readAbout = ({ version, step }: Record<string, unknown>) => ({
+	...(isLetter(version) && { version }),
+	...(typeof step === 'number' && { step }),
+});
+
 async function follow(chats: Chats, id: string, response: ServerResponse) {
 	const leave = await chats.follow(id, (news) => {
 		if (!response.headersSent) {
@@ -45,13 +52,13 @@ async function follow(chats: Chats, id: string, response: ServerResponse) {
 
 async function change(chats: Chats, id: string, does: string, said: Record<string, unknown>) {
 	const { ask, agent, turn } = said;
-	const from = typeof said.from === 'number' ? said.from : undefined;
+	const about = readAbout(said);
 	if (does === 'stop') return chats.stop(id);
-	if (does === 'again') return isAgent(agent) && chats.again(id, String(turn), agent, from);
+	if (does === 'again') return isAgent(agent) && chats.again(id, String(turn), agent, about);
 	if (does === 'take-back') return chats.takeBack(id, String(turn));
 	if (does !== 'ask' || typeof ask !== 'string' || !ask.trim() || !isAgent(agent)) return false;
 	if (!id) return { id: await chats.create(ask.trim(), agent) };
-	return chats.add(id, ask.trim(), agent, from);
+	return chats.add(id, ask.trim(), agent, about);
 }
 
 /**

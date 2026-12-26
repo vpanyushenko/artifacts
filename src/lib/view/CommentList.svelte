@@ -12,8 +12,8 @@
 	type Props = {
 		comments: Comment[];
 		places: Record<string, Place>;
-		/** The version that shows. */
-		version: number;
+		/** The number of the step that shows. */
+		step: number;
 		/** What it's placed in. In a sheet it has none, as that holds it. */
 		bounds?: Rect;
 		/** The one being edited, and what edits it. */
@@ -42,7 +42,7 @@
 	const {
 		comments,
 		places,
-		version,
+		step,
 		bounds,
 		editing,
 		editor,
@@ -156,7 +156,7 @@
 								comment.words,
 								comment.answer
 									? undefined
-									: `${look ? 'Sent · ' : ''}${whereOf(comment, place, version)}`,
+									: `${look ? 'Sent · ' : ''}${whereOf(comment, place, step)}`,
 								Boolean(comment.answer),
 							)}
 						</button>
@@ -184,10 +184,7 @@
 					class="show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
 					onclick={() => ongoon(one)}
 				>
-					{@render said(
-						one.words,
-						`Not added yet · ${whereOf(one.about, places[one.id], version)}`,
-					)}
+					{@render said(one.words, `Not added yet · ${whereOf(one.about, places[one.id], step)}`)}
 				</button>
 			</li>
 		{/each}

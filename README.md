@@ -2,13 +2,27 @@
 
 Coding agents make prototypes for people as web pages. People point at what they like or don't, and comment on it, so the agent knows what to change.
 
-It's an early prototype: a desktop app with a chat on the left and the prototype on the right. Ask for one, and an agent already on your Mac makes it while you watch. Ask for a change, and it's the next version. It starts with one sample, an order page.
+It's an early prototype: a desktop app with a chat on the left and the prototype on the right. Ask for one, and an agent already on your Mac makes it while you watch. Ask for a change, and it's the next step of its history: v2, v3 and on. Ask for several versions, and you compare them. It starts with one sample, an order page.
 
 Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
 
-**Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. With the next version, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
+**Send 3 comments** sends them together, as one message, to the agent in the chat, or from a browser to the one last asked. One you haven't finished writing stays with you. While the agent is at it they turn gray. Once it's done, your list of comments opens and says what it did for each: a green tick for done, an orange mark for one it didn't do, with why. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to send again.
 
-Change or delete one it already has, and it's told in its next message. **Before** shows the version before the newest in its place, and back.
+Change or delete one it already has, and it's told in its next message.
+
+## Versions and history
+
+A **version** is A, B or C: one of several takes on the same thing. A **history** is v1, v2 and on: the steps one version went through.
+
+"Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
+
+The letters over the prototype switch between them in place: the same size, as far down the page, and each as you left it. A dot says that one has comments. With more than fit, "2 more" holds the rest, and one you open from there takes the last place. In a narrow window they have a row of their own. With the app closed, a browser still switches between those it has loaded.
+
+What you ask for goes to the version that's open, and so do its comments. The others stay as they are.
+
+The **v2** beside the letters is the open version's history, newest first, with what you asked for each. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
+
+At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
 
 ## Run it
 
@@ -42,7 +56,7 @@ Both were tried on one of GitHub's Macs, signed out and against a stand-in for t
 
 Every agent gets the same guide ahead of what it's asked: [src/lib/guide/guide.md](src/lib/guide/guide.md). It says what a prototype is, whatever it's of: one page with nothing from the network, laid out for a phone, a tablet and a desktop, with controls that work.
 
-When an agent finishes, the app opens its page at the three sizes in a window that doesn't show, before you see the version. The agent gets what was found broken, with a picture of the first screen at each size and of each screen where something was found. It looks for these:
+When an agent finishes, the app opens its page at the three sizes in a window that doesn't show, before you see it. The agent gets what was found broken, with a picture of the first screen at each size and of each screen where something was found. It looks for these:
 
 - the page scrolls sideways, or a phone would show it shrunk
 - text is cut off
@@ -52,7 +66,7 @@ When an agent finishes, the app opens its page at the three sizes in a window th
 - something is asked of the network
 - it holds an `<iframe>`, or a shadow written in its HTML, which are taken out
 
-It puts those right, and what else it sees in the pictures. That happens twice at most, and the second time it sees only the screens that changed. The page it had finished is never lost: press Stop then, meet your limit or close the app, and it's still your version, and the chat says its check was cut short. It takes the app: with `bun run dev`, a page is shown as its agent left it.
+It puts those right, and what else it sees in the pictures. That happens twice at most, and the second time it sees only the screens that changed. The page it had finished is never lost: press Stop then, meet your limit or close the app, and it's still kept, and the chat says its check was cut short. It takes the app: with `bun run dev`, a page is shown as its agent left it.
 
 To see how well an agent follows the guide:
 
@@ -93,6 +107,9 @@ order/
   versions/
     1.html
     2.html
+    B/
+      1.html
+  versions.json
   comments.json
   pictures/
     3f0c….png
@@ -102,19 +119,21 @@ order/
     index.html
 ```
 
-Each version is one whole HTML page, with its styles, scripts and pictures inside it. Save `3.html` and the open window shows it at once.
+`versions/2.html` is v2 of version A, and `versions/B/1.html` is v1 of B. Each step is one whole HTML page, with its styles, scripts and pictures inside it. Save `3.html` and the open window shows it at once.
 
-Each comment in `comments.json` has its words, the version and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
+`versions.json` has each version's few words, as "Big tiles", and when one was removed. Take its `removed` out to have it back.
+
+Each comment in `comments.json` has its words, the version, step and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
 
 Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture (20 in one message at most), and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent.
 
 A closed comment stays in the file, marked `closed`, to reopen from the chat. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
 
-The newest version shows every comment, and says so when what one was on is gone. An older one shows those made on it.
+A version's newest step shows every comment on it, and says so when what one was on is gone. An older one shows those made on it.
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the version you have open. When it's done, a page that changed is saved as the next version, and the ones before it stay as they were.
+An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the step you have open, with the other versions beside it to read. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
 
 A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key. Phones have one of their own, [when you ask for it](#on-your-phone).
 

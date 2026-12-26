@@ -1,7 +1,7 @@
 // What an agent is sent of the person's comments, and what it answers of each. Both are JSON, so
 // nothing in a comment can be taken for the words around it.
 import { readAnswer } from '../core/comment.ts';
-import { stepName } from '../core/step.ts';
+import { atName, stepName } from '../core/step.ts';
 import type { Answer, Comment, GoneComment, SentComment, Shape } from '../core/types.ts';
 
 const marks = (shape: Shape | undefined) => {
@@ -9,9 +9,15 @@ const marks = (shape: Shape | undefined) => {
 	return 'box' in shape ? 'a box drawn on it' : 'lines drawn on it';
 };
 
-/** Where a comment is. What else tells two places apart belongs here, beside `step`. */
-const seenAt = ({ version, size, place }: Pick<Comment, 'version' | 'size' | 'place'>) => ({
-	step: stepName(version),
+/** Where a comment is. What else tells two places apart belongs here, beside `version` and `step`. */
+const seenAt = ({
+	version,
+	step,
+	size,
+	place,
+}: Pick<Comment, 'version' | 'step' | 'size' | 'place'>) => ({
+	version,
+	step: stepName(step),
 	screen: `${size.name}, ${size.width} × ${size.height}`,
 	place: {
 		left: Math.round(place.x),
@@ -45,23 +51,24 @@ export function tellComments(comments: SentComment[], pictured: string[]) {
 	return [
 		`They sent ${many(comments.length)} on the page:`,
 		inJson(comments.map((one) => tell(one, pictured))),
-		`Do what each one says, and leave the rest of the page as it is. It was made on that step, at that screen size and place in its page's own pixels, so in index.html now, what it's on can have moved or changed: go by its name and text where the selector finds nothing.${
+		`Do what each one says, and leave the rest of the page as it is. It was made on that step of that version, at that screen size and place in its page's own pixels, so in index.html now, what it's on can have moved or changed: go by its name and text where the selector finds nothing.${
 			pictured.length
 				? ' `picture` counts the pictures sent with this, each the page around it as it was, with the mark in blue.'
 				: ''
 		} \`before\` is what the same comment said when you had it last. \`again\` is one you had already, which they want done again: what came of it wasn't right.`,
 		`When you're done with the page, write answers.json beside index.html, with one of these for each comment:`,
 		inJson([{ comment: comments[0]?.id, done: true, says: 'What you changed for it.' }]),
-		`\`comment\` is its id, as above. \`says\` is one short, plain sentence to the person, shown at their comment. With \`done\` false it says why you didn't, or what you need from them. Say only what's true of the page as you leave it. The two files are all you may write.`,
+		`\`comment\` is its id, as above. \`says\` is one short, plain sentence to the person, shown at their comment. With \`done\` false it says why you didn't, or what you need from them. Say only what's true of the page as you leave it. The two files are all you may write, but for a new version one of them asks for.`,
 	].join('\n\n');
 }
 
 export function tellGone(gone: GoneComment[]) {
-	const told = gone.map(({ id, words, on, version, undo }) => ({
+	const told = gone.map(({ id, words, on, version, step, undo }) => ({
 		comment: id,
 		said: words,
 		on: on.map(({ name }) => name),
-		step: stepName(version),
+		version,
+		step: stepName(step),
 		...(undo && { undo }),
 	}));
 	return [
@@ -74,8 +81,8 @@ export function tellGone(gone: GoneComment[]) {
 /** Comments of an earlier message, and what came of each, in a line each. */
 export const recall = (comments: (GoneComment & { answer?: Answer })[]) =>
 	comments
-		.map(({ words, on, version, answer }) => {
-			const about = `- On ${on[0]?.name}, ${stepName(version)}: “${words}”`;
+		.map(({ words, on, version, step, answer }) => {
+			const about = `- On ${on[0]?.name}, ${atName({ version, step })}: “${words}”`;
 			return answer
 				? `${about} The answer (${answer.done ? 'done' : 'not done'}): ${answer.says}`
 				: about;
@@ -86,7 +93,7 @@ export const recall = (comments: (GoneComment & { answer?: Answer })[]) =>
 export function readAnswers(
 	text: string | undefined,
 	comments: Pick<Comment, 'id'>[],
-	version?: number,
+	step?: number,
 ): Map<string, Answer> {
 	const answers = new Map<string, Answer>();
 	let all: unknown;
@@ -98,7 +105,7 @@ export function readAnswers(
 	if (!Array.isArray(all)) return answers;
 	for (const one of all) {
 		const { comment, done, says } = Object(one);
-		const answer = readAnswer({ done, says, version });
+		const answer = readAnswer({ done, says, step });
 		if (answer && comments.some(({ id }) => id === comment)) answers.set(comment, answer);
 	}
 	return answers;

@@ -1,18 +1,19 @@
 <script lang="ts">
+	import { ArrowUp } from '@lucide/svelte';
 	import { Marker } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
 	import type { Comments } from './comments.svelte.ts';
 
 	type Props = {
 		comments: Comments;
-		/** The older version that's open, whose comments alone show, and which the change starts from. */
+		/** The older step that's open, whose comments alone show, and which the change starts from. */
 		older?: number;
 		/** Who gets them. Whoever was last asked, when it isn't picked here. */
 		agent?: string;
 		/** Who's at work on the prototype. */
 		by?: string;
-		/** How much room there's for its words: `least` for the fewest. */
-		room: 'all' | 'some' | 'least';
+		/** How much room there's for its words: `least` for the fewest, and `none` for the chat's arrow. */
+		room: 'all' | 'some' | 'least' | 'none';
 		/** Called with what there is to say of it. */
 		onsaid: (says: string) => void;
 	};
@@ -22,13 +23,14 @@
 	const unfinished = $derived(comments.unfinished(older));
 	const left = $derived(unfinished === 1 ? '1 is' : `${unfinished} are`);
 	const many = $derived(ready.length === 1 ? '1 comment' : `${ready.length} comments`);
+	const isTight = $derived(room === 'least' || room === 'none');
 	let sending = $state(false);
 
 	async function send() {
 		if (sending) return;
 		sending = true;
 		const isLeft = unfinished > 0 ? ` ${left} still unfinished.` : '';
-		const count = await comments.send(ready, { agent, from: older });
+		const count = await comments.send(ready, { agent, step: older });
 		sending = false;
 		if (count === undefined) onsaid('Not sent. Check that artifacts is open, then try again.');
 		else if (isLeft) onsaid(`Sent.${isLeft}`);
@@ -43,7 +45,8 @@
 		data-keeps-open
 		theme="solid"
 		size="medium"
-		label={room === 'least' ? `Send ${ready.length}` : `Send ${many}`}
+		icon={room === 'none' ? ArrowUp : undefined}
+		label="{room === 'none' ? '' : 'Send '}{isTight ? ready.length : many}"
 		ariaLabel="Send {many}"
 		aria-busy={sending}
 		tip={unfinished
@@ -51,12 +54,12 @@
 			: undefined}
 		off={comments.closed ? `${comments.sign.says}. You can send ${comments.sign.once}.` : undefined}
 		placement="bottom"
-		class="mx-1 h-8 tabular-nums"
+		class={['h-8 tabular-nums', room === 'none' ? 'mx-0.5 px-2' : 'mx-1'].join(' ')}
 		onclick={send}
 	/>
 {:else if by}
 	<p role="status" class="flex items-center gap-2 px-1.5 text-sm whitespace-nowrap text-gray-900">
 		<Marker color="primary" animation="pulse" />
-		{room === 'least' ? 'On it' : `${by} is on it`}
+		{isTight ? 'On it' : `${by} is on it`}
 	</p>
 {/if}

@@ -1,3 +1,4 @@
+import { stepName } from '../core/step.ts';
 import type { Comment } from '../core/types.ts';
 import type { Place } from '../frame/messages.ts';
 
@@ -10,17 +11,17 @@ export function aboutOf({ on, shape }: Pick<Comment, 'on' | 'shape'>): string {
 	return `${'lines' in shape ? 'Drawing' : 'Box'} on ${all}`;
 }
 
-/** The same, or why the prototype can't show it, with `version` the one that shows. */
+/** The same, or why the prototype can't show it, with `step` the one that shows. */
 export function whereOf(
-	comment: Pick<Comment, 'on' | 'shape' | 'version'>,
+	comment: Pick<Comment, 'on' | 'shape' | 'step'>,
 	place: Place | undefined,
-	version: number,
+	step: number,
 ): string {
 	const about = aboutOf(comment);
 	if (place === 'hidden') return `${about} · not showing now`;
 	if (place !== 'gone') return about;
 	const [first] = comment.on;
-	return comment.version > version
-		? `${first?.name} isn’t in version ${version} yet`
-		: `${first?.name} is gone in version ${version}`;
+	return comment.step > step
+		? `${first?.name} isn’t in ${stepName(step)} yet`
+		: `${first?.name} is gone in ${stepName(step)}`;
 }

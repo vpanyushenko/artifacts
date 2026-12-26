@@ -2,18 +2,20 @@
 export type Prototype = {
 	/** Its folder's name. */
 	id: string;
-	/** Its newest page's `<title>`, or its folder's name. */
+	/** Its first version's newest `<title>`, or its folder's name. */
 	title: string;
-	/** Oldest first. Empty until its first is made. */
+	/** By letter. Empty until its first is made. */
 	versions: Version[];
 	/** Its first version while it's being made, once there's something to see. */
-	draft?: Version;
+	draft?: Step;
 	/** Whether an agent is at work on it. */
 	working: boolean;
 	/** That agent's name. */
 	by?: string;
-	/** The version it started from. */
-	from?: number;
+	/** The version it's changing, which can't be removed meanwhile. */
+	on?: string;
+	/** What came first of the last message to an agent. */
+	came?: Came;
 	/** When its newest page was saved, in milliseconds. */
 	changed: number;
 	comments: Comment[];
@@ -25,17 +27,36 @@ export type Trouble = {
 	says: string;
 	/** What to run in Terminal to put it right. */
 	command?: string;
-	/** The version that came all the same: it's its check that was cut short. */
-	version?: number;
+	/** The step that came all the same: it's its check that was cut short. */
+	at?: At;
 };
 
+/** One of several takes on the same thing, to compare. */
 export type Version = {
+	/** A, B and so on, and AA after Z. No other version ever has it, once this one is removed either. */
+	letter: string;
+	/** What it is, in its agent's few words: `Big tiles`. */
+	is?: string;
+	/** Its history, oldest first. Never empty. */
+	steps: Step[];
+};
+
+/** A step of a version's history: v1, v2 and so on. */
+export type Step = {
 	number: number;
 	/** Where its sealed page is served. It changes when the file is saved again. */
 	page: string;
 	/** When it was saved, in milliseconds. */
 	saved: number;
+	/** What was asked for it, or what its version is when several came of one message. */
+	said?: string;
 };
+
+/** Which step of which version: v2 of B. */
+export type At = { version: string; step: number };
+
+/** What came of a message: `to` is the first step it made, and `from` the one it was asked on. */
+export type Came = { of: string; from?: At; to: At };
 
 /** In CSS pixels, or in fractions of another. */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -65,8 +86,9 @@ export type Comment = {
 	/** When it was written and last edited, as ISO dates. */
 	made: string;
 	edited?: string;
-	/** The version it was made on, and the screen that showed it. */
-	version: number;
+	/** The version and the step it was made on, and the screen that showed it. */
+	version: string;
+	step: number;
 	size: { name: string; width: number; height: number };
 	/** Never empty. */
 	on: Part[];
@@ -85,15 +107,17 @@ export type Comment = {
 export type Answer = {
 	says: string;
 	done: boolean;
-	/** The version that came of it. None, when the page didn't change. */
-	version?: number;
+	/** The step that came of it. None, when the page didn't change. */
+	step?: number;
 };
 
 /** A comment as the agent gets it: `was`, its words when it had it before, or the same ones `again`. */
 export type SentComment = Comment & { was?: string; again?: true };
 
 /** One the agent has that was deleted since. `undo`: before it had said anything of it. */
-export type GoneComment = Pick<Comment, 'id' | 'words' | 'on' | 'version'> & { undo?: true };
+export type GoneComment = Pick<Comment, 'id' | 'words' | 'on' | keyof At> & {
+	undo?: true;
+};
 
 /** What's sent to make one. */
 export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture' | 'sent' | 'answer'>;

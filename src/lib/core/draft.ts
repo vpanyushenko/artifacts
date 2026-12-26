@@ -1,10 +1,17 @@
 // Where an agent works: the prototype's `draft` folder, and nowhere else. Its page there is
-// index.html, which starts as the version it's to change. An agent can leave a link in place of a
-// file or of the folder itself, so nothing here is written through one.
+// index.html, which starts as the step it's to change, and each new version it makes is a page by its
+// letter, as C.html. An agent can leave a link in place of a file or of the folder itself, so nothing
+// here is written through one.
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readAnswers, readDraft, readVersion, writeOwn } from './folder.ts';
+import { readAnswers, readDraft, readOwn, readStep, writeOwn } from './folder.ts';
+import { isLetter } from './letters.ts';
+import { readIs } from './notes.ts';
+import type { At } from './types.ts';
+
+/** What new versions it makes, as its agent wrote that. */
+const planFile = 'versions.json';
 
 /** Writes the file whole or not at all, in place of whatever has its name. */
 export async function writeWhole(folder: string, path: string, text: string) {
@@ -51,44 +58,72 @@ export async function makeFolder(root: string, ask: string): Promise<string> {
 }
 
 /**
- * Readies the draft: version `from` and nothing else, or nothing at all before there's one. What an
- * earlier turn left there is gone, its links included. Gives the folder's path.
+ * Readies the draft: the step `on` as its page, or no page before there's one, and the steps in
+ * `others` to read, in a folder of their own. What an earlier turn left there is gone, its links
+ * included. Gives the folder's path.
  */
-export async function openDraft(root: string, id: string, from?: number): Promise<string> {
+export async function openDraft(
+	root: string,
+	id: string,
+	on?: At,
+	others: At[] = [],
+): Promise<string> {
 	const folder = join(root, id, 'draft');
 	await rm(folder, { recursive: true, force: true });
 	await mkdir(folder);
-	const page = from && (await readVersion(root, id, from));
-	if (page) await writeWhole(join(root, id), 'draft/index.html', page);
+	const page = on && (await readStep(root, id, on));
+	if (page) await writeWhole(folder, 'index.html', page);
+	if (others.length) await mkdir(join(folder, 'others'));
+	for (const other of others) {
+		const its = await readStep(root, id, other);
+		if (its) await writeWhole(folder, `others/${other.version}.html`, its);
+	}
 	return folder;
 }
 
-/** Saves the draft as the one after `newest`, if it's no longer version `from`, and gives its number. */
-export async function saveDraft(
-	root: string,
-	id: string,
-	newest = 0,
-	from?: number,
-): Promise<number | undefined> {
-	const page = await readDraft(root, id);
-	if (!page?.trim() || (from && page === (await readVersion(root, id, from)))) return;
-	await writeWhole(join(root, id), `versions/${newest + 1}.html`, page);
-	return newest + 1;
-}
-
-/** What an agent finished in its draft: the page, and what it wrote then of the comments it was sent. */
+/** What an agent finished in its draft: a page, and what it wrote then of the comments it was sent. */
 export type Finished = { page: string; answers?: string };
 
-/** What's in the draft now. Nothing without a page. */
-export async function readFinished(root: string, id: string): Promise<Finished | undefined> {
-	const page = await readDraft(root, id);
+/** What's in the draft now, of the version `letter` when that's a new one. Nothing without a page. */
+export async function readFinished(
+	root: string,
+	id: string,
+	letter?: string,
+): Promise<Finished | undefined> {
+	const page = await readDraft(root, id, letter);
 	if (page?.trim()) return { page, answers: await readAnswers(root, id) };
 }
 
 /** Puts it back as the draft, whatever is there by now. */
-export async function keepFinished(root: string, id: string, { page, answers }: Finished) {
-	await writeOwn(root, [id, 'draft', 'index.html'], page);
+export async function keepFinished(
+	root: string,
+	id: string,
+	{ page, answers }: Finished,
+	letter?: string,
+) {
+	await writeOwn(root, [id, 'draft', letter ? `${letter}.html` : 'index.html'], page);
 	// Answers written since are of a page that's gone now.
 	if (answers === (await readAnswers(root, id))) return;
 	await writeOwn(root, [id, 'draft', 'answers.json'], answers ?? '[]');
+}
+
+/** A new version an agent is to make: its letter, and what it is in a few words. */
+export type Planned = { letter: string; is?: string };
+
+/** The new versions an agent said it makes, in its order, each once. */
+export async function readPlan(root: string, id: string): Promise<Planned[]> {
+	let all: unknown;
+	try {
+		all = JSON.parse((await readOwn(root, id, 'draft', planFile)) ?? '[]');
+	} catch {
+		return [];
+	}
+	const plan = new Map<string, Planned>();
+	for (const one of Array.isArray(all) ? all : []) {
+		const { version, is } = Object(one);
+		if (isLetter(version) && !plan.has(version)) {
+			plan.set(version, { letter: version, is: readIs(is) });
+		}
+	}
+	return [...plan.values()];
 }

@@ -3,26 +3,12 @@ import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { keepComments } from './comments.ts';
-import {
-	type Finished,
-	keepFinished,
-	makeFolder,
-	openDraft,
-	readFinished,
-	saveDraft,
-	writeWhole,
-} from './draft.ts';
+import { makeFolder } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
-import {
-	type Folder,
-	readAnswers,
-	readDraft,
-	readFolders,
-	readPicture,
-	readVersion,
-} from './folder.ts';
-import type { Comment, Prototype, Trouble } from './types.ts';
+import { type Folder, readDraft, readFolders, readPicture, readStep, writeNote } from './folder.ts';
+import type { At, Comment, Prototype } from './types.ts';
 import { keepUnsent, unsentFile } from './unsent.ts';
+import { keepWork } from './work.ts';
 
 /** One save is several events, and a page can be written in parts. */
 const settles = 60;
@@ -33,6 +19,9 @@ const drawsFor = 5000;
 export const mostPictures = 20;
 
 export type Prototypes = Awaited<ReturnType<typeof openPrototypes>>;
+
+/** Why a version can't be removed: it's gone, it's the only one, or an agent is changing it. */
+export type Refused = 'gone' | 'alone' | 'busy';
 
 /**
  * Reads the prototypes in `root` and follows their changes. A `root` not there yet starts as a copy
@@ -54,27 +43,48 @@ export async function openPrototypes(
 		ids.set(key, id);
 		return key;
 	};
-	/** Those an agent is at work on, the version each started from, and the agent's name. */
-	const working = new Map<string, { from?: number; by?: string }>();
-	/** Why nothing came of the last message to an agent, or its page wasn't checked to the end, by prototype, until the next. */
-	const troubles = new Map<string, Trouble>();
+
+	let list: Prototype[] = [];
+	/** Every letter a version of each prototype ever had. */
+	const letters = new Map<string, string[]>();
+	const find = (id: string) => list.find((one) => one.id === id);
+	const versionsOf = (id: string) => find(id)?.versions ?? [];
+	const lettersOf = (id: string) => letters.get(id) ?? [];
+	/** The newest step of a version, or without a letter of the first. Nothing when it's gone. */
+	const newest = (id: string, letter?: string): At | undefined => {
+		const [first] = versionsOf(id);
+		const version = letter ? versionsOf(id).find((one) => one.letter === letter) : first;
+		const step = version?.steps.at(-1)?.number;
+		return version && step ? { version: version.letter, step } : undefined;
+	};
+	const work = keepWork({
+		root,
+		keyOf,
+		versionsOf,
+		lettersOf,
+		newest,
+		refresh: () => refresh(),
+	});
+
 	const shown = ({ id, title, versions, draft, changed, comments }: Folder): Prototype => ({
 		id,
 		title,
-		working: working.has(id),
-		by: working.get(id)?.by,
-		from: working.get(id)?.from,
-		trouble: troubles.get(id),
+		...work.now(id),
 		changed,
 		comments,
-		versions: versions.map(({ number, saved }) => ({
-			number,
-			saved,
-			page: `/page/${keyOf(id)}/${number}?saved=${saved}`,
+		versions: versions.map(({ letter, is, steps }) => ({
+			letter,
+			is,
+			steps: steps.map(({ number, saved }) => ({
+				number,
+				saved,
+				page: `/page/${keyOf(id)}/${letter}${number}?saved=${saved}`,
+				said: (number === 1 && is) || work.saidOf(id, { version: letter, step: number }),
+			})),
 		})),
 		// What a turn that was stopped or failed left there is nobody's version.
 		draft:
-			draft === undefined || !working.has(id)
+			draft === undefined || !work.now(id).working
 				? undefined
 				: {
 						number: 1,
@@ -84,8 +94,12 @@ export async function openPrototypes(
 	});
 
 	const followers = new Set<(prototypes: string) => void>();
-	const read = async () => (await readFolders(root)).map(shown);
-	let list = await read();
+	const read = async () => {
+		const folders = await readFolders(root);
+		for (const one of folders) letters.set(one.id, one.letters);
+		return folders.map(shown);
+	};
+	list = await read();
 	let now = JSON.stringify(list);
 	let reading = Promise.resolve();
 	const refresh = () => {
@@ -102,9 +116,8 @@ export async function openPrototypes(
 		});
 		return reading;
 	};
-	const newest = (id: string) => list.find((one) => one.id === id)?.versions.at(-1)?.number;
-	const isThere = (id: string) => list.some((one) => one.id === id);
-	const commentsOf = (id: string) => list.find((one) => one.id === id)?.comments;
+	const isThere = (id: string) => find(id) !== undefined;
+	const commentsOf = (id: string) => find(id)?.comments;
 	const unsent = await keepUnsent(
 		root,
 		list.map(({ id }) => id),
@@ -120,6 +133,14 @@ export async function openPrototypes(
 	});
 	watcher.on('error', (error) => console.error('Stopped following the prototypes:', error));
 
+	/** One at a time: a version isn't removed as an agent begins on it, nor the last two at once. */
+	let turns: Promise<unknown> = Promise.resolve();
+	const inTurn = <T>(does: () => Promise<T>): Promise<T> => {
+		const next = turns.then(does);
+		turns = next.catch(() => undefined);
+		return next;
+	};
+
 	const drawings = keepDrawings(draw);
 	const comments = keepComments(root, refresh, drawings.draw);
 	for (const { id } of list) {
@@ -127,6 +148,8 @@ export async function openPrototypes(
 	}
 
 	return {
+		...work.does,
+		work: (...what: Parameters<typeof work.does.work>) => inTurn(() => work.does.work(...what)),
 		/** Changes comments. Each change is in the feed by the time it's done. */
 		comments,
 		/** What's being written and isn't sent. */
@@ -143,11 +166,11 @@ export async function openPrototypes(
 			refresh();
 			return () => followers.delete(follower);
 		},
-		/** A version's HTML, or its draft's, by its prototype's key. */
-		async page(key: string, version: number | 'draft'): Promise<string | undefined> {
+		/** A step's HTML, or the draft's, or a new version's `drafted` there, by its prototype's key. */
+		async page(key: string, which: At | { drafted?: string }): Promise<string | undefined> {
 			const id = ids.get(key);
 			if (!id) return;
-			const page = version === 'draft' ? readDraft(root, id) : readVersion(root, id, version);
+			const page = 'step' in which ? readStep(root, id, which) : readDraft(root, id, which.drafted);
 			return page.catch(() => undefined);
 		},
 		/** The PNGs of those of the comments `ids` that have one, by comment. */
@@ -170,82 +193,31 @@ export async function openPrototypes(
 		ids: () => list.map(({ id }) => id),
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
 		folder: (id: string) => (isThere(id) ? join(root, id) : undefined),
-		/** The number of a prototype's newest version, or nothing before its first. */
 		newest,
 		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */
 		async create(ask: string) {
 			const id = await makeFolder(root, ask);
-			working.set(id, {});
+			work.begin(id);
 			await refresh();
 			return id;
 		},
 		/**
-		 * Opens a prototype's draft for the agent `by` to work in, from version `asked`, or from the
-		 * newest without one. Gives the draft's folder, the version it starts from and the newest.
+		 * Takes a version off its prototype, or brings it back as it was: its pages and its comments stay
+		 * where they are. Gives why not, when it can't be.
 		 */
-		async work(id: string, by: string, asked?: number) {
-			await refresh();
-			const last = newest(id);
-			const from = asked ?? last;
-			const { versions = [] } = list.find((one) => one.id === id) ?? {};
-			if (from && !versions.some(({ number }) => number === from)) {
-				throw new Error(`Version ${from} is gone.`);
-			}
-			const folder = await openDraft(root, id, from);
-			working.set(id, { from, by });
-			troubles.delete(id);
-			await refresh();
-			return { folder, from, newest: last };
-		},
-		/** What's being made there: where its page is served, what there is now, and how to put it back. */
-		draft: (id: string) => ({
-			path: `/page/${keyOf(id)}/draft`,
-			read: () => readFinished(root, id),
-			put: (finished: Finished) => keepFinished(root, id, finished),
-		}),
-		/**
-		 * Saves `page` as the next version, unless it's the newest already, and gives its number.
-		 * `unchecked` is what cut its check short.
-		 */
-		async addVersion(id: string, page: string, unchecked?: Trouble) {
-			await refresh();
-			const last = newest(id) ?? 0;
-			if (last && page === (await readVersion(root, id, last))) return last;
-			await writeWhole(join(root, id), `versions/${last + 1}.html`, page);
-			if (unchecked) troubles.set(id, { ...unchecked, version: last + 1 });
-			await refresh();
-			return last + 1;
-		},
-		/**
-		 * Ends that work. With `save`, a page that changed is the next version, whose number this gives.
-		 * `settle` keeps what came of it before anyone hears it's over, given that number and what the
-		 * agent wrote of the comments. `trouble` is why nothing did, or what
-		 * cut its page's check short.
-		 */
-		async rest(
-			id: string,
-			save: boolean,
-			settle?: (version?: number, answers?: string) => Promise<unknown>,
-			trouble?: Trouble,
-		) {
-			let version: number | undefined;
-			try {
+		remove: (id: string, letter: string, removed: boolean) =>
+			inTurn(async (): Promise<Refused | undefined> => {
 				await refresh();
-				if (!save) {
-					await settle?.();
-					return;
-				}
-				version = await saveDraft(root, id, newest(id), working.get(id)?.from);
-				await settle?.(version, await readAnswers(root, id));
-				return version;
-			} finally {
-				// One that was done says only what cut its version's check short.
-				if (trouble && !save) troubles.set(id, trouble);
-				else if (trouble && version) troubles.set(id, { ...trouble, version });
-				working.delete(id);
+				if (!lettersOf(id).includes(letter)) return 'gone';
+				const there = versionsOf(id).map((one) => one.letter);
+				if (removed !== there.includes(letter)) return;
+				if (removed && there.length === 1) return 'alone';
+				if (removed && work.on(id) === letter) return 'busy';
+				const at = removed ? new Date().toISOString() : undefined;
+				const isKept = await writeNote(root, id, letter, (note) => ({ ...note, removed: at }));
 				await refresh();
-			}
-		},
+				return isKept ? undefined : 'gone';
+			}),
 		close() {
 			clearTimeout(timer);
 			watcher.close();

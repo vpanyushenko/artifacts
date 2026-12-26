@@ -1,12 +1,15 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
-	import type { Comment, Prototype, Version } from '../core/types.ts';
-	import { narrow } from '../narrow.ts';
+	import { firstLetter } from '../core/letters.ts';
+	import type { Comment, Prototype, Step } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
+	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
-	import Before from './Before.svelte';
 	import { Comments } from './comments.svelte.ts';
 	import type { Feed } from './feed.svelte.ts';
+	import History from './History.svelte';
 	import Markup from './Markup.svelte';
+	import { nameOf, type Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
 	import Reach from './Reach.svelte';
 	import Send from './Send.svelte';
@@ -16,28 +19,30 @@
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import { type Tool, tools } from './tools.ts';
+	import Versions from './Versions.svelte';
 
 	type Props = {
 		prototype: Prototype;
-		/** The one of its versions to show, or its draft. */
-		version: Version;
+		/** The version to show, by its letter, and its step, or the draft of the first. */
+		letter?: string;
+		step: Step;
 		/** The feed it came from. */
 		feed: Feed;
 		size: Size;
-		/** Called with the version to show, or nothing for the newest. */
-		onversion: (number?: number) => void;
+		onversion: (to: Opened) => void;
 		/** The agent picked beside it, if one was. */
 		agent?: string;
 		/** Whether there's no chat beside it, so what came of a message is said here. */
 		alone?: boolean;
-		/** A comment to show where it was, on `version`, the one it was made on. */
+		/** A comment to show where it was, on the step it was made on. */
 		pointed?: { comment: Comment };
 		/** What's at the end of its tools. */
 		end?: Snippet;
 	};
 	let {
 		prototype,
-		version,
+		letter = firstLetter,
+		step,
 		feed,
 		size: picked = $bindable(),
 		onversion,
@@ -53,36 +58,95 @@
 	/** A phone is the size itself, and the prototype has all of it that's left. */
 	const size = $derived(narrow.current ? 'phone' : picked);
 
-	// Each prototype's comments have their own Undo, and their list starts closed.
 	const id = $derived(prototype.id);
+	const { versions } = $derived(prototype);
+	const several = $derived(versions.length > 1);
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
-	const comments = $derived(
-		new Comments(id, () => prototype.comments, {
-			unsent: feed.unsent,
-			now: () => feed.now,
-			isWorking: () => prototype.working,
-		}),
-	);
+
+	// The comments on each version have their own Undo, which holds while another one is open. Their
+	// list starts closed.
+	const kept = new Map<string, Comments>();
+	function commentsOn(version: string) {
+		const key = `${id} ${version}`;
+		const its =
+			kept.get(key) ??
+			new Comments(id, version, () => prototype.comments, {
+				unsent: feed.unsent,
+				now: () => feed.now,
+				isWorking: () => prototype.working,
+			});
+		kept.set(key, its);
+		return its;
+	}
+	const comments = $derived(commentsOn(letter));
+	const later = $derived(closed ? `You can do this ${comments.sign.once}` : undefined);
+	let stage = $state<ReturnType<typeof Stage>>();
+	/** Why each version that can't be opened can't: with the app closed, one whose page isn't here yet. */
+	const unopened = $derived.by(() => {
+		const why: Record<string, string> = {};
+		if (!later) return why;
+		for (const { letter, steps } of versions) {
+			if (!stage?.has(steps.at(-1)?.page ?? '')) why[letter] = later;
+		}
+		return why;
+	});
+	/** What's open, as one value: it changes only when that does, and not with each word of the feed. */
+	const at = $derived(`${id} ${letter}`);
 	let listed = $derived.by(() => {
-		void id;
+		void at;
 		return false;
 	});
-	const newest = $derived(prototype.versions.at(-1)?.number);
-	const before = $derived(prototype.versions.at(-2)?.number);
-	const older = $derived(version.number === newest ? undefined : version.number);
+	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
+	const older = $derived(step.number === newest ? undefined : step.number);
 	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
 	let tool = $state<Tool>('comment');
-	/** A comment belongs to a finished version, so a draft can only be used. */
+	/** A comment belongs to a finished page, so a draft can only be used. */
 	const drafting = $derived(!newest);
-	const later = {
-		comment: 'You can comment once version 1 is ready',
-		draw: 'You can draw on it once version 1 is ready',
+	const onceReady = {
+		comment: 'You can comment once it’s ready',
+		draw: 'You can draw on it once it’s ready',
 	};
 	let markup = $state<ReturnType<typeof Markup>>();
+	let past = $state<ReturnType<typeof History>>();
 	/** How far down the prototype is moved, so what's written on isn't behind a phone's sheet. */
 	let shift = $derived.by(() => {
 		void id;
 		return 0;
+	});
+
+	/**
+	 * Whether the tools take two rows, and how many letters the switch between versions has room for: the
+	 * rest are in a menu beside it. It's by the width alone, so nothing moves as a comment or Send comes
+	 * and goes. One row is for when it holds every version, or five and the menu. `spare` is what's left for
+	 * the words of the other tools, and `sends` how many of them Send has.
+	 */
+	const room = $derived.by(() => {
+		// In pixels: a letter, the menu of the rest, the other tools with a number and Send, and the size's
+		// row but for the letters. Then what `end` holds.
+		const [one, menu, tools, under] = touched.current ? [44, 84, 516, 244] : [32, 80, 470, 208];
+		const others = tools + (alone ? (end ? 160 : 0) : 76);
+		const holds = (free: number) => Math.floor((free - 8) / one);
+		const fit = (free: number) =>
+			versions.length <= holds(free) ? versions.length : Math.max(2, holds(free - menu));
+		if (narrow.current) {
+			// That menu is as wide as a letter there, and Send has its arrow alone where its words would leave
+			// no room for three.
+			const free = width - 3 * one - 24;
+			const short = several && free - 88 < Math.min(3, versions.length) * one + 8;
+			const left = free - (short ? 60 : 88);
+			const all = versions.length <= holds(left);
+			const letters = all ? versions.length : Math.max(1, holds(left - one));
+			return { letters, two: false, spare: 0, sends: short ? 'none' : 'least' } as const;
+		}
+		const beside = width - others;
+		const isOne = several
+			? versions.length <= holds(beside) || holds(beside - menu) >= 5
+			: beside >= 0;
+		const letters = Math.min(9, fit(isOne ? beside : width - under));
+		const its = several ? letters * one + 16 + (letters < versions.length ? menu : 0) : 0;
+		const spare = isOne ? beside - its : 0;
+		const sends = spare > 330 ? 'all' : spare > 230 ? 'some' : 'least';
+		return { letters, two: !isOne, spare, sends } as const;
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -102,8 +166,9 @@
 		},
 	};
 
-	// The agent's answers open by themselves as they come, but not those that were there already.
-	// One sent again is answered again, in another message.
+	// The agent's answers open by themselves as they come, but not those that were there already. Those
+	// that came to another version meanwhile open with it. One sent again is answered again, in another
+	// message.
 	const answersIn = (all: Comment[]) =>
 		all.filter(({ answer }) => answer).map((one) => `${one.id} ${one.sent?.in}`);
 	const answers = $derived(answersIn(comments.of(older)));
@@ -111,21 +176,30 @@
 	$effect(() => {
 		// Those there as it opens are seen on every version, not only on the one that's open.
 		const seen =
-			known?.of === id ? known.answers : new Set(untrack(() => answersIn(comments.list)));
+			known?.of === id ? known.answers : new Set(untrack(() => answersIn(prototype.comments)));
 		known = { of: id, answers: seen };
+		if (markup?.of() !== letter) return;
 		const isNews = answers.some((one) => !seen.has(one));
 		for (const one of answers) seen.add(one);
 		if (isNews) untrack(() => markup?.showList());
 	});
 
-	// Once a change to the older version that's open is made, on to what came of it, wherever it was
-	// asked for.
-	let change: { of: string; from?: number; newest?: number } | undefined;
+	// On to what came first of a message, from the step it was asked on, wherever that was done: what
+	// came of an older step, or a new version. Not while something's being written about this one.
+	let met: { of: string; came?: string } | undefined;
 	$effect(() => {
-		const was = change;
-		change = prototype.working ? { of: id, from: prototype.from, newest } : undefined;
-		if (was?.of !== id || !was.from || was.from !== older || was.newest === newest) return;
-		untrack(() => onversion());
+		const { came } = prototype;
+		const isNews = met?.of === id && came && came.of !== met.came;
+		met = { of: id, came: came?.of ?? (met?.of === id ? met.came : undefined) };
+		if (!isNews || !came.from) return;
+		const { from, to } = came;
+		untrack(() => {
+			if (letter !== from.version || (older && older !== from.step)) return;
+			const isNew = to.version !== letter;
+			const isWriting =
+				markup?.isBusy() || feed.unsent.of(id).some((one) => one.id === 'chat' && one.words);
+			if (isNew ? !isWriting : older) onversion({ version: to.version });
+		});
 	});
 
 	// Why nothing came of a message, until it's closed here or the next is sent.
@@ -136,14 +210,34 @@
 	});
 </script>
 
+{#snippet which()}
+	{#if several}
+		<!-- Which one has the last place is of this prototype alone. -->
+		{#key id}
+			<Versions
+				{versions}
+				{letter}
+				comments={prototype.comments}
+				most={room.letters}
+				tight={narrow.current}
+				off={unopened}
+				{onversion}
+			/>
+		{/key}
+	{/if}
+	{#if !narrow.current}
+		<History {prototype} {letter} {older} off={later} {onversion} bind:this={past} />
+	{/if}
+{/snippet}
+
 {#snippet row()}
-	<div class="tools">
+	<div class={['tools', { two: room.two }]}>
 		<div class="tool">
 			<Picker
 				legend="Tool"
 				options={tools}
-				off={drafting ? later : undefined}
-				named={width > 640 && !narrow.current}
+				off={drafting ? onceReady : undefined}
+				named={room.spare > 150}
 				bind:value={
 					() => (drafting ? 'use' : tool),
 					(picked) => {
@@ -152,29 +246,23 @@
 				}
 			/>
 		</div>
+		{#if several || !narrow.current}
+			<div class="which">{@render which()}</div>
+		{/if}
 		{#if !narrow.current}
-			<SizePicker bind:size={picked} />
+			<div class="size"><SizePicker bind:size={picked} /></div>
 		{/if}
 		<div class="end">
 			{#if !narrow.current}
-				{#if before && (!older || older === before)}
-					<Before
-						{before}
-						on={older === before}
-						named={width > 820}
-						off={closed ? `You can do this ${comments.sign.once}` : undefined}
-						onflip={() => onversion(older ? undefined : before)}
-					/>
-				{/if}
 				<AllComments {...all} />
 			{/if}
-			{#key id}
+			{#key at}
 				<Send
 					{comments}
 					{older}
 					{agent}
 					by={prototype.working ? (prototype.by ?? 'An agent') : undefined}
-					room={narrow.current || width < 720 ? 'least' : width > 900 ? 'all' : 'some'}
+					room={room.sends}
 					onsaid={say}
 				/>
 			{/key}
@@ -194,28 +282,53 @@
 	{#key id}
 		<Stage
 			{prototype}
-			{version}
+			{letter}
+			{step}
 			{size}
 			fills={narrow.current}
 			{shift}
 			standing={feed.now}
+			bind:this={stage}
 			onheard={(told) => markup?.heard(told)}
 		>
 			{#snippet over(shown)}
-				<Markup
-					{...shown}
-					{comments}
-					{size}
-					{drafting}
-					{pointed}
-					bind:tool
-					bind:listed
-					bind:shift
-					bind:this={markup}
-				/>
+				{#key shown.version}
+					<Markup
+						{...shown}
+						comments={commentsOn(shown.version)}
+						{size}
+						{drafting}
+						{pointed}
+						bind:tool
+						bind:listed
+						bind:shift
+						bind:this={markup}
+					/>
+				{/key}
+				{#if shown.older && shown.version === letter && newest}
+					<div
+						class="back"
+						style:left="{shown.bounds.x + shown.bounds.width / 2}px"
+						style:top="{shown.bounds.y + shown.bounds.height}px"
+					>
+						<Button
+							theme="solid"
+							size="medium"
+							label="Back to {nameOf({ version: letter, step: newest }, several)}"
+							off={unopened[letter]}
+							class="rounded-full px-4 shadow-lg"
+							onclick={() => {
+								// This button goes, and would take the focus with it.
+								past?.focus();
+								onversion({ version: letter });
+							}}
+						/>
+					</div>
+				{/if}
 				{#if alone && prototype.trouble && told !== seen}
 					<Trouble
 						trouble={prototype.trouble}
+						{several}
 						onclose={() => {
 							seen = told;
 						}}
@@ -237,7 +350,7 @@
 		height: 100%;
 	}
 
-	/* The sizes keep the middle, with room for tools on either side. What doesn't fit in the row goes
+	/* What picks the page keeps the middle, with room for tools on either side. What doesn't fit in the row goes
 	   on one of its own. */
 	.tools {
 		display: flex;
@@ -261,6 +374,45 @@
 		align-items: center;
 		justify-content: flex-end;
 		gap: 0.125rem;
+	}
+
+	.which {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 0.25rem;
+	}
+
+	/* In a narrow window what picks the page is under the other tools, and nothing wraps by itself. */
+	.two {
+		display: grid;
+		grid-template: "tool end" auto "which size" auto / minmax(0, 1fr) auto;
+		column-gap: 0.25rem;
+	}
+
+	.two .tool {
+		grid-area: tool;
+	}
+
+	.two .which {
+		grid-area: which;
+	}
+
+	.two .size {
+		grid-area: size;
+		justify-self: end;
+	}
+
+	.two .end {
+		grid-area: end;
+	}
+
+	/* On the stage's foot, over the older step it's the way back from. */
+	.back {
+		position: absolute;
+		z-index: 2;
+		translate: -50% calc(-100% - 0.75rem);
+		pointer-events: auto;
 	}
 
 	@media (pointer: coarse) {

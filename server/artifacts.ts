@@ -8,6 +8,7 @@ import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts'
 import { serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
 import { serveUnsent } from '../src/lib/core/unsent.ts';
+import { serveVersions } from '../src/lib/core/version-routes.ts';
 import type { Browser } from './browser.ts';
 import { checkHost, checkOrigin, inTurn, makeKeys } from './guard.ts';
 import { openKept } from './kept.ts';
@@ -30,6 +31,7 @@ export async function openArtifacts(
 	const view = (chat: boolean) => [
 		serveFeed(prototypes, { chat }),
 		serveComments(prototypes),
+		serveVersions(prototypes),
 		serveUnsent(prototypes, { chat }),
 		serveSend(chats),
 	];
