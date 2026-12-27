@@ -1,0 +1,36 @@
+#!/usr/bin/env bun
+// Stands in for Codex's app server: signed in only once there's a file that says so, and at its limit until one's over.
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createInterface } from 'node:readline';
+const file = (what: string) => `${process.env.TRIAL_HEARD}.${what}`;
+const say = (line: object) => console.log(JSON.stringify(line));
+const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+const thread = `c-${Date.now()}`;
+async function turn(threadId: string, folder: string, asked: string, pictures: number) {
+	const end = (more: object) => say({ method: 'turn/completed', params: { threadId, turn: { id: 'turn', ...more } } });
+	appendFileSync(process.env.TRIAL_HEARD ?? '/dev/null', `${JSON.stringify({ by: 'codex', folder, session: threadId, pictures, asked })}\n`);
+	await wait(300);
+	if (existsSync(file('codexlimit'))) {
+		say({ method: 'account/rateLimits/updated', params: { rateLimits: { primary: { usedPercent: 100, resetsAt: Number(readFileSync(file('codexlimit'), 'utf8')) }, secondary: { usedPercent: 40, resetsAt: Math.ceil(Date.now() / 1000) + 400_000 } } } });
+		return end({ status: 'failed', error: { message: "You've hit your usage limit.", codexErrorInfo: 'usageLimitExceeded' } });
+	}
+	const isCheck = /^This is from the app/.test(asked);
+	if (!isCheck) {
+		const page = join(folder, 'index.html'); writeFileSync(page, readFileSync(page, 'utf8').replace('</body>', `<p hidden>Codex ${Date.now()}</p></body>`));
+		const ids = [...new Set([...asked.matchAll(/"comment": "([\w-]+)",\n\s+"says"/g)].map(([, id]) => id))];
+		if (ids.length) writeFileSync(join(folder, 'answers.json'), JSON.stringify(ids.map((comment) => ({ comment, done: true, says: 'Codex did it.' }))));
+	}
+	say({ method: 'item/completed', params: { threadId, item: { type: 'agentMessage', id: `m-${Date.now()}`, text: isCheck ? 'It holds up.' : 'It’s changed.' } } });
+	end({ status: 'completed' });
+}
+for await (const text of createInterface({ input: process.stdin })) {
+	const { id, method, params } = JSON.parse(text);
+	if (id === undefined) continue;
+	const answers: Record<string, object> = {
+		initialize: {}, 'config/read': { config: {} }, 'thread/resume': {}, 'turn/interrupt': {}, 'thread/start': { thread: { id: thread } }, 'turn/start': { turn: { id: 'turn' } },
+		'account/read': { account: existsSync(file('codex')) ? { type: 'chatgpt' } : null, requiresOpenaiAuth: true },
+	};
+	say({ id, result: answers[method] ?? {} });
+	if (method === 'turn/start') turn(params.threadId, params.cwd, params.input[0].text, params.input.length - 1);
+}

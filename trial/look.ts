@@ -18,10 +18,12 @@ const states: Record<string, (page: Page, app: Awaited<ReturnType<typeof run>>, 
 	async collecting(page, app, name) { await comment(page, 'Make this darker, very slowly', '#pay'); await sleep(400); await send(page); while (!app.heard().length) await sleep(100); await comment(page, 'Say when it’s ready', '#change'); await sleep(900); await still(page, name); },
 	async not(page, app, name) { writeFileSync(`${app.log}.${isBefore ? 'fails' : 'signedout'}`, ''); await comment(page, 'Show the total on this button', '#pay'); await sleep(400); await send(page); await sleep(isBefore ? 3500 : 12_500); await still(page, name); },
 	...(isBefore ? {} : { async first(page: Page, _: unknown, name: string) { await comment(page, 'Show the total on this button', '#pay'); await sleep(900); await still(page, name); } }),
+	async reading(page, _, name) { await comment(page, 'Show the total on this button', '#pay'); await comment(page, 'Say when it’s ready', '#change'); await sleep(600); const pin = page.locator('.markup').getByRole('button', { name: /^Comment 2,/ }); await ((await isTouch(page)) ? pin.tap() : pin.click()); await sleep(400); await still(page, name); },
+	async draft(page, _, name) { await comment(page, 'Show the total on this button', '#pay'); const { x, y } = await middle(page, '#change'); const there = await middle(page, 'h1'); const press = async (x: number, y: number) => ((await isTouch(page)) ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)); await press(x, y); await field(page).fill('Say when it’s'); await press(there.x, there.y); await field(page).waitFor({ state: 'detached' }); await sleep(1500); await still(page, name); const list = button(page, /^All comments/); await ((await isTouch(page)) ? list.tap() : list.click()); await still(page, `${name}-list`); },
 };
-let wrong = 0;
-await all(Object.entries(states).flatMap(([state, does]) => Object.entries(places).flatMap(([place, [path, size]]) => (['light', 'dark'] as const).map((colorScheme) => async () => {
-	const app = await run('one', { code, bare: true, told: state !== 'first' }); const page = await open(app, path, { ...widths[size], colorScheme, deviceScaleFactor: 2 }); const name = `${state}-${place}-${colorScheme}`;
+const only = process.env.STATES?.split(','); let wrong = 0;
+await all(Object.entries(states).filter(([state]) => !only || only.includes(state)).flatMap(([state, does]) => Object.entries(places).flatMap(([place, [path, size]]) => (['light', 'dark'] as const).map((colorScheme) => async () => {
+	const app = await run('one', { code, bare: true, told: !['first', 'reading'].includes(state) }); const page = await open(app, path, { ...widths[size], colorScheme, deviceScaleFactor: 2 }); const name = `${state}-${place}-${colorScheme}`;
 	try { await does(page, app, name); console.log(`ok    ${name}`); } catch (error) { wrong += 1; console.log(`WRONG ${name}\n      ${(error as Error).message.split('\n').slice(0, 4).join('\n      ')}`); await page.screenshot({ path: join(out, 'shots', `wrong-${name}.png`) }).catch(() => undefined); }
 	await page.context().close(); await app.stop();
 }))), 6);
