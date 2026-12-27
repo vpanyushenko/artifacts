@@ -30,6 +30,9 @@ type Shows = { version: string; step: number; older: boolean; places: Record<str
 /** What was taken off from its line a moment ago, as it was, and whether that's done. */
 type Offered = { how: Leaves; comment?: Comment; draft?: One; done: Promise<boolean> };
 
+/** What is taken off with a line, by its id: a comment, or what was half written. */
+const takenOf = ({ key, draft, comment }: Line) => (draft ? key : (comment?.id ?? key));
+
 /** The comments on a prototype: the feed's, and changes to them, which come back through the feed. */
 export class Comments {
 	readonly #prototype: string;
@@ -317,7 +320,7 @@ export class Comments {
 		this.#gone = this.#gone.filter((other) => other !== one);
 		const done = await this.#send('PATCH', `/${one.id}`, { [one.how]: false });
 		if (done === 'kept') {
-			this.forget(one.id);
+			this.#forget(one.id);
 			return one.id;
 		}
 		if (done === 'failed') this.#gone.push(one);
@@ -325,8 +328,7 @@ export class Comments {
 	}
 
 	/** What was just taken off from that line, which offers it back. */
-	offered = ({ key, draft, comment }: Line): { how: Leaves } | undefined =>
-		this.#offered.get(draft ? key : (comment?.id ?? key));
+	offered = (line: Line): { how: Leaves } | undefined => this.#offered.get(takenOf(line));
 
 	/** Nothing goes while there's one that can still be brought back with a press. */
 	#hold() {
@@ -345,18 +347,19 @@ export class Comments {
 		this.#offered.set(comment.id, { how, comment, done });
 		this.#hold();
 		if (await done) return;
-		this.forget(comment.id);
+		this.#forget(comment.id);
 		say(`Not ${how}. Check that artifacts is open, then try again.`);
 	}
 
 	/** Brings back what a line offers. Whether it's back. */
-	async putBack({ key, draft: half, comment }: Line): Promise<boolean> {
-		const id = half ? key : (comment?.id ?? key);
+	async putBack(line: Line): Promise<boolean> {
+		const { comment } = line;
+		const id = takenOf(line);
 		const { draft, done } = this.#offered.get(id) ?? {};
 		if (draft) {
 			const { at: _, ...one } = draft;
 			this.#unsent.write(this.#prototype, one);
-			this.forget(id);
+			this.#forget(id);
 			return true;
 		}
 		await done;
@@ -366,7 +369,8 @@ export class Comments {
 	}
 
 	/** That line offers it no more. */
-	forget(id: string) {
+	forget = (line: Line) => this.#forget(takenOf(line));
+	#forget(id: string) {
 		if (this.#offered.delete(id)) this.#hold();
 	}
 

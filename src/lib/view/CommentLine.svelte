@@ -46,9 +46,9 @@
 	// It's offered back for as long as its line is there: not once the list is closed, or another chat opens.
 	$effect(() => {
 		if (!offered) return;
-		const from = comments;
-		const { key, draft, comment } = untrack(() => line);
-		return () => from.forget(draft ? key : (comment?.id ?? key));
+		// Its line is made anew with each word of the feed, and that isn't the end of it.
+		const [from, its] = untrack(() => [comments, line] as const);
+		return () => from.forget(its);
 	});
 
 	const row = 'flex items-start gap-2 px-1.5 py-1 text-start';
@@ -124,7 +124,7 @@
 					onundo={async () => {
 						if (!(await comments.putBack(line))) failures += 1;
 					}}
-					onend={() => comments.forget(line.draft ? line.key : (line.comment?.id ?? line.key))}
+					onend={() => comments.forget(line)}
 				/>
 			{/key}
 		</div>
