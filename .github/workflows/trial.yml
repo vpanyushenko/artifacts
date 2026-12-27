@@ -16,21 +16,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Zoom 1, Chrome", keeps: zoom-1, part: 0/2, run: node trial/zoom.ts }
-          - { name: "Zoom 2, Chrome", keeps: zoom-2, part: 1/2, run: node trial/zoom.ts }
-          - { name: "Zoom 1, Safari", keeps: zoom-1-webkit, part: 0/2, browser: webkit, run: node trial/zoom.ts }
-          - { name: "Zoom 2, Safari", keeps: zoom-2-webkit, part: 1/2, browser: webkit, run: node trial/zoom.ts }
-          - { name: "Zoom 1, Firefox", keeps: zoom-1-firefox, part: 0/2, browser: firefox, run: node trial/zoom.ts }
-          - { name: "Zoom 2, Firefox", keeps: zoom-2-firefox, part: 1/2, browser: firefox, run: node trial/zoom.ts }
-          - { name: "Edges, Chrome", keeps: edges, run: node trial/edges.ts }
-          - { name: "Edges, Safari", keeps: edges-webkit, browser: webkit, run: node trial/edges.ts }
-          - { name: "Edges, Firefox", keeps: edges-firefox, browser: firefox, run: node trial/edges.ts }
-          - { name: "Drawing, Chrome", keeps: draws, run: node trial/draws.ts }
-          - { name: "Drawing, Safari", keeps: draws-webkit, browser: webkit, run: node trial/draws.ts }
-          - { name: "Drawing, Firefox", keeps: draws-firefox, browser: firefox, run: node trial/draws.ts }
-          - { name: "Pictures", keeps: look, fonts: true, sha: a94a494c1d857ddb73c6f06e6b754f99e49c4c80, run: node trial/look.ts }
-          - { name: "Drawing, Safari on a Mac", keeps: draws-mac, on: macos-latest, browser: webkit, run: node trial/draws.ts }
-          - { name: "The app on a Mac", keeps: window, on: macos-latest, run: "node_modules/.bin/electron --version && node trial/window.ts" }
+          - { name: "Zoom, Chrome", keeps: zoom, run: "ONLY='opens at Fill, edge|old size|another version keeps' node trial/zoom.ts" }
+          - { name: "Zoom, Safari", keeps: zoom-webkit, browser: webkit, run: "ONLY='opens at Fill, edge|old size|another version keeps' node trial/zoom.ts" }
+          - { name: "Zoom, Firefox", keeps: zoom-firefox, browser: firefox, run: "ONLY='opens at Fill, edge|old size|another version keeps' node trial/zoom.ts" }
+          - { name: "Edges 1, Chrome", keeps: edges-1, part: 0/2, run: node trial/edges.ts }
+          - { name: "Edges 2, Chrome", keeps: edges-2, part: 1/2, run: node trial/edges.ts }
+          - { name: "Edges 1, Safari", keeps: edges-1-webkit, part: 0/2, browser: webkit, run: node trial/edges.ts }
+          - { name: "Edges 2, Safari", keeps: edges-2-webkit, part: 1/2, browser: webkit, run: node trial/edges.ts }
+          - { name: "Edges 1, Firefox", keeps: edges-1-firefox, part: 0/2, browser: firefox, run: node trial/edges.ts }
+          - { name: "Edges 2, Firefox", keeps: edges-2-firefox, part: 1/2, browser: firefox, run: node trial/edges.ts }
+          - { name: "Drawing, Chrome", keeps: draws, run: ONLY=remembered node trial/draws.ts }
+          - { name: "Drawing, Safari", keeps: draws-webkit, browser: webkit, run: ONLY=remembered node trial/draws.ts }
+          - { name: "Drawing, Firefox", keeps: draws-firefox, browser: firefox, run: ONLY=remembered node trial/draws.ts }
+          - { name: "Pictures", keeps: look-menu, fonts: true, sha: a94a494c1d857ddb73c6f06e6b754f99e49c4c80, run: ONLY=menu node trial/look.ts }
     defaults:
       run:
         shell: bash

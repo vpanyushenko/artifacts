@@ -127,7 +127,7 @@ export async function openB(page: Page) {
 	await press(one); await press(row(page, /^B\b/));
 }
 /** Picks a size in the menu over the prototype. */
-export async function pickSize(page: Page, name: string) { await page.getByRole('button', { name: 'Size', exact: true }).click(); await row(page, name).click(); await row(page, name).waitFor({ state: 'detached' }); await page.waitForTimeout(150); }
+export async function pickSize(page: Page, name: string) { await page.getByRole('button', { name: /^Size: / }).click(); await row(page, name).click(); await row(page, name).waitFor({ state: 'detached' }); await page.waitForTimeout(150); }
 /** Turns commenting on or off. */
 export const flip = (page: Page) => page.locator('[data-commenting]').click();
 type At = { x: number; y: number };
