@@ -388,11 +388,12 @@
 	<div class="size-full" bind:contentRect={room}></div>
 	<!-- In History it's the card in front, or on its way past. -->
 	<div
-		class={['absolute', card && 'card', { moving: card && !timeline.isStill }]}
+		class={['absolute', card && 'card lifted', { moving: card && !timeline.isStill }]}
 		style:transform={card?.transform}
 		style:opacity={card?.shows}
 		style:visibility={card?.shows === 0 ? 'hidden' : undefined}
 		style:z-index={card?.order}
+		style:--zoomed={card && zoom.by}
 		inert={Boolean(card)}
 		style:left="{from.x}px"
 		style:top="{from.y}px"
@@ -488,12 +489,29 @@
 	/* What History has behind the pages, which they fade into with the distance. */
 	.stage {
 		--past: hsl(228 12% 92%);
-		--past-shadow: 0 0 0 1px rgb(0 0 0 / 10%), 0 14px 40px rgb(0 0 0 / 24%);
+		--past-line: rgb(0 0 0 / 12%);
+		--past-shadow: 0.24;
 	}
 
 	:global(.dark) .stage {
 		--past: hsl(240 11% 5%);
-		--past-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 14px 40px rgb(0 0 0 / 60%);
+		--past-line: rgb(255 255 255 / 12%);
+		--past-shadow: 0.6;
+	}
+
+	/* A card's shadow, as `0 14px 40px` would draw it round 12 px corners. It's a picture, stretched
+	   between its corners: a browser draws a soft one anew each time its card is another size. */
+	.stage :global(.lifted)::before {
+		--px: calc(var(--zoomed, 1) * 1px);
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: calc(var(--px) * -40) calc(var(--px) * -54) calc(var(--px) * -68);
+		border-image:
+			url("../assets/shadow.png") 95 109 123 / calc(var(--px) * 95) calc(var(--px) * 109)
+			calc(var(--px) * 123);
+		border-style: solid;
+		opacity: var(--past-shadow);
 	}
 
 	.card {
@@ -505,7 +523,7 @@
 	}
 
 	.card .screen {
-		box-shadow: var(--past-shadow);
+		box-shadow: 0 0 0 calc(var(--zoomed) * 1px) var(--past-line);
 	}
 
 	.haze {

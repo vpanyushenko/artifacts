@@ -21,7 +21,12 @@ export type Stand = {
 	shows: number;
 	/** How dim it is with the distance, of 1. */
 	dim: number;
+	/** Whether only its top is to be seen, over the one in front of it. */
+	isStrip: boolean;
 };
+
+/** As much of the top of one that's all but behind another is drawn, in pixels of `whole`. */
+export const strip = 120;
 
 /** As many stand behind the one in front. */
 export const behind = 4;
@@ -64,5 +69,6 @@ export function stand(back: number, out: number, { stage, whole, place }: Room):
 		by: between(place.by, by, out),
 		shows: within(1 - past * 1.6, 0, 1) * within(behind + 0.5 - far, 0, 1),
 		dim: Math.min(0.72, far * 0.15) * out,
+		isStrip: far >= 1,
 	};
 }
