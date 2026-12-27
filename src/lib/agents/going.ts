@@ -207,9 +207,9 @@ export async function openGoings(
 			const due = stand(id, wait)?.due ?? [];
 			const [first] = due;
 			if (!first) return;
-			const step = chats.olderFor(id, first);
+			const step = prototypes.olderFor(id, first);
 			const ids = due
-				.filter((one) => one.version === first.version && chats.olderFor(id, one) === step)
+				.filter((one) => one.version === first.version && prototypes.olderFor(id, one) === step)
 				.map(idOf);
 			for (const one of ids) wait.now.delete(one);
 			await chats.send(id, ids, agent, { version: first.version, step });

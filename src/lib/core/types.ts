@@ -68,6 +68,8 @@ export type Story = {
 	asked?: string;
 	/** What its agent said it did, in a line. */
 	did?: string;
+	/** The step of its version that was changed for it. A new version's first has none. */
+	from?: number;
 };
 
 /** Which step of which version: v2 of B. */
@@ -123,7 +125,8 @@ export type Comment = Said & {
 	step: number;
 	/**
 	 * The newest step there was then, when it was made on an older one that was opened: it's for that
-	 * older one. Without it, a comment is for whichever step is the newest once it goes.
+	 * older one, for as long as `olderOf` says. Without it, a comment is for whichever step is the newest
+	 * once it goes.
 	 */
 	newest?: number;
 	size: { name: string; width: number; height: number };

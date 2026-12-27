@@ -118,7 +118,8 @@ export async function make(setting: Setting): Promise<End> {
 		const last = (await draft.read()) ?? page;
 		// It's kept as finished, and saved when the app opens again.
 		if (isOver()) return;
-		const at = await prototypes.save(id, version, last.page, { is, ...storyOf(turn) });
+		const story = storyOf(turn, { version, from });
+		const at = await prototypes.save(id, version, last.page, { is, ...story });
 		const said = turn.said.length;
 		await made({ ...at, said, ...(from && { from }), ...(unchecked && { unchecked }) });
 	}

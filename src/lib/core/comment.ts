@@ -12,6 +12,7 @@ import type {
 	Rect,
 	Said,
 	Shape,
+	Step,
 	Unsent,
 } from './types.ts';
 
@@ -198,6 +199,21 @@ export function isWaiting(comment: Talk & Pick<Comment, 'resolved'>) {
 /** Whether there's something left to do of it: it isn't resolved, nor done by its agent's word. */
 export const isOpen = (comment: Talk & Pick<Comment, 'resolved'>) =>
 	!comment.resolved && !lastOf(comment).answer?.done;
+
+/**
+ * The older step a comment is for, or a new one that's half written, by the `steps` of its version.
+ * Nothing is the newest, whichever that is by then. One made on an older step is for that until it's
+ * answered, and one made as an agent was changing that step for what came of it. So it never takes away
+ * what a newer step has, unless the person went back for that.
+ */
+export function olderOf(
+	{ step, newest, answer }: Pick<Comment, 'step' | 'newest' | 'answer'>,
+	steps: Step[],
+): number | undefined {
+	if (!newest || answer) return;
+	const hasNext = steps.some(({ number, from }) => number > newest && from === step);
+	return hasNext ? undefined : step;
+}
 
 /** It as it goes to the agent: with nothing yet of what comes of what was said last. */
 export function asSent<One extends Talk>(comment: One): One {

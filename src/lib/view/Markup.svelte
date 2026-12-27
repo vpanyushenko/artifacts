@@ -24,7 +24,7 @@
 	import CommentMenu from './CommentMenu.svelte';
 	import { type Comments, type Leaves, newId } from './comments.svelte.ts';
 	import { drawsWith } from './holding.ts';
-	import { type Does, doesOf, type How, type Line } from './lines.ts';
+	import { lineOf as asLine, type Does, doesOf, type How, type Line } from './lines.ts';
 	import { type Link, scaled } from './link.svelte.ts';
 	import { lookOf, says as looks } from './look.ts';
 	import Marks, { type Mark } from './Marks.svelte';
@@ -34,7 +34,7 @@
 	import { say } from './say.ts';
 	import { sight } from './sight.svelte.ts';
 	import type { ViewSize } from './sizes.ts';
-	import { isDoneOn, standsOn } from './stands.ts';
+	import { isDoneOn } from './stands.ts';
 	import Talk from './Talk.svelte';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
@@ -161,8 +161,9 @@
 	);
 	/** Whether a mouse draws as it's dragged. A finger or a pencil always does. */
 	const draws = $derived(held || drawing);
+	const on = $derived({ version, step, older: Boolean(older) });
 	/** Those that show on this step. */
-	const list = $derived(comments.standing(version, step, Boolean(older)));
+	const list = $derived(comments.standing(on));
 	/** The same, with the one that's open, as it is now. It can be one that's gone from here. */
 	const here = $derived.by(() => {
 		if (!commented || open?.kind === 'off') return list;
@@ -170,10 +171,10 @@
 		return list.some(({ id }) => id === now.id) ? list : [...list, now];
 	});
 	/** New ones still being written, which aren't open here. */
-	const unsent = $derived(comments.newOnes(version, older).filter(({ id }) => id !== drafted?.id));
+	const unsent = $derived(comments.newOnes(on).filter(({ id }) => id !== drafted?.id));
 
 	/** What the list of them has. */
-	const lines = $derived(comments.listed(version, step, Boolean(older)));
+	const lines = $derived(comments.listed(on));
 
 	$effect(() => {
 		link?.follow([
@@ -207,12 +208,12 @@
 		looked = true;
 		untrack(() => {
 			const { left } = comments;
-			if (!left || open) return;
-			const { about } = left;
-			const its = about ? undefined : comments.find(left.to ?? left.id);
-			if ((about ?? its)?.version !== version) return;
-			// On an older step a new one is there when it was begun on that, and what's said on one where that shows.
-			if (!older || about?.step === older || (its && standsOn(its, step, true))) goOn(left);
+			const line = left && comments.draftLine(left);
+			if (!line || open || line.about.version !== version) return;
+			const one = line.comment ?? left.about;
+			if (one && comments.stands(one, on)) goOn(left);
+			// Loaded again, the app opens the newest step, and what was open can be on an older one.
+			else if (!older) onopen(line, left.to ? 'reply' : 'edit');
 		});
 	});
 	// Changed in another window, with nothing changed here yet.
@@ -239,7 +240,7 @@
 	/** Each where it is. `past`: what it's on was changed for it, or it's off this step, so its mark isn't. */
 	const kept = $derived(
 		here.flatMap((comment) => {
-			const past = isDoneOn(comment, step) || !standsOn(comment, step, Boolean(older));
+			const past = isDoneOn(comment, step) || !comments.stands(comment, on);
 			const placed = placeOf(comment.id, comment.shape);
 			if (placed) return [{ comment, past, ...placed }];
 			// With its part gone from the page, or out of sight there, the one that's open is where that was. Until
@@ -573,7 +574,7 @@
 	});
 	// What a line says of where its comment is goes by the page that shows.
 	$effect(() => {
-		comments.shows = { version, step, older: Boolean(older), places };
+		comments.shows = { ...on, places };
 	});
 
 	async function read(comment: Comment) {
@@ -658,7 +659,13 @@
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
 			failures += 1;
-		} else if (!listed) openOn(back);
+			return;
+		}
+		if (listed) return;
+		// By its shortcut, it can be one that's for another step than this.
+		const its = id ? older : comments.olderFor(back);
+		if (its && its !== older) onopen(asLine(back, lastOf(back), comments.working), 'read');
+		else openOn(back);
 	}
 
 	// One picked in a list or a chat. Its step can take a moment to be the one that shows.
@@ -1118,11 +1125,8 @@
 		if (older === wasOlder) return;
 		wasOlder = older;
 		untrack(() => {
-			if (!subject) return;
-			const isHere = commented
-				? standsOn(comments.find(commented.id) ?? commented, step, Boolean(older))
-				: !older || subject.step === older;
-			if (!isHere) settle();
+			const one = comments.find(commented?.id) ?? subject;
+			if (one && !comments.stands(one, on)) settle();
 		});
 	});
 	// One deleted in another window meanwhile.

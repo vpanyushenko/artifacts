@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
 	import { Marker } from 'tglow-ui';
-	import { isOpen, isWaiting, lastOf } from '../core/comment.ts';
+	import { isOpen, lastOf } from '../core/comment.ts';
 	import { firstLetter } from '../core/letters.ts';
 	import type { Comment, Prototype, Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
@@ -21,7 +21,6 @@
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
 	import { isViewSize, type ViewSize } from './sizes.ts';
-	import { standsOn } from './stands.ts';
 	import Trouble from './Trouble.svelte';
 	import VersionSwitch from './VersionSwitch.svelte';
 	import Versions from './Versions.svelte';
@@ -91,25 +90,25 @@
 	});
 	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
 	const older = $derived(step.number === newest ? undefined : step.number);
+	const on = $derived({ version: letter, step: step.number, older: Boolean(older) });
 	/** Its comments as their list has them, where there's one. */
-	const lines = $derived(comments.listed(letter, step.number, Boolean(older)));
+	const lines = $derived(comments.listed(on));
 	$effect(() => {
 		if (!alone) listed = false;
 	});
 
 	/** One picked in a list or a chat, until its step shows and it's opened there. */
 	let pointed = $state.raw<Pointed>();
-	/** The older step it's opened on. Nothing is its version's newest, where every one that's open still is. */
+	/** The older step it's opened on: the one that shows, where it's on that. Nothing is its version's newest. */
 	function olderFor({ comment, draft, about }: Line, how: How) {
-		if (about.version === letter && comment && standsOn(comment, step.number, Boolean(older))) {
-			return older;
-		}
-		// What's written goes to the newest step, but for a comment on an older one that's still to go.
-		const isForIts = about.newest && (draft ? !draft.to : comment && isWaiting(comment));
-		const isNow = !isForIts && (draft || how !== 'read' || (comment && isOpen(comment)));
+		const one = comment ?? draft?.about;
+		if (!one || comments.stands(one, on)) return older;
+		// One that's over is read where it was made. A reply is for the newest step, whatever it's to.
+		const isRead = comment && !isOpen(comment) && !draft && how === 'read';
+		const isReply = draft?.to !== undefined || how === 'reply';
+		const to = isRead ? about.step : isReply ? undefined : comments.olderFor(one);
 		const steps = versions.find((one) => one.letter === about.version)?.steps ?? [];
-		const isOlder = steps.slice(0, -1).some(({ number }) => number === about.step);
-		return isNow || !isOlder ? undefined : about.step;
+		return steps.slice(0, -1).some(({ number }) => number === to) ? to : undefined;
 	}
 	/**
 	 * Opens a comment where it is, or was, from its line in a list or a chat: on its version, its step and
@@ -245,7 +244,7 @@
 	// their way.
 	const answersIn = (all: Comment[]) =>
 		all.map(lastOf).flatMap(({ id, sent, answer }) => (answer ? [`${id} ${sent?.in}`] : []));
-	const answers = $derived(answersIn(comments.standing(letter, step.number, Boolean(older))));
+	const answers = $derived(answersIn(comments.standing(on)));
 	/** Whether the list is to open by itself, once nobody scrolls or presses what's under it. */
 	let toList = $state(false);
 	let known: { of: string; answers: Set<string> } | undefined;
