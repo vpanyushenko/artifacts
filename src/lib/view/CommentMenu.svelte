@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { Check, type Icon, Pencil, Reply, Trash2 } from '@lucide/svelte';
+	import { Check, Pencil, Reply, Trash2 } from '@lucide/svelte';
+	import type { Component } from 'svelte';
 	import { DropdownPopover, Menu, MenuItem, Tooltip } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
 	import type { Does } from './lines.ts';
@@ -14,7 +15,7 @@
 	};
 	const { does, off, onpick, class: classes = '' }: Props = $props();
 
-	const items: Record<Does, { label: string; icon: typeof Icon }> = {
+	const items: Record<Does, { label: string; icon: Component<{ class?: string }> }> = {
 		reply: { label: 'Reply', icon: Reply },
 		edit: { label: 'Edit', icon: Pencil },
 		resolve: { label: 'Resolve', icon: Check },

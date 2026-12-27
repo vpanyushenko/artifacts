@@ -149,7 +149,7 @@
 	/** Whether what is open is being written, which says itself when it was not kept. */
 	const writes = $derived(open && ['begun', 'new', 'edit', 'reply'].includes(open.kind));
 	/** The id that what's being written is kept by. */
-	const writing = $derived(drafted?.id ?? (open?.kind === 'reply' ? open.id : commented?.id));
+	const writesId = $derived(drafted?.id ?? (open?.kind === 'reply' ? open.id : commented?.id));
 	/** Whether it's a new comment that's open. */
 	const isFresh = $derived(open?.kind === 'begun' || open?.kind === 'new');
 	/** Whether there's anything to it. Only what a comment was made with can be a drawing alone. */
@@ -455,7 +455,7 @@
 	/** `isKept`: what's being written is for later, not taken back or sent. */
 	function close(isKept = false) {
 		stepBack();
-		if (writing && writes) comments.leave(writing, isKept);
+		if (writesId && writes) comments.leave(writesId, isKept);
 		// Its key is for one comment.
 		if (isFresh) drawing = false;
 		open = undefined;
@@ -550,7 +550,7 @@
 
 	// A comment can be half written as another prototype or version takes its place, and stays so.
 	onDestroy(() => {
-		if (writes && writing) comments.leave(writing, true);
+		if (writes && writesId) comments.leave(writesId, true);
 		comments.doing(false);
 		comments.open = undefined;
 		replaced = true;

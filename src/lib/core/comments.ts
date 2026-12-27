@@ -1,7 +1,7 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Marked, TakenPage } from '../frame/picture.ts';
-import { isNumbered, lastOf, readComment, readWords, saidOn } from './comment.ts';
+import { lastOf, numberOf, readComment, readWords, saidOn } from './comment.ts';
 import { commentsFile, isDeleted, own, readCommentsFile, readOwn, writeOwn } from './folder.ts';
 import { isWithAgent, type Kept, keepSent, lastKept, takeOut } from './sending.ts';
 import { isDrawn, placeShape } from './shape.ts';
@@ -104,7 +104,7 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 			change(id, (comments) => {
 				const { words, ...rest } = comment;
 				const there = comments.find((one) => readComment(one)?.id === comment.id);
-				const number = 1 + Math.max(0, ...comments.filter(isNumbered).map((one) => one.number));
+				const number = 1 + Math.max(0, ...comments.map((one) => numberOf(one) ?? 0));
 				const made: Comment = { ...rest, words, number, made: now() };
 				if (!there) comments.push(made);
 				// Once there's a reply, what it was made with was heard long ago.

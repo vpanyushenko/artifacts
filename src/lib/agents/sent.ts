@@ -104,7 +104,9 @@ export function tellGone(gone: GoneComment[]) {
 }
 
 /** Comments of an earlier message, and what came of each, in a line each. */
-export const recall = (comments: (GoneComment & Partial<Pick<Comment, 'answer' | 'replies'>>)[]) =>
+export const recall = (
+	comments: Pick<Comment, 'id' | 'words' | 'on' | 'version' | 'step' | 'answer' | 'replies'>[],
+) =>
 	comments
 		.map(({ on, version, step, words: first, answer: its, replies }) => {
 			const reply = replies?.at(-1);

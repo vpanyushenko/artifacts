@@ -5,7 +5,7 @@
 import type { Stats } from 'node:fs';
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { isNumbered, readComment } from './comment.ts';
+import { numberOf, readComment } from './comment.ts';
 import { byLetter, firstLetter, isLetter } from './letters.ts';
 import { type Note, type Notes, notesFile, parseNotes } from './notes.ts';
 import type { At, Comment } from './types.ts';
@@ -128,15 +128,17 @@ export const commentsFile = 'comments.json';
  * the order they were made.
  */
 function giveNumbers(comments: unknown[]) {
-	const taken = new Set(comments.filter(isNumbered).map(({ number }) => number));
+	const taken = new Set(comments.map(numberOf));
 	let last = 0;
 	for (const one of comments) {
 		if (typeof one !== 'object' || one === null) continue;
-		if (!isNumbered(one)) {
+		const number = numberOf(one);
+		if (number) last = Math.max(last, number);
+		else {
 			do last += 1;
 			while (taken.has(last));
 			Object.assign(one, { number: last });
-		} else last = Math.max(last, one.number);
+		}
 	}
 }
 

@@ -155,14 +155,18 @@ export function readReply(value: unknown): Said | undefined {
 	return reply && { ...reply, ...readSaid(value as Fields) };
 }
 
-export const isNumbered = (value: unknown): value is { number: number } =>
-	isFields(value) && Number.isSafeInteger(value.number) && Number(value.number) > 0;
+/** The number the file has for it. */
+export function numberOf(value: unknown): number | undefined {
+	const number = isFields(value) ? value.number : undefined;
+	return Number.isSafeInteger(number) && Number(number) > 0 ? Number(number) : undefined;
+}
 
 /** Nothing for one without its number, which the file's reader gives each. */
 export function readComment(value: unknown): Comment | undefined {
 	const comment = readNewComment(value);
-	if (!comment || !isFields(value) || !isNumbered(value)) return;
-	const { number, replies: all } = value as Fields & { number: number };
+	const number = numberOf(value);
+	if (!comment || !number || !isFields(value)) return;
+	const { replies: all } = value;
 	const picture = readText(value.picture, 200);
 	const replies = Array.isArray(all) ? all.map(readReply).filter((one) => one !== undefined) : [];
 	// It was called closed before there were replies.
