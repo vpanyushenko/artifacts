@@ -1,0 +1,591 @@
+// What closes a comment, what leaves it open, Undo that fails, and the notice, tried as someone would.
+// The same tries run on the code before, to see what's as it was.
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Locator, Page } from '@playwright/test';
+import { all, button, fill, frame, inside, type Kind, kept, letter, middle, open, out, quit, row, type Running, run, settled, widths } from './app.ts';
+import { cards } from './hands.ts';
+
+mkdirSync(join(out, 'failed'), { recursive: true });
+const engine = `${process.env.BROWSER || 'chromium'}${process.platform === 'darwin' ? '-mac' : ''}${process.env.CODE ? '-before' : ''}`;
+const isBefore = Boolean(process.env.CODE);
+type Does = (page: Page, app: Running, tell: (what: string) => void) => Promise<unknown>;
+type More = { kind?: Kind; path?: string; size?: string; knows?: boolean; before?: (data: string) => void; only?: RegExp; after?: boolean };
+const tries: ({ name: string; does: Does } & More)[] = [];
+const attempt = (name: string, does: Does, more: More = {}) => tries.push({ name, does, ...more });
+
+function check(is: unknown, what: string): asserts is { if (!is) throw new Error(what); }
+async function until(page: Page, what: string, is: () => Promise<unknown> | unknown, most = 50) {
+	for (let at = 0; at < most; at++) {
+		if (await Promise.resolve().then(is).catch(() => false)) return;
+		await page.waitForTimeout(80);
+	}
+	throw new Error(`Not so: ${what}`);
+}
+const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
+const chatBox = (page: Page) => page.getByRole('textbox', { name: /^Message to/ });
+const glass = (page: Page) => page.locator('.glass');
+const popover = (page: Page) => page.getByRole('dialog', { name: /^(New comment|Comment)$/ });
+const divider = (page: Page) => page.getByRole('separator', { name: 'Resize the chat' });
+const list = (page: Page) => page.locator('#comments');
+const pin = (page: Page, name: string | RegExp) => page.locator('.ground').getByRole('button', { name }).first();
+const half = (page: Page, words: string) => pin(page, `Go on writing: ${words}`);
+const undoOf = (what: Page | Locator) => what.getByRole('button', { name: 'Undo', exact: true });
+const lines = (page: Page) => page.locator('.marks > svg path').count();
+const isOn = async (page: Page) => (await page.locator('[data-commenting]').first().getAttribute('aria-pressed')) === 'true';
+const box = async (what: Locator) => { await what.waitFor(); const at = await what.boundingBox(); if (!at) throw new Error('It has no place'); return at; };
+const has = (page: Page) => page.evaluate(() => { const one = document.activeElement; return `${one?.tagName} ${one?.getAttribute('aria-label') ?? one?.id ?? ''}`.slice(0, 60); });
+/** Whether the prototype is drawn with the ring of the keyboard around it. */
+const isRinged = (page: Page) => glass(page).evaluate((node) => node.matches(':focus-visible'));
+type Kept = { id: string; words: string; deleted?: string; resolved?: string };
+const saved = (app: Running, words: string) => ((kept(app, 'comments.json') ?? []) as Kept[]).find((one) => one.words === words && !one.deleted && !one.resolved);
+const shot = async (page: Page, name: string) => { await page.waitForTimeout(300); await page.screenshot({ path: join(out, `${name}-${engine}.png`) }); };
+
+async function begin(page: Page, part: string, words?: string) {
+	const { x, y } = await middle(page, part);
+	await page.mouse.move(x - 3, y);
+	await page.mouse.click(x, y);
+	await field(page).waitFor();
+	await page.locator('.marks em').first().waitFor();
+	if (words) await field(page).fill(words);
+	return { x, y };
+}
+const closed = (page: Page, how: string) => until(page, how, async () => !(await field(page).count()));
+const stays = async (page: Page, words: string, how: string) => { await page.waitForTimeout(500); check((await field(page).count()) && (await field(page).inputValue()) === words, how); };
+async function draw(page: Page, points: [number, number][], during?: () => Promise<unknown>) {
+	const [first, ...rest] = points;
+	if (!first) return;
+	await page.mouse.move(...first);
+	await page.keyboard.down('Alt');
+	await page.locator('.glass.pencil').waitFor();
+	await page.mouse.down();
+	for (const at of rest) { await page.mouse.move(...at); await page.waitForTimeout(8); }
+	await during?.();
+	await page.mouse.up();
+	await page.keyboard.up('Alt');
+}
+const wave = (x: number, y: number): [number, number][] => Array.from({ length: 14 }, (_, n) => [x + n * 9, y + Math.sin(n) * 12]);
+const composed = (what: Locator) => what.evaluate((node) => { const event = new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true, cancelable: true }); Object.defineProperty(event, 'keyCode', { value: 229 }); node.dispatchEvent(event); });
+const scrollPage = (page: Page, by: number) => inside(page).locator('html').evaluate((_, by) => { scrollBy(0, by); }, by);
+
+// --- What closes it.
+attempt('Escape in the box drops the words', async (page) => {
+	await begin(page, 'h1', 'No');
+	await page.keyboard.press('Escape');
+	await closed(page, 'closed');
+	await page.waitForTimeout(300);
+	check(!(await half(page, 'No').count()), 'it was kept');
+	check(await isOn(page), 'commenting went off too');
+});
+attempt('Escape on the prototype drops them too, and leaves commenting on', async (page) => {
+	await begin(page, 'h1', 'No again');
+	await glass(page).evaluate((node) => (node as HTMLElement).focus());
+	await page.keyboard.press('Escape');
+	await closed(page, 'closed');
+	await page.waitForTimeout(300);
+	check(!(await half(page, 'No again').count()), 'it was kept');
+	check(await isOn(page), 'commenting went off too');
+});
+attempt('Escape on a button of a note closes the note alone', async (page) => {
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'More actions' }).focus();
+	await page.keyboard.press('Escape');
+	await until(page, 'closed', async () => !(await popover(page).count()));
+	check(await isOn(page), 'commenting went off too');
+});
+attempt('Escape as letters are composed closes nothing in the box', async (page) => {
+	await begin(page, 'h1', 'にほん');
+	await composed(field(page));
+	await stays(page, 'にほん', 'it closed');
+});
+attempt('Escape as letters are composed in the chat loses no words', async (page, _, tell) => {
+	await begin(page, 'h1', 'にほん');
+	await chatBox(page).focus();
+	await composed(chatBox(page));
+	await page.waitForTimeout(400);
+	const isOpen = (await field(page).count()) > 0;
+	tell(isOpen ? 'the box stays' : 'the box is put away');
+	check(isOpen || (await half(page, 'にほん').count()), 'the words are gone');
+});
+attempt('a press in the chat’s field keeps the words, and the field has the keyboard', async (page) => {
+	await begin(page, 'h1', 'Half');
+	await chatBox(page).click();
+	await closed(page, 'closed');
+	await half(page, 'Half').waitFor();
+	check((await has(page)).includes('Message to'), `the keyboard is on ${await has(page)}`);
+	await half(page, 'Half').click();
+	await field(page).waitFor();
+	check((await field(page).inputValue()) === 'Half', 'going on has no words');
+});
+attempt('a press on nothing in the chat keeps them, with no ring around the prototype', async (page, _, tell) => {
+	await begin(page, 'h1', 'Half');
+	const at = await box(page.getByRole('region', { name: 'Conversation' }));
+	await page.mouse.click(at.x + 6, at.y + at.height - 6);
+	await closed(page, 'closed');
+	await half(page, 'Half').waitFor();
+	await page.waitForTimeout(300);
+	tell(`the keyboard is on ${await has(page)}`);
+	await shot(page, 'pressed-on-nothing');
+	check(!(await isRinged(page)), 'the prototype has the ring of the keyboard');
+});
+attempt('a press on another control closes it, and that does its own at once', async (page, _, tell) => {
+	await begin(page, 'h1', 'Half');
+	await button(page, /^Size: /).click();
+	await page.getByRole('menuitemradio').first().waitFor();
+	await closed(page, 'closed');
+	await half(page, 'Half').waitFor();
+	check(!(await isRinged(page)), 'the prototype has the ring of the keyboard');
+	await page.keyboard.press('Escape');
+	await until(page, 'the menu closed', async () => !(await page.getByRole('menuitemradio').count()));
+	await page.waitForTimeout(200);
+	tell(`after the menu the keyboard is on ${await has(page)}`);
+	check((await has(page)).includes('Size'), `the keyboard is on ${await has(page)}`);
+});
+for (const where of ['the prototype', 'the chat']) attempt(`a right-click on ${where} keeps the words`, async (page) => {
+	const { x, y } = await begin(page, 'h1', 'Later');
+	const chat = await box(page.getByRole('region', { name: 'Conversation' }));
+	if (where === 'the chat') await page.mouse.click(chat.x + 20, chat.y + chat.height - 10, { button: 'right' });
+	else await page.mouse.click(x + 200, y + 300, { button: 'right' });
+	await closed(page, 'closed');
+	await half(page, 'Later').waitFor();
+});
+attempt('a press on the prototype keeps them, and begins nothing', async (page) => {
+	await begin(page, 'h1', 'Later');
+	const at = await middle(page, 'li:nth-child(5) h2');
+	await page.mouse.click(at.x + 200, at.y);
+	await closed(page, 'closed');
+	await page.waitForTimeout(600);
+	check(!(await field(page).count()), 'it began another');
+	await half(page, 'Later').waitFor();
+});
+attempt('with commenting off, a press in the prototype puts a note away', async (page) => {
+	await page.locator('[data-commenting]').first().click();
+	await pin(page, /^Comment 1/).click();
+	await popover(page).waitFor();
+	const at = await middle(page, 'li:nth-child(5) h2');
+	await page.mouse.click(at.x + 150, at.y);
+	await until(page, 'closed', async () => !(await popover(page).count()));
+});
+attempt('its part scrolled away, it is put away with its words', async (page) => {
+	await begin(page, 'li:nth-child(2) h2', 'Name it better');
+	await scrollPage(page, 40);
+	await stays(page, 'Name it better', 'a small scroll closed it');
+	await scrollPage(page, 900);
+	await closed(page, 'closed once out of sight');
+	await scrollPage(page, -2000);
+	await half(page, 'Name it better').click();
+	await field(page).waitFor();
+	check((await field(page).inputValue()) === 'Name it better', 'the words are gone');
+});
+
+// --- What leaves it open.
+attempt('the divider, by mouse and by keys, leaves it open', async (page) => {
+	await begin(page, 'h1', 'Bigger, please');
+	const at = await box(divider(page));
+	const y = at.y + at.height / 2;
+	await page.mouse.move(at.x, y);
+	await page.mouse.down();
+	for (let n = 1; n <= 10; n++) await page.mouse.move(at.x - 12 * n, y);
+	check((await field(page).inputValue()) === 'Bigger, please', 'gone while dragged');
+	await page.mouse.up();
+	await stays(page, 'Bigger, please', 'gone after');
+	check(Math.abs((await box(divider(page))).x - at.x + 120) < 4, 'the divider did not move');
+	const [its, part] = [await box(popover(page)), (await middle(page, 'h1')).box];
+	check(its.y > part.y && its.y - part.y - part.height < 60, `it is not by its part: ${JSON.stringify([its, part])}`);
+	await divider(page).focus();
+	for (let n = 0; n < 6; n++) await page.keyboard.press('ArrowRight');
+	await stays(page, 'Bigger, please', 'gone after the keys');
+});
+attempt('one more line is drawn with it open, and the label takes a line back', async (page) => {
+	const at = await middle(page, 'li:nth-child(2)');
+	await draw(page, wave(at.x - 80, at.y));
+	await field(page).waitFor();
+	await field(page).fill('Here');
+	await draw(page, wave(at.x - 80, at.y + 260));
+	await until(page, 'two lines', async () => (await lines(page)) === 2);
+	await stays(page, 'Here', 'it closed');
+	await button(page, 'Undo the last line').click();
+	await until(page, 'one line', async () => (await lines(page)) === 1);
+	await stays(page, 'Here', 'taking a line back closed it');
+});
+for (const where of ['over the chat', 'over the box itself', 'past the window']) attempt(`a line let go ${where} joins it`, async (page, _, tell) => {
+	const at = await middle(page, 'li:nth-child(2)');
+	await draw(page, wave(at.x - 80, at.y));
+	await field(page).waitFor();
+	await field(page).fill('Here');
+	await page.waitForTimeout(300);
+	const [its, chat] = [await box(popover(page)), await box(chatBox(page))];
+	const end: [number, number] = where === 'over the chat' ? [chat.x + 60, chat.y - 200] : where === 'past the window' ? [at.x, -30] : [its.x + its.width / 2, its.y + its.height / 2];
+	await page.evaluate(() => addEventListener('mouseup', ({ target }) => { document.body.dataset.up = (target as Element).className?.toString().slice(0, 30) || (target as Element).nodeName; }, true));
+	await draw(page, [...wave(at.x - 80, at.y + 260), end]);
+	tell(`the button came up on: ${await page.evaluate(() => document.body.dataset.up)}`);
+	await until(page, 'two lines', async () => (await lines(page)) === 2);
+	await stays(page, 'Here', 'it closed');
+});
+attempt('Escape in the middle of one more line', async (page, _, tell) => {
+	const at = await middle(page, 'li:nth-child(2)');
+	await draw(page, wave(at.x - 80, at.y));
+	await field(page).waitFor();
+	await field(page).fill('Here');
+	await glass(page).evaluate((node) => (node as HTMLElement).focus());
+	await draw(page, wave(at.x - 80, at.y + 260), () => page.keyboard.press('Escape'));
+	await stays(page, 'Here', 'it closed with the line');
+	check((await lines(page)) === 1, `it has ${await lines(page)} lines`);
+	tell('the line alone is taken back');
+});
+attempt('a second box', async (page, _, tell) => {
+	await begin(page, 'h1', 'The first');
+	const at = await middle(page, 'li:nth-child(4)');
+	await page.mouse.move(at.x - 100, at.y - 20);
+	await page.mouse.down();
+	for (let n = 1; n <= 8; n++) await page.mouse.move(at.x - 100 + n * 20, at.y - 20 + n * 8);
+	await page.mouse.up();
+	await page.waitForTimeout(700);
+	const isOpen = (await field(page).count()) > 0;
+	tell(isOpen ? `a box is open: ${await field(page).inputValue()}` : `none is open, ${(await half(page, 'The first').count()) ? 'the first is half written' : 'the first is gone'}`);
+	check(!isOpen && (await half(page, 'The first').count()), 'not as it was');
+});
+attempt('a double click opens one, and it stays', async (page) => {
+	const { x, y } = await middle(page, 'h1');
+	await page.mouse.dblclick(x, y);
+	await field(page).waitFor();
+	await stays(page, '', 'the second click closed it');
+});
+for (const how of ['mouse', 'keys with commenting off']) attempt(`the way back from zooming leaves it open, by ${how}`, async (page, _, tell) => {
+	const { x, y } = await middle(page, '#change');
+	if (how === 'mouse') await begin(page, '#change', 'Closer');
+	else {
+		await page.locator('[data-commenting]').first().click();
+		await draw(page, wave(x - 100, y));
+		await field(page).waitFor();
+		await field(page).fill('Closer');
+	}
+	await page.mouse.move(x - 200, y + 300);
+	await page.keyboard.down('Control');
+	for (let n = 0; n < 6; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
+	await page.keyboard.up('Control');
+	await stays(page, 'Closer', 'zooming closed it');
+	const back = button(page, /^Zoomed to/);
+	if (how === 'mouse') await back.click();
+	else { await back.focus(); await page.keyboard.press('Enter'); }
+	await until(page, 'it is whole again', async () => !(await page.getByRole('button', { name: /^Zoomed to/ }).count()));
+	await stays(page, 'Closer', 'the way back closed it');
+	tell(`the keyboard is on ${await has(page)}`);
+});
+attempt('History opens over it and back, and it is as it was left', async (page) => {
+	await begin(page, 'h1', 'Under it');
+	await page.locator('[data-history]').first().click();
+	await cards(page).waitFor();
+	await page.waitForTimeout(700);
+	const at = await box(cards(page));
+	await page.mouse.click(at.x + 8, at.y + at.height - 8);
+	await page.waitForTimeout(500);
+	if (await cards(page).count()) await page.locator('[data-history]').first().click();
+	await until(page, 'History closed', async () => !(await cards(page).count()), 80);
+	await stays(page, 'Under it', 'it closed');
+});
+attempt('a press beside the note’s own menu closes the menu, and the note stays', async (page) => {
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'More actions' }).click();
+	const item = page.getByRole('menuitem').first();
+	await item.waitFor();
+	await popover(page).getByText('You', { exact: true }).first().click();
+	await until(page, 'the menu closed', async () => !(await item.count()));
+	check(await popover(page).count(), 'the note closed too');
+});
+attempt('its own buttons leave the box to Markup: a reply, back, and an edit', async (page) => {
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'Reply', exact: true }).click();
+	await field(page).fill('More of it');
+	await stays(page, 'More of it', 'the reply closed');
+	await page.keyboard.press('Escape');
+	await popover(page).getByRole('button', { name: 'Reply', exact: true }).waitFor();
+});
+attempt('another number opens that one, and its own keeps it', async (page) => {
+	await begin(page, 'h1', 'Mine');
+	await pin(page, /^Comment 1/).click();
+	await until(page, 'the note', async () => (await popover(page).count()) === 1 && !(await field(page).count()));
+	await half(page, 'Mine').waitFor();
+	await pin(page, /^Comment 1/).click();
+	await page.waitForTimeout(500);
+	check((await popover(page).count()) === 1, 'its own number closed it');
+});
+for (const what of ['the prototype', 'the way back from zooming', 'History']) attempt(`a menu over it closes for a press on ${what}`, async (page, _, tell) => {
+	const at = await middle(page, '#change');
+	if (what === 'the way back from zooming') {
+		await page.mouse.move(at.x - 200, at.y + 300);
+		await page.keyboard.down('Control');
+		for (let n = 0; n < 6; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
+		await page.keyboard.up('Control');
+		await button(page, /^Zoomed to/).waitFor();
+	}
+	const items = page.getByRole('menuitemradio');
+	await button(page, /^Size: /).click();
+	await items.first().waitFor();
+	if (what === 'History') await page.locator('[data-history]').first().click();
+	else if (what === 'the prototype') await page.mouse.click(at.x, at.y + 400);
+	else await button(page, /^Zoomed to/).click();
+	await page.waitForTimeout(700);
+	tell((await items.count()) ? 'it stays open' : 'it closed');
+	check(!(await items.count()), 'the menu stays open');
+});
+
+// --- What wasn't kept.
+attempt('put away as it is being sent and that fails, it is there again with its words', async (page, app) => {
+	await begin(page, 'h1', 'Bigger');
+	await page.route('**/comments', async (route) => { await new Promise((go) => setTimeout(go, 700)); await route.abort(); });
+	await field(page).press('Enter');
+	await page.waitForTimeout(100);
+	await chatBox(page).click();
+	await page.getByText('Not saved. Check that artifacts is open').waitFor();
+	await field(page).waitFor();
+	check((await field(page).inputValue()) === 'Bigger', 'its words are gone');
+	await shot(page, 'not-saved');
+	await page.unroute('**/comments');
+	await field(page).press('Enter');
+	await until(page, 'it is kept', () => saved(app, 'Bigger'));
+	await closed(page, 'closed');
+});
+const label = (page: Page) => undoOf(page).first().evaluate((node) => { const ring = node.querySelector<SVGElement>('.time-left'); return ring ? getComputedStyle(ring).animationPlayState : 'no ring'; });
+for (const how of ['press', 'shortcut']) attempt(`the note’s Undo that fails can be pressed again, by ${how}`, async (page, app, tell) => {
+	const words = 'Show the total on this button';
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'More actions' }).click();
+	await page.getByRole('menuitem', { name: 'Delete' }).click();
+	const undo = undoOf(popover(page));
+	await undo.waitFor();
+	await page.waitForTimeout(2500);
+	await undo.evaluate((node) => { (node as HTMLElement).dataset.first = 'yes'; });
+	await page.route('**/comments/**', async (route) => { await new Promise((go) => setTimeout(go, 500)); await route.abort(); });
+	if (how === 'press') await undo.click();
+	else { await page.mouse.move(700, 700); await page.keyboard.press('ControlOrMeta+z'); }
+	await popover(page).getByText('Not brought back. Check that artifacts is open, then try again.').waitFor();
+	tell(`${(await undo.getAttribute('data-first')) ? 'the same button' : 'another button'}, its ring ${await label(page)}, the keyboard on ${await has(page)}`);
+	await shot(page, `undo-failed-${how}`);
+	await page.mouse.move(700, 760);
+	await page.waitForTimeout(3600);
+	check(await undo.count(), 'it had less than its whole time');
+	await page.unroute('**/comments/**');
+	if (how === 'press') await undo.click();
+	else await page.keyboard.press('ControlOrMeta+z');
+	await until(page, 'it is back', () => saved(app, words));
+	await until(page, 'its note is open', async () => (await popover(page).getByText(words).count()) > 0);
+});
+for (const where of ['the chat', 'the list']) attempt(`a line’s Undo that fails can be pressed again, in ${where}`, async (page, app, tell) => {
+	const words = 'Show the total on this button';
+	if (where === 'the list') await button(page, /^All comments/).click();
+	const line = page.locator('li[data-comment]').filter({ hasText: words }).last();
+	await line.hover();
+	await line.getByRole('button', { name: 'More actions' }).click();
+	await page.getByRole('menuitem', { name: 'Delete' }).click();
+	const undo = undoOf(line);
+	await undo.waitFor();
+	await page.waitForTimeout(400);
+	await page.route('**/comments/**', (route) => route.abort());
+	await undo.click();
+	await page.getByText('Not brought back. Check that artifacts is open, then try again.').waitFor();
+	tell(`the keyboard on ${await has(page)}`);
+	await shot(page, `row-undo-failed-${where === 'the list' ? 'list' : 'chat'}`);
+	await page.unroute('**/comments/**');
+	await page.waitForTimeout(300);
+	await undo.click();
+	await until(page, 'it is back', () => saved(app, words));
+	await until(page, 'Undo went', async () => !(await undo.count()));
+}, { path: where === 'the list' ? '/open/order' : '/' });
+attempt('a version’s Undo that fails can be pressed again', async (page) => {
+	await letter(page, 'C').click();
+	await page.locator('[data-history]').first().click();
+	await cards(page).waitFor();
+	await page.waitForTimeout(500);
+	await button(page, 'Remove C').click();
+	const card = page.locator('[data-toast-card]');
+	await card.waitFor();
+	await until(page, 'C is gone', async () => !(await letter(page, 'C').count()));
+	await page.route('**/versions/**', (route) => route.abort());
+	await undoOf(card).click();
+	const again = card.filter({ hasText: 'C isn’t back.' });
+	await again.waitFor();
+	await page.waitForTimeout(600);
+	await shot(page, 'version-undo-failed');
+	await page.unroute('**/versions/**');
+	check(await undoOf(again).count(), 'it has no Undo');
+	await undoOf(again).click();
+	await letter(page, 'C').waitFor();
+}, { kind: 'three', size: 'wide' });
+
+// --- The list, a phone's sheet and a tablet's keyboard.
+attempt('the list: its button, a press outside, and History over it', async (page) => {
+	const toggle = button(page, /^All comments/);
+	await toggle.click();
+	await list(page).waitFor();
+	await toggle.click();
+	await until(page, 'its button closed it', async () => !(await list(page).count()));
+	await toggle.click();
+	await list(page).waitFor();
+	await page.locator('[data-history]').first().click();
+	await page.waitForTimeout(700);
+	await page.locator('[data-history]').first().click();
+	await until(page, 'History closed', async () => !(await cards(page).count()), 80);
+	check(await list(page).count(), 'History closed the list');
+	await page.mouse.click(300, 14);
+	await until(page, 'a press outside closed it', async () => !(await list(page).count()));
+	await begin(page, 'h1', 'Then the list');
+	await toggle.click();
+	await list(page).waitFor();
+	check((await list(page).innerText()).includes('Then the list'), 'the words are not in it');
+}, { path: '/open/order' });
+attempt('a phone’s sheet: Cancel drops, a tap on the prototype keeps', async (page) => {
+	const tap = async (part: string) => { const { x, y } = await middle(page, part); await page.touchscreen.tap(x, y); };
+	await tap('h1');
+	await field(page).fill('Kept');
+	await page.waitForTimeout(300);
+	await page.touchscreen.tap(60, 40);
+	await closed(page, 'closed');
+	await half(page, 'Kept').waitFor();
+	await tap('#change');
+	await field(page).waitFor();
+	await field(page).fill('Dropped');
+	await button(page, 'Cancel').tap();
+	await closed(page, 'closed');
+	check(!(await half(page, 'Dropped').count()), 'it was kept');
+}, { path: '/open/order', size: 'phone' });
+attempt('with a tablet’s keyboard up, the box is over it and on the stage', async (page) => {
+	await page.addInitScript(() => {
+		if (window !== top) return;
+		const fake = new EventTarget();
+		const its = { offsetLeft: () => 0, offsetTop: () => 0, scale: () => 1, width: () => innerWidth, height: () => innerHeight - ((window as never as { keys?: number }).keys ?? 0) };
+		for (const [name, get] of Object.entries(its)) Object.defineProperty(fake, name, { get });
+		Object.defineProperty(window, 'visualViewport', { value: fake });
+	});
+	await page.reload();
+	await settled(page);
+	await page.waitForTimeout(400);
+	const up = (keys: number) => page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
+	for (const part of ['li:nth-child(8) h2', 'li:nth-child(3) h2', 'h1']) {
+		const at = await middle(page, part);
+		await page.touchscreen.tap(at.x, at.y);
+		await field(page).waitFor();
+		await up(420);
+		await page.waitForTimeout(500);
+		await field(page).fill('Say how many are left of it, and gray it out once there are none, so nobody asks for one that is sold out');
+		await page.waitForTimeout(400);
+		const [its, stage] = [await box(popover(page)), await box(page.locator('.stage'))];
+		check(its.y >= stage.y && its.y + its.height <= 1180 - 420, `${part}: the box ${JSON.stringify(its)} is not between ${stage.y} and 760`);
+		await up(0);
+		await page.waitForTimeout(400);
+		check(await field(page).count(), 'it closed with the keyboard');
+		await page.keyboard.press('Escape');
+		await closed(page, 'closed');
+	}
+}, { size: 'tablet', path: '/open/order' });
+
+// --- The notice.
+const says = 'It opens on the map, with no prices to make bigger. The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.';
+/** The last message was to change all three, and changed none. */
+export const nothing = (data: string) => {
+	const file = join(data, 'prototypes/order/chat.json');
+	const chat = JSON.parse(readFileSync(file, 'utf8'));
+	const last = chat.turns.at(-1);
+	Object.assign(last, { ask: 'Make the prices bigger in all three', said: [], made: [], state: 'failed', same: [{ version: 'A', step: 1, says }, { version: 'B', step: 3, says }], left: ['C'], problem: { says: 'Claude Code reached its limit. It resets at 4 AM.' } });
+	writeFileSync(file, JSON.stringify(chat));
+};
+const notice = (page: Page) => page.locator('.banner');
+const scroller = (page: Page) => page.locator('[data-banner-scroll]');
+const top = (page: Page) => scroller(page).evaluate((node) => Math.round(node.scrollTop));
+for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls by the keyboard, and closes: ${size}`, async (page, _, tell) => {
+	await notice(page).waitFor();
+	await page.waitForTimeout(400);
+	const [at, all] = [await box(notice(page)), page.viewportSize()];
+	tell(`${Math.round(at.width)}×${Math.round(at.height)} at ${Math.round(at.y)} of ${all?.height}`);
+	await shot(page, `notice-long-${size}`);
+	check(all && at.y >= 0 && at.y + at.height <= all.height, 'it leaves the screen');
+	const isLong = await scroller(page).evaluate((node) => node.scrollHeight > node.clientHeight + 1);
+	if (size !== 'desktop') check(isLong, 'it has nothing to scroll');
+	if (isLong) {
+		for (let n = 0; n < 20 && !(await scroller(page).evaluate((node) => node === document.activeElement)); n++) await page.keyboard.press('Tab');
+		check(await scroller(page).evaluate((node) => node === document.activeElement), 'Tab does not reach it');
+		await page.keyboard.press('ArrowDown');
+		await until(page, 'an arrow scrolls it', async () => (await top(page)) > 0);
+		await shot(page, `notice-scrolled-${size}`);
+		await page.keyboard.press('End');
+		await until(page, 'End goes to its end', () => scroller(page).evaluate((node) => node.scrollTop + node.clientHeight >= node.scrollHeight - 2));
+		check(await page.getByRole('button', { name: 'Dismiss banner' }).isVisible(), 'its close button went');
+	}
+	await page.getByRole('button', { name: 'Dismiss banner' }).click();
+	await until(page, 'it closed', async () => !(await notice(page).count()));
+}, { kind: 'three', path: '/open/order', size, before: nothing, after: true });
+attempt('a long notice scrolls by a finger, and the page under it stays', async (page) => {
+	await notice(page).waitFor();
+	await page.waitForTimeout(400);
+	const at = await box(scroller(page));
+	const session = await page.context().newCDPSession(page);
+	const pageTop = () => inside(page).locator('html').evaluate(() => scrollY);
+	const was = await pageTop();
+	await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -120, gestureSourceType: 'touch', speed: 500 });
+	await until(page, 'it scrolled', async () => (await top(page)) > 60);
+	for (let n = 0; n < 6; n++) await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -200, gestureSourceType: 'touch', speed: 1200 });
+	check((await pageTop()) === was, 'the page under it scrolled');
+	check(!(await field(page).count()), 'it began a comment');
+}, { kind: 'three', path: '/open/order', size: 'phone', before: nothing, only: /^chromium/, after: true });
+for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools keeps a line, and its button: ${size}`, async (page, _, tell) => {
+	await notice(page).waitFor();
+	await page.locator('.place button').tap();
+	await page.getByRole('dialog', { name: 'Tools' }).waitFor();
+	await page.waitForTimeout(700);
+	const [at, tools] = [await box(notice(page)), await box(page.getByRole('dialog', { name: 'Tools' }))];
+	tell(`it ends at ${Math.round(at.y + at.height)}, the tools start at ${Math.round(tools.y)}, its words have ${Math.round((await box(scroller(page))).height)}`);
+	await shot(page, `notice-tools-${size}`);
+	check(at.y + at.height <= tools.y, 'they overlap');
+	check((await box(scroller(page))).height >= 20, 'it shows no line');
+}, { kind: 'three', path: '/open/order', size, before: nothing, after: true });
+for (const size of ['phone', 'desktop']) attempt(`the first notice, and its OK: ${size}`, async (page) => {
+	const { x, y } = await middle(page, '#change');
+	if (size === 'phone') await page.touchscreen.tap(x, y);
+	else await page.mouse.click(x, y);
+	await field(page).waitFor();
+	await page.waitForTimeout(400);
+	await field(page).fill('Say when');
+	if (size === 'phone') await button(page, /^Add comment/).tap();
+	else await page.keyboard.press('Enter');
+	await notice(page).waitFor();
+	await page.waitForTimeout(400);
+	const [ok, words] = [await box(button(page, 'OK')), await box(scroller(page))];
+	check(ok.y >= words.y + words.height - 6, 'its button is not below its words');
+	await shot(page, `notice-first-${size}`);
+	await button(page, 'OK').click();
+	await until(page, 'it closed', async () => !(await notice(page).count()));
+}, { path: '/open/order', size, knows: false, after: true });
+
+const only = process.env.ONLY ? new RegExp(process.env.ONLY) : /./;
+const [part = 0, parts = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
+let wrong = 0;
+const picked = tries.filter((one) => only.test(one.name) && (one.only?.test(engine) ?? true) && !(one.after && isBefore)).filter((_, at) => at % parts === part);
+await all(picked.map(({ name, does, kind = 'one', path = '/', size = 'desktop', knows = true, before }, at) => async () => {
+	const data = join(out, `data-own-${part}-${at}`);
+	mkdirSync(data, { recursive: true });
+	fill(data, kind);
+	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: knows }));
+	before?.(data);
+	const app = await run(kind, { data, isFilled: true });
+	const page = await open(app, path, { ...widths[size] });
+	const errors: string[] = [];
+	const told: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	try {
+		await inside(page).locator('h1').first().waitFor();
+		await does(page, app, (what) => told.push(what));
+		if (errors.length) throw new Error(`the page: ${errors.join(' · ')}`);
+		console.log(`ok    ${name}`);
+	} catch (error) {
+		wrong++;
+		console.log(`WRONG ${name}: ${(error as Error).message.split('\n').slice(0, 3).join(' ')}`);
+		await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-').slice(0, 60)}-${engine}.png`) }).catch(() => undefined);
+	}
+	for (const what of told) console.log(`      ${what}`);
+	await page.context().close().catch(() => undefined);
+	await app.stop();
+}), 4);
+void [frame, row];
+console.log(wrong ? `\n${wrong} went wrong` : '\nAll as it should be');
+if (wrong && !isBefore) process.exitCode = 1;
+await quit();
