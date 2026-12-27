@@ -188,6 +188,8 @@
 			dim,
 			order: Math.round(3 * at + 2),
 			corner: isOut ? 12 * zoom.by : fills ? 0 : 8,
+			// Its foot is between two pixels, where what a page has under a bar at its own foot would show.
+			foot: isOut ? zoom.by : 0,
 		};
 	});
 
@@ -407,6 +409,7 @@
 			]}
 			style:translate={shift ? `0 ${shift}px` : undefined}
 			style:border-radius={card && `${card.corner}px`}
+			style:bottom={card && `${card.foot}px`}
 		>
 			{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
 				{const waits = $derived(page !== shown)}
