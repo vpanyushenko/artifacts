@@ -337,9 +337,11 @@
 		return () => clearTimeout(late);
 	});
 
+	/** That page by its address, which stays the same as History opens and closes over it. */
+	const ownPage = $derived(own?.step.page);
 	// Nobody hears where the comments on the one before are now.
 	$effect(() => {
-		const page = own?.step.page;
+		const page = ownPage;
 		return () => {
 			if (page) untrack(() => links[page]?.follow([]));
 		};
