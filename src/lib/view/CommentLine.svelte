@@ -59,19 +59,53 @@
 	});
 </script>
 
-{#snippet bubble()}
+{#snippet what()}
+	{const isOff = $derived(offered || now === 'deleted')}
 	<Bubble {number} {look} gone={now === 'deleted'} {going} />
+	<span class="min-w-0 flex-1">
+		<!-- The same as its number, for who can't see that. -->
+		<span class="sr-only">{number ? `Comment ${number}` : 'Comment'}, {stands}:</span>
+		<span
+			class={[
+				'block wrap-anywhere whitespace-pre-wrap',
+				{ 'text-gray-900': answer || isOff || now === 'resolved', 'line-through': isOff },
+			]}
+			dir="auto"
+			>{words}</span
+		>
+		{#if answer}
+			<span
+				class={['block wrap-anywhere whitespace-pre-wrap', { 'text-gray-900': isOff }]}
+				dir="auto"
+				>{answer.says}</span
+			>
+		{/if}
+		{#if under}
+			<small class={['text-xs wrap-anywhere', line.to === undefined ? 'block' : 'line-clamp-1']}
+				>{under}</small
+			>
+		{/if}
+	</span>
 {/snippet}
 
 <li class="group relative" data-comment={line.comment?.id} bind:this={here}>
+	{#if offered || now === 'deleted'}
+		<!-- As tall as it was, so nothing under it moves. -->
+		<div class="tg-touch-row relative {row}">{@render what()}</div>
+	{:else}
+		<RowButton
+			theme="ghost"
+			class={[row, does.length && 'pointer-coarse:pr-10', isOpen && 'ring-primary']
+				.filter(Boolean)
+				.join(' ')}
+			aria-current={isOpen || undefined}
+			onclick={() => onopen(line, 'read')}
+		>
+			{@render what()}
+		</RowButton>
+	{/if}
 	{#if offered}
-		<div class={row}>
-			{@render bubble()}
-			<s
-				class="line-clamp-3 min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap text-gray-900"
-				dir="auto"
-				>{words}</s
-			>
+		<div class="absolute top-0.5 right-1 rounded-md bg-background-100 pointer-coarse:top-2.5">
 			{#key failures}
 				<UndoButton
 					{id}
@@ -84,61 +118,21 @@
 				/>
 			{/key}
 		</div>
-	{:else if now === 'deleted'}
-		<div class={[row, 'text-gray-900']}>
-			{@render bubble()}
-			<span class="min-w-0">
-				<s class="block wrap-anywhere whitespace-pre-wrap" dir="auto">{words}</s>
-				<small class="block text-xs">{under}</small>
-			</span>
-		</div>
-	{:else}
-		<RowButton
-			theme="ghost"
-			class={[row, does.length && 'pointer-coarse:pr-10', isOpen && 'ring-primary']
-				.filter(Boolean)
-				.join(' ')}
-			aria-current={isOpen || undefined}
-			onclick={() => onopen(line, 'read')}
+	{:else if does.length}
+		<!-- Over the row's end, once a mouse or the keyboard is on it. A finger has it at all times. -->
+		<div
+			class="absolute top-0.5 right-1 opacity-0 transition-opacity duration-[var(--motion-duration-quick)] group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:top-2.5 pointer-coarse:opacity-100"
 		>
-			{@render bubble()}
-			<span class="min-w-0 flex-1">
-				<!-- The same as its number, for who can't see that. -->
-				<span class="sr-only">{number ? `Comment ${number}` : 'Comment'}, {stands}:</span>
-				<span
-					class={[
-						'block wrap-anywhere whitespace-pre-wrap',
-						{ 'text-gray-900': answer || now === 'resolved' },
-					]}
-					dir="auto"
-					>{words}</span
-				>
-				{#if answer}
-					<span class="block wrap-anywhere whitespace-pre-wrap" dir="auto">{answer.says}</span>
-				{/if}
-				{#if under}
-					<small class={['text-xs wrap-anywhere', line.to === undefined ? 'block' : 'line-clamp-1']}
-						>{under}</small
-					>
-				{/if}
-			</span>
-		</RowButton>
-		{#if does.length}
-			<!-- Over the row's end, once a mouse or the keyboard is on it. A finger has it at all times. -->
-			<div
-				class="absolute top-0 right-0.5 opacity-0 transition-opacity duration-[var(--motion-duration-quick)] group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-expanded=true]]:opacity-100 pointer-coarse:opacity-100"
-			>
-				<CommentMenu
-					{does}
-					off={comments.off}
-					class="bg-background-100 shadow-xs ring-1 ring-gray-alpha-400 hover:bg-gray-100 pointer-coarse:bg-transparent pointer-coarse:shadow-none pointer-coarse:ring-0"
-					onpick={(what) => {
-						if (what === 'delete') comments.takeFrom(line, 'deleted');
-						else if (what === 'resolve') comments.takeFrom(line, 'resolved');
-						else onopen(line, what);
-					}}
-				/>
-			</div>
-		{/if}
+			<CommentMenu
+				{does}
+				off={line.draft ? undefined : comments.off}
+				class="bg-background-100 shadow-xs ring-1 ring-gray-alpha-400 hover:bg-gray-100 pointer-coarse:bg-transparent pointer-coarse:shadow-none pointer-coarse:ring-0"
+				onpick={(picked) => {
+					if (picked === 'delete') comments.takeFrom(line, 'deleted');
+					else if (picked === 'resolve') comments.takeFrom(line, 'resolved');
+					else onopen(line, picked);
+				}}
+			/>
+		</div>
 	{/if}
 </li>
