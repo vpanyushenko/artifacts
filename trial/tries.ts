@@ -673,7 +673,7 @@ for (const size of ['desktop', 'tablet']) {
 		await shot(page, `layers-own-menu-${size}`);
 		check(await items.evaluateAll((all) => all.every((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return one.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })), 'something lies over its menu');
 	}, { size });
-	attempt(`layers: a comment lies over the notice and the numbers, ${size}`, async (page, _, tell) => {
+	attempt(`layers: a comment lies over what a turn that failed says, and the numbers, ${size}`, async (page, _, tell) => {
 		await fail(page, saying.longer);
 		if (await list(page).count()) { await page.keyboard.press('Escape'); await until(page, 'the list closed', async () => !(await list(page).count())); }
 		await page.waitForTimeout(400);
