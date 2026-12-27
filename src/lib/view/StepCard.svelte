@@ -6,7 +6,7 @@
 	import type { Scrolls } from '../frame/messages.ts';
 	import { chipClass } from '../kit/chip.ts';
 	import { Link } from './link.svelte.ts';
-	import type { Room, Stand } from './stand.ts';
+	import { type Room, type Stand, strip } from './stand.ts';
 
 	type Props = {
 		step: Step;
@@ -53,9 +53,9 @@
 <svelte:window onmessage={greet} />
 
 <div
-	class={['card', { live: isLive }]}
+	class={['card', { live: isLive, lifted: !isLive }]}
 	style:width="{whole.width}px"
-	style:height="{whole.height}px"
+	style:height="{stand.isStrip ? Math.min(strip, whole.height) : whole.height}px"
 	style:transform="translate({stand.x}px, {stand.y}px) scale({stand.by})"
 	style:opacity={stand.shows}
 	style:visibility={stand.shows ? undefined : 'hidden'}
@@ -63,7 +63,12 @@
 >
 	<div class="page">
 		{#each pictures as picture (picture)}
-			<img src={picture} alt="" class={{ comes: !first.has(picture) }}>
+			<img
+				src={picture}
+				alt=""
+				class={{ comes: !first.has(picture) }}
+				style:height="{whole.height}px"
+			>
 		{/each}
 		{#if draws}
 			<iframe
@@ -96,15 +101,8 @@
 		top: 0;
 		left: 0;
 		border-radius: 0.75rem;
-		background: var(--background-100);
-		box-shadow: var(--past-shadow);
 		transform-origin: 0 0;
 		will-change: transform, opacity;
-	}
-
-	.live {
-		background: none;
-		box-shadow: none;
 	}
 
 	.page,
@@ -113,6 +111,11 @@
 		inset: 0;
 		overflow: hidden;
 		border-radius: inherit;
+	}
+
+	.page {
+		background: var(--background-100);
+		box-shadow: 0 0 0 1px var(--past-line);
 	}
 
 	/* Dim with the distance. Only its opacity changes on the way, so nothing is painted again. */
@@ -127,9 +130,9 @@
 
 	img {
 		position: absolute;
-		inset: 0;
+		top: 0;
+		left: 0;
 		width: 100%;
-		height: 100%;
 		/* One of another size, until its own is here. */
 		object-fit: cover;
 		object-position: top left;
