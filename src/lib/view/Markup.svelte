@@ -19,6 +19,7 @@
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
+	import { closeMenus } from '../kit/menus.ts';
 	import { narrow, touched } from '../narrow.ts';
 	import { aboutOf, whereOf, wordsOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
@@ -988,6 +989,8 @@
 			forget();
 			return;
 		}
+		// As with a comment or the list: what's open over it is put away, and the next press begins one.
+		if (closeMenus() && !open && !listed) return;
 		// What made the press says what a drag of it does, on any screen: a finger or a pencil draws.
 		const isPointed = touch || event.pointerType === 'pen';
 		const byLine = isPointed || drawing || drawsWith(event);
@@ -1213,7 +1216,7 @@
 		if (!listed && !(open && narrow.current)) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
 		// The list's own button does it when it's clicked.
-		if (!target.closest(`${listButton}, .js-tg-nohide-dropdown`)) leave();
+		if (!target.closest(`${listButton}, .keeps-open`)) leave();
 	}}
 />
 
