@@ -1,0 +1,61 @@
+ok    slid off: one more line let go over another number
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the gray beside a phone’s screen
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: one more line let go over another number, after Escape: it closed
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: one more line let go over the gray beside a phone’s screen, after Escape: it closed
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the chat
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: one more line let go over the chat, after Escape: it closed
+      the button came up on: glass outline-hidden focus-vis
+(node:2951) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+WRONG slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen: Not so: Escape closes the menu alone
+ok    slid off: one more line let go over the toolbar
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: a menu over a half-written comment, the press let go over another number: Not so: Escape closes the menu alone
+WRONG slid off: one more line let go over the toolbar, after Escape: it closed
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: a press on History let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+WRONG slid off: a menu over a half-written comment, the press let go over the chat: Not so: Escape closes the menu alone
+ok    slid off: a press on the way back from zooming let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a press on the chat let go over the prototype
+      it is put away
+ok    slid off: a press on the label’s undo let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+WRONG slid off: a menu over a half-written comment, the press let go over the toolbar: Not so: Escape closes the menu alone
+WRONG by keyboard over words, Size: a press on the chat closes it alone, the next one the comment: the comment closed with it
+WRONG a menu over a half-written comment closes for the label’s undo, and the comment stays: Not so: the menu closed
+WRONG by keyboard over words, Size: Escape closes it alone, the next one the comment: Not so: Size closed
+WRONG by keyboard over words, Size: a press in the comment’s field closes it alone: Not so: Size closed
+WRONG by keyboard over words, the versions: a press on the chat closes it alone, the next one the comment: the comment closed with it
+WRONG by keyboard over words, the versions: Escape closes it alone, the next one the comment: Not so: the versions closed
+WRONG by keyboard over words, the prototypes: a press on the chat closes it alone, the next one the comment: the comment closed with it
+WRONG by keyboard over words, the versions: a press in the comment’s field closes it alone: Not so: the versions closed
+WRONG by keyboard over words, the prototypes: Escape closes it alone, the next one the comment: Not so: the prototypes closed
+WRONG by keyboard over words, the prototypes: a press in the comment’s field closes it alone: Not so: the prototypes closed
+WRONG by keyboard over words, the agents: a press on the chat closes it alone, the next one the comment: the comment closed with it
+WRONG by keyboard over words, the agents: Escape closes it alone, the next one the comment: Not so: the agents closed
+WRONG by keyboard over words, the phone’s code: a press on the chat closes it alone, the next one the comment: the comment closed with it
+ok    by keyboard over words, the phone’s code: a press in the comment’s field closes it alone
+WRONG by keyboard over words, the agents: a press in the comment’s field closes it alone: Not so: the agents closed
+ok    by keyboard over words, History: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON History: v3
+      the next Escape drops them
+WRONG by keyboard over words, the phone’s code: Escape closes it alone, the next one the comment: Not so: the phone’s code closed
+WRONG layers: Size by keyboard lies over the comment, desktop: something lies over the menu
+ok    layers: a comment’s own menu lies over it, desktop
+WRONG by keyboard over words, Size: a press on History closes it alone: Not so: the menu closed
+ok    layers: a comment’s own menu lies over it, tablet
+WRONG layers: Size by keyboard lies over the comment, tablet: something lies over the menu
+ok    layers: a tooltip lies over a comment
+WRONG layers: a comment lies over a number and the way back from zooming, desktop: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+WRONG layers: a comment lies over a number and the way back from zooming, tablet: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+
+28 went wrong
