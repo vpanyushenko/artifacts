@@ -1,0 +1,68 @@
+ok    Escape on a button of a note closes the note alone
+ok    Escape in the box drops the words
+ok    Escape on the prototype drops them too, and leaves commenting on
+ok    Escape as letters are composed closes nothing in the box
+ok    Escape as letters are composed in the chat loses no words
+      the box stays
+ok    a press in the chat’s field keeps the words, and the field has the keyboard
+(node:4902) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    a press on nothing in the chat keeps them, with no ring around the prototype
+      the keyboard is on BODY 
+ok    a press on another control closes it, and that does its own at once
+      after the menu the keyboard is on BUTTON Size: Fill
+ok    a right-click on the prototype keeps the words
+ok    a right-click on the chat keeps the words
+ok    a press on the prototype keeps them, and begins nothing
+ok    with commenting off, a press in the prototype puts a note away
+ok    its part scrolled away, it is put away with its words
+ok    the divider, by mouse and by keys, leaves it open
+ok    a line let go over the chat joins it
+      the button came up on: glass outline-hidden focus-vis
+ok    one more line is drawn with it open, and the label takes a line back
+ok    a line let go over the box itself joins it
+      the button came up on: glass outline-hidden focus-vis
+ok    a line let go past the window joins it
+      the button came up on: glass outline-hidden focus-vis
+ok    Escape in the middle of one more line
+      the line alone is taken back
+ok    a second box
+      none is open, the first is half written
+ok    a double click opens one, and it stays
+ok    a press beside the note’s own menu closes the menu, and the note stays
+ok    History opens over it and back, and it is as it was left
+ok    the way back from zooming leaves it open, by mouse
+      the keyboard is on TEXTAREA Your comment
+ok    the way back from zooming leaves it open, by keys with commenting off
+      the keyboard is on IFRAME 
+ok    the note’s own menu closes for a press on History
+      it closed
+ok    its own buttons leave the box to Markup: a reply, back, and an edit
+ok    another number opens that one, and its own keeps it
+ok    the note’s own menu closes for a press on the way back from zooming
+      it closed
+ok    a menu over it closes for a press on the way back from zooming
+      it closed
+ok    a menu over it closes for a press on History
+      it closed
+WRONG with Size open, a click on the prototype puts it away and begins nothing: Not so: it closes as the press goes down
+WRONG with Size open, a dragged box on the prototype puts it away and begins nothing: Not so: it closed
+WRONG with Size open, a drawn line on the prototype puts it away and begins nothing: Not so: it closed
+WRONG with Size open, a finger on the prototype puts it away and begins nothing: Not so: it closed
+WRONG with the phone’s code open, a click on the prototype puts it away and begins nothing: a comment was begun
+ok    put away as it is being sent and that fails, it is there again with its words
+WRONG with versions open, a click on the prototype puts it away and begins nothing: Not so: it closes as the press goes down
+ok    a line’s Undo that fails can be pressed again, in the chat
+      the keyboard on BUTTON c31
+ok    a line’s Undo that fails can be pressed again, in the list
+      the keyboard on BUTTON c23
+ok    the note’s Undo that fails can be pressed again, by press
+      another button, its ring running, the keyboard on BUTTON c66
+WRONG a version’s Undo that fails can be pressed again: it has no Undo
+ok    the list: its button, a press outside, and History over it
+ok    the note’s Undo that fails can be pressed again, by shortcut
+      another button, its ring paused, the keyboard on BUTTON c66
+ok    a phone’s sheet: Cancel drops, a tap on the prototype keeps
+ok    with a tablet’s keyboard up, the box is over it and on the stage
+
+7 went wrong
