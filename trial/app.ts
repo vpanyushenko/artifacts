@@ -95,7 +95,7 @@ export const widths: Record<string, BrowserContextOptions> = {
 export async function open(app: Running, path: string, options: BrowserContextOptions): Promise<Page> {
 	browser ??= await (process.env.BROWSER === 'firefox' ? firefox : isSafari ? webkit : chromium).launch(); if (process.env.BROWSER === 'firefox') options = { ...options, isMobile: undefined };
 	const context = await browser.newContext({ baseURL: app.origin, ...options });
-	context.setDefaultTimeout(6000);
+	context.setDefaultTimeout(3500);
 	const page = await context.newPage();
 	await page.goto(app.link, { timeout: 25_000 });
 	if (path !== '/') await page.goto(path);

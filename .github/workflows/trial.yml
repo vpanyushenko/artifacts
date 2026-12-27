@@ -11,16 +11,19 @@ jobs:
   trial:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.on || 'ubuntu-latest' }}
-    timeout-minutes: 20
+    timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
         include:
           - { name: "Pictures, before and after", keeps: look, fonts: true, sha: main, kind: pairs, run: node trial/look.ts }
           - { name: "Pictures, each state", keeps: states, fonts: true, kind: states, run: node trial/look.ts }
-          - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
-          - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
-          - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, run: node trial/using.ts }
+          - { name: "Using, Chrome 1", keeps: using-chromium-1, run: node trial/using.ts, part: "0/2" }
+          - { name: "Using, Chrome 2", keeps: using-chromium-2, run: node trial/using.ts, part: "1/2" }
+          - { name: "Using, Safari 1", keeps: using-webkit-1, browser: webkit, run: node trial/using.ts, part: "0/2" }
+          - { name: "Using, Safari 2", keeps: using-webkit-2, browser: webkit, run: node trial/using.ts, part: "1/2" }
+          - { name: "Using, Firefox 1", keeps: using-firefox-1, browser: firefox, run: node trial/using.ts, part: "0/2" }
+          - { name: "Using, Firefox 2", keeps: using-firefox-2, browser: firefox, run: node trial/using.ts, part: "1/2" }
     defaults:
       run:
         shell: bash
@@ -47,7 +50,7 @@ jobs:
           git worktree add -q ../before FETCH_HEAD
           cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
       - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
-        timeout-minutes: 11
+        timeout-minutes: 4
         env:
           BROWSER: ${{ matrix.browser }}
           PART: ${{ matrix.part || '0/1' }}
@@ -55,28 +58,5 @@ jobs:
           KIND: ${{ matrix.kind }}
       - if: always()
         run: trial/keep.sh ${{ matrix.keeps }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-  cut:
-    name: Cut the clip
-    needs: trial
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: |
-          sudo apt-get install -y ffmpeg > /dev/null 2>&1 || { sudo apt-get update > /dev/null 2>&1; sudo apt-get install -y ffmpeg > /dev/null 2>&1; }
-          git fetch -q origin trial-18-clip && mkdir -p trial-out raw && git archive FETCH_HEAD | tar -x -C raw
-          while read -r name from; do
-            ffmpeg -nostdin -v error -y -ss "$from" -i "raw/raw-$name.webm" -c:v libvpx-vp9 -crf 24 -b:v 0 "trial-out/clip-$name.webm"
-            ffmpeg -nostdin -v error -y -i "trial-out/clip-$name.webm" -vf 'fps=2.5,scale=400:-1,tile=6x6' -frames:v 1 "trial-out/clip-$name.png"
-          done < raw/cuts.txt
-          ls -l trial-out | tee trial-out/said.txt
-        shell: bash
-      - if: always()
-        run: trial/keep.sh cut
         env:
           GITHUB_TOKEN: ${{ github.token }}

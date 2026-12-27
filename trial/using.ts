@@ -14,7 +14,7 @@ const attempt = (name: string, does: (typeof tries)[0]['does'], how: Partial<How
 function check(is: unknown, what: string): asserts is { if (!is) throw new Error(what); }
 const until = async (page: Page, what: string, is: () => Promise<unknown> | unknown, most = 50) => { for (let at = 0; at < most; at++) { if (await Promise.resolve().then(is).catch(() => false)) return; await page.waitForTimeout(80); } throw new Error(`Not so: ${what}`); };
 const still = (page: Page, ms = 650) => page.waitForTimeout(ms);
-const round = (page: Page) => page.locator('.place > button');
+const round = (page: Page) => page.locator('.place button');
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Tools' });
 const live = async (page: Page) => { const [, letter = '', step = ''] = /\/([A-Z]+)(\d+)\?/.exec((await frame(page).getAttribute('src')) ?? '') ?? []; return `${letter}${step}`; };
 const y = (page: Page) => inside(page).locator('html').evaluate(() => Math.round(scrollY));
@@ -107,8 +107,9 @@ if (engine === 'chromium') attempt('two fingers move around what is zoomed in on
 	await drag(-120, -60); const now = await box(frame(page)); check(now.y < from.y - 80 && now.x < from.x - 30, JSON.stringify([from, now])); check((await y(page)) === 0, `the page scrolled to ${await y(page)}`); for (let n = 0; n < 6; n++) await drag(-400); check((await y(page)) > 20, 'at its edge the page does not scroll');
 }, { size: 'tablet' });
 
+const [part = 0, of = 1] = (process.env.PART ?? '0/1').split('/').map(Number); process.setMaxListeners(0);
 const failed: string[] = [];
-await all(tries.filter(({ name }) => !process.env.ONLY || new RegExp(process.env.ONLY).test(name)).map(({ name, does, size, more, path, ...made }) => async () => {
+await all(tries.filter(({ name }, at) => at % of === part && (!process.env.ONLY || new RegExp(process.env.ONLY).test(name))).map(({ name, does, size, more, path, ...made }) => async () => {
 	const app = await make(made); const page = await open(app as never, path, { ...widths[size], ...more }); const wrong: string[] = []; page.on('pageerror', (error) => wrong.push(error.message));
 	try { await still(page, 400); await does(page, app); check(!wrong.length, `errors: ${wrong.join('; ')}`); console.log(`ok    ${name}`); }
 	catch (error) { failed.push(name); console.log(`WRONG ${name}: ${(error as Error).message.split('\n').slice(0, 4).join(' | ')}${wrong.length ? ` (${wrong.join('; ')})` : ''}`); await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-').slice(0, 50)}.png`) }).catch(() => undefined); }

@@ -6,7 +6,7 @@ import { type Made, make, put } from './made.ts';
 import type { Server } from './steps.ts';
 const still = (page: Page, ms = 900) => page.waitForTimeout(ms);
 type Scene = Partial<Made> & { side?: 'before' | 'after'; size?: string; path?: string; does?: (page: Page, app: Server) => Promise<unknown> };
-const round = (page: Page) => page.locator('.place > button');
+const round = (page: Page) => page.locator('.place button');
 const enter = async (page: Page) => { await round(page).tap(); await page.getByRole('dialog', { name: 'Tools' }).waitFor(); await still(page); };
 const drag = async (page: Page, x: number, y: number) => { const at = (await round(page).boundingBox())!; const cdp = await page.context().newCDPSession(page); const touch = (type: string, touchPoints: object[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never); const from = { x: at.x + 22, y: at.y + 22 }; await touch('touchStart', [from]); for (let n = 1; n < 11; n++) await touch('touchMove', [{ x: from.x + ((x - from.x) * n) / 10, y: from.y + ((y - from.y) * n) / 10 }]); await touch('touchEnd', []); await still(page); };
 const pairs: Record<string, Scene> = {
