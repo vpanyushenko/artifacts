@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Marked, TakenPage } from '../frame/picture.ts';
 import { lastOf, numberOf, readComment, readWords, saidOn } from './comment.ts';
 import { commentsFile, isDeleted, own, readCommentsFile, readOwn, writeOwn } from './folder.ts';
-import { isWithAgent, type Kept, keepSent, lastKept, takeOut } from './sending.ts';
+import { askAgain, isWithAgent, type Kept, keepSent, lastKept, takeOut } from './sending.ts';
 import { isDrawn, placeShape } from './shape.ts';
 import type { Comment, NewComment, Rect, Said } from './types.ts';
 
@@ -150,7 +150,11 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 				leaveMessage(kept);
 			}),
 		/** Brings back one that was deleted or resolved, as it was. */
-		restore: (id: string, comment: string) => changeOne(id, comment, bringBack),
+		restore: (id: string, comment: string) =>
+			changeOne(id, comment, (kept) => {
+				bringBack(kept);
+				askAgain(kept);
+			}),
 		/** Takes out what was deleted long ago, with its picture, as each change does too. */
 		async tidy(id: string) {
 			if ((await readCommentsFile(root, id))?.some(isOver)) await change(id, () => true);
