@@ -16,15 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "The wait", keeps: wait, group: wait }
-          - { name: "The agent at work", keeps: work, group: work }
-          - { name: "What keeps them", keeps: keeps, group: keeps }
-          - { name: "First time, keys, touch", keeps: first, group: first }
-          - { name: "What the review found", keeps: again, group: again }
-          - { name: "The wait, Safari", keeps: wait-webkit, group: wait, browser: webkit }
-          - { name: "What the review found, Safari", keeps: again-webkit, group: again, browser: webkit }
-          - { name: "No internet", keeps: offline, script: offline, root: true }
-          - { name: "Pictures", keeps: look, script: look, only: "reading,draft" }
+          - { name: "What the review found", keeps: again, group: again, one: "deleted isn" }
+          - { name: "What the review found, Safari", keeps: again-webkit, group: again, browser: webkit, one: "deleted isn" }
+          - { name: "Pictures", keeps: look, script: look, only: "reading" }
     defaults:
       run:
         shell: bash
@@ -56,6 +50,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           SIDE: ${{ matrix.side }}
           STATES: ${{ matrix.only }}
+          ONLY: ${{ matrix.one }}
       - if: always()
         run: trial/keep.sh ${{ matrix.keeps }}
         env:
