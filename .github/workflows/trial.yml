@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Clip", keeps: clip, on: macos-latest, run: node trial/clip.ts }
+          - { name: "Clip", keeps: clip, on: macos-latest, sha: main, run: "node trial/clip.ts && node trial/flip.ts" }
           - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
           - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
           - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, run: node trial/using.ts }
