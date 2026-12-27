@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ChevronDown, ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { Chip, Marker } from 'tglow-ui';
 	import { isPullClosing } from 'tglow-ui/ui/drawer/pull-to-close.js';
 	import { stepName } from '../core/step.ts';
@@ -27,6 +27,8 @@
 		older?: number;
 		/** Those that can't be opened now, by letter, each with why. */
 		off: Record<string, string>;
+		/** Why the history can't be: the app is closed. */
+		closed?: string;
 		/** Why a step can't be opened now. */
 		whyNot: (step: Step) => string | undefined;
 		commenting: boolean;
@@ -51,6 +53,7 @@
 		letter,
 		older,
 		off,
+		closed,
 		whyNot,
 		commenting = $bindable(),
 		drawing,
@@ -86,15 +89,21 @@
 		if (to) onversion({ version: letter, step: to.number });
 	}
 
-	// The versions' own list, once there are too many to stand side by side.
+	/** Whether there are too many versions to stand side by side, so one button lists them. */
+	const isMany = $derived(all.length > 3);
 	let isListed = $state(false);
 	let select = $state<HTMLElement>();
 	async function closeList() {
 		if (!isListed) return;
 		isListed = false;
 		await tick();
-		select?.focus({ preventScroll: true, focusVisible: keyed });
+		const on = select ?? panel?.closest<HTMLElement>('[role="dialog"]');
+		on?.focus({ preventScroll: true, focusVisible: keyed });
 	}
+	// One removed in another window can leave few enough to need no list.
+	$effect(() => {
+		if (!isMany) untrack(closeList);
+	});
 
 	// Pulled down, it follows the finger, and closes or springs back once that lets go.
 	let panel = $state<HTMLElement>();
@@ -133,7 +142,7 @@
 	/>
 {/if}
 <div
-	class={['panel', { pulled: isPulled }]}
+	class={['panel relative flex flex-none flex-col gap-2 px-2 pb-2', { pulled: isPulled }]}
 	style:translate={pull ? `0 ${pull}px` : undefined}
 	bind:this={panel}
 	{@attach pulling}
@@ -157,8 +166,9 @@
 		</p>
 	{/if}
 	{#if step}
-		<div class="box flex flex-col gap-1">
-			{#if all.length > 3}
+		<!-- So far apart that a finger has 44 px of each. -->
+		<div class="box flex flex-col gap-2 p-1">
+			{#if isMany}
 				<Button
 					theme="outline"
 					size="medium"
@@ -171,6 +181,9 @@
 					}}
 					{@attach (node: HTMLElement) => {
 						select = node;
+						return () => {
+							select = undefined;
+						};
 					}}
 				>
 					<span class="shrink-0 font-semibold">{letter}</span>
@@ -211,6 +224,7 @@
 						step.number,
 					)}, {asked}"
 					data-history
+					off={closed}
 					class="min-w-0 flex-1 px-2 font-normal"
 					onclick={onhistory}
 				>
@@ -248,12 +262,6 @@
 
 <style>
 	.panel {
-		display: flex;
-		position: relative;
-		flex: none;
-		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0 0.5rem 0.5rem;
 		border-radius: 1.125rem;
 		background: var(--color-background-100);
 		box-shadow:
@@ -293,7 +301,6 @@
 
 	/* The version and its step are one thing, so they share a ground. */
 	.box {
-		padding: 0.25rem;
 		border-radius: 0.6875rem;
 		background: var(--color-gray-100);
 	}

@@ -12,6 +12,7 @@
 	import type { Feed } from './feed.svelte.ts';
 	import History from './History.svelte';
 	import Markup from './Markup.svelte';
+	import { leaves } from './Over.svelte';
 	import { nameOf, type Opened } from './opened.ts';
 	import { ready } from './ready.ts';
 	import SizePicker from './SizePicker.svelte';
@@ -301,8 +302,13 @@
 		if (!told && !unsent) shut = '';
 	});
 
-	/** What a phone's tools stay clear of at the top. */
-	const above = $derived(Math.max(noticeEnd ?? 0, view?.getBoundingClientRect().top ?? 0));
+	/** What a phone's tools stay clear of at the top. A notice gives way to their panel, as far as it can. */
+	const start = $derived.by(() => {
+		// The bar over it goes as the window gets narrow.
+		void width;
+		return view?.getBoundingClientRect().top ?? 0;
+	});
+	const above = $derived(Math.max(noticeEnd ?? 0, start));
 	/** What they have over the prototype's foot, in pixels. The way back to the newest step is over that. */
 	const lift = $derived(toolsTop === undefined ? 0 : innerHeight - toolsTop);
 </script>
@@ -497,6 +503,7 @@
 				{letter}
 				{older}
 				off={unopened}
+				closed={later}
 				whyNot={({ page }) => (stage?.has(page) ? undefined : later)}
 				bind:commenting
 				{drawing}
@@ -505,6 +512,7 @@
 				standing={feed.now}
 				isAway={sheetTop !== undefined || timeline.isOpen || (markup?.isTracing() ?? false)}
 				{above}
+				free={start + leaves}
 				bind:top={toolsTop}
 				bind:this={tools}
 				{onversion}
