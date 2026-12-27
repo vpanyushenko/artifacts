@@ -33,6 +33,7 @@ jobs:
           - { name: "Pictures of the chat", keeps: look-chat, fonts: true, sha: 2e77a255, only: "^working", run: "node trial/look.ts" }
           - { name: "Pictures of the chat, on a Mac", keeps: look-chat-mac, on: macos-15, sha: 2e77a255, only: "^working", run: "node trial/look.ts" }
           - { name: "Notice, Chrome", keeps: notice, quick: true, only: "notice", run: "node trial/tries.ts" }
+          - { name: "Notice by finger, before", keeps: finger-before, quick: true, code: ../before, sha: 2e77a255, only: "by a finger", run: "node trial/tries.ts" }
           - { name: "Notice, Safari", keeps: notice-webkit, quick: true, browser: webkit, only: "notice", run: "node trial/tries.ts" }
           - { name: "Notice, Firefox", keeps: notice-firefox, quick: true, browser: firefox, only: "notice", run: "node trial/tries.ts" }
           - { name: "Pictures of the first notice", keeps: look-first, fonts: true, sha: 2e77a255, only: "^notice-first", run: "node trial/look.ts" }

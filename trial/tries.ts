@@ -347,7 +347,7 @@ for (const what of ['the way back from zooming', 'History']) attempt(`a menu ove
 	else await button(page, /^Zoomed to/).click();
 	await page.waitForTimeout(700);
 	tell((await items.count()) ? 'it stays open' : 'it closed');
-	check(!(await items.count()), 'the menu stays open');
+	await until(page, 'the menu closed', async () => !(await items.count()));
 });
 
 const overs = { Size: { name: /^Size: /, inside: 'menuitemradio' }, versions: { name: /^Version: /, inside: 'menuitemradio' }, 'the phone’s code': { name: /^Open on a phone/, inside: 'dialog' } } as const;
@@ -368,7 +368,7 @@ for (const [over, how] of cases) {
 		const { name, inside: role } = overs[over];
 		const opens = button(page, name);
 		if (size) await opens.tap(); else await opens.click();
-		const items = page.getByRole(role);
+		const items = role === 'dialog' ? page.getByRole(role, { name: 'Open on a phone' }) : page.getByRole(role);
 		await items.first().waitFor();
 		await page.waitForTimeout(300);
 		const part = await middle(page, 'li:nth-child(6) h2');
@@ -559,19 +559,36 @@ for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls
 	await page.getByRole('button', { name: 'Dismiss banner' }).click();
 	await until(page, 'it closed', async () => !(await notice(page).count()));
 }, { kind: 'three', path: '/open/order', size, after: true });
-attempt('a long notice scrolls by a finger, and the page under it stays', async (page) => {
+/** What scrolls in the notice: a part of it now, all of it before. */
+const mover = (page: Page) => page.locator('[data-banner-scroll], [role="status"].z-2').first();
+for (const start of ['with the list open', 'on its own']) attempt(`a long notice scrolls by a finger, and the page under it stays: ${start}`, async (page, _, tell) => {
 	await fail(page, saying.longer);
-	await page.waitForTimeout(400);
-	const at = await box(scroller(page));
-	const session = await page.context().newCDPSession(page);
+	await list(page).waitFor();
+	await page.waitForTimeout(600);
+	if (start === 'on its own') { await page.keyboard.press('Escape'); await until(page, 'the list closed', async () => !(await list(page).count())); await page.waitForTimeout(400); }
+	const cdp = await page.context().newCDPSession(page);
+	const at = () => mover(page).evaluate((node) => Math.round(node.scrollTop));
 	const pageTop = () => inside(page).locator('html').evaluate(() => scrollY);
 	const was = await pageTop();
-	await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -120, gestureSourceType: 'touch', speed: 500 });
-	await until(page, 'it scrolled', async () => (await top(page)) > 60);
-	for (let n = 0; n < 6; n++) await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -200, gestureSourceType: 'touch', speed: 1200 });
+	const swipe = async () => {
+		const its = await box(notice(page));
+		const x = its.x + 100;
+		const from = its.y + its.height - 60;
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
+		for (let n = 1; n <= 12; n++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from - n * 15 }] }); await page.waitForTimeout(16); }
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+		await page.waitForTimeout(500);
+	};
+	const tops: number[] = [];
+	for (let n = 0; n < 6; n++) { await swipe(); tops.push(await at()); }
+	tell(`after each swipe it is at ${tops.join(', ')}`);
+	await shot(page, `notice-swiped-${start.replace(/\W+/g, '-')}`);
+	check((tops[0] ?? 0) > 60, 'the first swipe did not scroll it');
+	check((tops.at(-1) ?? 0) > (tops[0] ?? 0), 'it does not go on');
 	check((await pageTop()) === was, 'the page under it scrolled');
 	check(!(await field(page).count()), 'it began a comment');
-}, { kind: 'three', path: '/open/order', size: 'small', only: /^chromium/, after: true });
+	check(await notice(page).count(), 'it closed');
+}, { kind: 'three', path: '/open/order', size: 'small', only: /^chromium/ });
 for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools keeps a line, and its button: ${size}`, async (page, _, tell) => {
 	await fail(page, saying.longer);
 	// Its list came up by itself, over the round button.
