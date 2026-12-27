@@ -3,6 +3,7 @@
   import type { HTMLAttributes } from "svelte/elements";
   import { merge } from "../../utils/css.js";
   import { motionFly } from "../../utils/motion.js";
+  import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import { getAutocompleteContext } from "./context.svelte.js";
 
   type Props = {
@@ -44,8 +45,9 @@
     const rect = anchor.getBoundingClientRect();
     const gap = 8;
     const viewport_padding = 8;
-    const available_below = window.innerHeight - rect.bottom - gap - viewport_padding;
-    const available_above = rect.top - gap - viewport_padding;
+    const room = readRoomAround(rect);
+    const available_below = room.bottom - room.hang_below - gap - viewport_padding;
+    const available_above = room.hang_above - room.top - gap - viewport_padding;
 
     if (verticalAlign === "top") open_below = false;
     else if (verticalAlign === "bottom") open_below = true;
@@ -53,8 +55,8 @@
 
     const available_height = Math.max(open_below ? available_below : available_above, 48);
     const vertical_style = open_below
-      ? `top: ${rect.bottom + gap}px;`
-      : `bottom: ${window.innerHeight - rect.top + gap}px;`;
+      ? `top: ${room.hang_below + gap}px;`
+      : `bottom: ${window.innerHeight - room.hang_above + gap}px;`;
 
     let align_right;
 
@@ -94,7 +96,10 @@
     document.addEventListener("scroll", computePosition, true);
     window.addEventListener("resize", computePosition);
 
+    const stop_watching = watchWindowRoom(computePosition);
+
     return () => {
+      stop_watching();
       resize_observer?.disconnect();
       document.removeEventListener("scroll", computePosition, true);
       window.removeEventListener("resize", computePosition);

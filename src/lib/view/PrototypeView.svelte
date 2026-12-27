@@ -5,6 +5,7 @@
 	import { firstLetter } from '../core/letters.ts';
 	import type { Comment, Prototype, Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
+	import { isMenuOpen } from '../kit/menus.ts';
 	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
 	import CommentButton from './CommentButton.svelte';
@@ -181,6 +182,14 @@
 	});
 	/** Whether someone's in the middle of something on the page that shows, so it doesn't change now. */
 	const holds = $derived(isPressed || (markup?.isHeld() ?? false));
+	/**
+	 * Around what's pressed with a comment or the list still open. The kit's class is for a comment beside
+	 * its part: only while there is one, and no menu, as that would stay open too.
+	 */
+	const keeps = $derived({
+		'keeps-open': true,
+		'js-tg-nohide-dropdown': markup?.isBusy() && !isMenuOpen(),
+	});
 
 	/** How wide the widest label in the switch between versions is, as it's drawn. */
 	let widest = $state(0);
@@ -376,18 +385,20 @@
 						bind:widest
 					/>
 				{/if}
-				<History
-					{prototype}
-					{letter}
-					{older}
-					off={timeline.isOpen ? undefined : later}
-					front={history.front}
-					onback={history.toggle}
-					named={room.named.past}
-					outlined
-					{onversion}
-					bind:this={past}
-				/>
+				<div class={['contents', keeps]}>
+					<History
+						{prototype}
+						{letter}
+						{older}
+						off={timeline.isOpen ? undefined : later}
+						front={history.front}
+						onback={history.toggle}
+						named={room.named.past}
+						outlined
+						{onversion}
+						bind:this={past}
+					/>
+				</div>
 			{/key}
 		</div>
 		<div class="size"><SizePicker bind:size={picked} named={room.named.size} /></div>
@@ -431,6 +442,7 @@
 			{shift}
 			standing={feed.now}
 			{holds}
+			{keeps}
 			{timeline}
 			bind:this={stage}
 			onheard={(told) => {
@@ -439,24 +451,26 @@
 			}}
 		>
 			{#snippet around(its)}
-				<Steps
-					{prototype}
-					{letter}
-					asked={step}
-					{...its}
-					{timeline}
-					scrolled={() => stage?.scrolled() ?? []}
-					has={(page) => stage?.has(page) ?? false}
-					off={later}
-					closes={narrow.current}
-					onversion={(to) => {
-						// What's being written is on the step it was begun on, and is kept there.
-						markup?.leave();
-						onversion(to);
-					}}
-					onleave={() => (tools ?? past)?.focus()}
-					bind:this={steps}
-				/>
+				<div class={['contents', keeps]}>
+					<Steps
+						{prototype}
+						{letter}
+						asked={step}
+						{...its}
+						{timeline}
+						scrolled={() => stage?.scrolled() ?? []}
+						has={(page) => stage?.has(page) ?? false}
+						off={later}
+						closes={narrow.current}
+						onversion={(to) => {
+							// What's being written is on the step it was begun on, and is kept there.
+							markup?.leave();
+							onversion(to);
+						}}
+						onleave={() => (tools ?? past)?.focus()}
+						bind:this={steps}
+					/>
+				</div>
 			{/snippet}
 			{#snippet over(shown)}
 				{#key shown.version}

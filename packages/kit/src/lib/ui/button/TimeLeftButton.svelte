@@ -12,9 +12,11 @@
   type Props = {
     time: TimeLeft;
     label: string;
+    /** Its label shimmers while what it did is on its way. */
+    isShimmering?: boolean;
   } & Omit<ComponentProps<typeof Button>, "label" | "icon" | "size" | "children">;
 
-  let { time, label, class: classes = "", ...props }: Props = $props();
+  let { time, label, isShimmering = false, class: classes = "", ...props }: Props = $props();
 
   // Ten units to a pixel: a browser measures a circle of a few units only roughly, which left the
   // ring open at the top while full, and a sliver of it once empty.
@@ -39,17 +41,20 @@
     data-time-left
   >
     <circle {...CIRCLE} class="opacity-20" />
-    <circle
-      {...CIRCLE}
-      pathLength="1"
-      stroke-dasharray="1 1"
-      class="time-left"
-      style:--time-left-duration="{time.durationMs}ms"
-      style:--time-left-steps={steps}
-      style:animation-play-state={time.is_waiting ? "paused" : "running"}
-    />
+    <!-- Drawn anew each time the time starts whole, as its animation starts only once. -->
+    {#key time.start_count}
+      <circle
+        {...CIRCLE}
+        pathLength="1"
+        stroke-dasharray="1 1"
+        class="time-left"
+        style:--time-left-duration="{time.durationMs}ms"
+        style:--time-left-steps={steps}
+        style:animation-play-state={time.is_waiting ? "paused" : "running"}
+      />
+    {/key}
   </svg>
-  <span>{label}</span>
+  <span class:tg-button-label-shimmer={isShimmering}>{label}</span>
 </Button>
 
 <style>

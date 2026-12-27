@@ -14,6 +14,7 @@
   import { isShortcutPress, isTextInputTarget } from "../shortcuts/shortcuts.svelte.js";
   import { getPopoverContext, initMenuContext } from "./context.svelte.js";
   import type { MenuSubmenuHandle } from "./context.svelte.js";
+  import { isLetOff } from "./let-off.js";
   import { AIM_TREMBLE_PX, isAimingAt, isInBox, readAimBridge } from "./menu-aim.js";
   import type { AimPoint } from "./menu-aim.js";
 
@@ -436,9 +437,9 @@
     scrollControlIntoView(control);
   }
 
-  function closeMenu() {
+  function closeMenu(reason: "picked" | "escape") {
     if (popover_context) {
-      popover_context.close();
+      popover_context.close(reason);
       return;
     }
 
@@ -459,9 +460,9 @@
     if (target.closest('[role="menu"]') !== menu_element) return;
     if (target.matches(":disabled")) return;
     if (target.getAttribute("aria-disabled") === "true") return;
-    if (target.closest(".js-tg-nohide-dropdown")) return;
+    if (isLetOff(target, menu_element.closest("[data-tg-popover-surface]"))) return;
 
-    closeMenu();
+    closeMenu("picked");
   }
 
   function handlePointerMove(
@@ -542,7 +543,7 @@
     if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      closeMenu();
+      closeMenu("escape");
       return;
     }
 

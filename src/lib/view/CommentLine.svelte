@@ -67,12 +67,9 @@
 
 	const row = 'flex items-start gap-2 px-1.5 py-1 text-start';
 
-	/** How many times bringing it back failed. The kit's Undo is pressed once: then there's another. */
-	let failures = $state(0);
 	const id = $props.id();
 	let here: HTMLElement;
 	$effect(() => {
-		void failures;
 		// What was pressed for it is gone, and the keyboard was on that.
 		if (!offered) return;
 		const had = document.activeElement;
@@ -141,17 +138,13 @@
 	{/if}
 	{#if offered}
 		<div class="absolute top-0.5 right-1 rounded-md bg-background-100 pointer-coarse:top-2.5">
-			{#key failures}
-				<UndoButton
-					{id}
-					durationMs={6000}
-					announcement="Comment {offered.how}"
-					onundo={async () => {
-						if (!(await comments.putBack(line))) failures += 1;
-					}}
-					onend={() => comments.forget(line)}
-				/>
-			{/key}
+			<UndoButton
+				{id}
+				durationMs={6000}
+				announcement="Comment {offered.how}"
+				onundo={() => comments.putBack(line)}
+				onend={() => comments.forget(line)}
+			/>
 		</div>
 	{:else if does.length}
 		<!-- Over the row's end, once a mouse or the keyboard is on it. A finger has it at all times. -->

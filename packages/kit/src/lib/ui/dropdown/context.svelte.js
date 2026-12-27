@@ -4,10 +4,16 @@ const MENU_CONTEXT = Symbol("dropdown-menu");
 const POPOVER_CONTEXT = Symbol("dropdown-popover");
 
 /**
+ * Why a popover closed itself.
+ *
+ * @typedef {"escape" | "outside" | "picked" | "tab-out" | "anchor-gone"} PopoverCloseReason
+ */
+
+/**
  * @typedef PopoverContext
  * @property {() => boolean} isActive
  * @property {() => "pointer" | "keyboard" | "hover"} getOpenSource
- * @property {() => void} close
+ * @property {(reason: PopoverCloseReason) => void} close
  */
 
 /**

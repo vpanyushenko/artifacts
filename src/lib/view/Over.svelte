@@ -2,33 +2,33 @@
 	/** How far it is from the screen's top, and from what's under it. */
 	const edge = 6;
 	const gap = 8;
-	/** On a phone it's never made less high than this, so there's always a line of it. */
-	const lowest = 56;
+	/** On a phone it's never made less high than this, so there's always a line of it over its button. */
+	const lowest = 96;
+	/** What the round button takes at a phone's foot, with the room around it. */
+	const button = 58;
 	/** What's left for one at the top of a phone's screen, so nothing comes over it. */
 	export const leaves = edge + lowest + gap;
 </script>
 
 <script lang="ts">
-	import { X } from '@lucide/svelte';
-	import type { Snippet } from 'svelte';
+	import type { ComponentProps, Snippet } from 'svelte';
+	import { innerHeight } from 'svelte/reactivity/window';
+	import { Banner } from 'tglow-ui';
 	import type { Rect } from '../core/types.ts';
-	import Button from '../kit/Button.svelte';
 	import { listPlace } from './CommentList.svelte';
 
-	type Props = {
+	type Props = Pick<ComponentProps<typeof Banner>, 'color' | 'icon' | 'actions'> & {
 		/** The stage around the screen, from the screen's top left. On a phone the screen is all of it. */
 		bounds?: Rect;
 		/** Where a phone's sheet or its tools' panel starts, from the window's top, while one is open. */
 		sheetTop?: number;
 		/** Told where it ends, from there too, and once it's gone. */
 		onend?: (end?: number) => void;
-		/** What stands ahead of its first line. */
-		icon?: Snippet;
 		/** Closes it. None, for one that its own buttons do. */
 		onclose?: () => void;
 		children: Snippet;
 	};
-	const { bounds, sheetTop, onend, icon, onclose, children }: Props = $props();
+	const { bounds, sheetTop, onend, onclose, ...banner }: Props = $props();
 
 	const widest = 448;
 	/** Its words need this much. */
@@ -56,43 +56,31 @@
 		onend?.(notice?.getBoundingClientRect().bottom);
 	});
 	$effect(() => () => onend?.());
-	/** On a phone it ends over the sheet, and scrolls. */
-	const highest = $derived(
-		sheetTop === undefined || !notice
-			? place?.highest
-			: Math.max(lowest, sheetTop - notice.getBoundingClientRect().top - gap),
-	);
+	/** On a phone it ends over the sheet, or the round button's place at the foot, and scrolls. */
+	const highest = $derived.by(() => {
+		if (place || !notice) return place?.highest;
+		const under = sheetTop ?? (innerHeight.current ?? 0) - button;
+		return Math.max(lowest, under - notice.getBoundingClientRect().top - gap);
+	});
 </script>
 
-<!-- A notice over the prototype. As the kit's notices look, and it stays until it's closed. The kit's
-     banner stands in a page: it has no place for an icon, and doesn't scroll where there's little room.
-     Once it does both, over a page too, it takes this one's place. -->
+<!-- A notice over the prototype: the kit's banner, in a place of its own. It stays until it's closed. -->
 <div
-	role="status"
 	class={[
-		'pointer-events-auto absolute top-1.5 z-2 flex items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
-		// On a phone there's room under it for the round button.
-		{ 'inset-x-2 mx-auto max-h-[calc(100%-4.5rem)] max-w-md': !place },
+		'pointer-events-auto absolute top-1.5 z-2 rounded-lg shadow-lg',
+		{ 'inset-x-2 mx-auto max-w-md': !place },
 	]}
 	style:left={place && `${place.left}px`}
 	style:top={place && `${place.top}px`}
 	style:width={place && `${place.width}px`}
-	style:max-height={highest && `${highest}px`}
+	style:--highest={highest && `${highest}px`}
 	bind:this={notice}
 	bind:offsetHeight={height}
 >
-	{#if icon}
-		<!-- In the middle of the first line. -->
-		<span class="grid h-7 shrink-0 place-items-center">{@render icon()}</span>
-	{/if}
-	<div class="min-w-0 flex-1 wrap-anywhere">{@render children()}</div>
-	{#if onclose}
-		<Button
-			icon={X}
-			ariaLabel="Close"
-			tip="Close"
-			class="sticky top-0 h-7 min-w-7 rounded-full"
-			onclick={onclose}
-		/>
-	{/if}
+	<Banner
+		{...banner}
+		class="max-h-(--highest) rounded-lg px-3 py-2.5"
+		isDismissible={Boolean(onclose)}
+		onclick={onclose}
+	/>
 </div>

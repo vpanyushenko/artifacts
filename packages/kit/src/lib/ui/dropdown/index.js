@@ -8,3 +8,4 @@ export { default as MenuStepper } from "./MenuStepper.svelte";
 
 /** @typedef {import("./anchor.js").PopoverAnchor} PopoverAnchor */
 /** @typedef {import("./anchor.js").PopoverAnchorBox} PopoverAnchorBox */
+/** @typedef {import("./context.svelte.js").PopoverCloseReason} PopoverCloseReason */

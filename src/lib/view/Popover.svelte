@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { DropdownPopover, DropdownWrapper } from 'tglow-ui';
+	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
 	import type { Rect } from '../core/types.ts';
 	import { touched } from '../narrow.ts';
 
@@ -15,8 +16,8 @@
 		isPlaced?: boolean;
 		/** Itself on the page, to give it the keyboard. */
 		element?: HTMLElement;
-		/** Escape was pressed elsewhere on the page. */
-		onescape: () => void;
+		/** Escape, or a press outside it, is closing it. Gives whether what it holds is over with. */
+		onclose: (reason: PopoverCloseReason) => Promise<boolean>;
 		children: Snippet;
 	};
 	let {
@@ -27,7 +28,7 @@
 		writing = false,
 		isPlaced = true,
 		element = $bindable(),
-		onescape,
+		onclose,
 		children,
 	}: Props = $props();
 
@@ -41,8 +42,8 @@
 	const tall = $derived(more + gap + height + edge);
 	/**
 	 * Where the stage has room for it: under what it's about, over that, or on it. The kit goes by the
-	 * whole window, so it would lie on what's above the stage, or behind a tablet's keyboard. Once it can
-	 * be told what to stay within, this, the width and what `place` keeps to go.
+	 * whole window, so it would lie on what's above the stage. Once it can be told what to stay within,
+	 * this, the width and what `place` keeps to go.
 	 */
 	const side = $derived.by(() => {
 		if (near.y + near.height + tall <= bounds.y + bounds.height) return 'under';
@@ -69,32 +70,41 @@
 		return { x: from.left + x, y: from.top + y, width: near.width, height: end - y };
 	}
 
-	/** The kit takes Escape for itself wherever it's pressed, and doesn't say so. A field or a menu has its own. */
-	function hearEscape(event: KeyboardEvent) {
-		if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
-		if (event.target.closest('[data-tg-popover-surface], input, textarea, [contenteditable]'))
-			return;
-		event.preventDefault();
-		event.stopImmediatePropagation();
-		onescape();
+	let isOpen = $state(true);
+	async function close(reason: PopoverCloseReason) {
+		// What was being sent and wasn't kept is there again, to try once more.
+		if (!(await onclose(reason))) isOpen = true;
 	}
+
+	/**
+	 * Whether the press that's under way began on what leaves this open. The kit asks that only of where a
+	 * press ends, and one can slide off a button, or off the prototype, before it's let go.
+	 */
+	let isLetOff = false;
 </script>
 
-<svelte:window onkeydowncapture={hearEscape} />
+<svelte:window
+	onpointerdowncapture={({ target }) => {
+		isLetOff = target instanceof Element && target.closest('.js-tg-nohide-dropdown') !== null;
+	}}
+	onmouseupcapture={(event) => {
+		if (isLetOff) event.stopPropagation();
+		isLetOff = false;
+	}}
+/>
 
-<!-- The kit would close it for any press outside, as on the divider or for one more line of a drawing,
-     so what it asks isn't done: Markup.svelte knows what each press is for. Once the kit says why it
-     closes, and lets that be turned down, this and `hearEscape` go. -->
 <DropdownPopover
 	anchor={place}
-	bind:isOpen={() => true, () => {}}
+	bind:isOpen
+	onclose={close}
 	horizontalAlign="left"
 	verticalAlign={side === 'over' ? 'top' : 'bottom'}
 	{width}
 	role="dialog"
 	aria-label={label}
 	class={[
-		'pointer-events-auto cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
+		'pointer-events-auto z-40 cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
 		writing ? 'ring-primary' : '',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
@@ -105,7 +115,8 @@
 		};
 	}}
 >
-	<!-- It would close for each of its own buttons too, but for those in a wrapper inside it. -->
+	<!-- It would close for each of its own buttons too, but for those in a wrapper inside it. The kit's class
+	     for that would leave the note's own menu open as well, for a press beside that. -->
 	<DropdownWrapper class="block w-full">
 		<div
 			class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}

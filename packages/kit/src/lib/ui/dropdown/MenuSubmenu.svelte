@@ -7,6 +7,7 @@
   import { IconChevronLeft, IconChevronRight, KeyboardShortcut } from "../../index.js";
   import { merge } from "../../utils/css.js";
   import { motionFade, motionFly } from "../../utils/motion.js";
+  import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import { getMenuContext, getPopoverContext, initPopoverContext } from "./context.svelte.js";
   import Menu from "./Menu.svelte";
 
@@ -67,7 +68,7 @@
   let is_open = $state(false);
   let is_in_place = $derived(in_place_query.current);
   let open_source: OpenSource = $state("pointer");
-  let position = $state({ left: 0, top: 0 });
+  let position: { left: number; top: number; max_height?: number } = $state({ left: 0, top: 0 });
   let row: HTMLButtonElement | undefined = $state();
   let panel: HTMLDivElement | undefined = $state();
   // Hidden until placed, so a sublist waiting for its menu to finish growing never shows astray.
@@ -86,8 +87,8 @@
   initPopoverContext({
     isActive: () => is_open && is_placed,
     getOpenSource: () => open_source,
-    close: () => {
-      if (parent_popover) parent_popover.close();
+    close: (reason) => {
+      if (parent_popover) parent_popover.close(reason);
       else closeSubmenu(false);
     }
   });
@@ -144,7 +145,11 @@
     document.addEventListener("scroll", follow, true);
     window.addEventListener("resize", follow);
 
+    // Its menu takes its own new place first, so the row is where the sublist should be level with.
+    const stop_watching = watchWindowRoom(() => tick().then(follow));
+
     return () => {
+      stop_watching();
       observer.disconnect();
       document.removeEventListener("scroll", follow, true);
       window.removeEventListener("resize", follow);
@@ -183,10 +188,15 @@
       left = Math.max(VIEWPORT_GUTTER_PX, surface_rect.left - PANEL_GAP_PX - panel_rect.width);
     }
 
-    const lowest_top = window.innerHeight - VIEWPORT_GUTTER_PX - panel_rect.height;
-    const top = Math.max(VIEWPORT_GUTTER_PX, Math.min(row_rect.top - padding_top, lowest_top));
+    const room = readRoomAround(row_rect);
+    const highest_top = room.top + VIEWPORT_GUTTER_PX;
+    const max_height = room.bottom - VIEWPORT_GUTTER_PX - highest_top;
+    // Its own height, not the one a smaller room cut it to last time.
+    const height = Math.min(panel.scrollHeight, max_height);
+    const lowest_top = room.bottom - VIEWPORT_GUTTER_PX - height;
+    const top = Math.max(highest_top, Math.min(row_rect.top - padding_top, lowest_top));
 
-    position = { left, top };
+    position = { left, top, max_height };
   }
 
   // Placed once the menu it sits beside has finished growing in: mid-spring the menu's rects are
@@ -434,9 +444,10 @@
     data-submenu-panel
     class={is_in_place
       ? "flex w-full flex-col"
-      : "fixed z-50 flex max-h-[calc(100vh-16px)] w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-56 flex-col overflow-y-auto rounded-md bg-background-100 p-2 shadow-lg ring-1 ring-gray-alpha-400"}
+      : "fixed z-50 flex w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-56 flex-col overflow-y-auto rounded-md bg-background-100 p-2 shadow-lg ring-1 ring-gray-alpha-400"}
     style:left={is_in_place ? undefined : `${position.left}px`}
     style:top={is_in_place ? undefined : `${position.top}px`}
+    style:max-height={is_in_place || !position.max_height ? undefined : `${position.max_height}px`}
     style:visibility={is_placed ? undefined : "hidden"}
     in:introducePanel
     onpointerenter={onpanelpointerenter}

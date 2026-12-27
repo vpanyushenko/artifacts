@@ -5,6 +5,7 @@
   import { merge } from "../../utils/css.js";
   import { followBox, readDrawnBox } from "../../utils/follow-box.js";
   import { motionFade, readMotionTiming } from "../../utils/motion.js";
+  import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import { getContext } from "./context.svelte.js";
 
   type Props = {
@@ -43,10 +44,8 @@
     if (!popover_rect) return;
 
     const gap = 8; // equivalent to Tailwind's p-2
-    const viewport = {
-      width: window.innerWidth,
-      height: window.innerHeight
-    };
+    const room = readRoomAround(rect);
+    const viewport = { width: window.innerWidth, top: room.top, bottom: room.bottom };
 
     const left_of_anchor = rect.left - popover_rect.width - gap;
     const right_of_anchor = rect.right + gap;
@@ -117,17 +116,17 @@
     // Adjust vertical position to keep within viewport
     let adjusted_top = init_position.top;
 
-    if (adjusted_top < gap) {
+    if (adjusted_top < viewport.top + gap) {
       // Too far up
-      adjusted_top = gap;
+      adjusted_top = viewport.top + gap;
 
       // If placement was 'top', flip to bottom
       if (resolved_placement === "top") {
         adjusted_top = rect.bottom + gap;
       }
-    } else if (adjusted_top + popover_rect.height > viewport.height - gap) {
+    } else if (adjusted_top + popover_rect.height > viewport.bottom - gap) {
       // Too far down
-      adjusted_top = viewport.height - popover_rect.height - gap;
+      adjusted_top = viewport.bottom - popover_rect.height - gap;
 
       // If placement was 'bottom', flip to top
       if (resolved_placement === "bottom") {
@@ -273,7 +272,7 @@
 
   // A shown tooltip follows its control through any scroll: the window's, or a menu or pane
   // scrolling inside itself, whose scroll never bubbles, so it's caught on the way down, as the
-  // dropdown's popover catches it.
+  // dropdown's popover catches it. So it does as an on-screen keyboard comes or goes.
   $effect(() => {
     if (!context?.is_showing || !browser) return;
 
@@ -281,9 +280,14 @@
       if (root_element) updatePosition(readAnchorRect(root_element));
     };
 
+    const stop_watching = watchWindowRoom(follow);
+
     document.addEventListener("scroll", follow, true);
 
-    return () => document.removeEventListener("scroll", follow, true);
+    return () => {
+      stop_watching();
+      document.removeEventListener("scroll", follow, true);
+    };
   });
 </script>
 

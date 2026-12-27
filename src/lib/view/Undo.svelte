@@ -6,12 +6,15 @@
 		says: string;
 		/** Gives it the keyboard: what was pressed for it is gone. */
 		focus: (undo: HTMLElement | null) => void;
-		onundo: () => void;
+		/** Rejected when it couldn't be undone, so it can be pressed again. */
+		onundo: () => Promise<unknown>;
 		onleave: () => void;
 	};
 	const { says, focus, onundo, onleave }: Props = $props();
 
 	const id = $props.id();
+	/** Undoes it by a key, as a press on it does. */
+	export const press = () => document.getElementById(id)?.click();
 	$effect(() => focus(document.getElementById(id)));
 </script>
 

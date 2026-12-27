@@ -19,6 +19,8 @@ export function createTimeLeft({ durationMs, onend }) {
   let is_watched = false;
   // Nor once it's up, for an app that keeps what it was for on the page a while longer.
   let has_ended = false;
+  // How many times it has started whole, so what draws it starts again too.
+  let start_count = $state(1);
   /** @type {ReturnType<typeof setTimeout> | undefined} Set only while the time goes. */
   let timeout;
 
@@ -50,6 +52,16 @@ export function createTimeLeft({ durationMs, onend }) {
   /** @param {TimeLeftHold} reason */
   function release(reason) {
     if (holds.delete(reason)) run();
+  }
+
+  /** Gives it back whole after an undo that failed. A pointer or focus still on it holds it. */
+  function restart() {
+    stop();
+    remaining_ms = durationMs;
+    has_ended = false;
+    start_count += 1;
+    holds.delete("undone");
+    run();
   }
 
   // A page in a frame has focus only once it's clicked into, so there being hidden is all that says
@@ -122,9 +134,13 @@ export function createTimeLeft({ durationMs, onend }) {
     durationMs,
     hold,
     release,
+    restart,
     watch,
     get is_waiting() {
       return holds.size > 0;
+    },
+    get start_count() {
+      return start_count;
     }
   };
 }
