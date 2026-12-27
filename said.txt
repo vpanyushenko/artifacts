@@ -1,0 +1,5 @@
+ok    layers: a comment lies over a number and the way back from zooming, desktop
+      it lies over Comment 1, done: Show the total on this button
+      it lies over Zoomed to 182 percent. Show all of it
+
+All as it should be
