@@ -38,6 +38,8 @@ export type Session = {
 
 export type Agent = {
 	id: AgentId;
+	/** Where its tool goes. A Mac that can't find that has no internet. */
+	host: string;
 	/** Why it can't be asked now, or nothing when it can. */
 	problem: () => Promise<Problem | undefined>;
 	start: (setting: Setting) => Session;

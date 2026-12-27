@@ -24,7 +24,7 @@
 	{/if}
 	<Button
 		label="Reopen"
-		tip="Send it again, with more to say if you like"
+		tip="It goes again, with more to say if you like"
 		{off}
 		class={quiet}
 		onclick={onreopen}

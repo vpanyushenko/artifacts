@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { flushSync, onDestroy, untrack } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { isNew } from '../core/comment.ts';
+	import { leftAfter } from '../core/going.ts';
 	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
@@ -24,6 +27,7 @@
 	import { type Tool, toolFor } from './tools.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
+	import { shortOf, wholeOf } from './waits.ts';
 
 	type Props = {
 		comments: Comments;
@@ -33,6 +37,8 @@
 		step: number;
 		/** That same number, when there's a newer one: then its own comments alone show. */
 		older: number | undefined;
+		/** The number of its version's newest step. */
+		newest: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
 		size: Size;
@@ -57,6 +63,7 @@
 		version,
 		step,
 		older,
+		newest,
 		drafting,
 		size,
 		screen,
@@ -138,7 +145,7 @@
 				comments.keep({ id: now.draft.id, words: written, about: now.draft.about });
 			} else if (now?.kind === 'edit') {
 				const { id, words: was } = now.comment;
-				comments.keep({ id, words: written === was ? '' : written, was });
+				comments.keep({ id, words: written.trim() === was ? '' : written, was });
 			}
 		});
 	});
@@ -184,12 +191,18 @@
 			return placed ? [{ one, ...placed }] : [];
 		}),
 	);
+	/** How those that show here stand, while they wait to go to the agent. */
+	const going = $derived(comments.going(older));
+	/** When one that isn't sent yet goes, in a few words. */
+	const waits = (comment: Comment) => (isNew(comment) ? shortOf(comment.id, going) : undefined);
 	const pins = $derived([
 		...kept.map(({ comment, number, rect }) => ({
 			id: comment.id,
 			number,
 			look: lookOf(comment),
-			says: `Comment ${number}, ${saysOf(comment)}: ${comment.words}`,
+			says: `Comment ${number}, ${(waits(comment) ?? saysOf(comment)).toLowerCase()}: ${comment.words}`,
+			hint: waits(comment),
+			going: going?.ids.includes(comment.id) ? going : undefined,
 			rect,
 			onopen: () => read(comment),
 		})),
@@ -203,6 +216,8 @@
 
 	type Press = { id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] };
 	let press = $state.raw<Press>();
+	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
+	const fingers = new SvelteMap<number, Spot>();
 	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
 	let traced = $state.raw<Press[]>([]);
 	const trace = $derived(press ?? traced.at(-1));
@@ -354,7 +369,7 @@
 	);
 	const later = $derived(comments.closed ? `You can do this ${comments.sign.once}` : undefined);
 
-	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
+	/** What was sent on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
 	function keep(): Promise<void> {
 		keeping ??= send().finally(() => {
@@ -401,33 +416,35 @@
 	/** Whether another prototype or version took its place, whose list isn't this one's to open or close. */
 	let replaced = false;
 
-	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
+	/**
+	 * Closes what's open. What was written stays half written, for later: only who writes it sends it.
+	 * Whether it's closed: what was sent and couldn't be kept isn't, to try again.
+	 */
 	async function settle(): Promise<boolean> {
-		if (!writes || !words.trim()) close();
-		else if (comments.closed) close(true);
-		else await keep();
+		// It has no place to be kept at while what it's on is still looked for.
+		const isPlaced = () => open?.kind !== 'begun' || !words.trim();
+		if (!isPlaced()) await finishing;
+		if (keeping) await keeping;
+		else if (isPlaced()) close(Boolean(words.trim()));
 		return !open && !replaced;
 	}
 
-	/** Closes what's open and the list. Both stay when what was written wasn't kept, to try again. */
+	/** Closes what's open and the list. Both stay when what was sent wasn't kept. */
 	async function leave() {
 		if ((await settle()) && listed) closeList();
 	}
 
-	/** Opens or closes the list, once what was written is kept. */
+	/** Opens or closes the list, once what's open is closed. */
 	export async function toggleList() {
 		const to = !listed;
 		quietly = false;
 		if (await settle()) listed = to;
 	}
 
-	// A comment can be half written as another prototype or version takes its place.
+	// A comment can be half written as another prototype or version takes its place, and stays so.
 	onDestroy(() => {
-		if (writes && subject) {
-			keep();
-			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
-			comments.leave(subject.id, true);
-		}
+		if (writes && subject) comments.leave(subject.id, true);
+		comments.doing(false);
 		replaced = true;
 	});
 
@@ -518,6 +535,16 @@
 		else trouble = 'Not reopened. Check that artifacts is open, then try again.';
 	}
 
+	/** Whether the last ones weren't sent, for something nobody can tell the end of. */
+	const isStuck = $derived(going?.is === 'stuck' && !going.why?.ends);
+	async function tryAgain() {
+		const was = open;
+		trouble = '';
+		if (!(await comments.tryAgain()) && open === was) {
+			trouble = 'Not sent. Check that artifacts is open, then try again.';
+		}
+	}
+
 	async function restore(id?: string) {
 		const back = await comments.restore(id);
 		if (!back) {
@@ -564,6 +591,37 @@
 	export const of = () => version;
 	/** Whether someone's in the middle of something on it. */
 	export const isBusy = () => Boolean(open || press);
+	/** Whether a comment is being written on it. */
+	export const isWriting = () => Boolean(writes);
+
+	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
+	const isDrawn = $derived(Boolean(press?.line ? press.line.length > 4 : press && dragged));
+	const isWaiting = $derived(list.some((one) => one.id === commented?.id && isNew(one)));
+	/**
+	 * Whether someone's in the middle of something that changes a comment. It's the one place that says so:
+	 * while it is, no comment goes to the agent by itself, and the page that shows doesn't change under it.
+	 * Reading one that still waits is that too: they may be about to change it. Scrolling isn't.
+	 */
+	const doing = $derived(
+		isDrawn ||
+			Boolean(removing || (open && open.kind !== 'past' && (open.kind !== 'read' || isWaiting))),
+	);
+	/** Whether a finger or the mouse is down on it, or just was and the page has still to say on what. */
+	const isPressed = $derived(Boolean(press || traced.length || fingers.size));
+	/** Left alone for a minute, it holds back neither. */
+	let isLeft = $state(false);
+	/** Whether the page that shows stays for now. A scroll keeps that as well, though not the comments. */
+	export const isHeld = () => (doing || isPressed) && !isLeft;
+	$effect(() => {
+		// Each of these is going on with it.
+		void [open, words, press, fingers.size];
+		comments.doing(doing);
+		isLeft = false;
+		const alone = setTimeout(() => {
+			isLeft = true;
+		}, leftAfter);
+		return () => clearTimeout(alone);
+	});
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
 	let quietly = $state(false);
@@ -627,6 +685,8 @@
 		const about: About = {
 			version,
 			step,
+			// Made on an older one that was opened, it's for that one.
+			...(older && newest && { newest }),
 			size: { name: size, width: screen.width, height: screen.height },
 			on,
 			...(shape && { shape }),
@@ -700,9 +760,6 @@
 		hover = undefined;
 		isBare = false;
 	}
-
-	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
-	const fingers = new Map<number, Spot>();
 
 	function down(event: PointerEvent) {
 		if (event.button !== 0) return;
@@ -898,8 +955,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked, and Send leaves what's being written.
-		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
+		// The list's own button does it when it's clicked.
+		if (!target.closest(listButton)) leave();
 	}}
 />
 
@@ -960,6 +1017,8 @@
 		ongoon={goOn}
 		off={noDelete}
 		{later}
+		{going}
+		ontryagain={isStuck ? tryAgain : undefined}
 		trouble={writes ? undefined : trouble}
 		onshow={show}
 		onedit={async (comment) => (await settle()) && edit(comment)}
@@ -996,6 +1055,12 @@
 				</button>
 			{/snippet}
 		</TitleTooltip>
+		{#if isNew(now) && !begunOn(now)}
+			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, going)}</p>
+			{#if isStuck && going?.ids.includes(now.id)}
+				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
+			{/if}
+		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
 			<div class={['answer', lookOf(now)]}>
 				<Answer
@@ -1058,7 +1123,7 @@
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
 		<Marks {marks} within={narrow.current ? width : undefined} />
-		<Pins {pins} {width} {height} edge={narrow.current ? 16 : 0} open={commented?.id} />
+		<Pins {pins} {width} {height} edge={narrow.current ? 20 : 0} open={commented?.id} />
 	</div>
 	{#if narrow.current}
 		{#if listed}

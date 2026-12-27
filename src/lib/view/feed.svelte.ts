@@ -1,5 +1,6 @@
 import type { Prototype } from '../core/types.ts';
 import { Live, type Standing } from '../live.svelte.ts';
+import { Goings } from './going.svelte.ts';
 import { Unsent } from './unsent.svelte.ts';
 
 /** Follows the live feed for as long as the component that makes it shows. */
@@ -9,16 +10,20 @@ export class Feed {
 	#live = $state.raw<Live>();
 	/** What's being written, here and in other windows. */
 	readonly unsent: Unsent;
+	/** How the comments that aren't sent yet stand. */
+	readonly going: Goings;
 
 	/** `remembers` is where this window keeps which comment it has open, to open it again. */
 	constructor(remembers: () => Storage) {
 		this.unsent = new Unsent(() => this.now === 'live', remembers);
+		this.going = new Goings(() => this.now === 'live');
 		$effect(() => {
 			const live = new Live('/feed', {
 				message: (data) => {
 					this.prototypes = JSON.parse(data);
 				},
 				unsent: (data) => this.unsent.hear(JSON.parse(data)),
+				going: (data) => this.going.hear(JSON.parse(data)),
 			});
 			this.#live = live;
 			return () => live.close();
