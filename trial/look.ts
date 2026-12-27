@@ -8,6 +8,7 @@ mkdirSync(join(out, 'shots'), { recursive: true });
 const isBefore = process.env.SIDE === 'before'; const code = isBefore ? '../before' : '.'; const wrong: string[] = [];
 const field = (page: Page) => page.getByRole('textbox', { name: 'Your comment' });
 const long = 'Is this the correct stepper component?';
+const many = 'Is this the correct stepper component? Ours has a border and round ends. The minus goes gray at one, and the number between them is 16 px. On the menu page it is the small one, and here it should be the large one, as on the bag. Can the total follow it as it changes, with no jump?';
 const wave = ({ x, y }: { x: number; y: number }, wide = 110) => Array.from({ length: 24 }, (_, at) => { const turn = Math.PI + (at / 22) * Math.PI * 2; return { x: x + Math.cos(turn) * (wide / 2), y: y + Math.sin(turn) * 30 }; });
 const draw = async (page: Page, at: { x: number; y: number }) => { if (isBefore) await choice(page, 'Draw').click(); const [first, ...rest] = wave(at); if (!first) return; if (!isBefore) await page.keyboard.down('Alt'); await page.mouse.move(first.x, first.y); await page.mouse.down(); for (const { x, y } of rest) await page.mouse.move(x, y); await page.mouse.up(); if (!isBefore) await page.keyboard.up('Alt'); await field(page).waitFor(); };
 const finger = async (page: Page, at: { x: number; y: number }) => { if (isBefore) await choice(page, 'Draw').tap(); const tool = await page.context().newCDPSession(page); const [first, ...rest] = wave(at); if (!first) return; await tool.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [first] }); for (const one of rest) await tool.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [one] }); await tool.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await field(page).waitFor(); };
@@ -20,6 +21,8 @@ const row = ['desktop', 'narrow']; const scenes: Record<string, Scene> = {
 	'two-lines': { kinds: ['three'], at: row, does: (page) => write(page, 'Is this the correct stepper component? Ours has a border and round ends') },
 	drawing: { kinds: ['three'], at: row, does: async (page) => { await draw(page, await middle(page, '#change')); await field(page).fill(long); } },
 	'by-finger': { kinds: ['three'], at: ['tablet', 'phone', 'small'], path: '/open/order', does: async (page) => { await finger(page, await middle(page, '#change')); } },
+	'many-lines': { kinds: ['three'], at: row, does: (page) => write(page, many) },
+	'many-by-touch': { kinds: ['three'], at: ['phone'], path: '/open/order', does: async (page) => { const { x, y } = await middle(page, '#change'); await page.touchscreen.tap(x, y); await field(page).fill(many); } },
 	size: { kinds: ['one'], at: ['desktop'], needs: 'after', does: (page) => button(page, /^Size: /).click() },
 	tip: { kinds: ['one'], at: ['desktop'], needs: 'after', does: async (page) => { await page.locator('[data-commenting]').hover(); await page.waitForTimeout(900); } },
 	off: { kinds: ['one'], at: ['desktop'], does: (page) => (isBefore ? choice(page, 'Use').click() : page.locator('[data-commenting]').click()) },

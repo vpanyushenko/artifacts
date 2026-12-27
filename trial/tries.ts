@@ -158,6 +158,61 @@ if (engine === 'chromium') onTouch('two fingers scroll, with a comment open or n
 	await stroke(page, wave({ x: at.x + 20, y: at.y + 20 })); await opened(page); const was = await far(); await two(); await until(page, 'it scrolled again', async () => (await far()) > was + 60); check((await field(page).count()) === 1 && (await drawnNow(page)) === 1, 'the comment went or was drawn on');
 });
 
+// What the first review found.
+import { letter } from './app.ts';
+const byMouse = { group: 'mouse' };
+/** What shows of the words and the arrow: whether any line in sight is under it, whether the last one shows, and how tall it all is. */
+const laid = (page: Page) => field(page).evaluate((node) => {
+	const box = node.closest('.field') as HTMLElement; const arrow = box.querySelector('.save button')?.getBoundingClientRect(); const lines = box.querySelector('.lines')?.getBoundingClientRect(); const range = document.createRange(); range.selectNodeContents(box.querySelector('.same span') as Node);
+	const all = [...range.getClientRects()].filter((one) => one.width > 1); if (!arrow || !lines) return { under: ['no arrow'], last: false, tall: 0 };
+	const under = all.filter((one) => { const top = Math.max(one.top, lines.top); const bottom = Math.min(one.bottom, lines.bottom); return bottom - top > 3 && one.right > arrow.left + 1 && one.left < arrow.right - 1 && bottom > arrow.top + 3 && top < arrow.bottom - 3; }).map((one) => `${Math.round(one.top - arrow.top)}`);
+	const end = Math.max(...all.map((one) => one.bottom)); return { under, last: end <= lines.bottom + 1, tall: box.offsetHeight };
+});
+const scrolled = (page: Page, how: number) => field(page).evaluate((node, how) => { const lines = node.closest('.lines') as HTMLElement; lines.scrollTop = (lines.scrollHeight - lines.clientHeight) * how; return lines.scrollHeight - lines.clientHeight; }, how);
+const two = 'Is this the correct stepper component? Ours has a border and round ends';
+const arrowOf = async (page: Page) => { const box = await page.getByRole('button', { name: /^(Add comment|Save) \(Enter\)$/ }).boundingBox(); if (!box) throw new Error('no arrow'); return box; };
+attempt('a press at the end of the line over the arrow is the words’', async (page, app) => {
+	const at = await middle(page, '#change'); await page.mouse.click(at.x, at.y); await opened(page); await field(page).fill(two); const arrow = await arrowOf(page); const carets: number[] = [];
+	for (const up of [2, 6, 10]) for (const along of [-6, 6, 18]) { await page.mouse.click(arrow.x + along, arrow.y - up); await page.waitForTimeout(40); check((await field(page).count()) === 1, `sent from ${along}, ${up} over it`); carets.push(await field(page).evaluate((node) => (node as HTMLTextAreaElement).selectionStart)); }
+	check(carets.every((one) => one > 20 && one < 50), `the caret is at ${carets.join(', ')}`); console.log(`      carets: ${carets.join(', ')}`);
+	await page.mouse.click(arrow.x + arrow.width + 6, arrow.y + arrow.height + 5); await closed(page); await save(page, app, two);
+}, byMouse);
+attempt('more lines than fit scroll clear of the arrow, with the last one in sight', async (page, app) => {
+	const at = await middle(page, '#change'); await page.mouse.click(at.x, at.y); await opened(page); const tall: number[] = [];
+	for (let line = 1; line <= 9; line++) { if (line > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.type(`${line}. The stepper should have a border here`); await page.waitForTimeout(80); const now = await laid(page); tall.push(now.tall); check(!now.under.length && now.last, `line ${line}: ${JSON.stringify(now)}`); }
+	console.log(`      heights, line by line: ${tall.join(', ')}`); check(Math.max(...tall.slice(1).map((one, at) => one - (tall[at] ?? 0))) <= 21, 'it jumps'); check(new Set(tall.slice(5)).size === 1, 'it goes on growing');
+	for (const how of [0, 0.13, 0.31, 0.5, 0.77, 1]) { check((await scrolled(page, how)) > 20, 'it does not scroll'); const now = await laid(page); check(!now.under.length, `scrolled ${how}: ${JSON.stringify(now)}`); }
+	const all = await field(page).inputValue(); await page.keyboard.press('Enter'); await closed(page); await save(page, app, all); await page.getByRole('button', { name: /^Comment \d.*The stepper should/ }).click(); await page.getByRole('button', { name: /^1\. The stepper should/ }).click(); await field(page).waitFor(); await page.waitForTimeout(200); const again = await laid(page); check(again.last && !again.under.length, `edited: ${JSON.stringify(again)}`);
+	for (const words of [`a\nb\nc\nd\n${two.slice(0, 43)}`, `a\nb\nc\n${two}`, `a\nb\nc\nd\n${two}`, 'a\nb\nc\nd\ne\n', 'a\nb\nc\nd\ne\nf\n', 'هل هذا هو المكون الصحيح؟ لدينا حدود ونهايات مستديرة هنا وهناك أيضا وفي كل مكان']) { await field(page).fill(words); await page.waitForTimeout(100); const now = await laid(page); check(!now.under.length, `${JSON.stringify(words)}: ${JSON.stringify(now)}`); tall.push(now.tall); } console.log(`      and others: ${tall.slice(9).join(', ')}`);
+}, byMouse);
+attempt('no part is marked under a pencil, and the one there is as the key is let go', async (page) => {
+	const name = await middle(page, 'h1'); const pay = await middle(page, '#pay'); const live = () => page.locator('.marks .live').count(); await page.mouse.move(name.x, name.y); await until(page, 'the title is marked', async () => (await label(page)).join().includes('Riverside'));
+	await page.keyboard.down('Alt'); await until(page, 'none is', async () => !(await live())); await page.mouse.move(pay.x, pay.y, { steps: 5 }); await page.waitForTimeout(250); check(!(await live()), 'one is marked as it moves'); await page.keyboard.up('Alt'); await until(page, 'the button is marked', async () => (await label(page)).join().includes('Check out'));
+	await page.keyboard.press('d'); await until(page, 'none is, with D', async () => !(await live())); await page.mouse.move(name.x, name.y, { steps: 5 }); await page.waitForTimeout(250); check(!(await live()), 'one is marked with D'); await glass(page).focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(400); check(!(await field(page).count()), 'Enter opened one on what was left');
+	await page.keyboard.press('ArrowDown'); await until(page, 'the arrow keys still mark one', async () => (await live()) === 1); const on = (await label(page)).join(); await page.keyboard.press('Enter'); await opened(page); check((await label(page)).join().includes(on), `${await label(page)}, not ${on}`); await page.keyboard.press('Escape'); await closed(page);
+	await page.mouse.move(pay.x, pay.y); await until(page, 'and the mouse', async () => (await label(page)).join().includes('Check out'));
+}, byMouse);
+attempt('D is for the version it was pressed on', async (page) => {
+	const shows = (one: string) => until(page, one, async () => ((await frame(page).getAttribute('title')) ?? '').includes(`version ${one}`)); await openB(page); await shows('B'); await page.waitForTimeout(400); await page.keyboard.press('d'); await until(page, 'the pencil', async () => (await glass(page).getAttribute('class'))?.includes('pencil'));
+	await letter(page, 'A').click(); await shows('A'); await page.waitForTimeout(400); check((await isOn(page)) && !(await glass(page).getAttribute('class'))?.includes('pencil'), 'the pencil went along'); await flip(page); await page.keyboard.press('d'); await glass(page).waitFor(); await openB(page); await shows('B'); await page.waitForTimeout(400); check(!(await glass(page).count()) && !(await isOn(page)), 'it covers the other version');
+}, { ...byMouse, kind: 'three' });
+attempt('a line is taken back by its label on a page shown small', async (page) => {
+	await button(page, /^Size: /).click(); await row(page, 'Phone').click(); await page.setViewportSize({ width: 1280, height: 600 }); await page.waitForTimeout(700); const at = await middle(page, '#change'); await optionDrag(page, wave(at, 40)); await opened(page); const its = page.getByRole('button', { name: 'Undo the last line' });
+	const hit = await its.evaluate((node) => { const box = node.getBoundingClientRect(); const marks = node.closest('.marks')?.getBoundingClientRect(); const on = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2); return { wide: Math.round(marks?.width ?? 0), out: Math.round(box.right - (marks?.right ?? 0)), seen: on === node || node.contains(on) }; });
+	console.log(`      ${JSON.stringify(hit)}, ${(await label(page)).join()}`); check(hit.wide < 280 && hit.out <= 1 && hit.seen, JSON.stringify(hit)); await its.click(); await until(page, 'it is taken back', async () => (await drawnNow(page)) === 0);
+}, byMouse);
+const bare = (page: Page) => inside(page).locator('body').evaluate((node) => { node.innerHTML = '<h1>Only a title</h1>'; });
+attempt('where nothing is, it says to drag a box, or with Option to draw', async (page) => {
+	await bare(page); const { x, y } = await middle(page, 'h1'); await page.mouse.click(x, y + 260); await page.getByText('Drag a box around what you mean').first().waitFor(); await page.keyboard.down('Alt'); await page.mouse.click(x, y + 300); await page.keyboard.up('Alt'); await page.getByText('Draw around what you mean').first().waitFor();
+}, byMouse);
+onTouch('where nothing is, a tap says to draw', async (page) => { await bare(page); const { x, y } = await middle(page, 'h1'); await page.waitForTimeout(300); await page.touchscreen.tap(x, y + 260); await page.getByText('Draw around what you mean').first().waitFor(); });
+onTouch('many lines are clear of the arrow, and a tap over it is the words’', async (page) => {
+	const at = await middle(page, '#change'); await page.touchscreen.tap(at.x, at.y); await opened(page); await field(page).fill(`${two} on every page`); await page.waitForTimeout(400); const arrow = await arrowOf(page);
+	const over = await page.evaluate(({ x, y, width }) => [2, 6, 10].flatMap((up) => [0.2, 0.5, 0.8].map((along) => document.elementFromPoint(x + width * along, y - up)?.tagName)), arrow); check(over.every((one) => one === 'TEXTAREA'), over.join()); check(!(await laid(page)).under.length, 'a line is under it');
+	const its = page.getByRole('button', { name: 'Add comment (Enter)' }); const reach = await its.evaluate((node) => { const box = node.getBoundingClientRect(); const far = (dx: number, dy: number) => { let by = 0; while (by < 60) { const on = document.elementFromPoint(box.x + box.width / 2 + dx * by, box.y + box.height / 2 + dy * by); if (!on || !(on === node || node.contains(on))) break; by += 0.5; } return by; }; return [far(-1, 0) + far(1, 0), far(0, -1) + far(0, 1)]; }); console.log(`      the arrow takes a press over ${reach.join(' × ')}`); check(reach.every((one) => one >= 43.5), reach.join());
+	const tall: number[] = []; for (let many = 1; many <= 8; many++) { await field(page).fill(Array.from({ length: many }, (_, line) => `${line + 1}. A border here`).join('\n')); await page.waitForTimeout(120); const now = await laid(page); check(!now.under.length, `${many}: ${JSON.stringify(now)}`); tall.push(now.tall); } console.log(`      heights: ${tall.join(', ')}`); for (const how of [0, 0.4, 1]) { await scrolled(page, how); const now = await laid(page); check(!now.under.length, `scrolled ${how}: ${JSON.stringify(now)}`); }
+});
+
 /** A made-up finger can't be captured, and the app needn't know. */
 const quiet = () => { const own = Element.prototype.setPointerCapture; Element.prototype.setPointerCapture = function (id) { if (id !== 77) own.call(this, id); }; };
 const only = process.env.GROUP; const like = process.env.LIKE && new RegExp(process.env.LIKE); let wrong = 0;
