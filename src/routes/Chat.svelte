@@ -86,10 +86,12 @@
 	/** What each message has of comments. It's the same one until that changes, and not with each word an agent says. */
 	let kin: Message[] = [];
 	const messages = $derived.by(() => {
-		const now = (chat.turns ?? []).map(({ id, comments, began }) => ({ id, comments, began }));
-		const isSame = ({ id, comments: its, began }: Message, at: number) => {
+		const now = (chat.turns ?? []).map(({ id, comments, began, state }) => {
+			return { id, comments, began, isOver: state !== 'waiting' && state !== 'working' };
+		});
+		const isSame = ({ id, comments: its, began, isOver }: Message, at: number) => {
 			const was = kin[at];
-			if (was?.id !== id || was.began !== began) return false;
+			if (was?.id !== id || was.began !== began || was.isOver !== isOver) return false;
 			return its === was.comments || JSON.stringify(its) === JSON.stringify(was.comments);
 		};
 		if (now.length !== kin.length || !now.every(isSame)) kin = now;

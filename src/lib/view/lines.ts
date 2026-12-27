@@ -34,8 +34,13 @@ export type Line = {
 	at: number;
 };
 
-/** What was sent in one message, as the chat that holds it has that. */
-export type Message = { id: string; comments?: SentComment[]; began?: number };
+/** What was sent in one message, as the chat that holds it has that, and whether its agent is done with it. */
+export type Message = {
+	id: string;
+	comments?: SentComment[];
+	began?: number;
+	isOver: boolean;
+};
 
 /** What can be done with a comment now. While an agent is at `work`, one it has can still get its answer. */
 export function doesOf(comment: Comment, working: boolean): Does[] {
@@ -98,39 +103,54 @@ function lineThen(was: SentComment, now: Comment | undefined): Line {
 /**
  * A chat's lines, for the `messages` it has: those of what was `sent` in each, by its id; the `others`,
  * which are in none of them, as one resolved before it went; and what `waits` to go, with the `drafts`.
+ * A chat can hear of a message a moment before or after its comments say they're in it. Meanwhile each
+ * is where it was, and never in two places.
  */
 export function linesInChat(
 	messages: Message[],
 	{ comments, drafts, working }: { comments: Comment[]; drafts: Line[]; working: boolean },
 ) {
 	const byId = new Map(comments.map((one) => [one.id, one]));
+	const known = new Set(messages.map(({ id }) => id));
 	/** What a message has as it is now, and all that any has. */
 	const now = new Set<string>();
 	const all = new Set<string>();
 	const sent = new Map<string, Line[]>();
-	for (const { id, comments: its = [] } of messages) {
+	for (const { id, comments: its = [], isOver } of messages) {
 		const lines = its.map((was) => {
 			const comment = byId.get(was.id);
 			const { id: key } = lastOf(was);
 			const said = comment && saidOn(comment).find((one) => one.id === key);
 			all.add(key);
-			if (!comment || said?.sent?.in !== id) return lineThen(was, comment);
+			const isIn = said?.sent?.in === id;
+			const isAhead = !isOver && comment && isWaiting(comment) && said === lastOf(comment);
+			if (!comment || !said || !(isIn || isAhead)) return lineThen(was, comment);
 			now.add(key);
-			return { ...lineOf(comment, said, working), changed: was.was !== undefined };
+			const line = lineOf(comment, said, working);
+			const state = line.state === 'waits' ? ('sent' as const) : line.state;
+			return { ...line, state, changed: was.was !== undefined };
 		});
 		sent.set(id, lines);
 	}
-	const waits = comments.filter(isWaiting).map((one) => lineOf(one, lastOf(one), working));
+	/** Whether it's in a message this chat hasn't heard of yet. */
+	const isBehind = (comment: Comment) => {
+		const { sent, answer } = lastOf(comment);
+		return !comment.resolved && !answer && Boolean(sent && !known.has(sent.in));
+	};
+	const waits = comments.filter(
+		(one) => !now.has(lastOf(one).id) && (isWaiting(one) || isBehind(one)),
+	);
 	const others = comments.flatMap((comment) => {
 		const last = lastOf(comment);
 		const isTold = (said: Said) =>
-			said === last ? isWaiting(comment) || now.has(said.id) : all.has(said.id);
+			said === last ? waits.includes(comment) || now.has(said.id) : all.has(said.id);
 		return saidOn(comment)
 			.filter((said) => !isTold(said))
 			.map((said) => lineOf(comment, said, working));
 	});
 	const inOrder = (lines: Line[]) => lines.sort((a, b) => a.at - b.at);
-	return { sent, others: inOrder(others), waits: inOrder([...waits, ...drafts]) };
+	const waiting = waits.map((one) => lineOf(one, lastOf(one), working));
+	return { sent, others: inOrder(others), waits: inOrder([...waiting, ...drafts]) };
 }
 
 /** Those of each version together, in the order each version came first. */
