@@ -16,16 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Untuck, Safari 1", keeps: untuck-webkit-1, browser: webkit, only: "untucked again", times: 4, run: node trial/using.ts }
-          - { name: "Untuck, Safari 2", keeps: untuck-webkit-2, browser: webkit, only: "untucked again", times: 4, run: node trial/using.ts }
-          - { name: "Untuck, Firefox", keeps: untuck-firefox, browser: firefox, only: "untucked again", times: 4, run: node trial/using.ts }
-          - { name: "Untuck, Chrome", keeps: untuck-chromium, only: "untucked again", times: 4, run: node trial/using.ts }
-          - { name: "Flash, Firefox 1", keeps: flash-firefox-1, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
-          - { name: "Flash, Firefox 2", keeps: flash-firefox-2, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
-          - { name: "Flash, Firefox 3", keeps: flash-firefox-3, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
-          - { name: "History on a phone, Chrome", keeps: phone-chromium, only: "on a phone: swipes", run: node trial23/using.ts }
-          - { name: "History on a phone, Safari", keeps: phone-webkit, browser: webkit, only: "on a phone: swipes", run: node trial23/using.ts }
-          - { name: "History on a phone, Firefox", keeps: phone-firefox, browser: firefox, only: "on a phone: swipes", run: node trial23/using.ts }
+          - { name: "Tears, Firefox 1", keeps: tears-firefox-1, browser: firefox, ffmpeg: true, flat: true, run: node trial/tears.ts }
+          - { name: "Tears, Firefox 2", keeps: tears-firefox-2, browser: firefox, ffmpeg: true, flat: true, run: node trial/tears.ts }
+          - { name: "Tucked, Safari 1", keeps: tucked-webkit-1, browser: webkit, only: "tucked away at either edge", times: 12, run: node trial/using.ts }
+          - { name: "Tucked, Safari 2", keeps: tucked-webkit-2, browser: webkit, only: "tucked away at either edge", times: 12, run: node trial/using.ts }
+          - { name: "Using, Safari 3", keeps: using-webkit-3, browser: webkit, run: node trial/using.ts, part: "2/3" }
     defaults:
       run:
         shell: bash
