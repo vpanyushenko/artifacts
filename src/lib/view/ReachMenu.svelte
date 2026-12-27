@@ -30,7 +30,12 @@
 
 	let surface = $state<HTMLElement>();
 	const owner = Symbol('reach-menu');
-	$effect(() => registerOverlay(owner, { getElement: () => surface }));
+	/** Escape is no longer its own once it closes, though it's there until it has faded. */
+	let release: (() => void) | undefined;
+	$effect(() => {
+		release = registerOverlay(owner, { getElement: () => surface });
+		return release;
+	});
 	/** Whether Tab was pressed last. A finger that held what opened this gives that the focus as it lifts. */
 	let isTabbed = false;
 	initPopoverContext({
@@ -61,6 +66,7 @@
 	bind:this={surface}
 	in:motionScale={{ spring: 'snappy' }}
 	out:motionFade={{ duration: 'quick' }}
+	onoutrostart={() => release?.()}
 	onfocusout={({ relatedTarget }) => {
 		// Tab leads on from it, as from any menu.
 		if (!isTabbed || !(relatedTarget instanceof Node)) return;
