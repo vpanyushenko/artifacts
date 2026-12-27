@@ -186,7 +186,7 @@
 			transform: `translate(${x - from.x}px, ${y - from.y}px) scale(${by / zoom.by})`,
 			shows,
 			dim,
-			order: Math.round(2 * at + 2),
+			order: Math.round(3 * at + 2),
 			corner: (fills ? 0 : 8) * (1 - round) + 12 * zoom.by * round,
 		};
 	});

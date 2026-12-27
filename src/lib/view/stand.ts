@@ -26,8 +26,11 @@ export type Stand = {
 /** As many stand behind the one in front. */
 export const behind = 4;
 
-/** What History has at its foot, with the space around that. */
-const foot = 76;
+/** Whether there's so little room that what's at History's foot takes two rows. */
+export const isTight = ({ width }: Size) => width < 480;
+
+/** What that takes, with the space around it. */
+const footOf = (stage: Size) => (isTight(stage) ? 144 : 76);
 /** The least there is on either side of the one in front. */
 const beside = 16;
 
@@ -42,7 +45,7 @@ const between = (from: number, to: number, part: number) => from + (to - from) *
  */
 export function stand(back: number, out: number, { stage, whole, place }: Room): Stand {
 	const top = topOf(stage);
-	const room = { width: stage.width - 2 * beside, height: stage.height - top - foot };
+	const room = { width: stage.width - 2 * beside, height: stage.height - top - footOf(stage) };
 	const front = Math.min(0.9, room.width / whole.width, room.height / whole.height);
 	const far = Math.max(0, back);
 	const past = within(-back, 0, 1);

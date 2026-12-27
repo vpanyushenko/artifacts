@@ -126,6 +126,15 @@
 	/** Its history, as the pages of its steps, one behind the other. */
 	const timeline = new Timeline();
 	let steps = $state<ReturnType<typeof Steps>>();
+	/** That, for the button that opens it. A phone has it in the row above: its tools have no room. */
+	export const history = {
+		/** The step in front, while it's open. */
+		get front() {
+			const its = versions.find((one) => one.letter === letter)?.steps;
+			return timeline.isOpen ? its?.[timeline.front]?.number : undefined;
+		},
+		toggle: () => steps?.toggle(),
+	};
 	// What's opened over the page wants it in its place.
 	$effect(() => {
 		void [commenting, listed, pointed];
@@ -328,10 +337,8 @@
 				{letter}
 				{older}
 				off={timeline.isOpen ? undefined : later}
-				front={timeline.isOpen
-					? versions.find((one) => one.letter === letter)?.steps[timeline.front]?.number
-					: undefined}
-				onback={() => steps?.toggle()}
+				front={history.front}
+				onback={history.toggle}
 				named={room.named.past}
 				outlined
 				{onversion}
@@ -416,7 +423,7 @@
 					has={(page) => stage?.has(page) ?? false}
 					off={later}
 					{onversion}
-					onleave={() => past?.focus()}
+					onleave={() => document.querySelector<HTMLElement>('[data-history]')?.focus()}
 					bind:this={steps}
 				/>
 			{/snippet}

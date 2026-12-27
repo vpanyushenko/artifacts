@@ -79,6 +79,7 @@
 				{off}
 				onopen={(id) => goto(addressOf(id))}
 				onversion={showVersion}
+				history={view?.history}
 			/>
 		{:else}
 			artifacts

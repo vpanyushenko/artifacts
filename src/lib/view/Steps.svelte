@@ -15,7 +15,7 @@
 	import StepBar from './StepBar.svelte';
 	import StepCard from './StepCard.svelte';
 	import { Seen } from './seen.svelte.ts';
-	import { behind, type Room, stand } from './stand.ts';
+	import { behind, isTight, type Room, stand } from './stand.ts';
 	import type { Timeline } from './timeline.svelte.ts';
 
 	type Props = {
@@ -349,6 +349,7 @@
 	const whyKept = $derived(
 		off ?? (prototype.on === letter ? 'An agent is changing it' : undefined),
 	);
+	const ring = $derived(stand(0, timeline.out, room));
 	/** Whether the list has the keyboard, which says each step by itself. */
 	let isHeard = $state(false);
 </script>
@@ -360,7 +361,7 @@
 	{#each cards as { step, at } (step.page)}
 		{const its = $derived(stand(timeline.at - at, timeline.out, room))}
 		{const isPointed = $derived(pointed === at && at < timeline.front)}
-		<div class="contents" style:--at={2 * at + 1}>
+		<div class="contents" style:--at={3 * at + (step.page === shown ? 3 : 1)}>
 			<StepCard
 				{step}
 				isNew={isNew(step)}
@@ -370,6 +371,7 @@
 				pictures={[...new Set([topOf(step), downOf(step)])].filter((one) => pictures.has(one))}
 				draws={begun.has(step.page)}
 				{scrolls}
+				isLive={step.page === shown}
 				ondrawn={() => drawn.add(step.page)}
 			/>
 		</div>
@@ -377,17 +379,14 @@
 	<fieldset
 		class="over"
 		data-keeps-open
-		style:z-index={2 * count + 1}
+		style:z-index={3 * count + 1}
 		{@attach hear}
 		aria-label="History"
 		bind:this={box}
 	>
 		<!-- What's pressed on it is told by where each card stands, so a page never hears of it. -->
 		<div
-			class={[
-				'list outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset',
-				{ 'cursor-pointer': pointed !== undefined },
-			]}
+			class={['list group outline-hidden', { 'cursor-pointer': pointed !== undefined }]}
 			role="listbox"
 			tabindex="0"
 			aria-label={several ? `History of ${letter}, oldest first` : 'History, oldest first'}
@@ -413,6 +412,13 @@
 				pointed = undefined;
 			}}
 		>
+			<!-- Where the keyboard is: on the one in front. -->
+			<div
+				class="invisible absolute top-0 left-0 rounded-xl group-focus-visible:visible group-focus-visible:ring-focus group-focus-visible:ring-primary"
+				style:width="{ring.by * room.whole.width}px"
+				style:height="{ring.by * room.whole.height}px"
+				style:transform="translate({ring.x}px, {ring.y}px)"
+			></div>
 			{#each steps as step (step.number)}
 				<div
 					id="{id}-{step.number}"
@@ -457,6 +463,7 @@
 				isNewest={timeline.front === count - 1}
 				{now}
 				off={whyNot(front)}
+				tight={isTight(room.stage)}
 				says={!isHeard}
 				onstep={stepBy}
 				onopen={open}

@@ -21,9 +21,12 @@
 		/** Whether its page itself is drawn, for want of a picture, scrolled as `scrolls` has it. */
 		draws: boolean;
 		scrolls: Scrolls;
+		/** Whether its page itself shows in its place, over this. Only its chip is over that then. */
+		isLive: boolean;
 		ondrawn: () => void;
 	};
-	const { step, isNew, stand, room, screen, pictures, draws, scrolls, ondrawn }: Props = $props();
+	const { step, isNew, stand, room, screen, pictures, draws, scrolls, isLive, ondrawn }: Props =
+		$props();
 
 	const { whole } = $derived(room);
 	/** Those that were here as it came stand at once, and the others fade in. */
@@ -50,7 +53,7 @@
 <svelte:window onmessage={greet} />
 
 <div
-	class="card"
+	class={['card', { live: isLive }]}
 	style:width="{whole.width}px"
 	style:height="{whole.height}px"
 	style:transform="translate({stand.x}px, {stand.y}px) scale({stand.by})"
@@ -97,11 +100,20 @@
 		will-change: transform, opacity;
 	}
 
+	.live {
+		background: none;
+		box-shadow: none;
+	}
+
 	/* Dim with the distance, as in a haze: what's behind it shows through. */
 	.page {
 		position: absolute;
 		inset: 0;
 		background: var(--background-100);
+	}
+
+	.live .page {
+		visibility: hidden;
 	}
 
 	img {
