@@ -9,7 +9,6 @@
 	import { signs } from '#lib/view/standing.ts';
 	import { goto } from '$app/navigation';
 	import { updated } from '$app/state';
-	import PhoneEnd from '../../PhoneEnd.svelte';
 	import { remember } from '../../remembered.ts';
 	import Strip from '../../Strip.svelte';
 	import TitleBar from '../../TitleBar.svelte';
@@ -47,9 +46,8 @@
 		}
 	});
 
-	let view = $state<ReturnType<typeof PrototypeView>>();
 	/** Whether the sign has its place among the tools, and not in the row above them. */
-	const isBelow = $derived(roomy.current && !narrow.current);
+	const isBelow = $derived(roomy.current);
 </script>
 
 <svelte:head>
@@ -60,31 +58,22 @@
 	<LiveSign now={feed.now} />
 {/snippet}
 
-{#snippet above()}
-	{#if narrow.current}
-		<PhoneEnd {view}> {@render sign()} </PhoneEnd>
-	{:else}
-		{@render sign()}
-	{/if}
-{/snippet}
-
 <div class="window" aria-busy={!feed.prototypes}>
-	<TitleBar end={isBelow ? undefined : above}>
-		{#if feed.prototypes}
-			<Strip
-				prototypes={feed.prototypes}
-				prototype={shown}
-				letter={version.letter}
-				older={version.older}
-				{off}
-				onopen={(id) => goto(addressOf(id))}
-				onversion={showVersion}
-				history={view?.history}
-			/>
-		{:else}
-			artifacts
-		{/if}
-	</TitleBar>
+	<!-- A phone has none of it: another prototype is opened from the Mac. -->
+	<div class="bar">
+		<TitleBar end={isBelow ? undefined : sign}>
+			{#if feed.prototypes}
+				<Strip
+					prototypes={feed.prototypes}
+					prototype={shown}
+					{off}
+					onopen={(id) => goto(addressOf(id))}
+				/>
+			{:else}
+				artifacts
+			{/if}
+		</TitleBar>
+	</div>
 	<main>
 		{#if shown && version.shown}
 			<PrototypeView
@@ -102,7 +91,6 @@
 					}
 				}
 				end={isBelow ? sign : undefined}
-				bind:this={view}
 			/>
 		{:else if feed.prototypes || closed}
 			<div class="none">
@@ -111,7 +99,9 @@
 				{:else if shown}
 					<Notice title="Nothing to see yet">Ask for it in the app, and it shows here.</Notice>
 				{:else if feed.prototypes}
-					<Notice title="This prototype is gone">Pick another one above.</Notice>
+					<Notice title="This prototype is gone">
+						{narrow.current ? 'Open another one from the app.' : 'Pick another one above.'}
+					</Notice>
 				{:else}
 					<Notice title={signs[feed.now].says}>{signs[feed.now].next}</Notice>
 				{/if}
@@ -128,7 +118,15 @@
 		height: 100dvh;
 	}
 
+	/* As narrow.ts has it, but there before any script is, so nothing goes as the page opens. */
+	@media (max-width: 639px), ((max-height: 479px) and (pointer: coarse)) {
+		.bar {
+			display: none;
+		}
+	}
+
 	main {
+		grid-row: 2;
 		min-width: 0;
 	}
 

@@ -57,6 +57,8 @@
 		bounds: Rect;
 		/** What of the screen is in sight, on the same ground. */
 		view: Rect;
+		/** Moves what two fingers are on by how far they went, at a spot on the screen, in shown pixels. */
+		pan: (by: Spot & { dx: number; dy: number }) => void;
 		/** Whether a press on the prototype comments on it. Off, it works by itself. */
 		commenting: boolean;
 		/** Whether the next one is drawn with no key held. */
@@ -83,6 +85,7 @@
 		scale,
 		bounds,
 		view,
+		pan,
 		commenting = $bindable(),
 		drawing = $bindable(),
 		listed = $bindable(),
@@ -247,7 +250,7 @@
 		joins: boolean;
 	};
 	let press = $state.raw<Press>();
-	/** The fingers down. Two scroll the page, as with one it's drawn on. */
+	/** The fingers down, by where they are in the window. Two scroll the page, as with one it's drawn on. */
 	const fingers = new SvelteMap<number, Spot>();
 	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
 	let traced = $state.raw<Press[]>([]);
@@ -410,7 +413,8 @@
 			(listed && root.querySelector<HTMLElement>('#comments')) ||
 			glass ||
 			ground?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
-			aboveIt(list.length || unsent.length ? listButton : toolButton);
+			aboveIt(listButton) ||
+			aboveIt(toolButton);
 		focusOn(to);
 	}
 
@@ -683,6 +687,8 @@
 	export const isBusy = () => Boolean(open || press);
 	/** Whether a comment is being written on it. */
 	export const isWriting = () => Boolean(writes);
+	/** Whether something is being drawn on it. */
+	export const isTracing = () => isDrawn;
 
 	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
 	const isDrawn = $derived(Boolean(press && (lineOf(press) || dragged)));
@@ -939,7 +945,7 @@
 		const touch = event.pointerType === 'touch';
 		// A hand that rests on the screen as a pencil draws is no finger.
 		if (touch && press && !press.touch) return;
-		if (touch) fingers.set(event.pointerId, from);
+		if (touch) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 		if (touch && fingers.size > 1) {
 			press = undefined;
 			forget();
@@ -968,13 +974,15 @@
 	function move(event: PointerEvent) {
 		const to = spotOf(event);
 		const was = fingers.get(event.pointerId);
-		if (was) fingers.set(event.pointerId, to);
+		if (was) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 		if (was && fingers.size > 1) {
 			// Zoomed in on, it's the window that two fingers move, and the browser does that.
 			if (sight.now.isZoomed) return;
 			// Each finger's half of the way they went together.
-			const by = { dx: (was.x - to.x) / fingers.size, dy: (was.y - to.y) / fingers.size };
-			scroll(to, by.dx, by.dy);
+			const dx = (was.x - event.clientX) / fingers.size;
+			const dy = (was.y - event.clientY) / fingers.size;
+			// Zoomed in on, they move that, and at its edge the page.
+			pan({ ...to, dx, dy });
 		} else if (press?.id === event.pointerId) {
 			const line = press.line && [...press.line];
 			const between = line ? (event.getCoalescedEvents?.() ?? []) : [];

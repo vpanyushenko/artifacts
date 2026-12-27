@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Trash2 } from '@lucide/svelte';
+	import { Trash2, X } from '@lucide/svelte';
 	import { tick, untrack } from 'svelte';
 	import { on } from 'svelte/events';
 	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
@@ -37,6 +37,8 @@
 		has: (page: string) => boolean;
 		/** Why nothing else can be opened or removed now: the app is closed. */
 		off?: string;
+		/** Whether it has its own way out, where the button that opened it is out of sight. */
+		closes?: boolean;
 		onversion: (to: Opened) => void;
 		/** What had the focus here goes. */
 		onleave: () => void;
@@ -53,6 +55,7 @@
 		scrolled,
 		has,
 		off,
+		closes = false,
 		onversion,
 		onleave,
 	}: Props = $props();
@@ -511,6 +514,19 @@
 					placement="bottom"
 					class="h-8 min-w-8 px-2 font-normal text-gray-900 hover:text-red-900 active:text-red-900 [&_svg]:text-current"
 					onclick={remove}
+				/>
+			</div>
+		{/if}
+		{#if closes}
+			<!-- A phone has no Escape. -->
+			<div class="absolute top-2 right-2" style:opacity={timeline.out}>
+				<Button
+					icon={X}
+					ariaLabel="Back to {stepName(opened.number)}"
+					tip="Back to {stepName(opened.number)}"
+					placement="bottom"
+					class="h-8 min-w-8 px-2 text-gray-900 hover:text-gray-1000 [&_svg]:text-current"
+					onclick={back}
 				/>
 			</div>
 		{/if}
