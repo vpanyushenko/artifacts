@@ -250,7 +250,7 @@
 		joins: boolean;
 	};
 	let press = $state.raw<Press>();
-	/** The fingers down. Two scroll the page, as with one it's drawn on. */
+	/** The fingers down, by where they are in the window. Two scroll the page, as with one it's drawn on. */
 	const fingers = new SvelteMap<number, Spot>();
 	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
 	let traced = $state.raw<Press[]>([]);
@@ -944,7 +944,7 @@
 		const touch = event.pointerType === 'touch';
 		// A hand that rests on the screen as a pencil draws is no finger.
 		if (touch && press && !press.touch) return;
-		if (touch) fingers.set(event.pointerId, from);
+		if (touch) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 		if (touch && fingers.size > 1) {
 			press = undefined;
 			forget();
@@ -973,14 +973,15 @@
 	function move(event: PointerEvent) {
 		const to = spotOf(event);
 		const was = fingers.get(event.pointerId);
-		if (was) fingers.set(event.pointerId, to);
+		if (was) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 		if (was && fingers.size > 1) {
 			// Zoomed in on, it's the window that two fingers move, and the browser does that.
 			if (sight.now.isZoomed) return;
 			// Each finger's half of the way they went together.
-			const by = { dx: (was.x - to.x) / fingers.size, dy: (was.y - to.y) / fingers.size };
+			const dx = (was.x - event.clientX) / fingers.size;
+			const dy = (was.y - event.clientY) / fingers.size;
 			// Zoomed in on, they move that, and at its edge the page.
-			pan({ ...to, dx: by.dx, dy: by.dy });
+			pan({ ...to, dx, dy });
 		} else if (press?.id === event.pointerId) {
 			const line = press.line && [...press.line];
 			const between = line ? (event.getCoalescedEvents?.() ?? []) : [];
