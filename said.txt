@@ -1,0 +1,64 @@
+ok    a right-click on the chat keeps the words
+ok    Escape in the box drops the words
+ok    Escape as letters are composed closes nothing in the box
+ok    a press on nothing in the chat keeps them, with no ring around the prototype
+      the keyboard is on BODY 
+ok    its part scrolled away, it is put away with its words
+ok    a line let go over the chat joins it
+      the button came up on: glass outline-hidden focus-vis
+(node:2666) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    Escape as letters are composed, in the middle of one more line, leaves both be
+ok    Escape in the middle of one more line, the keyboard in the field
+      the line alone is taken back, at once, with the keyboard on TEXTAREA Your comment
+ok    a press beside the note’s own menu closes the menu, and the note stays
+ok    the way back from zooming leaves it open, by mouse
+      the keyboard is on TEXTAREA Your comment
+ok    its own buttons leave the box to Markup: a reply, back, and an edit
+ok    a menu over it closes for a press on History
+      it closed
+ok    a menu over a note: a click on the prototype closes the menu alone, the next one the note
+ok    with Size open, a finger’s line on the prototype puts it away and begins nothing
+ok    a menu over the list: a click on the prototype closes the menu alone, the next one the list
+ok    with Size open, a drawn line on the prototype puts it away and begins nothing
+ok    slid off: a menu over a half-written comment, the press let go over another number
+      the button came up on: [object SVGAnimatedString]
+ok    a menu over a half-written comment: a drawn line on the prototype closes the menu alone, the next one does its own
+ok    a menu over a half-written comment: a finger’s line on the prototype closes the menu alone, the next one does its own
+ok    slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen
+      the button came up on: stage relative min-h-0 overflo
+ok    slid off: a menu over a half-written comment, the press let go over the chat
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a press on the label’s undo let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a menu over a half-written comment, the press let go over the toolbar
+      the button came up on: relative flex items-center jus
+ok    by keyboard over words, Size: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Size: Fill
+      the next Escape drops them
+ok    by keyboard over words, the versions: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Version: A, 1 open comment
+      the next Escape drops them
+ok    by keyboard over words, the prototypes: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Prototype: Riverside Coffee
+      the next Escape drops them
+ok    by keyboard over words, the agents: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Agent: Claude Code
+      the next Escape drops them
+ok    by keyboard over words, the phone’s code: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Open on a phone (on)
+      the next Escape drops them
+ok    layers: a comment’s own menu lies over it, desktop
+ok    layers: Size by keyboard lies over the comment, tablet
+ok    by keyboard over words, History: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON History: v3
+      the next Escape drops them
+ok    a phone’s sheet: Cancel drops, a tap on the prototype keeps
+ok    a line’s Undo that fails can be pressed again, in the list
+      the keyboard on BUTTON c23
+ok    the note’s Undo that fails can be pressed again, by press
+      the same button, its ring running, the keyboard on BUTTON c64
+WRONG layers: a comment lies over a number and the way back from zooming, tablet: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+
+1 went wrong
