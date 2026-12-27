@@ -152,6 +152,9 @@
 	type Page = { letter: string; step: Step };
 	let loaded = $state.raw<Page>();
 	const shown = $derived(loaded?.step.page);
+	/** The page before, under the new one for a moment. A browser takes a frame or two to paint one that was
+	 * hidden, and would show nothing meanwhile. */
+	let under = $state.raw<Page>();
 
 	/** The page that's open while History has others in front, which stays as it was left. */
 	let kept = $state.raw<Page>();
@@ -215,7 +218,13 @@
 	// The next one loads out of sight over the one that shows, so nothing blanks between them. They keep
 	// one order: a frame that's moved in the page loads again.
 	const pages = $derived.by(() => {
-		const all = [...beside, ...(kept ? [kept] : []), ...(loaded ? [loaded] : []), { letter, step }];
+		const all = [
+			...beside,
+			...(under ? [under] : []),
+			...(kept ? [kept] : []),
+			...(loaded ? [loaded] : []),
+			{ letter, step },
+		];
 		const each = new Map(all.map((one) => [one.step.page, one]));
 		return [...each.values()].sort(
 			(a, b) => byLetter(a.letter, b.letter) || a.step.number - b.step.number,
@@ -263,7 +272,8 @@
 		greeted.add(page);
 		const hear = (told: Told) => {
 			if (page !== shown) return;
-			if (told.scrolls) scrolls = told.scrolls;
+			// One that's only looked at in History has no say in where the one that's open was.
+			if (told.scrolls && !timeline.isShown) scrolls = told.scrolls;
 			if (told.outside) say('That leads outside the prototype.');
 			const { zooming } = told;
 			if (zooming && !narrow.current) {
@@ -302,6 +312,7 @@
 		const late = new Promise((done) => setTimeout(done, 300));
 		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
 		if (page !== step.page || !ready.has(page) || stays) return;
+		under = timeline.isShown || shown === page ? undefined : loaded;
 		loaded = { letter, step };
 	}
 	$effect(() => {
@@ -310,6 +321,18 @@
 		untrack(() => {
 			if (page !== shown && ready.has(page)) show(page);
 		});
+	});
+
+	// It goes once the new one is painted, or soon: a page can be too busy to say, or show what's under it.
+	$effect(() => {
+		const was = under;
+		if (!was || !shown) return;
+		const go = () => {
+			if (under === was) under = undefined;
+		};
+		links[shown]?.painted().then(go);
+		const late = setTimeout(go, 200);
+		return () => clearTimeout(late);
 	});
 
 	// Nobody hears where the comments on the one before are now.
@@ -409,7 +432,7 @@
 		>
 			<div
 				class={[
-					'screen absolute inset-0 overflow-hidden bg-background-100',
+					'screen absolute inset-0 isolate overflow-hidden bg-background-100',
 					{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
 				]}
 				style:translate={shift && !card ? `0 ${shift}px` : undefined}
@@ -424,7 +447,7 @@
 						title="{prototype.title}, version {of}, {stepName(number)}"
 						sandbox="allow-scripts allow-forms"
 						referrerpolicy="no-referrer"
-						class={{ waiting: waits }}
+						class={{ waiting: waits && page !== under?.step.page, under: waits }}
 						inert={waits}
 						style:width="{screen.width}px"
 						style:height="{screen.height}px"
@@ -545,6 +568,10 @@
 	/* Its comments, and all else that's over the page: what's being written there stays as it is. */
 	.away > :global(:not(.own)) {
 		visibility: hidden;
+	}
+
+	.under {
+		z-index: -1;
 	}
 
 	.waiting {

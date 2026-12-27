@@ -124,6 +124,7 @@ export class Link {
 		return rect;
 	}
 	zooms = (now: Parameters<Asks['zooms']>[0]) => void this.#ask('zooms', now);
+	painted = () => this.#ask('painted');
 	follow = (comments: Parameters<Asks['follow']>[0]) => void this.#ask('follow', comments);
 	/** The page as it is now, as text to send on. */
 	async take(): Promise<string | undefined> {
