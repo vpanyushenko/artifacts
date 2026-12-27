@@ -16,6 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "Escape, Safari", keeps: escape-webkit, only: list opens by itself, times: 10, browser: webkit, run: node trial/using.ts }
+          - { name: "Escape, Chrome", keeps: escape-chromium, only: list opens by itself, times: 10, run: node trial/using.ts }
           - { name: "Using, Chrome 1", keeps: using-chromium-1, run: node trial/using.ts, part: "0/3" }
           - { name: "Using, Chrome 2", keeps: using-chromium-2, run: node trial/using.ts, part: "1/3" }
           - { name: "Using, Chrome 3", keeps: using-chromium-3, run: node trial/using.ts, part: "2/3" }
@@ -57,6 +59,7 @@ jobs:
         timeout-minutes: 4
         env:
           BROWSER: ${{ matrix.browser }}
+          TIMES: ${{ matrix.times }}
           PART: ${{ matrix.part || '0/1' }}
           ONLY: ${{ matrix.only }}
           KIND: ${{ matrix.kind }}
