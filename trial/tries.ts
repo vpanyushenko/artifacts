@@ -575,7 +575,7 @@ for (const start of ['with the list open', 'on its own']) attempt(`a long notice
 		const x = its.x + 100;
 		const from = its.y + its.height - 60;
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: from }] });
-		for (let n = 1; n <= 12; n++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from - n * 15 }] }); await page.waitForTimeout(16); }
+		for (let n = 1; n <= 12; n++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: from - n * 5 }] }); await page.waitForTimeout(16); }
 		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await page.waitForTimeout(500);
 	};
@@ -583,7 +583,7 @@ for (const start of ['with the list open', 'on its own']) attempt(`a long notice
 	for (let n = 0; n < 6; n++) { await swipe(); tops.push(await at()); }
 	tell(`after each swipe it is at ${tops.join(', ')}`);
 	await shot(page, `notice-swiped-${start.replace(/\W+/g, '-')}`);
-	check((tops[0] ?? 0) > 60, 'the first swipe did not scroll it');
+	check((tops[0] ?? 0) > 25, 'the first swipe did not scroll it');
 	check((tops.at(-1) ?? 0) > (tops[0] ?? 0), 'it does not go on');
 	check((await pageTop()) === was, 'the page under it scrolled');
 	check(!(await field(page).count()), 'it began a comment');

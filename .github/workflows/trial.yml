@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-26]
 concurrency:
-  group: trial-26
+  group: trial-26-finger
   cancel-in-progress: true
 permissions:
   contents: write
@@ -17,30 +17,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Tries 1, Chrome", keeps: tries-1, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Chrome", keeps: tries-2, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Chrome", keeps: tries-3, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 1, Safari", keeps: tries-1-webkit, browser: webkit, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Safari", keeps: tries-2-webkit, browser: webkit, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Safari", keeps: tries-3-webkit, browser: webkit, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 1, Firefox", keeps: tries-1-firefox, browser: firefox, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Firefox", keeps: tries-2-firefox, browser: firefox, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Firefox", keeps: tries-3-firefox, browser: firefox, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Before, Chrome", keeps: before, code: ../before, sha: 2e77a255, run: "node trial/tries.ts" }
-          - { name: "Before, Safari", keeps: before-webkit, browser: webkit, code: ../before, sha: 2e77a255, run: "node trial/tries.ts" }
-          - { name: "Before, Firefox", keeps: before-firefox, browser: firefox, code: ../before, sha: 2e77a255, run: "node trial/tries.ts" }
-          - { name: "On a Mac, Safari", keeps: tries-mac, on: macos-latest, browser: webkit, only: "right-click|divider|Undo|zoom", run: "node trial/tries.ts" }
-          - { name: "Pictures of the chat", keeps: look-chat, fonts: true, sha: 2e77a255, only: "^working", run: "node trial/look.ts" }
-          - { name: "Pictures of the chat, on a Mac", keeps: look-chat-mac, on: macos-15, sha: 2e77a255, only: "^working", run: "node trial/look.ts" }
-          - { name: "Notice, Chrome", keeps: notice, quick: true, only: "notice", run: "node trial/tries.ts" }
-          - { name: "Notice by finger, before", keeps: finger-before, quick: true, code: ../before, sha: 2e77a255, only: "by a finger", run: "node trial/tries.ts" }
-          - { name: "Notice, Safari", keeps: notice-webkit, quick: true, browser: webkit, only: "notice", run: "node trial/tries.ts" }
-          - { name: "Notice, Firefox", keeps: notice-firefox, quick: true, browser: firefox, only: "notice", run: "node trial/tries.ts" }
-          - { name: "Pictures of the first notice", keeps: look-first, fonts: true, sha: 2e77a255, only: "^notice-first", run: "node trial/look.ts" }
-          - { name: "Pictures of the notice 1", keeps: look-notice-1, quick: true, fonts: true, sha: 2e77a255, only: "^notice-(?!first)", part: "0/4", run: "node trial/look.ts" }
-          - { name: "Pictures of the notice 2", keeps: look-notice-2, quick: true, fonts: true, sha: 2e77a255, only: "^notice-(?!first)", part: "1/4", run: "node trial/look.ts" }
-          - { name: "Pictures of the notice 3", keeps: look-notice-3, quick: true, fonts: true, sha: 2e77a255, only: "^notice-(?!first)", part: "2/4", run: "node trial/look.ts" }
-          - { name: "Pictures of the notice 4", keeps: look-notice-4, quick: true, fonts: true, sha: 2e77a255, only: "^notice-(?!first)", part: "3/4", run: "node trial/look.ts" }
     defaults:
       run:
         shell: bash
