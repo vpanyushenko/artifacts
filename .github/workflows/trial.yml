@@ -17,6 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "Again, on the code reviewed", keeps: again-before, quick: true, sha: fab5c0a2a6b8148cac7a478f075a89f9dc9668fb, code: ../before, only: "^again", run: "node trial/talk.ts" }
           - { name: "Talk 5, Chrome", keeps: talk-5, quick: true, part: "4/5", run: "node trial/talk.ts" }
           - { name: "Talk 5, Safari", keeps: talk-5-webkit, quick: true, browser: webkit, part: "4/5", run: "node trial/talk.ts" }
           - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/5", run: "node trial/talk.ts" }
