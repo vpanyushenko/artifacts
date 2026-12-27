@@ -223,16 +223,38 @@ for (const where of ['over the chat', 'over the box itself', 'past the window'])
 	await until(page, 'two lines', async () => (await lines(page)) === 2);
 	await stays(page, 'Here', 'it closed');
 });
-attempt('Escape in the middle of one more line', async (page, _, tell) => {
+for (const where of ['the field', 'the prototype', 'a button of the box']) attempt(`Escape in the middle of one more line, the keyboard in ${where}`, async (page, _, tell) => {
 	const at = await middle(page, 'li:nth-child(2)');
 	await draw(page, wave(at.x - 80, at.y));
 	await field(page).waitFor();
 	await field(page).fill('Here');
-	await glass(page).evaluate((node) => (node as HTMLElement).focus());
-	await draw(page, wave(at.x - 80, at.y + 260), () => page.keyboard.press('Escape'));
+	if (where === 'the prototype') await glass(page).evaluate((node) => (node as HTMLElement).focus());
+	if (where === 'a button of the box') await popover(page).getByRole('button', { name: /^Add comment/ }).evaluate((node) => (node as HTMLElement).focus());
+	const was = await has(page);
+	let during = -1;
+	await draw(page, wave(at.x - 80, at.y + 260), async () => {
+		await page.keyboard.press('Escape');
+		await page.waitForTimeout(150);
+		during = await lines(page);
+	});
 	await stays(page, 'Here', 'it closed with the line');
 	check((await lines(page)) === 1, `it has ${await lines(page)} lines`);
-	tell('the line alone is taken back');
+	check(during === 1, `with the button still down it shows ${during} lines`);
+	tell(`the line alone is taken back, at once, with the keyboard on ${was}`);
+	await draw(page, wave(at.x - 80, at.y + 260));
+	await until(page, 'the next line joins', async () => (await lines(page)) === 2);
+	await field(page).focus();
+	await page.keyboard.press('Escape');
+	await closed(page, 'Escape drops it once no line is being drawn');
+});
+attempt('Escape as letters are composed, in the middle of one more line, leaves both be', async (page) => {
+	const at = await middle(page, 'li:nth-child(2)');
+	await draw(page, wave(at.x - 80, at.y));
+	await field(page).waitFor();
+	await field(page).fill('Here');
+	await draw(page, wave(at.x - 80, at.y + 260), () => composed(field(page)));
+	await until(page, 'two lines', async () => (await lines(page)) === 2);
+	await stays(page, 'Here', 'it closed');
 });
 attempt('a second box', async (page, _, tell) => {
 	await begin(page, 'h1', 'The first');
@@ -385,6 +407,73 @@ for (const [over, how] of cases) {
 		void app;
 	}, { ...(size && { size }), ...(only && { only }), ...(over === 'versions' && { kind: 'nine' as const }) });
 }
+// --- A menu over what's open: the press is for the menu alone.
+/** A place on the prototype with nothing over it, and room beside it for a line. */
+const bare = (page: Page) => glass(page).evaluate((node) => {
+	const { left, top, right, bottom } = node.getBoundingClientRect();
+	const is = (x: number, y: number) => document.elementFromPoint(x, y) === node;
+	for (let y = bottom - 90; y > top + 40; y -= 20) for (let x = left + 40; x < right - 180; x += 20) if ([0, 45, 90, 130].every((by) => is(x + by, y - 14) && is(x + by, y + 14) && is(x + by, y + 44))) return { x, y };
+	throw new Error('Nowhere on the prototype is bare');
+});
+const byRight: By = (page, { x, y }) => page.mouse.click(x, y, { button: 'right' });
+const byOf = (how: string): By => { const by = how === 'a right-click' ? byRight : presses[how]?.by; if (!by) throw new Error(how); return by; };
+for (const how of ['a click', 'a right-click', 'a finger']) attempt(`a menu over a note: ${how} on the prototype closes the menu alone, the next one the note`, async (page) => {
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'More actions' }).click();
+	const items = page.getByRole('menuitem');
+	await items.first().waitFor();
+	await page.waitForTimeout(300);
+	const at = await bare(page);
+	await byOf(how)(page, at);
+	await until(page, 'the menu closed', async () => !(await items.count()));
+	await page.waitForTimeout(500);
+	check(await popover(page).count(), 'the note closed with the menu');
+	await shot(page, `menu-over-note-${how.replace(/\W+/g, '-')}`);
+	await byOf(how)(page, at);
+	await until(page, 'the note closed', async () => !(await popover(page).count()));
+	check(!(await field(page).count()), 'a comment was begun');
+}, how === 'a finger' ? { size: 'tablet' } : {});
+for (const how of ['a click', 'a right-click']) attempt(`a menu over the list: ${how} on the prototype closes the menu alone, the next one the list`, async (page) => {
+	await button(page, /^All comments/).click();
+	await list(page).waitFor();
+	const more = list(page).getByRole('button', { name: 'More actions' }).first();
+	await more.hover({ force: true });
+	await more.click();
+	const items = page.getByRole('menuitem');
+	await items.first().waitFor();
+	await page.waitForTimeout(300);
+	const at = await bare(page);
+	await byOf(how)(page, at);
+	await until(page, 'the menu closed', async () => !(await items.count()));
+	await page.waitForTimeout(500);
+	check(await list(page).count(), 'the list closed with the menu');
+	await shot(page, `menu-over-list-${how.replace(/\W+/g, '-')}`);
+	await byOf(how)(page, at);
+	await until(page, 'the list closed', async () => !(await list(page).count()));
+	check(!(await field(page).count()), 'a comment was begun');
+}, { kind: 'three', path: '/open/order' });
+for (const how of ['a click', 'a drawn line', 'a right-click', 'a pencil', 'a finger’s line']) attempt(`a menu over a half-written comment: ${how} on the prototype closes the menu alone, the next one does its own`, async (page) => {
+	const isTablet = how === 'a finger’s line';
+	if (isTablet) { const { x, y } = await middle(page, 'h1'); await page.touchscreen.tap(x, y); await field(page).waitFor(); await field(page).fill('Here'); } else await begin(page, 'h1', 'Here');
+	await button(page, /^Size: /).evaluate((node) => (node as HTMLElement).focus());
+	await page.keyboard.press('Enter');
+	const items = page.getByRole('menuitemradio');
+	await items.first().waitFor();
+	await page.waitForTimeout(300);
+	check(await field(page).count(), 'the comment closed as the menu opened');
+	const was = await lines(page);
+	const at = await bare(page);
+	await byOf(how)(page, at);
+	await until(page, 'the menu closed', async () => !(await items.count()));
+	await stays(page, 'Here', 'the comment closed with the menu');
+	check((await lines(page)) === was, 'a line was drawn');
+	await shot(page, `menu-over-words-${how.replace(/\W+/g, '-')}`);
+	await byOf(how)(page, at);
+	if (how === 'a click' || how === 'a right-click') { await closed(page, 'the next one puts it away'); await half(page, 'Here').waitFor(); return; }
+	await until(page, 'the next line joins', async () => (await lines(page)) === was + 1);
+	await stays(page, 'Here', 'the next line closed it');
+}, { ...(how === 'a finger’s line' && { size: 'tablet' }), ...(/pencil|finger/.test(how) && { only: /^chromium/ }) });
+
 // --- What wasn't kept.
 attempt('put away as it is being sent and that fails, it is there again with its words', async (page, app) => {
 	await begin(page, 'h1', 'Bigger');
