@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { RowButton, UndoButton } from 'tglow-ui';
 	import { wordsOf } from './about.ts';
 	import Bubble from './Bubble.svelte';
@@ -40,6 +41,14 @@
 		if (now === 'waits') return isRunning(going) ? on : `${shortOf(going)} · ${on}`;
 		if (answer) return line.to === undefined ? undefined : on;
 		return line.changed ? `Changed · ${on}` : on;
+	});
+
+	// It's offered back for as long as its line is there: not once the list is closed, or another chat opens.
+	$effect(() => {
+		if (!offered) return;
+		const from = comments;
+		const { key, draft, comment } = untrack(() => line);
+		return () => from.forget(draft ? key : (comment?.id ?? key));
 	});
 
 	const row = 'flex items-start gap-2 px-1.5 py-1 text-start';

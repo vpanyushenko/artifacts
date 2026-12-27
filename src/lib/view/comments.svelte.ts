@@ -1,5 +1,5 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { lastOf } from '../core/comment.ts';
+import { lastOf, saidOn } from '../core/comment.ts';
 import type { About, Comment, NewComment, Unsent as One, Rect, Said } from '../core/types.ts';
 import type { Place } from '../frame/messages.ts';
 import type { Standing } from '../live.svelte.ts';
@@ -58,7 +58,7 @@ export class Comments {
 	#sent = 0;
 	#heard = 0;
 	/** Deleted or resolved here, the last one last, for Undo. */
-	#gone: { id: string; version: string; at: number }[] = [];
+	#gone: { id: string; version: string; how: Leaves; at: number }[] = [];
 
 	/** Those on the prototype of that id, which the feed gives with `fed`. */
 	constructor(
@@ -127,18 +127,20 @@ export class Comments {
 
 	/** What someone is still writing, here or in another window: new comments, replies, and changes. */
 	get unsent(): One[] {
-		return this.#unsent
-			.of(this.#prototype)
-			.filter(({ id, about, to }) => about || this.find(to ?? id));
+		return this.#unsent.of(this.#prototype).filter(({ id, about, to }) => {
+			if (!about && !to) return this.find(id);
+			return (about || this.find(to)) && !this.#isSaid(id);
+		});
 	}
+
+	/** Whether that was sent, from any window. For a moment after, the feed still has it half written too. */
+	#isSaid = (id: string) => this.all.some((one) => saidOn(one).some((said) => said.id === id));
 
 	/** The new ones among them on `version`, or only on an `older` step of it, that aren't open here. */
 	newOnes(version: string, older?: number): (One & { about: About })[] {
 		return this.unsent.flatMap(({ about, ...one }) => {
 			if (!about || one.id === this.#writes || about.version !== version) return [];
-			if (older && about.step !== older) return [];
-			// For a moment after it's sent, it's both.
-			return this.find(one.id) ? [] : [{ ...one, about }];
+			return older && about.step !== older ? [] : [{ ...one, about }];
 		});
 	}
 
@@ -150,10 +152,12 @@ export class Comments {
 	/** A line for each new comment and each reply that's half written, but the one open here. */
 	get #drafts(): Line[] {
 		const offered = [...this.#offered.values()].flatMap(({ draft }) => draft ?? []);
-		return [...this.unsent, ...offered].flatMap((one) => {
+		// Another window can have gone on with one that was deleted here, or sent it.
+		const others = this.unsent.filter(({ id }) => !offered.some((one) => one.id === id));
+		return [...others, ...offered].flatMap((one) => {
 			const { id, about, to } = one;
-			if (id === this.#writes) return [];
-			if (about) return this.find(id) ? [] : [draftOf(one, about)];
+			if (id === this.#writes || this.#isSaid(id)) return [];
+			if (about) return [draftOf(one, about)];
 			const comment = this.find(to);
 			return comment ? [draftOf(one, comment, comment)] : [];
 		});
@@ -299,19 +303,19 @@ export class Comments {
 	/** Takes one off the prototype. Whether it's off: one that's gone from the file is too. */
 	async takeOff({ id, version }: Comment, how: Leaves) {
 		const done = await this.#send('PATCH', `/${id}`, { [how]: true });
-		if (done === 'kept') this.#gone.push({ id, version, at: Date.now() });
+		if (done === 'kept') this.#gone.push({ id, version, how, at: Date.now() });
 		return done !== 'failed';
 	}
 
 	/**
-	 * Brings back the comment `id`, or what was deleted or resolved last on `version` and is still kept.
-	 * Gives the one it brought back.
+	 * Brings back the comment `id`, or what was deleted or resolved last on `version` and is still kept, as
+	 * it was before that. Gives the one it brought back.
 	 */
 	async restore(version: string, id?: string): Promise<string | undefined> {
 		const one = this.#lastGone((other) => (id ? other.id === id : other.version === version));
 		if (!one) return;
 		this.#gone = this.#gone.filter((other) => other !== one);
-		const done = await this.#send('PATCH', `/${one.id}`, { deleted: false });
+		const done = await this.#send('PATCH', `/${one.id}`, { [one.how]: false });
 		if (done === 'kept') {
 			this.forget(one.id);
 			return one.id;

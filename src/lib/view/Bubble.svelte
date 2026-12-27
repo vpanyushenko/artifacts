@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check, Pencil } from '@lucide/svelte';
+	import { Check, Pencil, X } from '@lucide/svelte';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
 	import { isRunning, type Waiting } from './waits.ts';
@@ -41,6 +41,8 @@
 		!
 	{:else if number}
 		{number}
+	{:else if gone}
+		<X class="size-3" />
 	{:else}
 		<Pencil class="size-2.5" />
 	{/if}
