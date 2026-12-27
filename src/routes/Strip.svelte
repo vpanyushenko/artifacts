@@ -61,7 +61,7 @@
 	label={title}
 	items={list}
 	{off}
-	class="w-auto min-w-0"
+	class="min-w-0 shrink"
 	onopen={() => {
 		now = Date.now();
 	}}

@@ -121,7 +121,7 @@
 			tip={[open?.hint, news].filter(Boolean).join('. ')}
 			outlined
 			{items}
-			class="[&_[aria-haspopup=menu]]:px-2.5"
+			class="px-2.5"
 			onpick={pick}
 		>
 			{#snippet face()}
