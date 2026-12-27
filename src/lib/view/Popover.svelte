@@ -75,8 +75,8 @@
 	role="dialog"
 	aria-label={label}
 	class={[
-		'cursor-auto overflow-y-auto focus-visible:ring-focus focus-visible:ring-primary',
-		writing ? 'pt-1.25 pr-0 pb-0 pl-3 ring-primary' : 'px-3',
+		'pointer-events-auto cursor-auto overflow-y-auto focus-visible:ring-focus focus-visible:ring-primary',
+		writing ? 'pt-1.25 pr-0 pb-0 pl-3 ring-primary' : 'px-3 pointer-coarse:py-2.5',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
 	{@attach (node: HTMLElement) => {

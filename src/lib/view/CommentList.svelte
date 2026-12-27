@@ -214,7 +214,7 @@
 						)}
 					</RowButton>
 					{#if answers}
-						<div class="pr-9 pb-1.5 pl-9 pointer-coarse:-mt-3">
+						<div class="pr-9 pb-1.5 pl-9 pointer-coarse:-mt-3 pointer-coarse:pb-2.5">
 							<Answer
 								{comment}
 								off={later}

@@ -1192,12 +1192,14 @@
 
 {#snippet about(comment: Comment)}
 	{const what = $derived(aboutOf(comment))}
-	<strong class="text-sm font-semibold">You</strong>
-	<TitleTooltip text={what} showWhenTruncated>
-		{#snippet children(tooltip)}
-			<small class="min-w-0 flex-1 truncate text-xs leading-5" {@attach tooltip}>{what}</small>
-		{/snippet}
-	</TitleTooltip>
+	<div class="flex min-w-0 flex-1 items-center gap-2">
+		<strong class="text-sm font-semibold">You</strong>
+		<TitleTooltip text={what} showWhenTruncated>
+			{#snippet children(tooltip)}
+				<small class="min-w-0 flex-1 truncate text-xs leading-5" {@attach tooltip}>{what}</small>
+			{/snippet}
+		</TitleTooltip>
+	</div>
 {/snippet}
 
 {#snippet troubled(above = '')}
@@ -1238,7 +1240,7 @@
 	{#if open?.kind === 'read'}
 		{const { comment } = $derived(open)}
 		{const now = $derived(list.find(({ id }) => id === comment.id) ?? comment)}
-		<header class="flex items-center gap-2">
+		<header class="flex items-center">
 			{@render about(now)}
 			<CommentMenu
 				off={noDelete}
@@ -1291,7 +1293,7 @@
 		{@render troubled()}
 	{:else if open?.kind === 'past'}
 		{const { comment } = $derived(open)}
-		<header class="flex items-center gap-2">{@render about(comment)}</header>
+		<header class="flex items-center">{@render about(comment)}</header>
 		<p class="words past tg-touch-text text-sm" dir="auto">{wordsOf(comment)}</p>
 		<div class={['answer', lookOf(comment)]}>
 			<Answer {comment} off={later} onreopen={() => reopen(comment)} />
