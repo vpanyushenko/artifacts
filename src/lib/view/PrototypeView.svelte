@@ -6,13 +6,13 @@
 	import Button from '../kit/Button.svelte';
 	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
+	import CommentButton from './CommentButton.svelte';
 	import { Comments } from './comments.svelte.ts';
 	import FirstTime from './FirstTime.svelte';
 	import type { Feed } from './feed.svelte.ts';
 	import History from './History.svelte';
 	import Markup from './Markup.svelte';
 	import { nameOf, type Opened } from './opened.ts';
-	import Picker from './Picker.svelte';
 	import Reach from './Reach.svelte';
 	import { ready } from './ready.ts';
 	import SizePicker from './SizePicker.svelte';
@@ -21,7 +21,6 @@
 	import { Seen } from './seen.svelte.ts';
 	import type { Size } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
-	import { type Tool, tools } from './tools.ts';
 	import VersionSwitch from './VersionSwitch.svelte';
 	import Versions from './Versions.svelte';
 	import { nextOf, toldOf } from './waits.ts';
@@ -112,13 +111,14 @@
 	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
 	const older = $derived(step.number === newest ? undefined : step.number);
 	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
-	let tool = $state<Tool>('comment');
-	/** A comment belongs to a finished page, so a draft can only be used. */
+	let commenting = $state(true);
+	/** Whether the next comment is drawn with no key held. It's for the version that's open. */
+	let drawing = $derived.by(() => {
+		void at;
+		return false;
+	});
+	/** A comment belongs to a finished page, so a draft can only be looked at and used. */
 	const drafting = $derived(!newest);
-	const onceReady = {
-		comment: 'You can comment once it’s ready',
-		draw: 'You can draw on it once it’s ready',
-	};
 	let markup = $state<ReturnType<typeof Markup>>();
 	let past = $state<ReturnType<typeof History>>();
 	/** Where a phone's sheet starts, from the window's top, while one is open. */
@@ -148,15 +148,15 @@
 	/**
 	 * Whether the tools take two rows, and whether the versions stand side by side, `each` as wide, or one
 	 * button lists them: `isList`. It's by the width alone, so nothing moves as comments wait and go. What's
-	 * left is for words: whether the history is named, `past`, and the tools, `named`, and who's at work,
-	 * `says`. On a phone it's how many the switch has room for, `most`, with the rest in a menu beside it.
+	 * left is for words: first the names of the Comment button, the size and the history, and then who's at
+	 * work, `says`. On a phone it's how many versions there's room for, `most`, with the rest in a menu
+	 * beside them.
 	 */
 	const room = $derived.by(() => {
-		// In pixels: a tool, the other tools with a number and “On it”, and the size's row but for the versions.
-		// Then what the tools' names take, each as wide as the widest, and what `end` holds.
-		const [one, tools, under] = touched.current ? [44, 530, 210] : [36, 486, 194];
-		const names = 230;
-		const others = tools + (alone ? (end ? 160 : 0) : 76);
+		// In pixels: a button that's its icon alone, a number of comments with “On it”, the row but for the
+		// versions, and in two rows the second but for them. Then what a name adds to its button.
+		const [button, state, row, under] = touched.current ? [44, 130, 316, 128] : [36, 126, 318, 136];
+		const names = { comment: 78, size: 65, past: 66 };
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
 		const least = touched.current ? 44 : 32;
 		const full = Math.max(least, widest + 20);
@@ -166,27 +166,32 @@
 			// of what's written. “On it” takes 72.
 			const wanted = Math.max(least, widest + (touched.current ? 12 : 16));
 			const tight = touched.current ? Math.max(least, widest + 4) : wanted;
-			const left = width - 3 * one - 24 - 72;
+			const left = width - button - 24 - 72;
 			const all = versions.length * (versions.length > 3 ? wanted : tight) <= left;
 			const its = all ? left : left - 44;
 			const two = Math.min(2, Math.floor(its / tight));
 			const most = all ? versions.length : Math.max(1, two, Math.floor(its / wanted));
 			const each = Math.min(full, Math.max(tight, Math.floor(its / most)));
-			return { most, each, isList: false, two: false, named: false, says: false, past: false };
+			const named = { comment: false, size: false, past: false };
+			return { most, each, isList: false, two: false, named, says: false };
 		}
 		// Two or three stand side by side where each is whole. The button has its sides, its arrow and how many
 		// are new beside the widest. With one version, the history has its step, up to three digits of it.
-		const row = versions.length * full + 8;
-		const isList = several && (versions.length > 3 || row > width - under);
-		const its = several ? (isList ? widest + 93 : row) : 48;
-		const isOne = width - others >= its;
-		const spare = width - (isOne ? others : under) - its;
-		const name = 76;
-		// The history's name comes first, then the tools', then that of who's at work.
-		const past = spare > name;
-		const named = isOne && spare - name > names;
-		const says = isOne && spare - name - names > 80;
-		return { most: 0, each: full, isList, two: !isOne, named, says, past };
+		const all = versions.length * full + 8;
+		const isList = several && (versions.length > 3 || all > width - under);
+		const its = several ? (isList ? widest + 93 : all) : 48;
+		const ends = alone ? (end ? 160 : 0) : 76;
+		const spare = width - row - ends - its;
+		const two = spare < 0;
+		const first = two ? width - button - state - ends - 20 : spare;
+		const second = two ? width - under - its : spare - names.comment;
+		const named = {
+			comment: first >= names.comment,
+			size: second >= names.size,
+			past: second >= names.size + names.past,
+		};
+		const says = !two && second - names.size - names.past > 100;
+		return { most: 0, each: full, isList, two, named, says };
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
@@ -308,7 +313,7 @@
 				{letter}
 				{older}
 				off={later}
-				named={room.past}
+				named={room.named.past}
 				outlined
 				{onversion}
 				bind:this={past}
@@ -320,24 +325,18 @@
 {#snippet row()}
 	<div class={['tools', { two: room.two }]} data-controls="medium">
 		<div class="tool">
-			<Picker
-				legend="Tool"
-				options={tools}
-				off={drafting ? onceReady : undefined}
-				named={room.named}
-				bind:value={
-					() => (drafting ? 'use' : tool),
-					(picked) => {
-						tool = picked;
-					}
-				}
+			<CommentButton
+				bind:commenting
+				{drawing}
+				named={room.named.comment}
+				off={drafting ? 'You can comment once it’s ready' : undefined}
 			/>
 		</div>
 		{#if several || !narrow.current}
 			<div class="which">{@render which()}</div>
 		{/if}
 		{#if !narrow.current}
-			<div class="size"><SizePicker bind:size={picked} /></div>
+			<div class="size"><SizePicker bind:size={picked} named={room.named.size} /></div>
 		{/if}
 		<div class="end">
 			{#if prototype.working}
@@ -395,7 +394,8 @@
 						{size}
 						{drafting}
 						{pointed}
-						bind:tool
+						bind:commenting
+						bind:drawing
 						bind:listed
 						bind:shift
 						bind:sheetTop

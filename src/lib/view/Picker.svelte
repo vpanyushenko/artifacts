@@ -1,5 +1,4 @@
 <script lang="ts" generics="Value extends string">
-	import type { Component } from 'svelte';
 	import { on } from 'svelte/events';
 	import { Marker, TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
@@ -10,9 +9,8 @@
 		name: string;
 		/** What its tooltip says, when that's more than its name. */
 		hint?: string;
-		icon?: Component<{ class?: string }>;
-		/** What it shows in place of an icon. */
-		text?: string;
+		/** What it shows. */
+		text: string;
 		/** What stands beside that, gray, or blue while it's `fresh`. */
 		tail?: string;
 		fresh?: boolean;
@@ -26,8 +24,6 @@
 		value: Value;
 		/** Those that can't be picked now, each with why. */
 		off?: { [option in Value]?: string };
-		/** Names beside the icons. */
-		named?: boolean;
 		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
 		each?: number;
 		/** Whether what stands beside a `text` is in a chip. */
@@ -40,7 +36,6 @@
 		options,
 		value = $bindable(),
 		off = {},
-		named = false,
 		each,
 		chips = false,
 		close = false,
@@ -77,7 +72,7 @@
 			}
 		}
 	>
-		{#each all as [option, { name, hint, icon, text, tail, fresh, dot }] (option)}
+		{#each all as [option, { name, hint, text, tail, fresh, dot }] (option)}
 			{const why = $derived(off[option])}
 			<TitleTooltip text={why ?? hint ?? name} placement="bottom">
 				{#snippet children(tooltip)}
@@ -85,7 +80,6 @@
 					<TabsButton
 						id={idOf(option)}
 						useIdAsLabel={false}
-						{icon}
 						aria-label={name}
 						aria-disabled={why ? 'true' : undefined}
 						aria-describedby={why ? `${idOf(option)}-off` : undefined}
@@ -99,12 +93,10 @@
 						].join(' ')}
 						{@attach tooltip}
 					>
-						{#if text && chips}
+						{#if chips}
 							<Stepped letter={text} step={tail} {fresh} />
-						{:else if text}
+						{:else}
 							<Lettered {text} {tail} {fresh} {close} />
-						{:else if named}
-							<span>{name}</span>
 						{/if}
 						{#if dot}
 							<!-- In the corner, over what's written, so the switch is as wide with it as without. -->

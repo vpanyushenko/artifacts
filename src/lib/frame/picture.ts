@@ -1,7 +1,7 @@
 // A comment's picture is drawn from the page as it was: `takePage` reads it in the prototype's
 // frame, and `putPage` puts it back in a page of its own, with none of the prototype's scripts
 // running. Both are sent there as their own text, so they use nothing outside themselves.
-import type { Rect } from '../core/types.ts';
+import type { Placed } from '../core/shape.ts';
 
 /** What the HTML of an element doesn't say of it. */
 type State = {
@@ -20,7 +20,7 @@ type State = {
 export type TakenPage = { html: string; quirks: boolean; states: State[]; sheets: string[] };
 
 /** What a comment is on, to mark in its picture, in the page's pixels. */
-export type Marked = { rect: Rect; paths: string[] };
+export type Marked = Placed;
 
 export function takePage(): string {
 	const states: State[] = [];
@@ -73,7 +73,7 @@ export function takePage(): string {
 }
 
 /** Settles `window.drawn` once the page stands as it was, marked, and is ready for its picture. */
-export function putPage(states: State[], sheets: string[], { rect, paths }: Marked) {
+export function putPage(states: State[], sheets: string[], { box, paths }: Marked) {
 	document.currentScript?.remove();
 	const put = async (element: Element, state: State) => {
 		if (element instanceof HTMLInputElement) {
@@ -112,8 +112,8 @@ export function putPage(states: State[], sheets: string[], { rect, paths }: Mark
 			svg.append(element);
 		};
 		for (const d of paths) add('path', { d, 'stroke-width': 3, 'stroke-linecap': 'round' });
-		if (!paths.length) {
-			const { x, y, width, height } = rect;
+		if (box) {
+			const { x, y, width, height } = box;
 			const out = { x: x - 2, y: y - 2, width: width + 4, height: height + 4, rx: 6 };
 			add('rect', { ...out, 'stroke-width': 2 });
 		}

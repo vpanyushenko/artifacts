@@ -109,7 +109,7 @@
 		<Aside end>Pictures went with {turn.pictured} of them, the most one message takes.</Aside>
 	{/if}
 	{#each told as one (one.id)}
-		<Aside end>Told that you deleted “{one.words}”</Aside>
+		<Aside end>Told that you deleted {one.words ? `“${one.words}”` : 'a drawing'}</Aside>
 	{/each}
 	{#each parts as { made, earlier, last }, part (part)}
 		{#each earlier as text, at (at)}

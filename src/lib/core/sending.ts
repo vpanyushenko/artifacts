@@ -12,7 +12,9 @@ import type { Answer, Comment, GoneComment, SentComment } from './types.ts';
 type Kept = Record<string, unknown>;
 type Change = (id: string, edit: (comments: unknown[]) => boolean) => Promise<boolean>;
 
-const heardOf = (kept: Kept) => readWords(kept.heard);
+/** Nothing, when the agent doesn't have it. A drawing it has can be without words. */
+const heardOf = (kept: Kept) =>
+	typeof kept.heard === 'string' ? (readWords(kept.heard) ?? '') : undefined;
 
 /** What the message the agent is at tells it: the comment's words, or that it's `gone`. */
 type Told = { in: string } & ({ words: string } | { gone: true });
@@ -28,7 +30,7 @@ export function takeOut(kept: Kept) {
 }
 
 /** Whether the agent has it, or may have by the end of its message, and wasn't told that it's gone. */
-export const isWithAgent = (kept: Kept) => Boolean(kept.heard || kept.told);
+export const isWithAgent = (kept: Kept) => heardOf(kept) !== undefined || Boolean(kept.told);
 
 export function keepSent(change: Change) {
 	/** Goes through those that can be read. Gives whether the change was kept. */
@@ -82,20 +84,20 @@ export function keepSent(change: Change) {
 				if (comment.version !== letter) return false;
 				const heard = heardOf(kept);
 				if (isDeleted(kept)) {
-					if (!heard) return false;
+					if (heard === undefined) return false;
 					const { id, on, version, step } = comment;
 					gone.push({ id, words: heard, on, version, step, ...(!answer && { undo: true }) });
 					tell(kept, { in: message, gone: true });
 					return true;
 				}
-				const isChanged = Boolean(heard) && heard !== comment.words;
+				const isChanged = heard !== undefined && heard !== comment.words;
 				const isIn = sent?.in === message || (isChanged && isNew({ sent, answer }));
 				if (!isIn || isGone(kept)) return false;
 				kept.sent = { in: message, begun: true };
 				tell(kept, { in: message, words: comment.words });
 				comments.push({
 					...comment,
-					...(heard && (isChanged ? { was: heard } : { again: true })),
+					...(heard !== undefined && (isChanged ? { was: heard } : { again: true })),
 				});
 				return true;
 			});

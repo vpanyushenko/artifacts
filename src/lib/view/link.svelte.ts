@@ -33,7 +33,7 @@ function readPicked(value: unknown): Picked | undefined {
 
 /** What the page says unasked, read into what can be used of it. */
 function readTold(value: unknown): Told {
-	const { places, scrolls, outside, pressed, key } = fieldsOf(value);
+	const { places, scrolls, outside, pressed, held, key } = fieldsOf(value);
 	return {
 		...(places !== undefined && {
 			places: Object.fromEntries(
@@ -48,6 +48,7 @@ function readTold(value: unknown): Told {
 			})),
 		}),
 		...(outside === true && { outside }),
+		...(typeof held === 'boolean' && { held }),
 		...(typeof pressed === 'boolean' && { pressed }),
 		...(typeof key === 'string' && { key }),
 	};

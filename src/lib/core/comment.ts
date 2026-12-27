@@ -1,7 +1,18 @@
 // Reads a comment out of what a page, a file or a request holds. None of the three is trusted: a
 // prototype's own script can send anything, and an agent can write anything in its folder.
 import { readAt } from './letters.ts';
-import type { About, Answer, Comment, NewComment, Part, Point, Rect, Shape } from './types.ts';
+import { isDrawn } from './shape.ts';
+import type {
+	About,
+	Answer,
+	Comment,
+	NewComment,
+	Part,
+	Point,
+	Rect,
+	Shape,
+	Unsent,
+} from './types.ts';
 
 type Fields = Record<string, unknown>;
 
@@ -33,7 +44,8 @@ const readPoint = (value: unknown): Point | undefined =>
 		? [value[0], value[1]]
 		: undefined;
 
-const most = { parts: 20, lines: 50, points: 4000 };
+/** The most a comment can have of each. */
+export const most = { parts: 20, lines: 50, points: 4000 };
 
 function readPart(value: unknown): Part | undefined {
 	if (!isFields(value)) return;
@@ -55,18 +67,23 @@ export function readParts(value: unknown): Part[] | undefined {
 function readShape(value: unknown): Shape | undefined {
 	if (!isFields(value)) return;
 	const box = readRect(value.box);
-	if (box) return { box };
+	if (box && value.lines === undefined) return { box };
 	if (!Array.isArray(value.lines) || value.lines.length > most.lines) return;
 	const lines = value.lines.map((line) =>
 		Array.isArray(line) && line.length <= most.points
 			? line.map(readPoint).filter((point) => point !== undefined)
 			: [],
 	);
-	return lines.length && lines.every((line) => line.length) ? { lines } : undefined;
+	if (!lines.length || !lines.every((line) => line.length)) return;
+	return { ...(box && { box }), lines };
 }
 
 /** What a person wrote, or nothing when that's only spaces. */
 export const readWords = (value: unknown) => readText(value, 10_000)?.trim() || undefined;
+
+/** Whether there's anything to it: words, or a drawing, which can do without. */
+export const saysAny = ({ words, about }: Pick<Unsent, 'words' | 'about'>) =>
+	Boolean(words.trim()) || isDrawn(about?.shape);
 
 /** What a comment is on, and where and how that was seen. */
 export function readAbout(value: unknown): About | undefined {
@@ -91,9 +108,9 @@ export function readAbout(value: unknown): About | undefined {
 
 export function readNewComment(value: unknown): NewComment | undefined {
 	if (!isFields(value) || !isId(value.id)) return;
-	const words = readWords(value.words);
+	const words = readWords(value.words) ?? '';
 	const about = readAbout(value);
-	return words && about ? { id: value.id, words, ...about } : undefined;
+	return about && saysAny({ words, about }) ? { id: value.id, words, ...about } : undefined;
 }
 
 function readSent(value: unknown): Comment['sent'] {

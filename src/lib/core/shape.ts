@@ -15,9 +15,36 @@ export function boxOn(box: Rect, over: Rect): Shape {
 }
 
 /** `lines`, in fractions of `over`. */
-export const linesOn = (lines: Point[][], over: Rect): Shape => ({
+export const linesOn = (lines: Point[][], over: Rect): { lines: Point[][] } => ({
 	lines: lines.map((line) => line.map((point) => within(point, over))),
 });
+
+/** The box of a part that was pressed and then drawn on: all of it. */
+const whole: Rect = { x: 0, y: 0, width: 1, height: 1 };
+const isWhole = ({ x, y, width, height }: Rect) => !x && !y && width === 1 && height === 1;
+
+/** `shape` with `lines` drawn on it in place of those it has, with what it's on at `over`. It keeps its box. */
+export function drawOn(shape: Shape | undefined, lines: Point[][], over: Rect): Shape | undefined {
+	const box = shape && 'box' in shape ? shape.box : whole;
+	if (lines.length) return { box, ...linesOn(lines, over) };
+	return isWhole(box) ? undefined : { box };
+}
+
+/** What was marked, in a word or two. None is all of what the comment is on. */
+export function markOf(shape: Shape | undefined): 'box' | 'lines' | 'box and lines' | undefined {
+	const isBoxed = shape && 'box' in shape && !isWhole(shape.box);
+	if (!isDrawn(shape)) return isBoxed ? 'box' : undefined;
+	return isBoxed ? 'box and lines' : 'lines';
+}
+
+const linesOf = (shape: Shape | undefined) => (shape && 'lines' in shape && shape.lines) || [];
+
+/** How many lines are in it. */
+export const countLines = (shape: Shape | undefined) => linesOf(shape).length;
+export const isDrawn = (shape: Shape | undefined) => countLines(shape) > 0;
+
+/** Whether it's a drawing alone, which is on whatever its lines are over. */
+export const isDrawing = (shape: Shape | undefined) => isDrawn(shape) && !(shape && 'box' in shape);
 
 /** The least box that holds every point. */
 export function around(points: Point[]): Rect {
@@ -44,29 +71,24 @@ export function pathOf(line: Point[]): string {
 	return `M${at(first)}${turns.join('')}L${at(last)}`;
 }
 
-/** A drawing's lines, with what it's on at `over`. */
+/** The lines of a shape, with what it's on at `over`. */
 export const linesAt = (shape: Shape | undefined, over: Rect): Point[][] =>
-	shape && 'lines' in shape
-		? shape.lines.map((line) =>
-				line.map(([x, y]): Point => [over.x + x * over.width, over.y + y * over.height]),
-			)
-		: [];
+	linesOf(shape).map((line) =>
+		line.map(([x, y]): Point => [over.x + x * over.width, over.y + y * over.height]),
+	);
 
-/** Where a shape is, with what it's on at `over`, and a drawing's lines there as SVG paths. */
-export function placeShape(shape: Shape | undefined, over: Rect): { rect: Rect; paths: string[] } {
-	if (!shape) return { rect: over, paths: [] };
-	if ('box' in shape) {
-		const { x, y, width, height } = shape.box;
-		return {
-			rect: {
-				x: over.x + x * over.width,
-				y: over.y + y * over.height,
-				width: width * over.width,
-				height: height * over.height,
-			},
-			paths: [],
-		};
-	}
+/** What's marked: a box, lines as SVG paths, or both, and the least box that holds all of it, `rect`. */
+export type Placed = { rect: Rect; box?: Rect; paths: string[] };
+
+/** Where a shape is, with what it's on at `over`. */
+export function placeShape(shape: Shape | undefined, over: Rect): Placed {
+	if (!shape) return { rect: over, box: over, paths: [] };
 	const lines = linesAt(shape, over);
-	return { rect: around(lines.flat()), paths: lines.map(pathOf) };
+	const paths = lines.map(pathOf);
+	if (!('box' in shape)) return { rect: around(lines.flat()), paths };
+	const [x, y] = [over.x + shape.box.x * over.width, over.y + shape.box.y * over.height];
+	const [width, height] = [shape.box.width * over.width, shape.box.height * over.height];
+	const box = { x, y, width, height };
+	if (!lines.length) return { rect: box, box, paths };
+	return { rect: around([[x, y], [x + width, y + height], ...lines.flat()]), box, paths };
 }

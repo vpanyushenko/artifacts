@@ -127,9 +127,11 @@ function inALine(text: string) {
 
 /** What a turn asked for. In quotes, as what was done stands under it. */
 function askedOf({ ask, comments = [] }: Turn): string | undefined {
-	const words = inALine(ask || comments[0]?.words || '');
+	const [first] = comments;
+	const words = inALine(ask || first?.words || '');
+	const said = words ? `“${words}”` : first && 'A drawing';
 	const more = ask ? 0 : comments.length - 1;
-	return words && `“${words}”${more > 0 ? `, and ${more} more` : ''}`;
+	return said && `${said}${more > 0 ? `, and ${more} more` : ''}`;
 }
 
 /**

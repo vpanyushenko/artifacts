@@ -4,7 +4,9 @@ Coding agents make prototypes for people as web pages. People point at what they
 
 It's an early prototype: a desktop app with a chat on the left and the prototype on the right. Ask for one, and an agent already on your Mac makes it while you watch. Ask for a change, and it's the next step of its history: v2, v3 and on. Ask for several versions, and you compare them. It starts with one sample, an order page.
 
-Over the prototype are three tools: **Use** (V) works it as it is, **Comment** (C) comments on the part you click or the box you drag, and **Draw** (D) comments on what you draw.
+With **Comment** on, over the prototype, click the part you mean, or drag a box around it, and write what should change. Hold **Option** (Alt off a Mac) and drag to draw instead. With a finger or an Apple Pencil a drag always draws, and a tap comments. Lines you draw while the comment is open are added to it, ⌘Z takes the last one back, and a drawing can go without words: its arrow adds it. Turn **Comment** off to use the prototype as it is: Option still draws.
+
+**C** turns commenting on and off, and Escape turns it off. **D** draws the next one with no key held.
 
 **Comments send themselves**, to the agent in the chat, or from a browser to the one last asked. A ring around a comment's number runs down for 10 seconds from the last thing you did. Go on, and it starts over, so those you make together go as one message. Only **↑** or Enter in its box sends one: left without that, it stays a draft you can go on with. Nothing goes while a comment is open, a line is being drawn, an Undo is up, or you're writing in the chat about the same version. Left alone for a minute, that holds back only itself. The first time, a note says so before any goes: **each message is a turn on your own plan**. The time is `goesAfter`, in [src/lib/core/going.ts](src/lib/core/going.ts).
 
@@ -85,7 +87,7 @@ It has the agent make six samples (a phone app, a dashboard, a presentation, a f
 
 ## In your browser
 
-The button at the end of the tools opens the prototype in your default browser: the same prototype, tools and sizes at full width, without the chat. What you do there shows in the app at once, and the other way around.
+The button at the end of the row opens the prototype in your default browser: the same prototype, comments and sizes at full width, without the chat. What you do there shows in the app at once, and the other way around.
 
 It says **Live with the app** while it is. Close the app, and the page says so and keeps what you write. It goes on by itself once the app is open again, on the same address, which is kept with its keys in `server.json`.
 
@@ -93,10 +95,10 @@ What you're still writing is kept too, a comment as much as a message to the age
 
 ## On your phone
 
-Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with Use, Comment and Draw under your thumb. Tap a part, or drag a box or a line, and write in the sheet that comes up. What you do there shows in the app at once.
+Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with the Comment button under your thumb. Tap a part, or draw on it, and write in the sheet that comes up. What you do there shows in the app at once.
 
-- With **Use**, scroll and pinch as in any page. With **Comment** and **Draw**, two fingers scroll. Zoom in with Use first, and what you mark then is on the part you see.
-- An iPad has the browser's layout, and an Apple Pencil draws.
+- With **Comment** off, scroll and pinch as in any page. With it on, two fingers scroll. Zoom in with it off first, and what you mark then is on the part you see.
+- An iPad has the browser's layout, and an Apple Pencil draws as a finger does.
 
 Only then does the app listen on your Wi-Fi, at this Mac's address there. The button is blue while it does, and says how many phones are on. It stops as you press **Turn off** or quit, and by itself when the Mac goes to another network. Each time has a new key, so an old code opens nothing.
 

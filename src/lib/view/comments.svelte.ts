@@ -105,6 +105,11 @@ export class Comments {
 		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
 	}
 
+	/** Has one that was taken back as it was. */
+	putBack({ id, words, about }: One) {
+		this.#unsent.write(this.#prototype, { id, words, about });
+	}
+
 	/** The one this window had open when it was closed or loaded again. */
 	get left(): One | undefined {
 		const { of, id } = this.#unsent.open ?? {};

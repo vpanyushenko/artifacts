@@ -1,6 +1,9 @@
 <script module lang="ts">
+	import type { Component } from 'svelte';
+
 	export type Item = {
 		id: string;
+		icon?: Component<{ class?: string }>;
 		/** None, for one that its chip names. */
 		label?: string;
 		/** A chip after the label, gray, or blue while it's `fresh`. */
@@ -27,7 +30,7 @@
 
 <script lang="ts">
 	import { Trash2 } from '@lucide/svelte';
-	import type { Component, Snippet } from 'svelte';
+	import type { Snippet } from 'svelte';
 	import {
 		app,
 		Divider,
@@ -174,7 +177,7 @@
 						chipColor={item.fresh ? 'blue' : 'gray'}
 						caption={item.caption}
 						description={item.off ?? item.detail}
-						icon={item.adds ? IconPlus : item.removes ? Trash2 : undefined}
+						icon={item.icon ?? (item.adds ? IconPlus : item.removes ? Trash2 : undefined)}
 						badge={item.working || item.dot || undefined}
 						badgeColor="blue"
 						isPicked={item.checked}
