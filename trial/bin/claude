@@ -104,7 +104,7 @@ type Sent = { comment: string; says: string; earlier?: object[] };
 const sent: Sent[] = JSON.parse(/They sent .+? on the page:\n\n```json\n([\s\S]+?)\n```/.exec(now)?.[1] ?? '[]');
 const answers: [RegExp, string][] = [[/total/i, 'The total is on the button now.'], [/ready/i, 'It says “Pickup in 8 minutes” now.'], [/smaller|too big/i, 'It’s half as tall now.'], [/sold out|left/i, 'Banana bread is gray and says “Back tomorrow”.'], [/bigger/i, 'It’s a size bigger now.'], [/round/i, 'Its corners are round now.']];
 const answerOf = ({ comment, says }: Sent) => (/photo/i.test(says) ? { comment, done: false, says: 'There are no photos of these yet. Send some, and they go in.' } : { comment, done: true, says: answers.find(([one]) => one.test(says))?.[1] ?? 'It’s changed as you said.' });
-if (sent.length) writeFileSync('answers.json', JSON.stringify(sent.map(answerOf)));
+if (sent.length) writeFileSync('answers.json', JSON.stringify(sent.filter(({ says }) => !/say nothing/.test(says)).map(answerOf)));
 if (sent.length && sent.every(({ says }) => /already/.test(says))) { await tell('It’s that way already.'); end(); }
 const next2 = /Take this row out/.test(words) ? page.replace(/<li class="row"[\s\S]*?<\/li>/, '') : /prices bigger/.test(words) ? page.replace('</style>', `${bigger}</style>`) : page.replace('</body>', `<p hidden>Changed ${new Date().toISOString()}</p></body>`);
 await half('index.html', next2);
