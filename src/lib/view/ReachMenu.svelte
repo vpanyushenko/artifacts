@@ -52,7 +52,9 @@
 <svelte:window
 	onkeydowncapture={(event) => {
 		isTabbed = event.key === 'Tab';
-		if (claimOverlayEscape(event, owner)) onclose();
+		if (!claimOverlayEscape(event, owner)) return;
+		release?.();
+		onclose();
 	}}
 />
 
