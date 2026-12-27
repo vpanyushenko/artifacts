@@ -1,7 +1,8 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { lastOf, olderOf, saidOn } from '../core/comment.ts';
+import { isOpen, lastOf, olderOf, saidOn } from '../core/comment.ts';
 import type {
 	About,
+	At,
 	Comment,
 	NewComment,
 	Unsent as One,
@@ -13,7 +14,7 @@ import type { Place } from '../frame/messages.ts';
 import type { Standing } from '../live.svelte.ts';
 import { whereOf } from './about.ts';
 import type { Goings } from './going.svelte.ts';
-import { draftOf, type Line, lineOf, linesInChat, type Message } from './lines.ts';
+import { draftOf, type How, type Line, lineOf, linesInChat, type Message } from './lines.ts';
 import { say } from './say.ts';
 import { signs } from './standing.ts';
 import { type On, standsOn } from './stands.ts';
@@ -197,6 +198,42 @@ export class Comments {
 	#isOn({ comment, draft }: Line, on: On) {
 		const one = comment ?? draft?.about;
 		return one !== undefined && this.stands(one, on);
+	}
+
+	/**
+	 * The older step a line opens on, with `on` what shows now, or nothing for its version's newest. It's the
+	 * one that shows, where what the line is of is on that. One that's over is read where it was made. A
+	 * reply is for the newest step, whatever it's to.
+	 */
+	opensOn({ comment, draft, about }: Line, on: On, how: How): number | undefined {
+		const one = comment ?? draft?.about;
+		if (!one || this.stands(one, on)) return on.older ? on.step : undefined;
+		const isRead = comment && !isOpen(comment) && !draft && how === 'read';
+		const isReply = draft?.to !== undefined || how === 'reply';
+		const to = isRead ? about.step : isReply ? undefined : this.olderFor(one);
+		const older = this.#stepsOf(about.version).slice(0, -1);
+		return older.some(({ number }) => number === to) ? to : undefined;
+	}
+
+	/**
+	 * The step a line is for, where that isn't the one that shows: nothing on the page says so. One that's
+	 * over is for none, and what has been answered since is said by the line of what came after.
+	 */
+	elsewhere(line: Line): (At & { isNewest: boolean }) | undefined {
+		const { comment, draft, does, about } = line;
+		const { version } = about;
+		const on = this.shows;
+		const newest = this.#stepsOf(version).at(-1)?.number;
+		const isFor = draft || (comment && does.length && isOpen(comment));
+		if (!on || !newest || !isFor) return;
+		const step = this.opensOn(line, on, 'read') ?? newest;
+		if (version === on.version && step === on.step) return;
+		return { version, step, isNewest: step === newest };
+	}
+
+	/** Whether a step has to be told with its version. */
+	get several() {
+		return this.#versions().length > 1;
 	}
 
 	/**

@@ -12,7 +12,9 @@
 	import { Link, scaled } from './link.svelte.ts';
 	import { say } from './say.ts';
 	import { sizes, type ViewSize } from './sizes.ts';
+	import { type Room, stand } from './stand.ts';
 	import { signs } from './standing.ts';
+	import type { Timeline } from './timeline.svelte.ts';
 	import Zoomed from './Zoomed.svelte';
 	import { Zoom } from './zoom.svelte.ts';
 
@@ -31,6 +33,16 @@
 		bounds: Rect;
 		/** What of the screen is in sight, on the same ground. */
 		view: Rect;
+		/** Moves what's zoomed in on, and what's left of that scrolls the page. A spot is from the screen's top left. */
+		pan: (by: { x: number; y: number; dx: number; dy: number }) => void;
+	};
+	/** What History has around the page is told of it: where that has its place, and which one shows. */
+	type Around = {
+		room: Room;
+		screen: { width: number; height: number };
+		shown: string | undefined;
+		/** The step that's open. */
+		opened: Step;
 	};
 	type Props = {
 		prototype: Prototype;
@@ -47,19 +59,24 @@
 		/** Whether someone's in the middle of something on the page that shows. Its next step waits then. */
 		holds?: boolean;
 		over: Snippet<[Shown]>;
+		/** The steps it's among in History. The page that shows is then a card, and what's over it is away. */
+		timeline: Timeline;
+		around: Snippet<[Around]>;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
 	const {
 		prototype,
 		letter,
-		step,
+		step: asked,
 		size,
 		fills: isWhole = false,
 		shift = 0,
 		standing,
 		holds = false,
 		over,
+		timeline,
+		around,
 		onheard,
 	}: Props = $props();
 	const closed = $derived(standing === 'closed' || standing === 'refused');
@@ -100,7 +117,7 @@
 	let stage: HTMLElement | undefined;
 	/** Zooms by what was asked on the stage. What's left of a move at its edge scrolls the prototype. */
 	function zoomBy(asked: Zooming) {
-		if (!shown) return;
+		if (!shown || timeline.isOpen) return;
 		const rest = zoom.hear(asked);
 		if (!rest || !('x' in asked) || !(rest.dx || rest.dy)) return;
 		links[shown]?.scroll({
@@ -137,6 +154,49 @@
 	type Page = { letter: string; step: Step };
 	let loaded = $state.raw<Page>();
 	const shown = $derived(loaded?.step.page);
+	/** The page before, under the new one for a moment. A browser takes a frame or two to paint one that was
+	 * hidden, and would show nothing meanwhile. */
+	let under = $state.raw<Page>();
+
+	/** The page that's open while History has others in front, which stays as it was left. */
+	let kept = $state.raw<Page>();
+	$effect.pre(() => {
+		if (!timeline.isShown) {
+			kept = undefined;
+			return;
+		}
+		const now = { letter, step: asked };
+		const was = untrack(() => kept ?? loaded);
+		// Its next step, which came by itself, waits here too while someone's in the middle of something.
+		const isNext = was?.letter === letter && was.step.number <= asked.number;
+		kept = holds && !older && isNext ? was : now;
+	});
+	/** The page that's open. What's laid over the screen is about this one, whichever is in front. */
+	const own = $derived(kept ?? loaded);
+	const step = $derived(timeline.looked ?? kept?.step ?? asked);
+
+	/** Where its own place is. */
+	const space = $derived({ stage: all, whole, place: { x: from.x, y: from.y, by: zoom.by } });
+	/** How the page that shows stands in History: as the step it is, or as the one in front while it's on its way to another version. */
+	const card = $derived.by(() => {
+		if (!timeline.isShown || !loaded) return;
+		const { number } = loaded.step;
+		const steps = prototype.versions.find((one) => one.letter === letter)?.steps ?? [];
+		const found = loaded.letter === letter ? steps.findIndex((one) => one.number === number) : -1;
+		const at = found < 0 ? timeline.at : found;
+		const { x, y, by, shows, dim } = stand(timeline.at - at, timeline.out, space);
+		// As round as the pictures behind it, by the size it has here. All at once, as it's painted anew then.
+		const isOut = timeline.out > 0.15;
+		return {
+			transform: `translate(${x - from.x}px, ${y - from.y}px) scale(${by / zoom.by})`,
+			shows,
+			dim,
+			order: Math.round(3 * at + 2),
+			corner: isOut ? 12 * zoom.by : fills ? 0 : 8,
+			// Its foot is between two pixels, where what a page has under a bar at its own foot would show.
+			foot: isOut ? zoom.by : 0,
+		};
+	});
 
 	/** The most pages that are kept ready besides the one that shows. */
 	const most = 8;
@@ -160,7 +220,13 @@
 	// The next one loads out of sight over the one that shows, so nothing blanks between them. They keep
 	// one order: a frame that's moved in the page loads again.
 	const pages = $derived.by(() => {
-		const all = [...beside, ...(loaded ? [loaded] : []), { letter, step }];
+		const all = [
+			...beside,
+			...(under ? [under] : []),
+			...(kept ? [kept] : []),
+			...(loaded ? [loaded] : []),
+			{ letter, step },
+		];
 		const each = new Map(all.map((one) => [one.step.page, one]));
 		return [...each.values()].sort(
 			(a, b) => byLetter(a.letter, b.letter) || a.step.number - b.step.number,
@@ -169,7 +235,7 @@
 	// It changes as the page does, not as that's asked for, and so does what's laid over the page.
 	let older = $state<number>();
 	$effect.pre(() => {
-		if (shown !== step.page) return;
+		if (shown !== step.page || timeline.isShown) return;
 		const steps = prototype.versions.find((one) => one.letter === letter)?.steps;
 		const newest = steps?.at(-1)?.number ?? step.number;
 		older = step.number === newest ? undefined : step.number;
@@ -180,7 +246,8 @@
 	 * someone's in the middle of something. One they picked shows at once.
 	 */
 	const stays = $derived(
-		holds &&
+		!timeline.isShown &&
+			holds &&
 			!older &&
 			loaded?.letter === letter &&
 			loaded.step.page !== step.page &&
@@ -198,6 +265,7 @@
 	export const has = (page: string) => ready.has(page);
 	/** How far the page that shows is scrolled, where the next one opens, whatever it is. */
 	let scrolls: Scrolls = [];
+	export const scrolled = () => scrolls;
 
 	function greet({ data, ports: [port], source }: MessageEvent) {
 		const [page] = [...frames].find(([, frame]) => frame.contentWindow === source) ?? [];
@@ -206,7 +274,8 @@
 		greeted.add(page);
 		const hear = (told: Told) => {
 			if (page !== shown) return;
-			if (told.scrolls) scrolls = told.scrolls;
+			// One that's only looked at in History has no say in where the one that's open was.
+			if (told.scrolls && !timeline.isShown) scrolls = told.scrolls;
 			if (told.outside) say('That leads outside the prototype.');
 			const { zooming } = told;
 			if (zooming && !narrow.current) {
@@ -216,7 +285,7 @@
 				};
 				zoomBy({ ...zooming, ...at });
 			}
-			onheard(told);
+			if (!timeline.isShown) onheard(told);
 		};
 		const link = new Link(port, hear, (rect) => {
 			if (page !== shown) return;
@@ -245,8 +314,7 @@
 		const late = new Promise((done) => setTimeout(done, 300));
 		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
 		if (page !== step.page || !ready.has(page) || stays) return;
-		// Nobody hears where the last one's comments are now.
-		if (shown && shown !== page) links[shown]?.follow([]);
+		under = timeline.isShown || shown === page ? undefined : loaded;
 		loaded = { letter, step };
 	}
 	$effect(() => {
@@ -255,6 +323,26 @@
 		untrack(() => {
 			if (page !== shown && ready.has(page)) show(page);
 		});
+	});
+
+	// It goes once the new one is painted, or soon: a page can be too busy to say, or show what's under it.
+	$effect(() => {
+		const was = under;
+		if (!was || !shown) return;
+		const go = () => {
+			if (under === was) under = undefined;
+		};
+		links[shown]?.painted().then(go);
+		const late = setTimeout(go, 200);
+		return () => clearTimeout(late);
+	});
+
+	// Nobody hears where the comments on the one before are now.
+	$effect(() => {
+		const page = own?.step.page;
+		return () => {
+			if (page) untrack(() => links[page]?.follow([]));
+		};
 	});
 
 	/** How many times each page was loaded once more. */
@@ -315,80 +403,107 @@
 <svelte:window onmessage={greet} />
 
 <div
-	class="relative min-h-0 overflow-hidden bg-background-200"
+	class={[
+		'stage relative min-h-0 overflow-hidden bg-background-200',
+		{ isolate: timeline.isShown },
+	]}
 	style:padding="{pad}px"
 	bind:this={stage}
 	{@attach narrow.current ? undefined : watch}
 	aria-busy={shown !== step.page && !stays}
 >
 	<div class="size-full" bind:contentRect={room}></div>
+	<!-- What's over the page stays in its place in History, out of sight, so what's being written there is as
+	     it was left. The page alone goes with the cards. -->
 	<div
-		class="absolute"
+		class={['absolute', { away: card }]}
+		inert={Boolean(card)}
 		style:left="{from.x}px"
 		style:top="{from.y}px"
 		style:width="{screen.width * scale}px"
 		style:height="{screen.height * scale}px"
 	>
+		<!-- The card in front, or on its way past. -->
 		<div
-			class={[
-				'screen absolute inset-0 overflow-hidden bg-background-100',
-				{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
-			]}
-			style:translate={shift ? `0 ${shift}px` : undefined}
+			class={['own absolute inset-0', card && 'card lifted', { moving: card && !timeline.isStill }]}
+			style:transform={card?.transform}
+			style:opacity={card?.shows}
+			style:visibility={card?.shows === 0 ? 'hidden' : undefined}
+			style:z-index={card?.order}
+			style:--zoomed={card && zoom.by}
 		>
-			{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
-				{const waits = $derived(page !== shown)}
-				<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
-				<iframe
-					src={page}
-					title="{prototype.title}, version {of}, {stepName(number)}"
-					sandbox="allow-scripts allow-forms"
-					referrerpolicy="no-referrer"
-					class={{ waiting: waits }}
-					inert={waits}
-					style:width="{screen.width}px"
-					style:height="{screen.height}px"
-					style:scale
-					{@attach (frame: HTMLIFrameElement) => {
-						// It's the same for as long as the frame is there, however often the pages are gone through.
-						const its = untrack(() => page);
-						frames.set(its, frame);
-						return () => {
-							if (frames.get(its) !== frame) return;
-							frames.delete(its);
-							// Opened again later, as an older step can be, it's new.
-							for (const all of [opened, ready, missed]) all.delete(its);
-						};
-					}}
-					onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
-				></iframe>
-			{/each}
-			{#if closed && !loaded}
-				<div class="absolute inset-0 grid p-6">
-					<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
-				</div>
-			{/if}
+			<div
+				class={[
+					'screen absolute inset-0 isolate overflow-hidden bg-background-100',
+					{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
+				]}
+				style:translate={shift && !card ? `0 ${shift}px` : undefined}
+				style:border-radius={card && `${card.corner}px`}
+				style:bottom={card && `${card.foot}px`}
+			>
+				{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
+					{const waits = $derived(page !== shown)}
+					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
+					<iframe
+						src={page}
+						title="{prototype.title}, version {of}, {stepName(number)}"
+						sandbox="allow-scripts allow-forms"
+						referrerpolicy="no-referrer"
+						class={{ waiting: waits && page !== under?.step.page, under: waits }}
+						inert={waits}
+						style:width="{screen.width}px"
+						style:height="{screen.height}px"
+						style:scale
+						{@attach (frame: HTMLIFrameElement) => {
+							// It's the same for as long as the frame is there, however often the pages are gone through.
+							const its = untrack(() => page);
+							frames.set(its, frame);
+							return () => {
+								if (frames.get(its) !== frame) return;
+								frames.delete(its);
+								// Opened again later, as an older step can be, it's new.
+								for (const all of [opened, ready, missed]) all.delete(its);
+							};
+						}}
+						onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
+					></iframe>
+				{/each}
+				{#if card?.dim}
+					<div class="haze" style:opacity={card.dim}></div>
+				{/if}
+				{#if closed && !loaded}
+					<div class="absolute inset-0 grid p-6">
+						<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
+					</div>
+				{/if}
+			</div>
 		</div>
-		{#if loaded}
+		{#if own}
 			{@render over({
-				link: links[loaded.step.page],
-				version: loaded.letter,
-				step: loaded.step.number,
+				link: links[own.step.page],
+				version: own.letter,
+				step: own.step.number,
 				older,
 				screen,
 				scale,
 				bounds,
 				view,
+				pan: (by) => zoomBy({ ...by, x: from.x + by.x, y: from.y + by.y }),
 			})}
 		{/if}
 	</div>
-	<Zoomed
-		{zoom}
-		onleave={() => {
-			const glass = stage?.querySelector<HTMLElement>('[role="application"]');
-			(glass ?? frames.get(shown ?? ''))?.focus({ preventScroll: true });
-		}}
-	/>
+	<div class={['contents', { invisible: timeline.isShown }]}>
+		<Zoomed
+			{zoom}
+			onleave={() => {
+				const glass = stage?.querySelector<HTMLElement>('[role="application"]');
+				(glass ?? frames.get(shown ?? ''))?.focus({ preventScroll: true });
+			}}
+		/>
+	</div>
+	{#if own}
+		{@render around({ room: space, screen, shown, opened: own.step })}
+	{/if}
 </div>
 
 <style>
@@ -404,6 +519,62 @@
 	/* What's laid over it moves with it, in Markup.svelte. */
 	.screen {
 		transition: translate var(--motion-duration-base) var(--motion-ease-out);
+	}
+
+	/* What History has behind the pages, which they fade into with the distance. */
+	.stage {
+		--past: hsl(228 12% 92%);
+		--past-line: rgb(0 0 0 / 12%);
+		--past-shadow: 0.24;
+	}
+
+	:global(.dark) .stage {
+		--past: hsl(240 11% 5%);
+		--past-line: rgb(255 255 255 / 12%);
+		--past-shadow: 0.6;
+	}
+
+	/* A card's shadow, as `0 14px 40px` would draw it round 12 px corners. It's a picture, stretched
+	   between its corners: a browser draws a soft one anew each time its card is another size. */
+	.stage :global(.lifted)::before {
+		--px: calc(var(--zoomed, 1) * 1px);
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: calc(var(--px) * -40) calc(var(--px) * -54) calc(var(--px) * -68);
+		border-image:
+			url("../assets/shadow.png") 95 109 123 / calc(var(--px) * 95) calc(var(--px) * 109)
+			calc(var(--px) * 123);
+		border-style: solid;
+		opacity: var(--past-shadow);
+	}
+
+	.card {
+		transform-origin: 0 0;
+	}
+
+	.moving {
+		will-change: transform, opacity;
+	}
+
+	.card .screen {
+		box-shadow: 0 0 0 calc(var(--zoomed) * 1px) var(--past-line);
+	}
+
+	.haze {
+		position: absolute;
+		inset: 0;
+		background: var(--past);
+		will-change: opacity;
+	}
+
+	/* Its comments, and all else that's over the page: what's being written there stays as it is. */
+	.away > :global(:not(.own)) {
+		visibility: hidden;
+	}
+
+	.under {
+		z-index: -1;
 	}
 
 	.waiting {

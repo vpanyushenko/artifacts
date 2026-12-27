@@ -2,28 +2,20 @@
 	import { stepName } from '#lib/core/step.ts';
 	import type { Prototype } from '#lib/core/types.ts';
 	import Menu, { type Item } from '#lib/kit/Menu.svelte';
-	import { narrow, wordy } from '#lib/narrow.ts';
 	import { ago } from '#lib/view/ago.ts';
-	import History from '#lib/view/History.svelte';
-	import type { Opened } from '#lib/view/opened.ts';
 
 	type Props = {
 		prototypes: Prototype[];
 		/** The one that's open, or nothing for one still to be asked for. */
 		prototype?: Prototype;
-		/** The version of it that's open, by its letter. */
-		letter?: string;
-		/** The older step that shows, when it isn't the newest. */
-		older?: number;
-		/** Why another one can't be opened now, a step or a prototype. */
+		/** Why another one can't be opened now. */
 		off?: string;
 		/** Called with the one picked. */
 		onopen: (id: string) => void;
 		/** Asks for a new one, where there's a chat to do that in. */
 		onnew?: () => void;
-		onversion: (to: Opened) => void;
 	};
-	const { prototypes, prototype, letter, older, off, onopen, onnew, onversion }: Props = $props();
+	const { prototypes, prototype, off, onopen, onnew }: Props = $props();
 
 	// No folder's name can be this, so no prototype's id is.
 	const fresh = '/new';
@@ -67,7 +59,3 @@
 	}}
 	onpick={(id) => (id === fresh ? onnew?.() : onopen(id))}
 />
-<!-- A phone's tools have no room for it. -->
-{#if narrow.current && prototype && letter}
-	<History {prototype} {letter} {older} {off} named={wordy.current} {onversion} />
-{/if}
