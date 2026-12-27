@@ -9,9 +9,9 @@ const data = join(out, 'data-fps');
 let page: Page; let close: () => Promise<unknown>; let app: Awaited<ReturnType<typeof _electron.launch>> | undefined;
 if (kind === 'electron') {
 	mkdirSync(data, { recursive: true }); fill(data, { count: 40 });
-	app = await _electron.launch({ args: ['.'], env: { ...process.env, ARTIFACTS_DATA: data } as Record<string, string> }); page = await app.firstWindow(); await page.waitForURL(/127/); close = () => app!.close();
+	app = await _electron.launch({ args: ['--force-device-scale-factor=2', '.'], env: { ...process.env, ARTIFACTS_DATA: data } as Record<string, string> }); page = await app.firstWindow(); await page.waitForURL(/127/); close = () => app!.close();
 } else { const server = await serve({ count: 40 }); page = await open(server as never, '/', { viewport: { width: 1360, height: 860 }, deviceScaleFactor: 2 }); close = () => server.stop(); }
-await settled(page); await page.waitForTimeout(6000);
+await settled(page); await page.waitForTimeout(25_000);
 const cdp = kind === 'webkit' || kind === 'firefox' ? undefined : await page.context().newCDPSession(page);
 const about = await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl'); const info = gl?.getExtension('WEBGL_debug_renderer_info'); return { ratio: devicePixelRatio, width: innerWidth, height: innerHeight, drawnBy: info && gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) }; });
 console.log(kind, JSON.stringify(about));

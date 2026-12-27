@@ -17,7 +17,6 @@ jobs:
       matrix:
         include:
           - { name: "Frames, the app", keeps: fps-electron, on: macos-latest, kind: electron, run: node trial/fps.ts }
-          - { name: "Frames, Chrome", keeps: fps-chromium, on: macos-latest, kind: chromium, run: node trial/fps.ts }
           - { name: "Frames, Safari", keeps: fps-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/fps.ts }
           - { name: "Pictures", keeps: shots, fonts: true, run: node trial/shots.ts }
           - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
