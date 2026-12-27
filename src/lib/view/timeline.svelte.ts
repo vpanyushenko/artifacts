@@ -6,7 +6,7 @@ import { within } from './within.ts';
 const pace = 80;
 /** This near it's there: less than a pixel of the way. */
 const there = 0.0015;
-/** A push goes on to the next step from this much of one, or else falls back. */
+/** A push goes on to the next step from this much of one, or else falls back. Longer ones end at the nearest. */
 const enough = 0.15;
 
 /**
@@ -121,10 +121,9 @@ export class Timeline {
 	rest(speed = 0) {
 		const held = this.#held;
 		if (held === undefined) return;
-		const by = this.#at + speed * 160 - held;
-		const whole = Math.trunc(by);
-		const more = Math.abs(by - whole) > enough ? Math.sign(by) : 0;
-		this.go(Math.round(held) + whole + more);
+		const by = this.#at + speed * 60 - held;
+		const steps = Math.abs(by) > enough ? Math.max(1, Math.round(Math.abs(by))) : 0;
+		this.go(Math.round(held) + steps * Math.sign(by));
 	}
 
 	#move() {
@@ -137,7 +136,7 @@ export class Timeline {
 		if (this.#frame) return;
 		let was = performance.now();
 		const draw = (now: number) => {
-			const part = 1 - Math.exp(-within(now - was, 0, 100) / pace);
+			const part = 1 - Math.exp(-Math.max(0, now - was) / pace);
 			was = Math.max(was, now);
 			const next = (from: number, to: number) =>
 				Math.abs(to - from) < there ? to : from + (to - from) * part;

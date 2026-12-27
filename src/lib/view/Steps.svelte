@@ -128,6 +128,10 @@
 		untrack(() => pictures.want(wanted));
 	});
 
+	$effect(() => {
+		if (!off) untrack(() => pictures.askAgain());
+	});
+
 	// Those there's no picture of are drawn themselves, one at a time, the nearest first. The one in front
 	// is there itself.
 	const begun = new SvelteSet<string>();
