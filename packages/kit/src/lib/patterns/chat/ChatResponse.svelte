@@ -64,7 +64,7 @@
   // Each item kept while it holds the same, so a streamed word draws only the text that grew.
   const keepRuns = keepToolCallRuns<Own>();
 
-  // TODO(chat-tool-calls-mode): remove isVerbose once Zivie passes toolCalls.
+  // TODO(chat-tool-calls-mode): remove isVerbose once every app passes toolCalls instead.
   let tool_calls = $derived(toolCalls ?? (isVerbose ? "each" : "hidden"));
   let run_items = $derived(tool_calls === "grouped" ? keepRuns(segments) : []);
   // Read as a key, so a word streamed into the last text tells no run it changed.

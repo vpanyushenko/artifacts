@@ -83,7 +83,7 @@ says its value and − and + are drawn in it. -->
   aria-keyshortcuts="- +"
   aria-disabled={isDisabled ? "true" : undefined}
   class={merge(
-    "flex h-9 w-full shrink-0 cursor-default items-center justify-between gap-3 rounded-md pr-1.5 pl-3 text-left text-sm font-semibold text-gray-1000 transition-colors hover:bg-hover focus-visible:outline-hidden",
+    "tg-touch-row flex h-9 w-full shrink-0 cursor-default items-center justify-between gap-3 rounded-md pr-1.5 pl-3 text-left text-sm font-semibold text-gray-1000 transition-colors hover:bg-hover focus-visible:outline-hidden",
     isDisabled ? "cursor-not-allowed opacity-50" : "",
     classes
   )}

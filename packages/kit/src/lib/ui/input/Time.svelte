@@ -368,7 +368,7 @@
     aria-label={aria_label ?? (typeof ctx.label === "string" ? ctx.label : undefined)}
     data-time-field
     class={merge(
-      "flex w-fit items-center rounded-md bg-gray-100 px-2.5 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset has-[:focus]:ring-focus has-[:focus]:ring-primary sm:text-sm sm:leading-6",
+      "tg-touch-tall tg-touch-text flex w-fit items-center rounded-md bg-gray-100 px-2.5 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset has-[:focus]:ring-focus has-[:focus]:ring-primary sm:text-sm sm:leading-6",
       ctx?.label || ctx?.custom_label ? "mt-2" : "mt-0",
       ctx.disabled ? "cursor-not-allowed text-gray-800" : "text-gray-1000",
       ctx.error ? "text-red-800 ring-red-800" : "",

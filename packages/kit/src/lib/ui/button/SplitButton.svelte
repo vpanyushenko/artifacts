@@ -117,7 +117,7 @@
     return seam_color;
   });
 
-  // Button draws an icon-only solid button as outline, so the chevron is its content instead,
+  // The chevron is its button's content rather than its icon, whose stroke Button thickens, and is
   // colored the way Button colors its own icons.
   let chevron_icon_class = $derived.by(() => {
     let icon_color = "text-gray-900";
@@ -151,7 +151,7 @@
   <div
     data-split-button
     class={[
-      "split-button inline-flex items-stretch",
+      "split-button tg-touch-tight inline-flex items-stretch",
       current_theme === "ghost" &&
         `ring-1 ring-gray-alpha-100 ring-inset ${size === "large" ? "rounded-lg" : "rounded-md"}`
     ]}

@@ -14,8 +14,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-/** What's in the copy's folder and isn't of the copy: its notice is this repo's own word on it. */
-const ours = ['node_modules', 'NOTICE.md'];
+/** The kit's own license, and its notice of the names and of others' work. They go where the kit does. */
+const terms = ['LICENSE', 'NOTICE'];
 
 /** Where the kit is in Tailglow's repo, and here. */
 export const kitFolder = 'packages/kit';
@@ -29,6 +29,7 @@ type Fields = Record<string, string>;
 type KitPackage = {
 	name: string;
 	version: string;
+	license: string;
 	exports: Record<string, string | Fields>;
 	sideEffects: string[];
 	dependencies: Fields;
@@ -44,12 +45,11 @@ const filesIn = (folder: string) =>
 		.filter((path) => !/(^|\/)(node_modules\/|\.DS_Store$)/.test(path))
 		.sort();
 
-/** One hash of all of a copy but SOURCE, which holds it, and what's ours. */
+/** One hash of all of a copy but SOURCE, which holds it. */
 export function digestOf(folder: string): string {
 	const hash = createHash('sha256');
 	for (const path of filesIn(folder)) {
-		if (path !== 'SOURCE' && !ours.includes(path))
-			hash.update(`${path}\0`).update(readFileSync(join(folder, path)));
+		if (path !== 'SOURCE') hash.update(`${path}\0`).update(readFileSync(join(folder, path)));
 	}
 	return hash.digest('hex');
 }
@@ -92,26 +92,31 @@ function withoutFunction(text: string, name: string) {
 	return `${before.slice(0, comment).trimEnd()}\n${rest.slice(end + '\n}\n'.length)}`;
 }
 
+/** Writes a file that isn't as Tailglow has it any more, which it says itself, as the kit's license asks. */
+function writeChanged(path: string, text: string) {
+	const says = "Changed from Tailglow's: scripts/kit/copy.ts took out what only Tailglow can use.";
+	writeFileSync(path, `${path.endsWith('.svelte') ? `<!-- ${says} -->` : `// ${says}`}\n${text}`);
+}
+
 /** Takes out what's Tailglow's own, and each line that imports it. */
 function leaveOut(lib: string) {
 	for (const path of left) {
 		if (!existsSync(join(lib, path))) throw new Error(`The kit has no ${path} any more.`);
 		rmSync(join(lib, path), { recursive: true });
 	}
-	const file = join(lib, leftFunction.file);
-	writeFileSync(file, withoutFunction(readFileSync(file, 'utf8'), leftFunction.name));
 
 	const isLeft = (path: string | undefined) =>
 		left.some((one) => path === join(lib, one) || path?.startsWith(`${join(lib, one)}/`));
 	for (const path of filesIn(lib).filter((one) => /\.(js|ts|svelte)$/.test(one))) {
-		const text = readFileSync(join(lib, path), 'utf8');
-		const lines = text.split('\n');
-		const kept = lines.filter(
+		const was = readFileSync(join(lib, path), 'utf8');
+		const text = path === leftFunction.file ? withoutFunction(was, leftFunction.name) : was;
+		const kept = text.split('\n').filter(
 			(line) =>
 				!/^\s*(import|export)\b/.test(line) ||
 				!importsIn(line).some((name) => isLeft(fileOf(lib, path, name))),
 		);
-		if (kept.length < lines.length) writeFileSync(join(lib, path), kept.join('\n'));
+		const now = kept.join('\n');
+		if (now !== was) writeChanged(join(lib, path), now);
 	}
 }
 
@@ -149,8 +154,9 @@ function packageOf(kit: KitPackage, lock: Lock, used: Set<string>) {
 	return {
 		name: kit.name,
 		version: kit.version,
+		license: kit.license,
 		private: true,
-		description: "Tailglow's UI kit, copied by `bun run kit:update`. Never edited by hand.",
+		description: "Tailglow's UI kit but for what only Tailglow can use, copied by `bun run kit:update`.",
 		type: 'module',
 		imports: { '#lib': './src/lib/index.js', '#lib/*': './src/lib/*' },
 		exports: Object.fromEntries(
@@ -170,7 +176,7 @@ export function copyKit(from: string, commit: string, to: string) {
 	const scratch = mkdtempSync(join(tmpdir(), 'kit-'));
 	try {
 		const archive = join(scratch, 'kit.tar');
-		git(from, 'archive', '--output', archive, `${commit}:${kitFolder}`, 'src/lib');
+		git(from, 'archive', '--output', archive, `${commit}:${kitFolder}`, 'src/lib', ...terms);
 		const copy = join(scratch, 'copy');
 		mkdirSync(copy);
 		const { success } = Bun.spawnSync(['tar', '-xf', archive, '-C', copy]);
@@ -184,10 +190,10 @@ export function copyKit(from: string, commit: string, to: string) {
 		writeFileSync(join(copy, 'package.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
 		writeFileSync(join(copy, 'SOURCE'), `commit ${commit}\nsha256 ${digestOf(copy)}\n`);
 
-		// What's ours stays.
+		// Installed packages stay.
 		mkdirSync(to, { recursive: true });
 		for (const name of readdirSync(to)) {
-			if (!ours.includes(name)) rmSync(join(to, name), { recursive: true });
+			if (name !== 'node_modules') rmSync(join(to, name), { recursive: true });
 		}
 		cpSync(copy, to, { recursive: true });
 	} finally {

@@ -1,3 +1,4 @@
+// Changed from Tailglow's: scripts/kit/copy.ts took out what only Tailglow can use.
 // Patterns are finished pieces of a screen built from the components in ui/. They may import
 // components; nothing in ui/ may import a pattern (tests/patterns-boundary.test.js).
 export * from "./appearance-picker/index.js";

@@ -146,7 +146,7 @@
       // A small track takes a small button's 24px of height in a row, 4px above and below it, so a
       // small Table's rows stay 36px.
       is_small ? "my-1 h-4 w-7" : "h-6 w-11",
-      "relative inline-flex shrink-0 rounded-full p-0.5 transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)]",
+      "tg-touch-pass relative inline-flex shrink-0 rounded-full p-0.5 transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)]",
       // The input that takes focus is invisible, so the track shows its keyboard focus.
       "has-focus-visible:ring-focus has-focus-visible:ring-primary has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background-100",
       // Off, it dims as Kit's other unavailable controls do (Button, Stepper, Range, Tabs).
@@ -164,10 +164,10 @@
         : (name ?? (submissionValue !== undefined ? ctx.id : undefined))}
       {defaultChecked}
       class={[
-        "absolute opacity-0",
+        "tg-touch-switch absolute opacity-0",
         // A small track's press area reaches 4 px past it, as tall as a small button's.
         is_small
-          ? "-top-1 -left-1 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)]"
+          ? "tg-touch-switch-small -top-1 -left-1 h-[calc(100%+0.5rem)] w-[calc(100%+0.5rem)]"
           : "inset-0 h-full w-full"
       ]}
       class:cursor-not-allowed={ctx.disabled}

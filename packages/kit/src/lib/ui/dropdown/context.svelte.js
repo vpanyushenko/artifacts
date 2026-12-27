@@ -64,9 +64,9 @@ export function getPopoverContext() {
  * }) => void} startAim
  *   The pointer left an open sublist's row, last on it at `from`, now at `to`: if that move heads for
  *   the sublist, it is on its way there until a move leaves the way.
- * @property {(pointer: { at: import("./menu-aim.js").AimPoint; panel: HTMLElement }) => void} holdInGap
- *   The pointer left the open sublist, now at `at`: in the gap beside the menu, it counts as on its
- *   way to the sublist until a move leaves the gap.
+ * @property {(point: import("./menu-aim.js").AimPoint, panel: HTMLElement) => boolean} isInGap
+ *   Whether `point` is in the gap between the menu and its open sublist, which counts as the
+ *   sublist.
  * @property {() => boolean} isAiming Whether the pointer is on its way to the open sublist.
  * @property {(point: import("./menu-aim.js").AimPoint) => boolean} isAimingAt Whether a move to
  *   `point` would still be on its way.

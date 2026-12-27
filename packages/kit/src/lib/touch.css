@@ -1,0 +1,546 @@
+/* Kit's touch sizes, all of them here: where the main pointer is a finger, whatever takes a press takes
+   it over 44px. A mouse or a trackpad changes nothing, a laptop's with a touch screen included.
+   A component only says what it is, with a `tg-touch-*` class:
+
+   - tg-touch-target   a button: drawn as it is, under an invisible layer that takes the press. The
+                       layer reaches out to 44px, or halfway to the control beside it.
+   - tg-touch-row      a row in a list: drawn 44px less the list's gap, and it takes half the gap on
+                       each side, so rows start 44px apart.
+   - tg-touch-tall     a text field's box: drawn 44px tall.
+   - tg-touch-text     a text field's text: 16px or more, under which iOS zooms in on focus.
+   - tg-touch-pass     a frame around one control, which hands it the gap the frame sits in.
+   - tg-touch-clear    a bar set well apart from what is around it, whose controls reach freely.
+   - tg-touch-tight    a box whose controls meet edge to edge: they reach out of it, never inward.
+
+   The rest are for one component each. These rules are in no layer, so they win over the utilities;
+   those that must not are in the components layer. */
+
+/* How far a container's children sit from each other, which its gap utility says. Not inherited, as a
+   gap is between children and no deeper: a control asks its own parent. Where nothing says, a layer is
+   free to grow, and rows count as touching. */
+@property --tg-gap-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+@property --tg-gap-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+@property --tg-gap-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+/* The same as --tg-gap-y but on a row that wraps, whose own gap is only between its lines: there it is
+   the gap above and below the row. */
+@property --tg-gap-outer-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+@property --tg-row-gap {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* A box's own padding around its controls: a layer stays inside it, or it would make a box that
+   scrolls longer or wider. */
+@property --tg-pad-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+@property --tg-pad-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1000px;
+}
+
+/* Each of these adds to Tailwind's own utility of the name. */
+@utility gap-* {
+  @media (pointer: coarse) {
+    --tg-gap-start: calc(var(--spacing) * --value(number));
+    --tg-gap-start: --value([length]);
+    --tg-gap-end: calc(var(--spacing) * --value(number));
+    --tg-gap-end: --value([length]);
+    --tg-gap-y: calc(var(--spacing) * --value(number));
+    --tg-gap-y: --value([length]);
+    --tg-gap-outer-y: var(--tg-gap-y);
+    --tg-row-gap: calc(var(--spacing) * --value(number));
+    --tg-row-gap: --value([length]);
+  }
+}
+
+@utility gap-x-* {
+  @media (pointer: coarse) {
+    --tg-gap-start: calc(var(--spacing) * --value(number));
+    --tg-gap-start: --value([length]);
+    --tg-gap-end: calc(var(--spacing) * --value(number));
+    --tg-gap-end: --value([length]);
+  }
+}
+
+@utility space-x-* {
+  @media (pointer: coarse) {
+    --tg-gap-start: calc(var(--spacing) * --value(number));
+    --tg-gap-start: --value([length]);
+    --tg-gap-end: calc(var(--spacing) * --value(number));
+    --tg-gap-end: --value([length]);
+  }
+}
+
+@utility gap-y-* {
+  @media (pointer: coarse) {
+    --tg-gap-y: calc(var(--spacing) * --value(number));
+    --tg-gap-y: --value([length]);
+    --tg-gap-outer-y: var(--tg-gap-y);
+    --tg-row-gap: calc(var(--spacing) * --value(number));
+    --tg-row-gap: --value([length]);
+  }
+}
+
+@utility space-y-* {
+  @media (pointer: coarse) {
+    --tg-gap-y: calc(var(--spacing) * --value(number));
+    --tg-gap-y: --value([length]);
+    --tg-gap-outer-y: var(--tg-gap-y);
+    --tg-row-gap: calc(var(--spacing) * --value(number));
+    --tg-row-gap: --value([length]);
+  }
+}
+
+@utility p-* {
+  @media (pointer: coarse) {
+    --tg-pad-x: calc(var(--spacing) * --value(number));
+    --tg-pad-x: --value([length]);
+    --tg-pad-y: calc(var(--spacing) * --value(number));
+    --tg-pad-y: --value([length]);
+  }
+}
+
+@utility px-* {
+  @media (pointer: coarse) {
+    --tg-pad-x: calc(var(--spacing) * --value(number));
+    --tg-pad-x: --value([length]);
+  }
+}
+
+@utility py-* {
+  @media (pointer: coarse) {
+    --tg-pad-y: calc(var(--spacing) * --value(number));
+    --tg-pad-y: --value([length]);
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --tg-touch-size: 44px;
+    --tg-touch-text-size: max(16px, 1rem);
+    /* A select's open list, whose rows its own styles draw (Select.svelte). */
+    --tg-select-option-height: var(--tg-touch-size);
+  }
+
+  /* What is above and below a row of controls is the row's own neighbor, and what is beside a column
+     the column's, so each asks its parent for that gap. */
+  .flex:where(:not(.flex-col, .flex-wrap)),
+  .inline-flex:where(:not(.flex-col, .flex-wrap)) {
+    --tg-gap-y: inherit;
+    --tg-gap-outer-y: inherit;
+  }
+
+  .flex-wrap {
+    --tg-gap-outer-y: inherit;
+  }
+
+  .flex-col {
+    --tg-gap-start: inherit;
+    --tg-gap-end: inherit;
+  }
+
+  .contents,
+  .tg-dropdown-wrapper,
+  [data-tg-tooltip-wrapper],
+  .tg-menu > *,
+  .tg-touch-pass,
+  .tg-touch-tight {
+    --tg-gap-start: inherit;
+    --tg-gap-end: inherit;
+    --tg-gap-y: inherit;
+    --tg-gap-outer-y: inherit;
+    --tg-pad-x: inherit;
+    --tg-pad-y: inherit;
+    --tg-row-gap: inherit;
+  }
+
+  /* What a cell's own 8px on each side puts between its control and the next cell's. */
+  .tg-touch-cell {
+    --tg-gap-start: 16px;
+    --tg-gap-end: 16px;
+  }
+
+  /* A bar whose own margin and padding keep its controls clear of what is around it. */
+  .tg-touch-clear {
+    --tg-gap-y: initial;
+    --tg-gap-outer-y: initial;
+  }
+
+  /* The layer's own reach, on the control rather than its ::after, which can't ask for the gap. */
+  .tg-touch-target,
+  .tg-touch-label,
+  .tg-touch-switch {
+    --tg-gap-start: inherit;
+    --tg-gap-end: inherit;
+    --tg-gap-y: inherit;
+    --tg-gap-outer-y: inherit;
+    --tg-pad-x: inherit;
+    --tg-pad-y: inherit;
+    --tg-reach-start: min(var(--tg-gap-start) / 2, var(--tg-pad-x));
+    --tg-reach-end: min(var(--tg-gap-end) / 2, var(--tg-pad-x));
+    --tg-reach-y: min(var(--tg-gap-y) / 2, var(--tg-gap-outer-y) / 2, var(--tg-pad-y));
+  }
+
+  .tg-touch-tight > * {
+    --tg-gap-start: 0px;
+    --tg-gap-end: 0px;
+  }
+
+  .tg-touch-tight > :first-child {
+    --tg-gap-start: inherit;
+  }
+
+  .tg-touch-tight > :last-child {
+    --tg-gap-end: inherit;
+  }
+
+  .tg-touch-target::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(-1 * clamp(0px, (var(--tg-touch-size) - 100%) / 2, var(--tg-reach-y)));
+    inset-inline-start: calc(
+      -1 * clamp(0px, (var(--tg-touch-size) - 100%) / 2, var(--tg-reach-start))
+    );
+    inset-inline-end: calc(-1 * clamp(0px, (var(--tg-touch-size) - 100%) / 2, var(--tg-reach-end)));
+  }
+
+  /* A stepper clips what reaches past it, so its − and + are pressed over the height it's drawn at. */
+  [data-tg-stepper] .tg-touch-target::after {
+    content: none;
+  }
+
+  /* The banner's close button is 12px from the message, and from the actions under it: it reaches 6px
+     down and 8px to the message, and makes up the rest in the banner's own padding. */
+  .tg-touch-banner-close::after {
+    inset: -14px -12px -6px -8px;
+  }
+
+  /* A chip's × takes the chip's own end and no more, as the chip can hold no 44px. */
+  .tg-touch-chip-end::after {
+    content: "";
+    position: absolute;
+    inset: -6px -8px -6px -4px;
+  }
+
+  /* A question's info button: the card's padding above it and beside it, and 10px down to the options,
+     which are drawn after it. Beside the fold button, each takes its side of the space between. */
+  .tg-touch-question-detail::after {
+    content: "";
+    position: absolute;
+    inset: -14px -16px -10px -8px;
+    z-index: 1;
+  }
+
+  :has(> .tg-touch-question-fold) .tg-touch-question-detail::after {
+    right: -4px;
+  }
+
+  .tg-touch-question-fold::after {
+    content: "";
+    position: absolute;
+    inset: -12px -12px -8px -8px;
+    z-index: 1;
+  }
+
+  /* The bar under a question ends at the card's edge, so its buttons take its whole height. */
+  .tg-touch-question-bar {
+    --tg-pad-y: 10px;
+  }
+
+  .tg-touch-question-dismiss::after {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+
+  /* The comment's key, level with the first line of its field. */
+  .tg-touch-question-key {
+    margin-top: 0.75rem;
+  }
+
+  /* A code block clips at its edge, so its Show more reaches up only, over the end of the code. */
+  .tg-touch-code-more::after {
+    content: "";
+    position: absolute;
+    inset: calc(100% - var(--tg-touch-size)) 0 0;
+  }
+
+  /* A trail cuts what runs past its sides, and lets its links reach above and below it. Between two
+     crumbs is a 20px chevron. */
+  .tg-touch-crumbs {
+    --tg-gap-start: 20px;
+    --tg-gap-end: 20px;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .tg-touch-row {
+    --tg-row-gap: inherit;
+    --tg-row-reach: calc(var(--tg-row-gap) / 2);
+    min-height: max(0px, var(--tg-touch-size) - var(--tg-row-gap));
+    isolation: isolate;
+  }
+
+  /* Under the row's own content, as a row can draw parts that take a press of their own (a
+     MenuStepper's − and +). */
+  .tg-touch-row::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--tg-row-reach));
+    z-index: -1;
+  }
+
+  /* A RowButton as a link, whose content sits at its top. */
+  .tg-touch-row.block {
+    align-content: center;
+  }
+
+  /* A row whose words start at its top, so a caption can wrap beside them, keeps a one-line label in
+     its middle. */
+  .tg-touch-row.items-start {
+    padding-block: max(0.375rem, (var(--tg-touch-size) - var(--tg-row-gap) - 1.25rem) / 2);
+  }
+
+  /* An option can hold a paragraph: only a shorter one is drawn taller, its line in the middle. */
+  .tg-touch-row.tg-touch-question-choice {
+    flex-wrap: wrap;
+    align-content: center;
+    padding-block: 0.5rem;
+  }
+
+  /* A calendar says how far its controls are from what is around it, and how much of its popover its
+     days do not get: all but their rows. */
+  .tg-touch-calendar {
+    --tg-gap-start: inherit;
+    --tg-pad-x: inherit;
+    --tg-pad-y: inherit;
+    --tg-calendar-rest: 101px;
+  }
+
+  .tg-touch-filter-calendar {
+    --tg-calendar-rest: 166px;
+  }
+
+  /* Six weeks of days are drawn 44px where the popover has the room, and less where it would have to
+     scroll, down to what they are with a mouse. */
+  .tg-touch-day {
+    min-height: min(
+      var(--tg-touch-size) - var(--tg-row-gap),
+      (var(--tg-popover-room, 100vh) - var(--tg-calendar-rest)) / 6
+    );
+  }
+
+  /* A list that scrolls clips its first and last rows' reach, so it takes that room in itself. It is let
+     grow with its rows, to show as many. */
+  .tg-touch-list {
+    max-height: 25rem;
+    margin-block: -2px;
+    padding-block: 2px;
+  }
+
+  /* A lone checkbox and its label: the label's layer takes in the box and the space between, 1.5rem. */
+  .tg-touch-label::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(-1 * clamp(0px, (var(--tg-touch-size) - 100%) / 2, var(--tg-reach-y)));
+    inset-inline: -1.75rem -0.25rem;
+  }
+
+  /* A checkbox or radio in a list of them: its whole row takes the press, through its label. */
+  .tg-touch-choice {
+    --tg-row-reach: calc(var(--tg-row-gap) / 2);
+    position: relative;
+    min-height: max(0px, var(--tg-touch-size) - var(--tg-row-gap));
+  }
+
+  .tg-touch-choice label::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--tg-row-reach));
+  }
+
+  /* The switch's own input is its layer, over the drawn track. */
+  .tg-touch-switch {
+    --tg-switch-room: 0px;
+    --tg-switch-reach-y: clamp(
+      var(--tg-switch-room),
+      (var(--tg-touch-size) - 100%) / 2,
+      var(--tg-reach-y) + var(--tg-switch-room)
+    );
+    --tg-switch-reach-x: clamp(
+      var(--tg-switch-room),
+      (var(--tg-touch-size) - 100%) / 2,
+      min(var(--tg-reach-start), var(--tg-reach-end))
+    );
+    top: calc(-1 * var(--tg-switch-reach-y));
+    left: calc(-1 * var(--tg-switch-reach-x));
+    width: calc(100% + 2 * var(--tg-switch-reach-x));
+    height: calc(100% + 2 * var(--tg-switch-reach-y));
+  }
+
+  /* A small track sits in 4px of its own above and below. */
+  .tg-touch-switch-small {
+    --tg-switch-room: 4px;
+  }
+
+  /* Tabs meet side to side, so they reach up and down only. A bar that scrolls clips what reaches past
+     it, so its tabs keep to it; one with room for them all (Wrapper.svelte says) has nothing to clip. */
+  .tg-touch-segments {
+    --tg-reach-y: 4px;
+  }
+
+  .tg-touch-segments[data-has-room] {
+    --tg-reach-y: calc(min(var(--tg-gap-y), var(--tg-gap-outer-y)) / 2 + 4px);
+  }
+
+  .tg-touch-segments[data-has-room],
+  .tg-touch-underline[data-has-room] {
+    overflow: visible;
+  }
+
+  .tg-touch-segments > [role="tab"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * clamp(0px, (var(--tg-touch-size) - 100%) / 2, var(--tg-reach-y)));
+  }
+
+  .tg-touch-underline {
+    --tg-reach-up: 0px;
+  }
+
+  .tg-touch-underline[data-has-room] {
+    --tg-reach-up: max(
+      0px,
+      min(var(--tg-touch-size) - 2.25rem, var(--tg-gap-y) / 2, var(--tg-gap-outer-y) / 2)
+    );
+  }
+
+  /* A scrolling bar takes that room in itself: taller at its top, and starting as much higher, so
+     nothing moves. A bar with a top margin of its own, which this would replace, stays as it is. Only
+     its tabs take a press, as it lies over what is above it. */
+  .tg-touch-underline:not(
+    [data-has-room],
+    [class*="mt-"],
+    [class*="my-"],
+    [class*="space-y-"] > *
+  ) {
+    --tg-reach-up: max(
+      0px,
+      min(var(--tg-touch-size) - 2.25rem, var(--tg-gap-y) / 2, var(--tg-gap-outer-y) / 2)
+    );
+    min-height: calc(2.25rem + var(--tg-reach-up));
+    margin-top: calc(-1 * var(--tg-reach-up));
+    padding-top: var(--tg-reach-up);
+    pointer-events: none;
+
+    &:not([aria-disabled="true"]) > [role="tab"] {
+      pointer-events: auto;
+    }
+  }
+
+  .tg-touch-underline > [role="tab"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--tg-reach-up)) 0;
+  }
+
+  /* Named, as a select sets its own least height (Select.svelte). */
+  .tg-touch-tall {
+    --tg-touch-height: var(--tg-touch-size);
+    min-height: var(--tg-touch-height);
+  }
+
+  /* A browser makes a date field as wide as its text needs, and never narrower. It keeps the width it
+     has with a mouse, so a row of them that fits still does. */
+  input[type="date"].tg-touch-tall {
+    contain: inline-size;
+    contain-intrinsic-inline-size: 105px;
+  }
+
+  /* One line of a text area sits in the middle of its box, as a field's does. */
+  textarea.tg-touch-tall[rows="1"] {
+    padding-block: 10px;
+  }
+
+  /* A table's rows keep their height: a field in one takes the text size alone. */
+  tbody .tg-touch-cell .tg-touch-tall {
+    --tg-touch-height: 0px;
+  }
+
+  /* Its small text sizes read 16px here, so one set larger keeps its own. */
+  .tg-touch-text {
+    --text-xs: var(--tg-touch-text-size);
+    --text-xs--line-height: max(24px, 1.5rem);
+    --text-sm: var(--tg-touch-text-size);
+    --text-sm--line-height: max(24px, 1.5rem);
+  }
+
+  /* A chip in a rich text field keeps the size it has with a mouse, as one that cannot wrap would run
+     past a narrow phone, so only the field's own text changes. */
+  .tg-touch-rich-text {
+    font-size: var(--tg-touch-text-size);
+  }
+}
+
+/* In the components layer, so a box's own padding, and a control's own place (`absolute`, `sticky`),
+   win. */
+@layer components {
+  @media (pointer: coarse) {
+    .tg-touch-rich-text [data-rich-chip] {
+      font-size: 0.875rem;
+    }
+
+    /* A row with no padding of its own sits in its parent's. */
+    .flex,
+    .inline-flex {
+      --tg-pad-x: inherit;
+      --tg-pad-y: inherit;
+    }
+
+    /* A popover takes its padding from its own variables, not a utility. */
+    [data-tg-popover-surface] {
+      --tg-pad-x: min(var(--tg-padding-left, 0.5rem), var(--tg-padding-right, 0.5rem));
+    }
+
+    .tg-touch-target,
+    .tg-touch-label,
+    .tg-touch-row,
+    .tg-touch-chip-end,
+    .tg-touch-code-more,
+    .tg-touch-question-detail,
+    .tg-touch-question-fold,
+    .tg-touch-question-dismiss {
+      position: relative;
+    }
+  }
+}

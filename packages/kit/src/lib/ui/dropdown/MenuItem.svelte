@@ -70,7 +70,7 @@
 
   let row_classes = $derived(
     merge(
-      "text-gray-1000 flex min-h-8 w-full shrink-0 items-start gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-normal no-underline transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)] focus:outline-hidden",
+      "tg-touch-row text-gray-1000 flex min-h-8 w-full shrink-0 items-start gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-normal no-underline transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)] focus:outline-hidden",
       isDisabled ? "cursor-not-allowed opacity-50" : "",
       classes
     )

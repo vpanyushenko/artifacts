@@ -33,8 +33,8 @@
     padding?: "even" | "tight" | "tight-left" | "tight-right";
     /**
      * From sm up it floats 0.625rem in from the window's top, right and bottom, every corner
-     * rounded, as Zivie's page card does; false keeps it flush against them. Under sm every drawer
-     * is a sheet from the bottom. Default is `true`
+     * rounded, as an app's page card sits in its window; false keeps it flush against them. Under sm
+     * every drawer is a sheet from the bottom. Default is `true`
      */
     floating?: boolean;
     id?: string;
@@ -223,7 +223,7 @@
     <div class="fixed inset-0 overflow-hidden">
       <div class="absolute inset-0 overflow-hidden">
         <!-- Floating, it sits --tg-drawer-inset in from the window's top, right and bottom, the inset
-             of Zivie's page card, and as wide as the window less that inset on either side. -->
+             an app's page card has, and as wide as the window less that inset on either side. -->
         <div
           class={[
             "tg-js-container pointer-events-none fixed flex pl-0 md:pl-10",

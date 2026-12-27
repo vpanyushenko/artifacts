@@ -2,6 +2,7 @@
   import type { Component, Snippet } from "svelte";
   import { tick, untrack } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
+  import { on } from "svelte/events";
   import { MediaQuery } from "svelte/reactivity";
   import { IconChevronLeft, IconChevronRight, KeyboardShortcut } from "../../index.js";
   import { merge } from "../../utils/css.js";
@@ -107,6 +108,26 @@
     menu_context.setSubmenuInPlace(is_open && is_in_place);
 
     return () => menu_context.setSubmenuInPlace(false);
+  });
+
+  // Where the pointer is while the sublist shows beside its row, null once it's out of the window:
+  // the gap between them is no element to ask `:hover` of.
+  let pointer: { x: number; y: number } | null = null;
+
+  $effect(() => {
+    if (!is_open || is_in_place) return;
+
+    const stop_listening = [
+      on(window, "pointermove", (event) => (pointer = { x: event.clientX, y: event.clientY }), {
+        capture: true
+      }),
+      on(document.documentElement, "pointerleave", () => (pointer = null))
+    ];
+
+    return () => {
+      for (const stop of stop_listening) stop();
+      pointer = null;
+    };
   });
 
   // The trigger's popover follows its trigger on scroll and resize; the sublist follows its row,
@@ -283,10 +304,19 @@
     if (!is_open_pending) scheduleOpen();
   }
 
-  // Closed once the pointer is neither on its way to the sublist nor on the row or the sublist.
+  function isPointerInGap() {
+    if (!pointer || !panel || !menu_context) return false;
+
+    return menu_context.isInGap(pointer, panel);
+  }
+
+  // Closed once the pointer is neither on its way to the sublist nor on the row, the sublist or the
+  // gap between them. Where it is as the wait ends counts, not how it got there; in the gap it is
+  // asked again, as nothing says when it leaves one.
   function closeUnlessHeld() {
     hover_timer = setTimeout(() => {
       if (menu_context && menu_context.isAiming()) return closeUnlessHeld();
+      if (isPointerInGap()) return closeUnlessHeld();
       if (!panel?.matches(":hover") && !row?.matches(":hover")) closeSubmenu(false);
     }, HOVER_CLOSE_MS);
   }
@@ -313,15 +343,10 @@
     if (open_source === "hover") open_source = readPointerSource();
   }
 
-  function onpanelpointerleave(event: PointerEvent) {
+  function onpanelpointerleave() {
     if (is_in_place) return;
 
     clearTimeout(hover_timer);
-
-    if (panel && menu_context) {
-      menu_context.holdInGap({ at: { x: event.clientX, y: event.clientY }, panel });
-    }
-
     closeUnlessHeld();
   }
 
@@ -353,7 +378,7 @@
 
   let row_classes = $derived(
     merge(
-      "js-tg-nohide-dropdown text-gray-1000 flex min-h-8 w-full shrink-0 items-start gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-normal focus:outline-hidden",
+      "js-tg-nohide-dropdown tg-touch-row text-gray-1000 flex min-h-8 w-full shrink-0 items-start gap-2.5 rounded-md px-2 py-1.5 text-left text-sm font-normal focus:outline-hidden",
       isDisabled ? "cursor-not-allowed opacity-50" : "",
       classes
     )
@@ -424,7 +449,7 @@
           role="menuitem"
           tabindex="-1"
           data-submenu-back
-          class="js-tg-nohide-dropdown flex min-h-8 w-full shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm font-medium text-gray-1000 focus:outline-hidden"
+          class="js-tg-nohide-dropdown tg-touch-row flex min-h-8 w-full shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-sm font-medium text-gray-1000 focus:outline-hidden"
           onclick={() => closeSubmenu(true)}
         >
           <IconChevronLeft class="h-4 w-4 text-gray-900" />

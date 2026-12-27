@@ -396,7 +396,7 @@
       {#if long_prose[index] && !isRunning}
         <button
           type="button"
-          class="text-xs font-medium text-gray-900 hover:text-gray-1000"
+          class="tg-touch-target text-xs font-medium text-gray-900 hover:text-gray-1000"
           aria-expanded={open}
           onclick={() => toggleProse(prose_elements[index])}
         >

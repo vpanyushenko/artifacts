@@ -302,7 +302,7 @@
         type="button"
         class:js-tg-nohide-dropdown={is_outside || hidePopoverOnDateSelection !== true}
         class={merge(
-          "py-1.5 focus:z-10",
+          "tg-touch-row tg-touch-day py-1.5 focus:z-10",
           is_outside ? "cursor-not-allowed opacity-50" : "hover:bg-hover",
           string_value === datetime ? "bg-primary text-white" : "text-gray-1000",
           "focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
@@ -342,7 +342,7 @@
         }}
         type="button"
         class={[
-          "py-1.5 text-gray-1000 focus:z-10",
+          "tg-touch-row py-1.5 text-gray-1000 focus:z-10",
           is_month_outside ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-hover"
         ]}
         class:js-tg-nohide-dropdown={is_month_outside || allowedViews.includes("days")}
@@ -366,12 +366,12 @@
 <div
   bind:this={root}
   class={merge(
-    "touch-pan-y touch-pinch-zoom text-center lg:col-start-8 lg:col-end-13 lg:row-start-1 xl:col-start-9",
+    "tg-touch-calendar touch-pan-y touch-pinch-zoom text-center lg:col-start-8 lg:col-end-13 lg:row-start-1 xl:col-start-9",
     classes
   )}
 >
   {#if view === "days"}
-    <div class="flex items-center text-gray-900">
+    <div class="tg-touch-tight flex items-center text-gray-900">
       <Button
         type="button"
         class="js-tg-nohide-dropdown"
@@ -386,7 +386,7 @@
         }}
       />
       <button
-        class="js-tg-nohide-dropdown flex-auto rounded-md text-sm font-semibold focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
+        class="js-tg-nohide-dropdown tg-touch-target flex-auto rounded-md text-sm font-semibold focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
         onclick={moveViewUp}>{heading_label}</button
       >
       <Button
@@ -419,7 +419,7 @@
       />
     </div>
   {:else if view === "months"}
-    <div class="flex items-center text-gray-900">
+    <div class="tg-touch-tight flex items-center text-gray-900">
       <Button
         type="button"
         class="js-tg-nohide-dropdown"

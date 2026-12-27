@@ -47,7 +47,7 @@
     isLoading = $bindable(false),
     isDisabled = $bindable(false),
     holdTimeMs = 1500,
-    theme = "solid",
+    theme = undefined,
     onconfirm = () => {},
     onerror = undefined,
     form = undefined,

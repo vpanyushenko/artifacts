@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { CardBody } from "../../index.js";
   import { merge } from "../../utils/css.js";
+  import { keepReadingPlace } from "../../utils/reading-place.js";
 
   type Props = {
     children?: Snippet;
@@ -10,6 +11,11 @@
   };
 
   let { children, class: classes = "", tableLayout = "auto" }: Props = $props();
+
+  // From the spacer, since the scroller is the Card's own body around it.
+  function keepBodyPlace(spacer: HTMLElement) {
+    if (spacer.parentElement) return keepReadingPlace(spacer.parentElement);
+  }
 </script>
 
 <!--
@@ -23,5 +29,5 @@
   class={merge("data-tg-is-drawer h-full min-w-0 grow overflow-x-auto overflow-y-auto", classes)}
 >
   {@render children?.()}
-  <div data-tg-drawer-spacer class="h-4 shrink-0"></div>
+  <div data-tg-drawer-spacer class="h-4 shrink-0" {@attach keepBodyPlace}></div>
 </CardBody>

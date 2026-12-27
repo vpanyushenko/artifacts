@@ -1,3 +1,4 @@
+// Changed from Tailglow's: scripts/kit/copy.ts took out what only Tailglow can use.
 import { onDestroy, untrack } from "svelte";
 import { createChartDataController } from "./controller.js";
 import { chartCacheKey } from "./ranges.js";

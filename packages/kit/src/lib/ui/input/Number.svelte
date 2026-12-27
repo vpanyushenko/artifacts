@@ -78,7 +78,7 @@
       name={ctx.id}
       disabled={ctx.disabled}
       class={merge(
-        "mt-2 block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
+        "tg-touch-tall tg-touch-text mt-2 block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
         ctx?.label || ctx?.custom_label ? "mt-2" : "mt-0",
         // The error icon or spinner drawn at the field's end takes its own room, so the text stops
         // before it instead of running under it.

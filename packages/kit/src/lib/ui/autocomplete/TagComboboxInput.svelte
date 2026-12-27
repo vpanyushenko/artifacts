@@ -310,7 +310,7 @@
       class:text-red-800={ctx.error}
       class:ring-red-800={ctx.error}
       class={merge(
-        "relative flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md bg-gray-100 p-1.5 shadow-xs ring-1 ring-gray-400 ring-inset has-focus-visible:ring-focus has-focus-visible:ring-primary has-focus-visible:ring-inset",
+        "tg-touch-tall relative flex min-h-9 w-full flex-wrap items-center gap-1 rounded-md bg-gray-100 p-1.5 shadow-xs ring-1 ring-gray-400 ring-inset has-focus-visible:ring-focus has-focus-visible:ring-primary has-focus-visible:ring-inset",
         ctx.error ? "has-focus-visible:ring-red-500" : "",
         ctx.error || ctx.label || ctx.custom_label ? "mt-2" : "mt-0",
         ctx.disabled || ctx.loading ? "cursor-not-allowed text-gray-800" : "",

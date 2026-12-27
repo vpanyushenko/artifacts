@@ -5,3 +5,6 @@ export { default as MenuItem } from "./MenuItem.svelte";
 export { default as MenuSubmenu } from "./MenuSubmenu.svelte";
 export { default as MenuSwitch } from "./MenuSwitch.svelte";
 export { default as MenuStepper } from "./MenuStepper.svelte";
+
+/** @typedef {import("./anchor.js").PopoverAnchor} PopoverAnchor */
+/** @typedef {import("./anchor.js").PopoverAnchorBox} PopoverAnchorBox */

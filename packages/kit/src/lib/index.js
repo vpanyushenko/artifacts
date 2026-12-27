@@ -1,3 +1,4 @@
+// Changed from Tailglow's: scripts/kit/copy.ts took out what only Tailglow can use.
 //Components
 export * from "./ui/card/index.js";
 export * from "./ui/carousel/index.js";
@@ -24,6 +25,7 @@ export * from "./ui/tabs/index.js";
 export * from "./ui/modal/index.js";
 export * from "./ui/loading/index.js";
 export * from "./ui/toast/index.js";
+export * from "./ui/split-view/index.js";
 export * from "./ui/stack/index.js";
 export * from "./ui/steps/index.js";
 export * from "./ui/chip/index.js";
