@@ -16,7 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Clip", keeps: clip, on: macos-latest, sha: main, run: node trial/clip.ts }
+          - { name: "Clip", keeps: clip, on: macos-latest, run: node trial/clip.ts }
+          - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
     defaults:
       run:
         shell: bash
@@ -32,7 +33,7 @@ jobs:
           bun-version-file: package.json
       - run: mkdir -p trial-out && bun install --frozen-lockfile
       - run: |
-          (node_modules/.bin/playwright install ffmpeg) 2>&1 & browsers=$!
+          (node_modules/.bin/playwright install ffmpeg chromium --only-shell) 2>&1 & browsers=$!
           bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
           wait $browsers
       - if: matrix.fonts
