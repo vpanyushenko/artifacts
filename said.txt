@@ -1,0 +1,23 @@
+ok    Escape as letters are composed, in the middle of one more line, leaves both be
+WRONG Escape in the middle of one more line, the keyboard in a button of the box: it closed with the line
+WRONG Escape in the middle of one more line, the keyboard in the field: it closed with the line
+ok    Escape in the middle of one more line, the keyboard in the prototype
+      the line alone is taken back, at once, with the keyboard on DIV Prototype. Arrow keys move between its parts, Enter comm
+ok    a menu over it closes for a press on History
+      it closed
+ok    a menu over it closes for a press on the way back from zooming
+      it closed
+WRONG a menu over a note: a click on the prototype closes the menu alone, the next one the note: the note closed with the menu
+(node:3057) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+WRONG a menu over a note: a right-click on the prototype closes the menu alone, the next one the note: the note closed with the menu
+WRONG a menu over a note: a finger on the prototype closes the menu alone, the next one the note: the note closed with the menu
+WRONG a menu over the list: a click on the prototype closes the menu alone, the next one the list: the list closed with the menu
+WRONG a menu over the list: a right-click on the prototype closes the menu alone, the next one the list: the list closed with the menu
+WRONG a menu over a half-written comment: a click on the prototype closes the menu alone, the next one does its own: the comment closed with the menu
+WRONG a menu over a half-written comment: a drawn line on the prototype closes the menu alone, the next one does its own: a line was drawn
+WRONG a menu over a half-written comment: a right-click on the prototype closes the menu alone, the next one does its own: the comment closed with the menu
+WRONG a menu over a half-written comment: a pencil on the prototype closes the menu alone, the next one does its own: a line was drawn
+WRONG a menu over a half-written comment: a finger’s line on the prototype closes the menu alone, the next one does its own: a line was drawn
+
+12 went wrong
