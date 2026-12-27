@@ -8,15 +8,17 @@
 	type Props = {
 		/** The stage around the screen, from the screen's top left. On a phone the screen is all of it. */
 		bounds?: Rect;
-		/** Where a phone's sheet starts, from the window's top, while one is open. */
+		/** Where a phone's sheet or its tools' panel starts, from the window's top, while one is open. */
 		sheetTop?: number;
+		/** Told where it ends, from there too, and once it's gone. */
+		onend?: (end?: number) => void;
 		/** What stands ahead of its first line. */
 		icon?: Snippet;
 		/** Closes it. None, for one that its own buttons do. */
 		onclose?: () => void;
 		children: Snippet;
 	};
-	const { bounds, sheetTop, icon, onclose, children }: Props = $props();
+	const { bounds, sheetTop, onend, icon, onclose, children }: Props = $props();
 
 	const widest = 448;
 	/** Its words need this much. */
@@ -39,6 +41,12 @@
 		return { left, top, width, highest: bounds.y + bounds.height - top - 6 };
 	});
 	let notice = $state<HTMLElement>();
+	let height = $state(0);
+	$effect(() => {
+		void [height, place];
+		onend?.(notice?.getBoundingClientRect().bottom);
+	});
+	$effect(() => () => onend?.());
 	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line. */
 	const highest = $derived(
 		sheetTop === undefined || !notice
@@ -53,14 +61,16 @@
 <div
 	role="status"
 	class={[
-		'pointer-events-auto absolute top-1.5 z-2 flex max-h-[calc(100%-0.75rem)] items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
-		{ 'inset-x-2 mx-auto max-w-md': !place },
+		'pointer-events-auto absolute top-1.5 z-2 flex items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
+		// On a phone there's room under it for the round button.
+		{ 'inset-x-2 mx-auto max-h-[calc(100%-4.5rem)] max-w-md': !place },
 	]}
 	style:left={place && `${place.left}px`}
 	style:top={place && `${place.top}px`}
 	style:width={place && `${place.width}px`}
 	style:max-height={highest && `${highest}px`}
 	bind:this={notice}
+	bind:offsetHeight={height}
 >
 	{#if icon}
 		<!-- In the middle of the first line. -->

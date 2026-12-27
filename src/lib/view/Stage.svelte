@@ -33,6 +33,8 @@
 		bounds: Rect;
 		/** What of the screen is in sight, on the same ground. */
 		view: Rect;
+		/** Moves what's zoomed in on, and what's left of that scrolls the page. A spot is from the screen's top left. */
+		pan: (by: { x: number; y: number; dx: number; dy: number }) => void;
 	};
 	/** What History has around the page is told of it: where that has its place, and which one shows. */
 	type Around = {
@@ -454,6 +456,7 @@
 				scale,
 				bounds,
 				view,
+				pan: (by) => zoomBy({ ...by, x: from.x + by.x, y: from.y + by.y }),
 			})}
 		{/if}
 	</div>

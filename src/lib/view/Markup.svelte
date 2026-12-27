@@ -57,6 +57,8 @@
 		bounds: Rect;
 		/** What of the screen is in sight, on the same ground. */
 		view: Rect;
+		/** Moves what two fingers are on by how far they went, at a spot on the screen, in shown pixels. */
+		pan: (by: Spot & { dx: number; dy: number }) => void;
 		/** Whether a press on the prototype comments on it. Off, it works by itself. */
 		commenting: boolean;
 		/** Whether the next one is drawn with no key held. */
@@ -83,6 +85,7 @@
 		scale,
 		bounds,
 		view,
+		pan,
 		commenting = $bindable(),
 		drawing = $bindable(),
 		listed = $bindable(),
@@ -410,7 +413,7 @@
 			(listed && root.querySelector<HTMLElement>('#comments')) ||
 			glass ||
 			ground?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
-			aboveIt(list.length || unsent.length ? listButton : toolButton);
+			(aboveIt(list.length || unsent.length ? listButton : toolButton) ?? aboveIt(toolButton));
 		focusOn(to);
 	}
 
@@ -683,6 +686,8 @@
 	export const isBusy = () => Boolean(open || press);
 	/** Whether a comment is being written on it. */
 	export const isWriting = () => Boolean(writes);
+	/** Whether something is being drawn on it. */
+	export const isDrawing = () => isDrawn;
 
 	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
 	const isDrawn = $derived(Boolean(press && (lineOf(press) || dragged)));
@@ -974,7 +979,8 @@
 			if (sight.now.isZoomed) return;
 			// Each finger's half of the way they went together.
 			const by = { dx: (was.x - to.x) / fingers.size, dy: (was.y - to.y) / fingers.size };
-			scroll(to, by.dx, by.dy);
+			// Zoomed in on, they move that, and at its edge the page.
+			pan({ ...to, dx: by.dx, dy: by.dy });
 		} else if (press?.id === event.pointerId) {
 			const line = press.line && [...press.line];
 			const between = line ? (event.getCoalescedEvents?.() ?? []) : [];

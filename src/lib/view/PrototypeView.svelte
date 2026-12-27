@@ -13,18 +13,18 @@
 	import History from './History.svelte';
 	import Markup from './Markup.svelte';
 	import { nameOf, type Opened } from './opened.ts';
-	import Reach from './Reach.svelte';
 	import { ready } from './ready.ts';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
 	import Steps from './Steps.svelte';
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
+	import { shownOf } from './shown.ts';
 	import type { ViewSize } from './sizes.ts';
+	import Tools from './Tools.svelte';
 	import Trouble from './Trouble.svelte';
 	import { Timeline } from './timeline.svelte.ts';
 	import VersionSwitch from './VersionSwitch.svelte';
-	import Versions from './Versions.svelte';
 	import { nextOf, toldOf } from './waits.ts';
 
 	type Props = {
@@ -126,8 +126,8 @@
 	/** Its history, as the pages of its steps, one behind the other. */
 	const timeline = new Timeline();
 	let steps = $state<ReturnType<typeof Steps>>();
-	/** That, for the button that opens it. A phone has it in the row above: its tools have no room. */
-	export const history = {
+	/** That, for the button that opens it. */
+	const history = {
 		/** The step in front, while it's open. */
 		get front() {
 			const its = versions.find((one) => one.letter === letter)?.steps;
@@ -147,6 +147,12 @@
 	});
 	/** Where a phone's sheet starts, from the window's top, while one is open. */
 	let sheetTop = $state<number>();
+	/** On a phone, the round button and its panel: where that one starts, while it's open. */
+	let tools = $state<ReturnType<typeof Tools>>();
+	let toolsTop = $state<number>();
+	/** Where a notice over the prototype ends, from the window's top, while there's one. */
+	let noticeEnd = $state<number>();
+	let view = $state<HTMLElement>();
 	/** How far down the prototype is moved, so what's written on isn't behind that sheet. */
 	let shift = $derived.by(() => {
 		void id;
@@ -173,8 +179,7 @@
 	 * Whether the tools take two rows, and whether the versions stand side by side, `each` as wide, or one
 	 * button lists them: `isList`. It's by the width alone, so nothing moves as comments wait and go. What's
 	 * left is for words: first the names of the Comment button, the size and the history, and then who's at
-	 * work, `says`. On a phone it's how many versions there's room for, `most`, with the rest in a menu
-	 * beside them.
+	 * work, `says`.
 	 */
 	const room = $derived.by(() => {
 		// In pixels: a button that's its icon alone, a number of comments with “On it”, the row but for the
@@ -184,21 +189,6 @@
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
 		const least = touched.current ? 44 : 32;
 		const full = Math.max(least, widest + 20);
-		if (narrow.current) {
-			// By touch each has 6 px or more on either side, or down to 2 where that keeps three in sight, or two
-			// and the menu, which is 44 px there. With a mouse they're lower, and it takes 8 to keep the dot clear
-			// of what's written. “On it” takes 72.
-			const wanted = Math.max(least, widest + (touched.current ? 12 : 16));
-			const tight = touched.current ? Math.max(least, widest + 4) : wanted;
-			const left = width - button - 24 - 72;
-			const all = versions.length * (versions.length > 3 ? wanted : tight) <= left;
-			const its = all ? left : left - 44;
-			const two = Math.min(2, Math.floor(its / tight));
-			const most = all ? versions.length : Math.max(1, two, Math.floor(its / wanted));
-			const each = Math.min(full, Math.max(tight, Math.floor(its / most)));
-			const named = { comment: false, size: false, past: false };
-			return { most, each, isList: false, two: false, named, says: false };
-		}
 		// Two or three stand side by side where each is whole. The button has its sides, its arrow and how many
 		// are new beside the widest. With one version, the history has its step, up to three digits of it.
 		const all = versions.length * full + 8;
@@ -215,12 +205,12 @@
 			past: second >= names.size + names.past,
 		};
 		const says = !two && second - names.size - names.past > 100;
-		return { most: 0, each: full, isList, two, named, says };
+		return { each: full, isList, two, named, says };
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
-	/** All its comments, and their list. On a phone the row above has them: its tools have no room. */
-	export const all = {
+	/** All its comments, and their list. */
+	const all = {
 		get count() {
 			return count;
 		},
@@ -247,7 +237,8 @@
 		const seen =
 			known?.of === id ? known.answers : new Set(untrack(() => answersIn(prototype.comments)));
 		known = { of: id, answers: seen };
-		if (markup?.of() !== letter || timeline.isShown) return;
+		// Under the history or a phone's panel it would be in the way, so it waits for those.
+		if (markup?.of() !== letter || timeline.isShown || toolsTop !== undefined) return;
 		const isNews = answers.some((one) => !seen.has(one));
 		for (const one of answers) seen.add(one);
 		if (isNews) untrack(() => !going && markup?.showList());
@@ -309,44 +300,12 @@
 	$effect(() => {
 		if (!told && !unsent) shut = '';
 	});
-</script>
 
-{#snippet which()}
-	<!-- Which one has the last place is of this prototype alone, and another one's step isn't a new one. -->
-	{#key id}
-		{#if several}
-			{const its = $derived({
-				versions,
-				letter,
-				older,
-				fresh: fresh.map((one) => one.letter),
-				comments: prototype.comments,
-				each: room.each,
-				off: unopened,
-				onversion,
-			})}
-			{#if narrow.current}
-				<Versions {...its} most={room.most} bind:widest tight />
-			{:else}
-				<VersionSwitch {...its} isList={room.isList} bind:widest />
-			{/if}
-		{/if}
-		{#if !narrow.current}
-			<History
-				{prototype}
-				{letter}
-				{older}
-				off={timeline.isOpen ? undefined : later}
-				front={history.front}
-				onback={history.toggle}
-				named={room.named.past}
-				outlined
-				{onversion}
-				bind:this={past}
-			/>
-		{/if}
-	{/key}
-{/snippet}
+	/** What a phone's tools stay clear of at the top. */
+	const above = $derived(Math.max(noticeEnd ?? 0, view?.getBoundingClientRect().top ?? 0));
+	/** What they have over the prototype's foot, in pixels. The way back to the newest step is over that. */
+	const lift = $derived(toolsTop === undefined ? 0 : innerHeight - toolsTop);
+</script>
 
 {#snippet row()}
 	<div class={['tools', { two: room.two }]} data-controls="medium">
@@ -358,12 +317,38 @@
 				off={drafting ? 'You can comment once it’s ready' : undefined}
 			/>
 		</div>
-		{#if several || !narrow.current}
-			<div class="which">{@render which()}</div>
-		{/if}
-		{#if !narrow.current}
-			<div class="size"><SizePicker bind:size={picked} named={room.named.size} /></div>
-		{/if}
+		<div class="which">
+			<!-- Another prototype's step isn't a new one of this. -->
+			{#key id}
+				{#if several}
+					<VersionSwitch
+						{versions}
+						{letter}
+						{older}
+						fresh={fresh.map((one) => one.letter)}
+						comments={prototype.comments}
+						each={room.each}
+						isList={room.isList}
+						off={unopened}
+						{onversion}
+						bind:widest
+					/>
+				{/if}
+				<History
+					{prototype}
+					{letter}
+					{older}
+					off={timeline.isOpen ? undefined : later}
+					front={history.front}
+					onback={history.toggle}
+					named={room.named.past}
+					outlined
+					{onversion}
+					bind:this={past}
+				/>
+			{/key}
+		</div>
+		<div class="size"><SizePicker bind:size={picked} named={room.named.size} /></div>
 		<div class="end">
 			{#if prototype.working}
 				<!-- First, so nothing beside it moves as it comes and goes. -->
@@ -375,9 +360,7 @@
 					{room.says ? `${prototype.by ?? 'An agent'} is on it` : 'On it'}
 				</p>
 			{/if}
-			{#if !narrow.current}
-				<AllComments {...all} />
-			{/if}
+			<AllComments {...all} />
 			{@render end?.()}
 		</div>
 	</div>
@@ -387,6 +370,7 @@
 	aria-label="Prototype"
 	class={['view', { phone: narrow.current }]}
 	bind:clientWidth={width}
+	bind:this={view}
 >
 	{#if alone}
 		<p class="sr-only" role="status">{news}</p>
@@ -423,7 +407,7 @@
 					has={(page) => stage?.has(page) ?? false}
 					off={later}
 					{onversion}
-					onleave={() => document.querySelector<HTMLElement>('[data-history]')?.focus()}
+					onleave={() => (tools ?? past)?.focus()}
 					bind:this={steps}
 				/>
 			{/snippet}
@@ -446,9 +430,10 @@
 				{/key}
 				{#if shown.older && shown.version === letter && newest}
 					<div
-						class="back"
+						class={['back', { over: lift }]}
 						style:left="{shown.bounds.x + shown.bounds.width / 2}px"
 						style:top="{shown.bounds.y + shown.bounds.height}px"
+						style:--lift="{lift}px"
 					>
 						<Button
 							theme="solid"
@@ -458,13 +443,19 @@
 							class="rounded-full px-4 shadow-lg"
 							onclick={() => {
 								// This button goes, and would take the focus with it.
-								past?.focus();
+								(tools ?? past)?.focus();
 								onversion({ version: letter });
 							}}
 						/>
 					</div>
 				{/if}
-				{const place = $derived({ bounds: narrow.current ? undefined : shown.bounds, sheetTop })}
+				{const place = $derived({
+					bounds: narrow.current ? undefined : shown.bounds,
+					sheetTop: sheetTop ?? toolsTop,
+					onend: (end?: number) => {
+						noticeEnd = end;
+					},
+				})}
 				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}
@@ -494,7 +485,32 @@
 		</Stage>
 	{/key}
 	{#if narrow.current}
-		<Reach yields> {@render row()} </Reach>
+		{#key id}
+			<Tools
+				{prototype}
+				all={shownOf(versions, {
+					letter,
+					older,
+					fresh: fresh.map((one) => one.letter),
+					comments: prototype.comments,
+				})}
+				{letter}
+				{older}
+				off={unopened}
+				whyNot={({ page }) => (stage?.has(page) ? undefined : later)}
+				bind:commenting
+				{drawing}
+				{drafting}
+				comments={all}
+				standing={feed.now}
+				isAway={sheetTop !== undefined || timeline.isOpen || (markup?.isDrawing() ?? false)}
+				{above}
+				bind:top={toolsTop}
+				bind:this={tools}
+				{onversion}
+				onhistory={history.toggle}
+			/>
+		{/key}
 	{/if}
 </section>
 
@@ -567,8 +583,14 @@
 	.back {
 		position: absolute;
 		z-index: 2;
-		translate: -50% calc(-100% - 0.75rem);
+		translate: -50% calc(-100% - 0.75rem - var(--lift));
+		transition: translate var(--motion-spring-snappy-duration) var(--motion-spring-snappy);
 		pointer-events: auto;
+	}
+
+	/* A phone's panel is under it, and what closes that isn't over it. */
+	.over {
+		z-index: 4;
 	}
 
 	@media (pointer: coarse) {
@@ -582,29 +604,8 @@
 		}
 	}
 
-	/* On a phone they're under the prototype, where a thumb is. What else comes in the row stands
-	   between the tools and the end, down to 360 px. */
+	/* On a phone the prototype has all of it, and its tools are over that. */
 	.phone {
-		--foot: 3.5rem;
-		grid-template-rows: minmax(0, 1fr) var(--foot);
-	}
-
-	.phone .tools {
-		flex: none;
-		flex-wrap: nowrap;
-		column-gap: 0.25rem;
-		height: var(--foot);
-		padding-inline: 0.375rem 0.125rem;
-		border-top: 1px solid var(--color-gray-200);
-		border-bottom: 0;
-		background: var(--color-background-100);
-		pointer-events: auto;
-		touch-action: manipulation;
-		-webkit-user-select: none;
-		user-select: none;
-	}
-
-	.phone .tool {
-		flex: none;
+		grid-template-rows: minmax(0, 1fr);
 	}
 </style>

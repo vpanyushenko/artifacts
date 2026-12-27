@@ -3,10 +3,7 @@
 	import { sight } from './sight.svelte.ts';
 
 	type Props = {
-		/**
-		 * Goes from sight while there's a keyboard, which leaves no room for more than what's being
-		 * written, and while the window is zoomed or moved over, to be back in its new place.
-		 */
+		/** Goes from sight while the window is zoomed or moved over, to be back in its new place. */
 		yields?: boolean;
 		children: Snippet;
 	};
@@ -24,11 +21,12 @@
 		}, 150);
 		return () => clearTimeout(still);
 	});
-	const isAway = $derived(yields && (now.isTyping || (now.isZoomed && moving)));
+	const isAway = $derived(yields && now.isZoomed && moving);
 </script>
 
 <!-- What stays in reach on a phone, above its keyboard, and the same size however far the window is
-     zoomed in on. At rest it has no transform: the kit's menus in it find their place by the window. -->
+     zoomed in on. A menu in it is ReachMenu.svelte: the kit's own find their
+     place by the window. -->
 <div
 	class={['reach', { away: isAway }]}
 	style:left={isAll ? undefined : `${now.left}px`}

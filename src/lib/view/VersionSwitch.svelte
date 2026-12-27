@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { Chip } from 'tglow-ui';
-	import { listOf, stepName } from '../core/step.ts';
+	import { stepName } from '../core/step.ts';
 	import type { Comment, Version } from '../core/types.ts';
 	import { chipClass } from '../kit/chip.ts';
 	import Menu from '../kit/Menu.svelte';
 	import type { Opened } from './opened.ts';
 	import Picker from './Picker.svelte';
 	import Stepped from './Stepped.svelte';
-	import { shownOf } from './shown.ts';
+	import { newsOf, optionsOf, othersOff, rowsOf, shownOf } from './shown.ts';
 
 	type Props = {
 		/** Two at least. */
@@ -46,36 +46,9 @@
 
 	const all = $derived(shownOf(versions, { letter, older, fresh, comments }));
 	const open = $derived(all.find((one) => one.letter === letter));
-	/** The open one is there, whatever becomes of its page. */
-	const others = $derived(
-		Object.fromEntries(Object.entries(off).filter(([one]) => one !== letter)),
-	);
-	const options = $derived(
-		Object.fromEntries(
-			all.map(({ letter: one, step, isNew, comments, name, hint }) => [
-				one,
-				{ name, hint, text: one, tail: step, fresh: isNew, dot: Boolean(comments) },
-			]),
-		),
-	);
-	const items = $derived(
-		all.map(({ letter: one, is, step, isNew, comments }) => ({
-			id: one,
-			label: one,
-			chip: step,
-			fresh: isNew,
-			detail: is,
-			caption: [isNew && 'New', comments].filter(Boolean).join(' · ') || undefined,
-			dot: Boolean(comments),
-			checked: one === letter,
-			off: others[one],
-		})),
-	);
-	const isNew = $derived(all.filter((one) => one.isNew).map((one) => one.letter));
-	const news = $derived(
-		isNew.length > 0 &&
-			`${listOf(isNew)} ${isNew.length > 1 ? 'have new steps' : 'has a new step'}`,
-	);
+	const others = $derived(othersOff(off, letter));
+	const newCount = $derived(all.filter((one) => one.isNew).length);
+	const news = $derived(newsOf(all));
 	/** What “9 new” takes with the gap ahead of it, in pixels. */
 	const newRoom = 54;
 	const says = $derived([letter, open?.step, open?.comments].filter(Boolean).join(', '));
@@ -120,30 +93,33 @@
 			label={news ? `${says}. ${news}` : says}
 			tip={[open?.hint, news].filter(Boolean).join('. ')}
 			outlined
-			{items}
+			items={rowsOf(all, letter, others)}
 			class="px-2.5"
 			onpick={pick}
 		>
 			{#snippet face()}
 				<!-- As wide whichever is open, and however many are new once one is, so nothing beside it moves as
 				     one is picked. The widest was measured in whole pixels, and can be a part of one more. -->
-				<span
-					class="flex items-center"
-					style:min-width="{widest + 1 + (isNew.length ? newRoom : 0)}px"
-				>
+				<span class="flex items-center" style:min-width="{widest + 1 + (newCount ? newRoom : 0)}px">
 					{#key letter}
 						<Stepped {letter} step={open?.step} />
 					{/key}
 					<!-- Here before there's any, as the letter's own is, so it pops for the first too. -->
 					<Chip
-						label={isNew.length ? `${isNew.length} new` : undefined}
+						label={newCount ? `${newCount} new` : undefined}
 						color="blue"
-						class="{chipClass} ml-1.5 {isNew.length ? '' : 'hidden'}"
+						class="{chipClass} ml-1.5 {newCount ? '' : 'hidden'}"
 					/>
 				</span>
 			{/snippet}
 		</Menu>
 	{:else}
-		<Picker legend="Version" {options} {each} chips off={others} bind:value={() => letter, pick} />
+		<Picker
+			legend="Version"
+			options={optionsOf(all)}
+			{each}
+			off={others}
+			bind:value={() => letter, pick}
+		/>
 	{/if}
 </div>

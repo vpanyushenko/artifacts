@@ -1,6 +1,5 @@
 <script lang="ts" generics="Value extends string">
 	import { Marker, TabsActive, TabsButton, TabsWrapper, TitleTooltip } from 'tglow-ui';
-	import Lettered from './Lettered.svelte';
 	import Stepped from './Stepped.svelte';
 
 	type Option = {
@@ -9,7 +8,7 @@
 		hint?: string;
 		/** What it shows. */
 		text: string;
-		/** What stands beside that, gray, or blue while it's `fresh`. */
+		/** What stands in a chip beside that, gray, or blue while it's `fresh`. With none, the text is blue then. */
 		tail?: string;
 		fresh?: boolean;
 		/** Whether it has a dot. Its name says what that stands for. */
@@ -24,20 +23,10 @@
 		off?: { [option in Value]?: string };
 		/** How wide each one is, in pixels, where that's worked out from more than what shows. */
 		each?: number;
-		/** Whether what stands beside a `text` is in a chip. */
-		chips?: boolean;
-		/** Whether it's closer to it, where there is next to no room around them. */
-		close?: boolean;
+		/** Whether they take all the width there is, on the ground of what they stand in. */
+		wide?: boolean;
 	};
-	let {
-		legend,
-		options,
-		value = $bindable(),
-		off = {},
-		each,
-		chips = false,
-		close = false,
-	}: Props = $props();
+	let { legend, options, value = $bindable(), off = {}, each, wide = false }: Props = $props();
 
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
@@ -47,7 +36,10 @@
 <!-- As the kit's own: each is as wide as the widest needs, whatever they show. -->
 <TabsWrapper
 	ariaLabel={legend}
-	class="grid w-fit auto-cols-fr grid-flow-col grid-rows-1"
+	class={[
+		'grid auto-cols-fr grid-flow-col grid-rows-1',
+		wide ? 'w-full rounded-lg bg-transparent p-0 shadow-none ring-0' : 'w-fit',
+	].join(' ')}
 	bind:activeId={
 		() => idOf(value),
 		(id) => {
@@ -71,11 +63,7 @@
 					class={['min-w-8', each ? 'px-0' : 'px-2.5'].join(' ')}
 					{@attach tooltip}
 				>
-					{#if chips}
-						<Stepped letter={text} step={tail} {fresh} />
-					{:else}
-						<Lettered {text} {tail} {fresh} {close} />
-					{/if}
+					<Stepped letter={text} step={tail} {fresh} />
 					{#if dot}
 						<!-- In the corner, over what's written, so the switch is as wide with it as without. -->
 						<Marker color="primary" size="xs" class="absolute top-0.5 right-0.5" />
@@ -84,5 +72,5 @@
 			{/snippet}
 		</TitleTooltip>
 	{/each}
-	<TabsActive />
+	<TabsActive class={wide ? 'top-0 bottom-0' : ''} />
 </TabsWrapper>

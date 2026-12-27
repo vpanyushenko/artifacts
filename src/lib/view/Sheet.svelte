@@ -32,7 +32,7 @@
 	});
 </script>
 
-<!-- What a popover holds, at the foot of a phone's screen: over its tools, or right on its keyboard. -->
+<!-- What a popover holds, at the foot of a phone's screen, or right on its keyboard. -->
 <Reach>
 	<section
 		class={[
@@ -54,8 +54,7 @@
 	.sheet {
 		flex: none;
 		/* Some of the prototype stays in sight over it, with the row above. */
-		max-height: min(70%, calc(100% - var(--foot) - 7rem));
-		margin-bottom: var(--foot);
+		max-height: min(70%, calc(100% - 7rem));
 		overflow: auto;
 		border-top: 1px solid var(--color-gray-400);
 		border-radius: 0.75rem 0.75rem 0 0;
