@@ -42,6 +42,9 @@ export const drags =
 			if (!event.isPrimary || event.button !== 0) return;
 			const { pointerId: id, clientX: x, clientY: y, timeStamp: at } = event;
 			grip = { id, x, y, last: { y, at } };
+			// A finger's moves all come to what it began on. A mouse can be off a small button by its first one.
+			const { target } = event;
+			if (event.pointerType === 'mouse' && target instanceof Element) target.setPointerCapture(id);
 			speed = 0;
 			over = -Infinity;
 			clearTimeout(hold);
@@ -60,7 +63,14 @@ export const drags =
 			if (!grip.isMoving) {
 				if (Math.hypot(by.x, by.y) < slackOf(event)) return;
 				clearTimeout(hold);
-				if (takes && !takes(by)) return leave();
+				if (takes && !takes(by)) {
+					// Let go off what it began on, a mouse presses nothing.
+					const { target, pointerId, pointerType } = event;
+					if (pointerType === 'mouse' && target instanceof Element) {
+						target.releasePointerCapture(pointerId);
+					}
+					return leave();
+				}
 				grip.isMoving = true;
 				// What it began on, as a button, loses it.
 				node.setPointerCapture(grip.id);
