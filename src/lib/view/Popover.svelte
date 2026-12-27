@@ -33,7 +33,9 @@
 	}: Props = $props();
 
 	const edge = 8;
-	const isTyping = $derived(sight.now.isTyping);
+	/** Between it and what it's about, besides the kit's own, for the number on the corner of that. */
+	const more = 2;
+	let height = $state(0);
 	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
 
 	/**
@@ -43,12 +45,13 @@
 	function place() {
 		const from = ground?.getBoundingClientRect();
 		if (!from) return null;
-		const under = isTyping && element ? element.offsetHeight + edge : 0;
-		const last = bounds.y + bounds.height - edge - under;
+		// Its height is asked for with no keyboard too, so the kit looks for room again as it grows.
+		const under = height + 3 * edge;
+		const last = bounds.y + bounds.height - edge - (sight.now.isTyping ? under : 0);
 		const x = within(near.x, bounds.x + edge, bounds.x + bounds.width - edge);
-		const y = within(near.y, bounds.y + edge, last);
-		const height = within(near.y + near.height, y, last) - y;
-		return { x: from.left + x, y: from.top + y, width: near.width, height };
+		const y = within(near.y - more, bounds.y + edge, last);
+		const end = within(near.y + near.height + more, y, last);
+		return { x: from.left + x, y: from.top + y, width: near.width, height: end - y };
 	}
 
 	/** The kit takes Escape for itself wherever it's pressed, and doesn't say so. A field or a menu has its own. */
@@ -70,7 +73,7 @@
 	anchor={place}
 	bind:isOpen={() => true, () => {}}
 	horizontalAlign="left"
-	verticalAlign={isTyping ? 'bottom' : 'auto'}
+	verticalAlign="bottom"
 	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
@@ -87,5 +90,7 @@
 	}}
 >
 	<!-- It would close for each of its own buttons too, but for those in a wrapper inside it. -->
-	<DropdownWrapper class="block w-full">{@render children()}</DropdownWrapper>
+	<DropdownWrapper class="block w-full">
+		<div bind:offsetHeight={height}>{@render children()}</div>
+	</DropdownWrapper>
 </DropdownPopover>

@@ -182,7 +182,8 @@
 			{/snippet}
 			{#if comment.id === editing}
 				<li class="flex items-start gap-2 py-1.5 pr-1 pl-2 pointer-coarse:py-3">
-					{@render bubble()}
+					<!-- Beside the first line of what edits it, by touch as well. -->
+					<span class="pointer-coarse:mt-2.5">{@render bubble()}</span>
 					<div
 						class="-my-1 min-w-0 flex-1 rounded-md py-0.5 pr-0.5 pl-2 ring-1 ring-primary ring-inset"
 					>
@@ -196,7 +197,7 @@
 						theme="ghost"
 						class={[
 							row,
-							answers && 'pb-0',
+							answers && 'pb-1',
 							isGone && 'cursor-default opacity-100 hover:bg-transparent',
 						]
 							.filter(Boolean)
@@ -214,7 +215,7 @@
 						)}
 					</RowButton>
 					{#if answers}
-						<div class="pr-9 pb-1.5 pl-9 pointer-coarse:-mt-3 pointer-coarse:pb-2.5">
+						<div class="pr-9 pb-1.5 pl-9 pointer-coarse:-mt-2 pointer-coarse:pb-2.5">
 							<Answer
 								{comment}
 								off={later}

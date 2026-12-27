@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChatThinking, ChatTurnStats } from 'tglow-ui';
+	import { ChatThinking } from 'tglow-ui';
 	import { names } from '#lib/agents/names.ts';
 	import type { Doing, Turn } from '#lib/agents/types.ts';
 	import Button from '#lib/kit/Button.svelte';
@@ -28,7 +28,8 @@
 		}, 1000);
 		return () => clearInterval(timer);
 	});
-	const seconds = $derived(Math.max(0, (now - (turn.began ?? now)) / 1000));
+	const seconds = $derived(Math.max(0, Math.floor((now - (turn.began ?? now)) / 1000)));
+	const time = $derived(`${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
 </script>
 
 <!-- In the narrowest chat its words are smaller, so they say what it is at. -->
@@ -38,7 +39,8 @@
 		hasHeading={false}
 		class="min-w-0 @max-xs:[&_[role=status]]:text-xs"
 	/>
-	<ChatTurnStats elapsedSeconds={seconds} />
+	<!-- The kit's own time has a clock ahead of it, which leaves too little room here to say what it is at. -->
+	<span class="tabular-nums">{time}</span>
 	<Button
 		label="Stop"
 		theme="outline"
