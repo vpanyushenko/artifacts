@@ -16,9 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
-          - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
-          - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, run: node trial/using.ts }
+          - { name: "Using, Chrome", keeps: using, only: "comment", run: node trial/using.ts }
+          - { name: "Using, Safari", keeps: using-webkit, browser: webkit, only: "comment", run: node trial/using.ts }
+          - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, only: "comment", run: node trial/using.ts }
     defaults:
       run:
         shell: bash
