@@ -7,6 +7,7 @@
 	import { DropdownPopover, IconChevronDown } from 'tglow-ui';
 	import Button from './Button.svelte';
 	import Items, { type Item } from './Items.svelte';
+	import { opened } from './menus.ts';
 
 	type Props = {
 		/** What it picks, for a screen reader. */
@@ -56,6 +57,7 @@
 	$effect(() => {
 		if (off) close();
 	});
+	$effect(() => (open ? opened(close) : undefined));
 
 	function toggle() {
 		if (!open) onopen?.();

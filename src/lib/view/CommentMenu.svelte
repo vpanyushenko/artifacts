@@ -3,6 +3,7 @@
 	import type { Component } from 'svelte';
 	import { DropdownPopover, Menu, MenuItem, Tooltip } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
+	import { opened } from '../kit/menus.ts';
 	import type { Does } from './lines.ts';
 
 	type Props = {
@@ -24,6 +25,10 @@
 	const label = 'More actions';
 	let button = $state<HTMLElement>();
 	let open = $state(false);
+	const close = () => {
+		open = false;
+	};
+	$effect(() => (open ? opened(close) : undefined));
 	/** What's written is kept until the app is back, so that can always be done. */
 	const isOff = (one: Does) => Boolean(off) && (one === 'resolve' || one === 'delete');
 </script>

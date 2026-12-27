@@ -2,6 +2,7 @@
 	import { QrCode } from '@lucide/svelte';
 	import { DropdownPopover, Marker } from 'tglow-ui';
 	import Button from '#lib/kit/Button.svelte';
+	import { opened } from '#lib/kit/menus.ts';
 	import Code from './Code.svelte';
 	import type { Phones } from './phones.svelte.ts';
 
@@ -14,6 +15,10 @@
 
 	let button = $state<HTMLElement>();
 	let open = $state(false);
+	const close = () => {
+		open = false;
+	};
+	$effect(() => (open ? opened(close) : undefined));
 	let surface = $state<HTMLElement>();
 	// It has the keyboard as it opens, or a key would still be for the prototype behind it.
 	$effect(() => surface?.focus({ preventScroll: true }));

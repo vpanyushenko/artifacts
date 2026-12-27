@@ -5,6 +5,7 @@
 	import { firstLetter } from '../core/letters.ts';
 	import type { Comment, Prototype, Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
+	import { isMenuOpen } from '../kit/menus.ts';
 	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
 	import CommentButton from './CommentButton.svelte';
@@ -182,10 +183,13 @@
 	/** Whether someone's in the middle of something on the page that shows, so it doesn't change now. */
 	const holds = $derived(isPressed || (markup?.isHeld() ?? false));
 	/**
-	 * Around what's pressed with a comment or the list still open: the kit's class, for a press that closes
-	 * nothing. Only while one is, as it would leave a menu open too.
+	 * Around what's pressed with a comment or the list still open. The kit's class is for a comment beside
+	 * its part: only while there is one, and no menu, as that would stay open too.
 	 */
-	const keeps = $derived({ 'js-tg-nohide-dropdown': listed || markup?.isBusy() });
+	const keeps = $derived({
+		'keeps-open': true,
+		'js-tg-nohide-dropdown': markup?.isBusy() && !isMenuOpen(),
+	});
 
 	/** How wide the widest label in the switch between versions is, as it's drawn. */
 	let widest = $state(0);
