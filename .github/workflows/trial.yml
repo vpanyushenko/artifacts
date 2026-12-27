@@ -16,27 +16,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Using, Chrome 1", keeps: using-chromium-1, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Chrome 2", keeps: using-chromium-2, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Chrome 3", keeps: using-chromium-3, run: node trial/using.ts, part: "2/3" }
-          - { name: "History, Chrome 1", keeps: history-chromium-1, run: node trial23/using.ts, part: "0/3" }
-          - { name: "History, Chrome 2", keeps: history-chromium-2, run: node trial23/using.ts, part: "1/3" }
-          - { name: "History, Chrome 3", keeps: history-chromium-3, run: node trial23/using.ts, part: "2/3" }
-          - { name: "Flash, Chrome", keeps: flash-chromium, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, run: node trial/flash.ts }
-          - { name: "Using, Safari 1", keeps: using-webkit-1, browser: webkit, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Safari 2", keeps: using-webkit-2, browser: webkit, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Safari 3", keeps: using-webkit-3, browser: webkit, run: node trial/using.ts, part: "2/3" }
-          - { name: "History, Safari 1", keeps: history-webkit-1, browser: webkit, run: node trial23/using.ts, part: "0/3" }
-          - { name: "History, Safari 2", keeps: history-webkit-2, browser: webkit, run: node trial23/using.ts, part: "1/3" }
-          - { name: "History, Safari 3", keeps: history-webkit-3, browser: webkit, run: node trial23/using.ts, part: "2/3" }
-          - { name: "Flash, Safari", keeps: flash-webkit, browser: webkit, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, run: node trial/flash.ts }
-          - { name: "Using, Firefox 1", keeps: using-firefox-1, browser: firefox, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Firefox 2", keeps: using-firefox-2, browser: firefox, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Firefox 3", keeps: using-firefox-3, browser: firefox, run: node trial/using.ts, part: "2/3" }
-          - { name: "History, Firefox 1", keeps: history-firefox-1, browser: firefox, run: node trial23/using.ts, part: "0/3" }
-          - { name: "History, Firefox 2", keeps: history-firefox-2, browser: firefox, run: node trial23/using.ts, part: "1/3" }
-          - { name: "History, Firefox 3", keeps: history-firefox-3, browser: firefox, run: node trial23/using.ts, part: "2/3" }
-          - { name: "Flash, Firefox", keeps: flash-firefox, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, run: node trial/flash.ts }
+          - { name: "Untuck, Safari 1", keeps: untuck-webkit-1, browser: webkit, only: "untucked again", times: 4, run: node trial/using.ts }
+          - { name: "Untuck, Safari 2", keeps: untuck-webkit-2, browser: webkit, only: "untucked again", times: 4, run: node trial/using.ts }
+          - { name: "Untuck, Firefox", keeps: untuck-firefox, browser: firefox, only: "untucked again", times: 4, run: node trial/using.ts }
+          - { name: "Untuck, Chrome", keeps: untuck-chromium, only: "untucked again", times: 4, run: node trial/using.ts }
+          - { name: "Flash, Firefox 1", keeps: flash-firefox-1, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
+          - { name: "Flash, Firefox 2", keeps: flash-firefox-2, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
+          - { name: "Flash, Firefox 3", keeps: flash-firefox-3, browser: firefox, ffmpeg: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, flat: true, times: 4, run: node trial/flash.ts }
+          - { name: "History on a phone, Chrome", keeps: phone-chromium, only: "on a phone: swipes", run: node trial23/using.ts }
+          - { name: "History on a phone, Safari", keeps: phone-webkit, browser: webkit, only: "on a phone: swipes", run: node trial23/using.ts }
+          - { name: "History on a phone, Firefox", keeps: phone-firefox, browser: firefox, only: "on a phone: swipes", run: node trial23/using.ts }
     defaults:
       run:
         shell: bash

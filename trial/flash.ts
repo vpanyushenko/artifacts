@@ -9,7 +9,8 @@ const engine = process.env.BROWSER || 'chromium'; const size = { width: 360, hei
 const browser = await { chromium, firefox, webkit }[engine as 'chromium']!.launch();
 const live = async (page: Page) => { const src = (await page.locator('.screen iframe:not([inert])').getAttribute('src')) ?? ''; const [, letter = '', step = ''] = /\/([A-Z]+)(\d+)\?/.exec(src) ?? []; return letter + step; };
 let wrong = 0;
-for (const [side, code] of [['before', '../before'], ['after', '.']] as const) {
+const sides = [['before', '../before'], ['after', '.']] as const; const turns = Number(process.env.TIMES || 1); const totals: Record<string, number> = {};
+for (const [side, code] of Array.from({ length: turns }, (_, at) => (at % 2 ? [...sides].reverse() : [...sides])).flat()) {
 	const app = await make({ versions: 3, steps: 7 }, { code }); const dir = join(out, `frames-${side}`); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 	const context = await browser.newContext({ baseURL: app.origin, viewport: size, hasTouch: true, ...(engine !== 'firefox' && { isMobile: true }), ...(engine !== 'chromium' && { recordVideo: { dir, size } }) }); context.setDefaultTimeout(5000);
 	const page = await context.newPage(); await page.goto(app.link); await page.goto('/open/order?version=B'); await settled(page); await page.waitForTimeout(1500);
@@ -31,8 +32,8 @@ for (const [side, code] of [['before', '../before'], ['after', '.']] as const) {
 	const first = frames.findIndex((one) => gray(one) === 0); const empty = frames.flatMap((one, at) => (at >= first && gray(one) > 0 ? [at + 1] : []));
 	const changes = frames.slice(1).filter((one, at) => Math.abs(one[0]! - frames[at]![0]!) + Math.abs(one[1]! - frames[at]![1]!) + Math.abs(one[2]! - frames[at]![2]!) > 40).length;
 	console.log(`${side}: ${began.length} switches in ${((to - from) / 1000).toFixed(1)} s, ${frames.length - first} frames seen, ${changes} changes of color, ${empty.length} frames with something but a page${empty.length ? ` (${empty.slice(0, 40).join(', ')})` : ''}`);
-	if (empty[0]) { const at = Math.max(0, empty[0] - 4); execFileSync('ffmpeg', ['-v', 'error', '-y', ...input, '-vf', `select=between(n\\,${at}\\,${at + 7}),scale=180:-1,tile=8x1`, '-frames:v', '1', '-fps_mode', 'passthrough', join(out, `flash-${side}.png`)]); }
-	else execFileSync('ffmpeg', ['-v', 'error', '-y', ...input, '-vf', `select=gt(n\\,${first + 20}),scale=180:-1,tile=8x3`, '-frames:v', '1', '-fps_mode', 'passthrough', join(out, `flash-${side}.png`)]);
+	totals[side] = (totals[side] ?? 0) + empty.length; const take = Object.values(totals).length + Math.round(from / 1000) % 10000; for (const one of empty.slice(0, 5)) execFileSync('ffmpeg', ['-v', 'error', '-y', ...input, '-vf', `select=between(n\\,${one - 2}\\,${one}),scale=240:-1,tile=3x1`, '-frames:v', '1', '-fps_mode', 'passthrough', join(out, `flash-${side}-${take}-${one}.png`)]);
+	if (!empty.length && turns === 1) execFileSync('ffmpeg', ['-v', 'error', '-y', ...input, '-vf', `select=gt(n\\,${first + 20}),scale=180:-1,tile=8x3`, '-frames:v', '1', '-fps_mode', 'passthrough', join(out, `flash-${side}.png`)]);
 	rmSync(dir, { recursive: true, force: true }); if (changes < 20) { wrong++; console.log('WRONG: too few changes seen to tell'); } if (side === 'after' && empty.length) wrong++;
 }
-console.log(wrong ? '\nWRONG' : `\nNothing but a page in ${engine}`); await browser.close(); process.exit(wrong ? 1 : 0);
+console.log(JSON.stringify(totals)); console.log(wrong ? '\nWRONG' : `\nNothing but a page in ${engine}`); await browser.close(); process.exit(wrong ? 1 : 0);

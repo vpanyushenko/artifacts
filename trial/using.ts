@@ -202,12 +202,21 @@ attempt('Escape twice, and a list opened again as it fades', async (page) => {
 	await enter(page); await select.tap(); await rows.first().waitFor(); await still(page); await page.evaluate(async () => { const one = document.querySelector<HTMLElement>('.panel [aria-haspopup="menu"]')!; one.click(); await new Promise((done) => setTimeout(done, 30)); one.click(); }); await still(page); check((await rows.count()) === 4, 'not open again'); await page.keyboard.press('Escape'); await until(page, 'Escape closes the list', async () => !(await rows.count())); check(await panel(page).count(), 'Escape closed the panel too'); await page.keyboard.press('Escape'); await shut(page);
 }, { versions: 4 });
 
+attempt('untucked again and again', async (page) => {
+	const stuck: string[] = []; const say = () => round(page).evaluate(async (it) => { const one = it.closest<HTMLElement>('.place')!; const drawn = await new Promise((done) => { let n = 0; const until = performance.now() + 200; const next = () => { n++; if (performance.now() < until) requestAnimationFrame(next); else done(n); }; requestAnimationFrame(next); setTimeout(() => done(`${n}, then none`), 600); }); return JSON.stringify({ asked: one.style.translate, is: getComputedStyle(one).translate, at: Math.round(it.getBoundingClientRect().x), drawn, moves: one.getAnimations().map((a) => [a.playState, a.pending, a.currentTime, a.effect?.getComputedTiming().endTime]) }); });
+	for (let turn = 0; turn < 10; turn++) {
+		const y = 200 + turn * 30; await finger(page, round(page), [{ x: 359, y }]); await still(page); let at = await box(round(page)); if (at.width !== 20 || Math.abs(at.x - 340) > 1) { stuck.push(`${turn} tucking: ${await say()}`); await still(page, 1500); stuck.push(`   later: ${await say()}`); }
+		await page.touchscreen.tap(332, at.y + 24); await still(page); at = await box(round(page)); if (at.width !== 44 || Math.abs(at.x - 308) > 1) { stuck.push(`${turn} untucking: ${await say()}`); await still(page, 1500); stuck.push(`   later: ${await say()}`); await page.screenshot({ path: join(out, 'failed', `untuck-${process.env.PART?.[0]}-${turn}.png`) }); }
+	}
+	check(!stuck.length, `\n      ${stuck.join('\n      ')}`);
+});
+
 const [part = 0, of = 1] = (process.env.PART ?? '0/1').split('/').map(Number); process.setMaxListeners(0);
 const failed: string[] = [];
 await all(tries.filter(({ name }, at) => at % of === part && (!process.env.ONLY || new RegExp(process.env.ONLY).test(name))).flatMap((one) => Array<typeof one>(Number(process.env.TIMES || 1)).fill(one)).map(({ name, does, size, more, path, ...made }) => async () => {
 	const app = await make(made); const page = await open(app as never, path, { ...widths[size], ...more }); const wrong: string[] = []; page.on('pageerror', (error) => wrong.push(error.message));
 	try { await still(page, 400); await does(page, app); check(!wrong.length, `errors: ${wrong.join('; ')}`); console.log(`ok    ${name}`); }
-	catch (error) { failed.push(name); console.log(`WRONG ${name}: ${(error as Error).message.split('\n').slice(0, 4).join(' | ')}${wrong.length ? ` (${wrong.join('; ')})` : ''}`); await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-').slice(0, 50)}.png`) }).catch(() => undefined); }
+	catch (error) { failed.push(name); console.log(`WRONG ${name}: ${(error as Error).message.split('\n').slice(0, 30).join(' | ')}${wrong.length ? ` (${wrong.join('; ')})` : ''}`); await page.screenshot({ path: join(out, 'failed', `${name.replace(/\W+/g, '-').slice(0, 50)}.png`) }).catch(() => undefined); }
 	await page.context().close(); await app.stop();
 }), 4);
 console.log(failed.length ? `\n${failed.length} of ${tries.length} went wrong in ${engine}` : `\nAll ${tries.length} as they should be in ${engine}`); process.exitCode = failed.length ? 1 : 0; await quit();
