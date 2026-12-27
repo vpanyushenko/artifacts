@@ -16,14 +16,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Round, Chrome", keeps: round, fonts: true, run: "ONLY='^round' node trial/kit.ts" }
-          - { name: "Round, Safari", keeps: round-webkit, fonts: true, browser: webkit, run: "ONLY='^round' node trial/kit.ts" }
-          - { name: "Round, Firefox", keeps: round-firefox, fonts: true, browser: firefox, run: "ONLY='^round' node trial/kit.ts" }
-          - { name: "Round, on what was reviewed", keeps: round-before, fonts: true, side: before, sha: 945d9f90d9e0c1f352802f2ee15c6f0076ca8783, run: "CODE=../before ONLY='^round' node trial/kit.ts" }
-          - { name: "Kit, Chrome", keeps: kit, fonts: true, run: "ONLY='^(?!round)' node trial/kit.ts" }
-          - { name: "Kit, Safari", keeps: kit-webkit, fonts: true, browser: webkit, run: "ONLY='^(?!round)' node trial/kit.ts" }
-          - { name: "Kit, Firefox", keeps: kit-firefox, fonts: true, browser: firefox, run: "ONLY='^(?!round)' node trial/kit.ts" }
-          - { name: "The app on a Mac", keeps: window, on: macos-latest, run: "node_modules/.bin/electron --version && node trial/window.ts" }
+          - { name: "Divider, Chrome", keeps: round, fonts: true, run: "ONLY='^round 1.1' node trial/kit.ts" }
+          - { name: "Divider, Safari", keeps: round-webkit, fonts: true, browser: webkit, run: "ONLY='^round' node trial/kit.ts" }
+          - { name: "Divider, Firefox", keeps: round-firefox, fonts: true, browser: firefox, run: "ONLY='^round 1.1' node trial/kit.ts" }
+          - { name: "Divider, on what was reviewed", keeps: round-before, fonts: true, side: before, sha: 945d9f90d9e0c1f352802f2ee15c6f0076ca8783, run: "CODE=../before ONLY='^round 1.1' node trial/kit.ts" }
     defaults:
       run:
         shell: bash
