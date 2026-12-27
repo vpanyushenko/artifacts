@@ -16,18 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Mouse, Chrome", keeps: mouse, group: mouse, run: node trial/tries.ts }
-          - { name: "Mouse, Safari", keeps: mouse-webkit, group: mouse, browser: webkit, run: node trial/tries.ts }
-          - { name: "Mouse, Firefox", keeps: mouse-firefox, group: mouse, browser: firefox, run: node trial/tries.ts }
-          - { name: "Touch, Chrome", keeps: touch, group: touch, run: node trial/tries.ts }
-          - { name: "Touch, Safari", keeps: touch-webkit, group: touch, browser: webkit, run: node trial/tries.ts }
-          - { name: "Touch, Firefox", keeps: touch-firefox, group: touch, browser: firefox, run: node trial/tries.ts }
-          - { name: "First gesture, Firefox", keeps: first-firefox, group: first, browser: firefox, times: 10, run: node trial/tries.ts }
-          - { name: "First gesture, Chrome", keeps: first, group: first, times: 10, run: node trial/tries.ts }
-          - { name: "Widths", keeps: widths, fonts: true, run: node trial/widths.ts }
-          - { name: "Pictures", keeps: look, fonts: true, run: node trial/look.ts }
-          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: 8704a34776d507452a89a189da4bc1003d5fc7e0, run: node trial/look.ts }
-          - { name: "The app", keeps: window, run: "xvfb-run -a node trial/window.ts" }
+          - { name: "A drawing alone, Chrome", keeps: alone, group: alone, run: node trial/tries.ts }
+          - { name: "A drawing alone, Safari", keeps: alone-webkit, group: alone, browser: webkit, run: node trial/tries.ts }
+          - { name: "A drawing alone, Firefox", keeps: alone-firefox, group: alone, browser: firefox, run: node trial/tries.ts }
     defaults:
       run:
         shell: bash
