@@ -207,11 +207,12 @@
 		looked = true;
 		untrack(() => {
 			const { left } = comments;
-			const on = left?.about ?? comments.find(left?.to ?? left?.id);
-			if (!left || open || on?.version !== version) return;
-			// A new one is on its own step, and what's said on one that's there is where that shows.
-			const isHere = 'made' in on ? standsOn(on, step, Boolean(older)) : on.step === older;
-			if (isHere || !older) goOn(left);
+			if (!left || open) return;
+			const { about } = left;
+			const its = about ? undefined : comments.find(left.to ?? left.id);
+			if ((about ?? its)?.version !== version) return;
+			// On an older step a new one is there when it was begun on that, and what's said on one where that shows.
+			if (!older || about?.step === older || (its && standsOn(its, step, true))) goOn(left);
 		});
 	});
 	// Changed in another window, with nothing changed here yet.
