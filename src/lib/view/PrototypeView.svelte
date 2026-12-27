@@ -412,6 +412,7 @@
 					scrolled={() => stage?.scrolled() ?? []}
 					has={(page) => stage?.has(page) ?? false}
 					off={later}
+					closes={narrow.current}
 					{onversion}
 					onleave={() => (tools ?? past)?.focus()}
 					bind:this={steps}
