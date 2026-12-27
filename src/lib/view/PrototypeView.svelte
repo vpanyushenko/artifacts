@@ -469,11 +469,7 @@
 						/>
 					</div>
 				{/if}
-				{const place = $derived({
-					bounds: narrow.current ? undefined : shown.bounds,
-					sheetTop,
-					hasList: alone,
-				})}
+				{const place = $derived({ bounds: narrow.current ? undefined : shown.bounds, sheetTop })}
 				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}

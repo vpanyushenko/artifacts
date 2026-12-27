@@ -10,14 +10,13 @@
 		/** Where it is: see Over.svelte. */
 		bounds?: Rect;
 		sheetTop?: number;
-		hasList: boolean;
 		ontold: () => void;
 	};
-	const { to = 'your agent', bounds, sheetTop, hasList, ontold }: Props = $props();
+	const { to = 'your agent', bounds, sheetTop, ontold }: Props = $props();
 </script>
 
 <!-- Said once, ahead of the first that go: each time is a turn on the person's own plan. -->
-<Over {bounds} {sheetTop} {hasList}>
+<Over {bounds} {sheetTop}>
 	<div class="flex items-center gap-3">
 		<p class="min-w-0 flex-1 py-1">
 			Comments send themselves to {to}, {goesIn} after your last one. Each time uses a turn of your
