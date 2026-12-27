@@ -38,7 +38,7 @@
 	ariaLabel={legend}
 	class={[
 		'grid auto-cols-fr grid-flow-col grid-rows-1',
-		wide ? 'w-full rounded-lg bg-transparent p-0 shadow-none ring-0' : 'w-fit',
+		wide ? 'w-full overflow-visible rounded-lg bg-transparent p-0 shadow-none ring-0' : 'w-fit',
 	].join(' ')}
 	bind:activeId={
 		() => idOf(value),
@@ -51,7 +51,7 @@
 	{#each all as [option, { name, hint, text, tail, fresh, dot }] (option)}
 		{const why = $derived(off[option])}
 		<!-- One that's off says why in place of this. -->
-		<TitleTooltip text={why ? '' : (hint ?? name)} placement="bottom">
+		<TitleTooltip text={why ? '' : (hint ?? name)} placement={wide ? 'top' : 'bottom'}>
 			{#snippet children(tooltip)}
 				<TabsButton
 					id={idOf(option)}
