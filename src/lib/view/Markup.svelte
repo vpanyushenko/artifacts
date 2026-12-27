@@ -3,6 +3,7 @@
 	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { TitleTooltip } from 'tglow-ui';
+	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
 	import { isWaiting, lastOf, most, saysAny } from '../core/comment.ts';
 	import { leftAfter } from '../core/going.ts';
 	import {
@@ -551,6 +552,15 @@
 		if ((await settle()) && listed) closeList();
 	}
 
+	/** The kit is closing what's open beside its part. Whether that's over with. */
+	async function closing(reason: PopoverCloseReason) {
+		// In a field elsewhere Escape can be for that, as where letters are composed, so nothing is dropped.
+		const isElsewhere = document.activeElement?.matches('input, textarea, [contenteditable]');
+		if (reason === 'escape' && !isElsewhere) close();
+		else await leave();
+		return !open;
+	}
+
 	/** Opens or closes the list, once what's open is closed. */
 	export async function toggleList() {
 		const to = !listed;
@@ -655,14 +665,14 @@
 		if (isOff) open = { kind: 'off', comment, how };
 	}
 
-	/** How many times bringing one back failed. */
-	let failures = $state(0);
+	/** The Undo that shows, for the shortcut. */
+	let offered = $state<ReturnType<typeof Undo>>();
+	/** Rejected when it isn't back: the kit's Undo can be pressed again then. */
 	async function restore(id?: string) {
 		const back = comments.find(await comments.restore(id));
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
-			failures += 1;
-			return;
+			throw new Error('Not brought back.');
 		}
 		// The list has it again, but for one that's of another version, or of a step that isn't the one it lists.
 		if (listed && [...lines.here, ...lines.past].some((line) => line.comment?.id === back.id))
@@ -1088,7 +1098,8 @@
 		const letter = key.toLowerCase();
 		if (undo) {
 			if (canUndo) undoLine();
-			else if (comments.canRestore()) restore();
+			else if (offered) offered.press();
+			else if (comments.canRestore()) restore().catch(() => {});
 			else return false;
 		} else if (key === 'Escape') {
 			if (press) press = undefined;
@@ -1166,6 +1177,11 @@
 	onkeydowncapture={(event) => {
 		keyed = true;
 		held = drawsWith(event);
+		// A line that's still being drawn is taken back alone. The kit would close what it's for too.
+		if (event.key !== 'Escape' || !press || popover?.contains(document.activeElement)) return;
+		press = undefined;
+		event.preventDefault();
+		event.stopImmediatePropagation();
 	}}
 	onkeyupcapture={(event) => {
 		held = drawsWith(event);
@@ -1184,19 +1200,20 @@
 		const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (event.defaultPrevented || event.repeat || altKey || shiftKey) return;
 		if (!(target instanceof Element)) return;
-		// What's open over the rest has keys of its own, as a menu does.
+		// What's open over the rest has keys of its own, as a menu does, and Escape is the kit's in each.
 		const over = target.closest('[data-tg-popover-surface]');
-		if (over && over !== popover) return;
+		if (over && (over !== popover || event.key === 'Escape')) return;
 		if (target.closest('input, textarea, select, [contenteditable]')) return;
 		const undo = event.key === 'z' && (metaKey || ctrlKey);
 		if ((metaKey || ctrlKey) && !undo) return;
 		if (shortcut(event.key, undo)) event.preventDefault();
 	}}
 	onpointerdown={({ target }) => {
-		if (!open && !listed) return;
+		// The kit closes its own. The list isn't one, nor is a phone's sheet.
+		if (!listed && !(open && narrow.current)) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked. A divider and the way back from zooming leave it be.
-		if (!target.closest(`${listButton}, [role="separator"], [data-keeps-open]`)) leave();
+		// The list's own button does it when it's clicked.
+		if (!target.closest(`${listButton}, .js-tg-nohide-dropdown`)) leave();
 	}}
 />
 
@@ -1337,15 +1354,13 @@
 		{/if}
 	{:else if open?.kind === 'off'}
 		{const { how, comment } = $derived(open)}
-		<!-- The kit's Undo is pressed once: when that didn't bring it back, there's another. -->
-		{#key failures}
-			<Undo
-				says="Comment {how}"
-				focus={focusOn}
-				onundo={() => restore(comment.id)}
-				onleave={close}
-			/>
-		{/key}
+		<Undo
+			says="Comment {how}"
+			focus={focusOn}
+			onundo={() => restore(comment.id)}
+			onleave={close}
+			bind:this={offered}
+		/>
 		{@render troubled('mt-3.5')}
 	{:else}
 		{@render writing()}
@@ -1360,7 +1375,8 @@
 		bind:this={ground}
 	>
 		{#if covers}
-			<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
+			<!-- The parts are the page's, in its own frame, so what moves between them is one control. What a
+			     press on it does to what's open is said by `down`, and not by the kit. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
 				class={[
@@ -1368,7 +1384,7 @@
 					hasRoom
 						? 'rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-background-200'
 						: 'focus-visible:ring-inset',
-					{ pencil: press ? press.line : draws },
+					{ pencil: press ? press.line : draws, 'js-tg-nohide-dropdown': open },
 				]}
 				style:left="{view.x}px"
 				style:top="{view.y}px"
@@ -1418,7 +1434,7 @@
 			near={nearby}
 			bounds={{ ...within, y: within.y - shift }}
 			{ground}
-			onescape={() => shortcut('Escape', false)}
+			onclose={closing}
 			writing={writes}
 			isPlaced={open.kind !== 'begun'}
 			bind:element={popover}

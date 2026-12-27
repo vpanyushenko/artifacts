@@ -131,7 +131,6 @@
 			ariaLabel={several ? `History of ${letter}` : `History: ${step}`}
 			aria-pressed={front !== undefined}
 			data-history
-			data-keeps-open
 			tip={isIcon && named ? undefined : 'History'}
 			{off}
 			placement="bottom"

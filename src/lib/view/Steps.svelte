@@ -427,7 +427,6 @@
 	{/each}
 	<fieldset
 		class="over"
-		data-keeps-open
 		style:z-index={3 * count + 1}
 		{@attach hear}
 		aria-label="History"

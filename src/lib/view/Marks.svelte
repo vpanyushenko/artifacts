@@ -90,7 +90,7 @@
 							<!-- The words keep the keyboard as it is pressed. -->
 							<button
 								type="button"
-								class="focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+								class="js-tg-nohide-dropdown focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
 								aria-label="Undo the last line"
 								onmousedown={(event) => event.preventDefault()}
 								onclick={onundo}

@@ -41,22 +41,24 @@
 </script>
 
 <!-- What didn't come of a message, where there's no chat to say so. -->
-<Over {bounds} {sheetTop} {onend} {onclose}>
-	{#snippet icon()}
-		{#if trouble}
-			<TriangleAlert class="size-4 text-amber-900" />
-		{:else}
-			<Info class="size-4 text-gray-900" />
-		{/if}
-	{/snippet}
+<Over
+	color={trouble ? 'amber' : 'blue'}
+	icon={trouble ? TriangleAlert : Info}
+	{bounds}
+	{sheetTop}
+	{onend}
+	{onclose}
+>
 	{#each unchanged?.same ?? [] as one (one.version)}
-		<p class="py-1" dir="auto"><strong class="font-semibold">{still(one)}.</strong> {one.says}</p>
+		<p class="mt-2 first:mt-0" dir="auto">
+			<strong class="font-semibold">{still(one)}.</strong> {one.says}
+		</p>
 	{/each}
 	{#if unchanged?.removed.length}
-		<p class="py-1">{goneBefore(unchanged.removed)}</p>
+		<p class="mt-2 first:mt-0">{goneBefore(unchanged.removed)}</p>
 	{/if}
 	{#if trouble}
-		<p class="py-1">
+		<p class="mt-2 first:mt-0">
 			<strong class="font-semibold">{what}</strong>
 			{!unchanged && trouble.at ? cutShort : ''}
 			{trouble.says}

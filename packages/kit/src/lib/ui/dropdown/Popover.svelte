@@ -13,11 +13,12 @@
     registerOverlay
   } from "../../utils/overlay-stack.js";
   import { readPaddingSides } from "../../utils/padding.js";
+  import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import { IS_MAC } from "../shortcuts/shortcuts.svelte.js";
   import { followAnchor, readAnchor } from "./anchor.js";
   import type { PopoverAnchor } from "./anchor.js";
   import { getContext, initPopoverContext } from "./context.svelte.js";
-  import type { DropdownContext } from "./context.svelte.js";
+  import type { DropdownContext, PopoverCloseReason } from "./context.svelte.js";
   import {
     findDropdownTrigger,
     isPressOnControl,
@@ -25,6 +26,7 @@
     returnDropdownFocus
   } from "./focus-return.js";
   import type { FocusPlace } from "./focus-return.js";
+  import { isLetOff } from "./let-off.js";
 
   type Props = {
     /**
@@ -56,9 +58,16 @@
      * trigger, or with an `anchor`, whatever had focus as it opened
      */
     opener?: HTMLElement | null;
+    /**
+     * Runs once as it closes itself, while what is in it can still be read, with why: `escape`;
+     * `outside`, a press outside it; `picked`, a menu's pick or a button in it; `tab-out`, Tab out
+     * of a menu; `anchor-gone`, what it hangs from out of the page or of view. A close by the app's
+     * own code (`isOpen` set to false, hideDropdown) runs nothing.
+     */
+    onclose?: (reason: PopoverCloseReason) => void;
     children?: Snippet;
     class?: string;
-  } & Omit<HTMLAttributes<HTMLSpanElement>, "children" | "class" | "role">;
+  } & Omit<HTMLAttributes<HTMLSpanElement>, "children" | "class" | "onclose" | "role">;
 
   let {
     anchor,
@@ -73,6 +82,7 @@
     isOpen = $bindable(null),
     padding = "even",
     opener = null,
+    onclose = undefined,
     ...props
   }: Props = $props();
 
@@ -97,10 +107,17 @@
 
   // What it hung from is gone: closed by nobody, so focus shows its ring where it lands.
   function closeWithAnchor() {
+    sayClosing("anchor-gone");
     isOpen = false;
   }
 
-  function closePopover() {
+  // Ahead of the close itself, so the app reads what is in it as the person left it.
+  function sayClosing(reason: PopoverCloseReason) {
+    if (active) onclose?.(reason);
+  }
+
+  function closePopover(reason: PopoverCloseReason) {
+    sayClosing(reason);
     is_closed_by_person = true;
     // A later programmatic open (for example a global shortcut) has keyboard semantics unless its
     // trigger supplies a fresh pointer/hover source before opening.
@@ -386,8 +403,9 @@
     // while it fits.
     const gap = is_point ? 2 : 8;
     const gutter = 8;
-    const room_below = window.innerHeight - rect.bottom - gap - gutter;
-    const room_above = rect.top - gap - gutter;
+    const around = readRoomAround(rect);
+    const room_below = around.bottom - around.hang_below - gap - gutter;
+    const room_above = around.hang_above - around.top - gap - gutter;
     const root_font_size = parseFloat(getComputedStyle(document.documentElement).fontSize);
     // On an anchor, one shorter than that needs only its own height.
     const own_height = is_anchored ? (surface_element?.scrollHeight ?? 0) : Infinity;
@@ -410,10 +428,10 @@
     // When opening below: anchor top to bottom of trigger
     // When opening above: anchor bottom to top of trigger (popover grows upward)
     let v_style = open_below
-      ? `top: ${rect.bottom + gap}px;`
-      : `bottom: ${window.innerHeight - rect.top + gap}px;`;
+      ? `top: ${around.hang_below + gap}px;`
+      : `bottom: ${window.innerHeight - around.hang_above + gap}px;`;
 
-    if (is_over_anchor) v_style = `bottom: ${gutter}px;`;
+    if (is_over_anchor) v_style = `bottom: ${window.innerHeight - around.bottom + gutter}px;`;
 
     // Match trigger width as a floor, let content grow past it when needed (calendar, multi-column
     // menu). Floor at 14rem so tiny icon triggers stay readable — this duplicates `min-w-56` from
@@ -493,7 +511,9 @@
 
     // It grows to show every row up to the room on the side it opens, as a macOS menu does, and
     // scrolls only past that, so a short window never cuts off its bottom.
-    const height_room = is_over_anchor ? window.innerHeight - gutter * 2 : Math.max(0, side_room);
+    const height_room = is_over_anchor
+      ? around.bottom - around.top - gutter * 2
+      : Math.max(0, side_room);
 
     fixed_style = `${v_style} ${h_style} ${w_style} --tg-popover-room: ${height_room}px;`;
   }
@@ -509,7 +529,7 @@
     is_press_spent = true;
 
     if (!anchor) {
-      closeWithAnchor();
+      untrack(closeWithAnchor);
       return;
     }
 
@@ -520,6 +540,12 @@
     if (active) {
       computePosition();
     }
+  });
+
+  $effect(() => {
+    if (!active) return;
+
+    return watchWindowRoom(computePosition);
   });
 
   let resize_observer = null as ResizeObserver | null;
@@ -567,9 +593,11 @@
   function onmouseup(event: MouseEvent) {
     const is_from_inside = is_press_from_inside;
     const is_spent = is_press_spent;
+    const is_from_divider = is_press_on_divider;
 
     is_press_from_inside = false;
     is_press_spent = false;
+    is_press_on_divider = false;
 
     if (!active || is_spent || !claimOverlayPointerDismiss(event, overlay_owner)) return;
 
@@ -590,27 +618,22 @@
     const label = target.closest("label");
     const labelled_control = label instanceof HTMLLabelElement ? label.control : null;
 
-    if (
-      target.classList.contains("js-tg-nohide-dropdown") ||
-      labelled_control?.classList.contains("js-tg-nohide-dropdown")
-    ) {
-      return;
-    }
+    if (is_from_divider) return;
+    if (isLetOff(target, surface_element) || isLetOff(labelled_control, surface_element)) return;
 
     if (
       surface_element?.contains(target) &&
       target.closest("button") &&
-      !target.closest(".tg-menu") &&
-      !target.closest("button")?.classList.contains("js-tg-nohide-dropdown")
+      !target.closest(".tg-menu")
     ) {
-      closePopover();
+      closePopover("picked");
     }
 
     if (isPressOnAnchor(target)) return;
 
     if (active) {
       click_close = { from: focused_inside, isOnControl: is_press_on_control };
-      closePopover();
+      closePopover("outside");
     }
   }
 
@@ -624,11 +647,11 @@
       const frame = document.activeElement;
 
       if (!active || !(frame instanceof HTMLIFrameElement)) return;
-      if (surface_element?.contains(frame)) return;
+      if (surface_element?.contains(frame) || isLetOff(frame, surface_element)) return;
       if (!claimOverlayPointerDismiss(event, overlay_owner)) return;
 
       click_close = { from: focused_inside, isOnControl: true };
-      closePopover();
+      closePopover("outside");
     });
   }
 
@@ -651,7 +674,7 @@
     if (event.key === "Escape" && active) {
       if (!claimOverlayEscape(event, overlay_owner)) return;
 
-      closePopover();
+      closePopover("escape");
     }
   }
 
@@ -666,7 +689,7 @@
 
     if (!claimOverlayEscape(event, overlay_owner)) return;
 
-    closePopover();
+    closePopover("escape");
   }
 
   // Tab or Shift-Tab out of a menu closes it, focus moving on, as a menu button's menu does; Tab
@@ -685,7 +708,7 @@
         if (event.relatedTarget instanceof Node && surface.contains(event.relatedTarget)) return;
         if (role !== "menu" && !surface.querySelector("[role='menu']")) return;
 
-        closePopover();
+        closePopover("tab-out");
       })
     ];
 
@@ -699,6 +722,9 @@
   // Whether that press closes nothing as it ends: a right-click, which closes as it goes down, or
   // hung from an anchor, a press begun before it opened, or before it moved to the anchor it has now.
   let is_press_spent = false;
+  // Whether it began on a SplitView's divider, which moves what is beside it: a popover hung from an
+  // anchor follows and stays. An ordinary dropdown doesn't follow its button there, so it closes.
+  let is_press_on_divider = false;
 
   // On its trigger, or on the element it hangs from, whose own click opens and closes it.
   function isPressOnAnchor(target: Element) {
@@ -717,8 +743,9 @@
     // On every open popover, so its release never closes the one under the one it closed.
     is_press_spent = true;
 
-    if (is_press_from_inside) return;
+    if (is_press_from_inside || is_press_on_divider) return;
     if (!(event.target instanceof Element) || isPressOnAnchor(event.target)) return;
+    if (isLetOff(event.target, surface_element)) return;
     if (!claimOverlayPointerDismiss(event, overlay_owner)) return;
 
     click_close = {
@@ -727,7 +754,7 @@
       isGoingDown: true
     };
 
-    closePopover();
+    closePopover("outside");
 
     if (is_anchored) context.open_source = "pointer";
   }
@@ -741,6 +768,10 @@
     );
 
     is_press_on_control = isPressOnControl(event.target);
+    is_press_on_divider =
+      is_anchored &&
+      event.target instanceof Element &&
+      event.target.closest("[data-tg-resize-handle]") !== null;
 
     if (is_anchored || (event.target instanceof Node && wrapper?.contains(event.target))) {
       context.open_source = "pointer";

@@ -12,8 +12,16 @@
   type Props = {
     id?: string;
     durationMs?: number;
-    onundo: () => void;
-    /** Runs once the time is up; never after Undo, nor once the button is off the page. */
+    /**
+     * Undoes it. Return a promise when that can fail: the time waits for it, and if it's rejected,
+     * Undo can be pressed again with its whole time. The kit doesn't say that it failed, so the app
+     * does.
+     */
+    onundo: (() => void) | (() => Promise<unknown>);
+    /**
+     * Runs once the time is up; never while an undo is on its way, nor after one that worked, nor
+     * once the button is off the page.
+     */
     onend?: () => void;
     /**
      * What happened, such as "Warehouse scans deleted". A screen reader hears it once, and that it
@@ -36,6 +44,10 @@
 
   // Undone or out of time, whichever comes first: an app may keep the button up while it restores.
   let is_over = false;
+  let is_pending = $state(false);
+  // A quick answer shows only the held ring, so the label never flickers.
+  const SHIMMER_AFTER_MS = 300;
+  let is_wait_shown = $state(false);
 
   const time = createTimeLeft({
     durationMs: untrack(() => durationMs),
@@ -56,7 +68,27 @@
 
     is_over = true;
     time.hold("undone");
-    onundo();
+
+    const answer = onundo();
+
+    if (answer instanceof Promise) waitForAnswer(answer);
+  }
+
+  async function waitForAnswer(answer: Promise<unknown>) {
+    const shimmer_timer = setTimeout(() => (is_wait_shown = true), SHIMMER_AFTER_MS);
+
+    is_pending = true;
+
+    try {
+      await answer;
+    } catch {
+      is_over = false;
+      time.restart();
+    } finally {
+      clearTimeout(shimmer_timer);
+      is_pending = false;
+      is_wait_shown = false;
+    }
   }
 
   function ignoreHeldKey(event: KeyboardEvent) {
@@ -79,6 +111,9 @@
   {time}
   label="Undo"
   theme="outline"
+  isShimmering={is_wait_shown}
+  aria-busy={is_pending ? "true" : undefined}
+  aria-disabled={is_pending ? "true" : undefined}
   onclick={undo}
   onkeydown={ignoreHeldKey}
   {@attach watchPlace}

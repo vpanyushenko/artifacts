@@ -425,8 +425,8 @@ export class Comments {
 		say(`Not ${how}. Check that artifacts is open, then try again.`);
 	}
 
-	/** Brings back what a line offers. Whether it's back. */
-	async putBack(line: Line): Promise<boolean> {
+	/** Brings back what a line offers. Rejected when it isn't back: the kit's Undo can be pressed again then. */
+	async putBack(line: Line): Promise<void> {
 		const { comment } = line;
 		const id = takenOf(line);
 		const { draft, done } = this.#offered.get(id) ?? {};
@@ -434,12 +434,12 @@ export class Comments {
 			const { at: _, ...one } = draft;
 			this.#unsent.write(this.#prototype, one);
 			this.#forget(id);
-			return true;
+			return;
 		}
 		await done;
-		if (comment && (await this.restore(id))) return true;
+		if (comment && (await this.restore(id))) return;
 		say('Not brought back. Check that artifacts is open, then try again.');
-		return false;
+		throw new Error('Not brought back.');
 	}
 
 	/** That line offers it no more. */

@@ -136,9 +136,10 @@
 		if (event.key === 'Enter' && !event.shiftKey && !composing) {
 			event.preventDefault();
 			if (!missing && !off) onsave();
-		} else if (event.key === 'Escape' && !composing) {
+		} else if (event.key === 'Escape') {
+			// While letters are composed it's for those. Heard by the kit, it would close what this is in.
 			event.stopPropagation();
-			oncancel();
+			if (!composing) oncancel();
 		} else if (event.key === 'z' && (event.metaKey || event.ctrlKey) && !event.shiftKey) {
 			if (!onundo || words !== then) return;
 			event.preventDefault();

@@ -24,10 +24,12 @@ export async function removeVersion(prototype: string, version: string, onback: 
 		say(`${version} wasn’t removed. ${why}`);
 		return false;
 	}
-	say(`${version} is removed`, async () => {
+	// The notice goes as its Undo is pressed, so when that fails, what says so has one again.
+	const undo = async () => {
 		const why = await setRemoved(prototype, version, false);
-		if (why) say(`${version} isn’t back. ${why}`);
+		if (why) say(`${version} isn’t back. ${why}`, undo);
 		else onback();
-	});
+	};
+	say(`${version} is removed`, undo);
 	return true;
 }

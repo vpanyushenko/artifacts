@@ -33,6 +33,7 @@
   } from "../../utils/rich-text.js";
   import type { RichNode } from "../../utils/rich-text.js";
   import type { Color } from "../../utils/types.d.ts";
+  import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import ChatCodeBlock from "../code/ChatCodeBlock.svelte";
   import DropdownPopover from "../dropdown/Popover.svelte";
   import { getShortcutHintWarmth } from "../shortcuts/shortcut-hint.svelte.js";
@@ -2126,8 +2127,9 @@
     // likewise below.
     const anchor_top = caret.top - box.top < caret.height ? box.top : caret.top;
     const anchor_bottom = box.bottom - caret.bottom < caret.height ? box.bottom : caret.bottom;
-    const room_above = anchor_top - MENU_GAP_PX - MENU_GUTTER_PX;
-    const room_below = window.innerHeight - anchor_bottom - MENU_GAP_PX - MENU_GUTTER_PX;
+    const room = readRoomAround({ top: anchor_top, bottom: anchor_bottom });
+    const room_above = room.hang_above - room.top - MENU_GAP_PX - MENU_GUTTER_PX;
+    const room_below = room.bottom - room.hang_below - MENU_GAP_PX - MENU_GUTTER_PX;
 
     // Measured at its own height, before any room it was shortened to last time.
     menu_element.style.maxHeight = "";
@@ -2142,7 +2144,7 @@
 
     menu_element.style.maxHeight = shown_height < height ? `${shown_height}px` : "";
     menu_element.style.left = `${Math.max(MENU_GUTTER_PX, left)}px`;
-    menu_element.style.top = `${is_above ? anchor_top - MENU_GAP_PX - shown_height : anchor_bottom + MENU_GAP_PX}px`;
+    menu_element.style.top = `${is_above ? room.hang_above - MENU_GAP_PX - shown_height : room.hang_below + MENU_GAP_PX}px`;
   }
 
   // Placed again for each new list, and while the page scrolls or resizes under it.
@@ -2154,7 +2156,10 @@
     window.addEventListener("scroll", placeMenu, true);
     window.addEventListener("resize", placeMenu);
 
+    const stop_watching = watchWindowRoom(placeMenu);
+
     return () => {
+      stop_watching();
       window.removeEventListener("scroll", placeMenu, true);
       window.removeEventListener("resize", placeMenu);
     };
