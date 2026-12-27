@@ -3,17 +3,20 @@
 	import Button from '../kit/Button.svelte';
 
 	type Props = {
+		/** How many show on the step that's open. */
 		count: number;
+		/** Whether there's a list of them: there are any, and no chat that has them. */
+		any: boolean;
 		/** Whether their list is open. */
 		listed: boolean;
 		/** Why it can't be opened now. */
 		off?: string;
 		ontoggle: () => void;
 	};
-	const { count, listed, off, ontoggle }: Props = $props();
+	const { count, any, listed, off, ontoggle }: Props = $props();
 </script>
 
-{#if count || listed}
+{#if any || listed}
 	<Button
 		icon={MessageSquare}
 		label={String(count)}

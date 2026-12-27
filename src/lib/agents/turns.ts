@@ -1,4 +1,5 @@
 // A conversation's turns: how they're kept, their order, and what the history says of each step.
+import { asSent, lastOf } from '../core/comment.ts';
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
 import type { At, Comment, Story, Unchanged } from '../core/types.ts';
@@ -45,7 +46,7 @@ export function anewOf(turn: Turn, id: string, agent: AgentId, on?: At): Turn {
 	const all = [...(turn.had ?? []), ...(turn.made ?? []), ...(turn.same ?? [])];
 	const had = all.map(({ version, step }) => ({ version, step }));
 	// As they were sent. What came of them so far is told with the turn before.
-	const its = comments.map(({ was, again, answer, ...one }) => one);
+	const its = comments.map(({ was, ...one }) => asSent(one));
 	return {
 		id: hasCome(turn) ? id : turn.id,
 		ask,
@@ -128,7 +129,7 @@ function inALine(text: string) {
 /** What a turn asked for. In quotes, as what was done stands under it. */
 function askedOf({ ask, comments = [] }: Turn): string | undefined {
 	const [first] = comments;
-	const words = inALine(ask || first?.words || '');
+	const words = inALine(ask || (first && lastOf(first).words) || '');
 	const said = words ? `“${words}”` : first && 'A drawing';
 	const more = ask ? 0 : comments.length - 1;
 	return said && `${said}${more > 0 ? `, and ${more} more` : ''}`;

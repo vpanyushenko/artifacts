@@ -1,5 +1,6 @@
 import type { Prototype } from '../core/types.ts';
 import { Live, type Standing } from '../live.svelte.ts';
+import { Comments } from './comments.svelte.ts';
 import { Goings } from './going.svelte.ts';
 import { Unsent } from './unsent.svelte.ts';
 
@@ -12,6 +13,7 @@ export class Feed {
 	readonly unsent: Unsent;
 	/** How the comments that aren't sent yet stand. */
 	readonly going: Goings;
+	readonly #comments = new Map<string, Comments>();
 
 	/** `remembers` is where this window keeps which comment it has open, to open it again. */
 	constructor(remembers: () => Storage) {
@@ -32,5 +34,21 @@ export class Feed {
 
 	get now(): Standing {
 		return this.#live?.now ?? 'opening';
+	}
+
+	/** The comments on the prototype `id`: the same ones for all that shows them, as the view and a chat. */
+	commentsOn(id: string): Comments {
+		const prototype = () => this.prototypes?.find((one) => one.id === id);
+		const none: Prototype['comments'] = [];
+		const comments =
+			this.#comments.get(id) ??
+			new Comments(id, () => prototype()?.comments ?? none, {
+				unsent: this.unsent,
+				now: () => this.now,
+				isWorking: () => Boolean(prototype()?.working),
+				goings: this.going,
+			});
+		this.#comments.set(id, comments);
+		return comments;
 	}
 }

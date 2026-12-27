@@ -10,13 +10,15 @@
 		bounds?: Rect;
 		/** Where a phone's sheet starts, from the window's top, while one is open. */
 		sheetTop?: number;
+		/** Whether there can be a list of the comments at the stage's right, to leave its place. */
+		hasList: boolean;
 		/** What stands ahead of its first line. */
 		icon?: Snippet;
 		/** Closes it. None, for one that its own buttons do. */
 		onclose?: () => void;
 		children: Snippet;
 	};
-	const { bounds, sheetTop, icon, onclose, children }: Props = $props();
+	const { bounds, sheetTop, hasList, icon, onclose, children }: Props = $props();
 
 	const widest = 448;
 	/** Its words need this much. */
@@ -31,7 +33,7 @@
 	const place = $derived.by(() => {
 		if (!bounds) return;
 		const list = listPlace();
-		const beside = bounds.width - list.edge - list.width - gap;
+		const beside = hasList ? bounds.width - list.edge - list.width - gap : 0;
 		const end = beside - gap < least ? bounds.width - gap : beside;
 		const width = Math.min(widest, end - gap);
 		const left = bounds.x + Math.min((bounds.width - width) / 2, end - width);

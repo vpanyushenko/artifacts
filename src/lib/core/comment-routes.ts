@@ -1,7 +1,7 @@
 // Comments come in over HTTP, and their pictures' pages go out over it.
 import { randomBytes } from 'node:crypto';
 import type { TakenPage } from '../frame/picture.ts';
-import { isId, readNewComment, readRect, readWords } from './comment.ts';
+import { isId, readNewComment, readNewReply, readRect, readWords } from './comment.ts';
 import { type Middleware, seal, sealed } from './http.ts';
 import { answer, readFields } from './json.ts';
 import type { Prototypes } from './prototypes.ts';
@@ -38,8 +38,9 @@ function readTakenPage(value: unknown): TakenPage | undefined {
  * Takes comments. Each answer is the prototype's comments as they are after it.
  *
  * - POST /prototypes/order/comments, a new one
- * - PATCH /prototypes/order/comments/<id>, `{ words, was }`, with the words it had when the change
- *   was begun, or `{ deleted }`, `{ closed }` or `{ reopened }`
+ * - PATCH /prototypes/order/comments/<id>, `{ words, was }` for what was said last on it, with the words
+ *   that had when the change was begun; `{ reply: { id, words } }`; or `{ deleted }` or `{ resolved }`,
+ *   each `true`, or `false` to bring it back
  * - PUT /prototypes/order/comments/<id>/page, the page it was made on, for its picture
  */
 export const serveComments =
@@ -53,6 +54,7 @@ export const serveComments =
 			if (!commentsOf(id)) return answer(response, 404, 'This prototype is gone.');
 			const change = `${request.method} ${comment ? (page ? 'page' : 'one') : 'all'}`;
 			const body = await readFields(request, page ? 40_000_000 : 1_000_000);
+			const reply = readNewReply(body.reply);
 			let done: boolean | undefined;
 			if (change === 'POST all') {
 				const made = readNewComment(body);
@@ -61,10 +63,10 @@ export const serveComments =
 				if (typeof body.words === 'string') {
 					const was = typeof body.was === 'string' ? (readWords(body.was) ?? '') : undefined;
 					done = await comments.edit(id, comment, readWords(body.words) ?? '', was);
-				} else if (body.deleted === true) done = await comments.remove(id, comment);
-				else if (body.closed === true) done = await comments.close(id, comment);
-				else if (body.reopened === true) done = await comments.reopen(id, comment);
-				else if (body.deleted === false || body.closed === false) {
+				} else if (reply) done = await comments.reply(id, comment, reply);
+				else if (body.deleted === true) done = await comments.remove(id, comment);
+				else if (body.resolved === true) done = await comments.resolve(id, comment);
+				else if (body.deleted === false || body.resolved === false) {
 					done = await comments.restore(id, comment);
 				}
 			} else if (change === 'PUT page' && isId(comment)) {
@@ -73,7 +75,10 @@ export const serveComments =
 				if (taken && over) done = await comments.picture(id, comment, taken, over);
 			}
 			if (done === undefined) return answer(response, 400, "That isn't a comment.");
-			if (done && typeof body.words === 'string') await unsent.drop(id, comment ?? String(body.id));
+			if (done && reply) await unsent.drop(id, reply.id);
+			else if (done && typeof body.words === 'string') {
+				await unsent.drop(id, comment ?? String(body.id));
+			}
 			answer(response, done ? 200 : 404, commentsOf(id) ?? []);
 		} catch (error) {
 			console.error('Could not keep a comment:', error);

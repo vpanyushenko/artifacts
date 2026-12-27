@@ -8,7 +8,7 @@ import { isAgent } from './names.ts';
 function readDoing(value: unknown): Doing | undefined {
 	const { window, what, is, version, turn } = Object(value);
 	if (typeof window !== 'string' || window.length > 64) return;
-	if ((what !== 'page' && what !== 'chat') || typeof turn !== 'number') return;
+	if ((what !== 'page' && what !== 'chat' && what !== 'undo') || typeof turn !== 'number') return;
 	return { window, what, is: is === true, turn, ...(isLetter(version) && { version }) };
 }
 

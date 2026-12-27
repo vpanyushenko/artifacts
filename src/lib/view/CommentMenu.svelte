@@ -1,19 +1,30 @@
 <script lang="ts">
-	import { Pencil, Trash2 } from '@lucide/svelte';
+	import { Check, type Icon, Pencil, Reply, Trash2 } from '@lucide/svelte';
 	import { DropdownPopover, Menu, MenuItem, Tooltip } from 'tglow-ui';
 	import Button from '../kit/Button.svelte';
+	import type { Does } from './lines.ts';
 
 	type Props = {
-		/** Why it can't be deleted now. */
+		/** What can be done with the comment, in this order. */
+		does: Does[];
+		/** Why it can't be resolved or deleted now. */
 		off?: string;
-		onedit: () => void;
-		ondelete: () => void;
+		onpick: (what: Does) => void;
+		class?: string;
 	};
-	const { off, onedit, ondelete }: Props = $props();
+	const { does, off, onpick, class: classes = '' }: Props = $props();
 
-	const label = 'Edit or delete';
+	const items: Record<Does, { label: string; icon: typeof Icon }> = {
+		reply: { label: 'Reply', icon: Reply },
+		edit: { label: 'Edit', icon: Pencil },
+		resolve: { label: 'Resolve', icon: Check },
+		delete: { label: 'Delete', icon: Trash2 },
+	};
+	const label = 'More actions';
 	let button = $state<HTMLElement>();
 	let open = $state(false);
+	/** What's written is kept until the app is back, so that can always be done. */
+	const isOff = (one: Does) => Boolean(off) && (one === 'resolve' || one === 'delete');
 </script>
 
 <Button
@@ -22,7 +33,7 @@
 	tip={label}
 	aria-haspopup="menu"
 	aria-expanded={open}
-	class="rounded-full aria-expanded:bg-hover"
+	class="rounded-full aria-expanded:bg-hover {classes}"
 	onclick={() => {
 		open = !open;
 	}}
@@ -39,15 +50,16 @@
 	class="min-w-0"
 >
 	<Menu class="gap-0.5" aria-label={label}>
-		<MenuItem label="Edit" icon={Pencil} onclick={onedit} />
-		<Tooltip label={off ?? ''} placement="left" class="w-full leading-normal">
-			<MenuItem
-				label="Delete"
-				icon={Trash2}
-				isDisabled={Boolean(off)}
-				class="text-red-900 [&_svg]:text-red-900"
-				onclick={ondelete}
-			/>
-		</Tooltip>
+		{#each does as one (one)}
+			<Tooltip label={isOff(one) ? (off ?? '') : ''} placement="left" class="w-full leading-normal">
+				<MenuItem
+					label={items[one].label}
+					icon={items[one].icon}
+					isDisabled={isOff(one)}
+					class={one === 'delete' ? 'text-red-900 [&_svg]:text-red-900' : ''}
+					onclick={() => onpick(one)}
+				/>
+			</Tooltip>
+		{/each}
 	</Menu>
 </DropdownPopover>

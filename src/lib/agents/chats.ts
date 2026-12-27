@@ -4,6 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
+import { lastOf } from '../core/comment.ts';
 import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
 import { firstLetter } from '../core/letters.ts';
@@ -116,8 +117,12 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	function settle(id: string, turn: Turn, written?: string) {
 		const { comments = [], on, made = [], rest = turn.id } = turn;
 		const own = made.find(({ version }) => version === (on?.version ?? firstLetter));
-		const answers = readAnswers(written, comments, own?.step);
-		for (const one of comments) one.answer = answers.get(one.id) ?? one.answer;
+		// With nothing changed on the page, it's answered on the step there was.
+		const answers = readAnswers(written, comments, own?.step ?? on?.step);
+		for (const one of comments) {
+			const answer = answers.get(one.id);
+			if (answer) lastOf(one).answer = answer;
+		}
 		return sent.settle(id, rest, answers);
 	}
 
@@ -371,7 +376,9 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		let isChanged = false;
 		for (const turn of [...chat.turns]) {
 			if (turn.state !== 'waiting' || !turn.comments || turn.rest) continue;
-			const now = (prototypes.commentsOf(chat.id) ?? []).filter((one) => one.sent?.in === turn.id);
+			const now = (prototypes.commentsOf(chat.id) ?? []).filter(
+				(one) => lastOf(one).sent?.in === turn.id,
+			);
 			if (JSON.stringify(now) === JSON.stringify(turn.comments)) continue;
 			isChanged = true;
 			turn.comments = now;

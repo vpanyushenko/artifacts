@@ -6,10 +6,11 @@
 	import { touched } from '../narrow.ts';
 	import { sight } from './sight.svelte.ts';
 
+	type What = 'comment' | 'change' | 'reply';
 	type Props = {
 		words: string;
-		/** A new comment is sent; one that's there is saved. */
-		fresh: boolean;
+		/** What it is that's written: a comment, a change to what was said last on one, or a reply. */
+		what: What;
 		/** How many lines are drawn on it. With any it can do without words. */
 		lines: number;
 		/** Whether it leaves the keyboard down until the words are pressed, on a touch screen. */
@@ -27,7 +28,7 @@
 	};
 	let {
 		words = $bindable(),
-		fresh,
+		what,
 		lines,
 		waits = false,
 		trouble,
@@ -38,12 +39,32 @@
 		onundo,
 	}: Props = $props();
 
-	const hint = 'What should change?';
-	const Save = $derived(fresh ? ArrowUp : Check);
-	const save = $derived(fresh ? 'Add comment (Enter)' : 'Save (Enter)');
-	const missing = $derived(
-		words.trim() || lines ? undefined : `Write ${fresh ? 'or draw ' : ''}what should change first`,
-	);
+	const all = {
+		comment: {
+			title: 'New comment',
+			hint: 'What should change?',
+			icon: ArrowUp,
+			save: 'Add comment (Enter)',
+			missing: 'Write or draw what should change first',
+		},
+		change: {
+			title: 'Edit comment',
+			hint: 'What should change?',
+			icon: Check,
+			save: 'Save (Enter)',
+			missing: 'Write what should change first',
+		},
+		reply: {
+			title: 'Reply',
+			hint: 'Reply',
+			icon: ArrowUp,
+			save: 'Reply (Enter)',
+			missing: 'Write your reply first',
+		},
+	};
+	const its = $derived(all[what]);
+	const { icon: Save, save } = $derived(its);
+	const missing = $derived(words.trim() || lines ? undefined : its.missing);
 	let whole: HTMLElement | undefined;
 	let lined: HTMLElement | undefined;
 	let said: HTMLElement | undefined;
@@ -129,7 +150,7 @@
 {#if touched.current}
 	<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
 	<header class="flex items-center gap-5 py-2.5 pr-2.5">
-		<small class="flex-1 text-[13px]">{fresh ? 'New comment' : 'Edit comment'}</small>
+		<small class="flex-1 text-[13px]">{its.title}</small>
 		{#if onundo}
 			<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
 		{/if}
@@ -153,13 +174,13 @@
 				return () => sees.disconnect();
 			}}
 		>
-			<span bind:this={said}>{words || hint}</span><i></i>
+			<span bind:this={said}>{words || its.hint}</span><i></i>
 		</div>
 		<TextareaInput
 			rows={1}
 			dir="auto"
-			aria-label="Your comment"
-			placeholder={hint}
+			aria-label={what === 'reply' ? 'Your reply' : 'Your comment'}
+			placeholder={its.hint}
 			maxlength={10000}
 			enterkeyhint="done"
 			bind:value={words}

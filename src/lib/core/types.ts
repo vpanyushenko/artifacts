@@ -101,13 +101,23 @@ export type Part = {
  */
 export type Shape = { box: Rect; lines?: Point[][] } | { lines: Point[][] };
 
-export type Comment = {
+/** What the person said on a comment at one time, and what the agent said of that. */
+export type Said = {
 	id: string;
 	/** Empty only where a drawing says it all. */
 	words: string;
 	/** When it was written and last edited, as ISO dates. */
 	made: string;
 	edited?: string;
+	/** The message to the agent it's in, by its id. `begun`: the agent has it. */
+	sent?: { in: string; begun?: true };
+	answer?: Answer;
+};
+
+/** A small conversation about one place: what was said there first, and the replies since. */
+export type Comment = Said & {
+	/** What it's known by, on the prototype and in a chat. No other one on its prototype has it. */
+	number: number;
 	/** The version and the step it was made on, and the screen that showed it. */
 	version: string;
 	step: number;
@@ -125,36 +135,45 @@ export type Comment = {
 	place: Rect;
 	/** A PNG of the area, by its path in the prototype's folder. */
 	picture?: string;
-	/** The message to the agent it's in, by its id. `begun`: the agent has it. */
-	sent?: { in: string; begun?: true };
-	answer?: Answer;
+	/** What the person said there since, oldest first. The last thing said is how it stands. */
+	replies?: Said[];
+	/** When the person was done with it, as an ISO date. It's off the prototype until there's a reply. */
+	resolved?: string;
 };
 
 /** What the agent said came of a comment. `done` is its word for it, too. */
 export type Answer = {
 	says: string;
 	done: boolean;
-	/** The step that came of it. None, when the page didn't change. */
+	/** The step that came of it, or the one there was when the page didn't change. */
 	step?: number;
 };
 
-/** A comment as the agent gets it: `was`, its words when it had it before, or the same ones `again`. */
-export type SentComment = Comment & { was?: string; again?: true };
+/** A comment as the agent gets it. `was`: what was said last, in the words it had before. */
+export type SentComment = Comment & { was?: string };
 
-/** One the agent has that was deleted since. `undo`: before it had said anything of it. */
+/**
+ * One the agent has that the person deleted since, or `resolved`. `undo`: deleted before it had said
+ * anything of it.
+ */
 export type GoneComment = Pick<Comment, 'id' | 'words' | 'on' | keyof At> & {
 	undo?: true;
+	resolved?: true;
 };
 
 /** What's sent to make one. */
-export type NewComment = Omit<Comment, 'made' | 'edited' | 'picture' | 'sent' | 'answer'>;
+export type NewComment = Omit<
+	Comment,
+	'number' | 'made' | 'edited' | 'picture' | 'sent' | 'answer' | 'replies' | 'resolved'
+>;
 
 /** What it's on, and where and how that was seen. */
 export type About = Omit<NewComment, 'id' | 'words'>;
 
 /**
  * What someone is writing and hasn't sent: a message to the agent, whose id is `chat`; a comment
- * still to be added, with what it's `about`; or a change to one, with the words it had, `was`. With
+ * still to be added, with what it's `about`; a reply, with the comment it's `to`; or a change to what was
+ * said last on one, by that comment's id, with the words it had, `was`. With
  * no words, nor a drawing, it was sent or taken back, which a tab that was closed or out of sight then
  * has to hear: it can still have the words.
  */
@@ -165,6 +184,7 @@ export type Unsent = {
 	at: number;
 	was?: string;
 	about?: About;
+	to?: string;
 };
 
 /** All of it, by prototype, with '' for one still to be asked for. */

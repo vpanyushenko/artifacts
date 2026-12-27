@@ -17,11 +17,13 @@
 		/** Where it is: see Over.svelte. */
 		bounds?: Rect;
 		sheetTop?: number;
+		hasList: boolean;
 		/** Whether there are several versions to tell apart. */
 		several: boolean;
 		onclose: () => void;
 	};
-	const { trouble, unchanged, title, then, bounds, sheetTop, several, onclose }: Props = $props();
+	const { trouble, unchanged, title, then, bounds, sheetTop, hasList, several, onclose }: Props =
+		$props();
 
 	const left = $derived(unchanged?.left ?? []);
 	/** What went wrong, ahead of why. */
@@ -39,7 +41,7 @@
 </script>
 
 <!-- What didn't come of a message, where there's no chat to say so. -->
-<Over {bounds} {sheetTop} {onclose}>
+<Over {bounds} {sheetTop} {hasList} {onclose}>
 	{#snippet icon()}
 		{#if trouble}
 			<TriangleAlert class="size-4 text-amber-900" />

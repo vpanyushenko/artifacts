@@ -2,13 +2,13 @@
 	import { Check, Pencil } from '@lucide/svelte';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
-	import type { Waiting } from './waits.ts';
+	import { isRunning, type Waiting } from './waits.ts';
 
 	type Props = {
 		/** None for one still being written. */
 		number?: number;
 		look?: Look;
-		/** Its part isn't on the page that shows. */
+		/** Its comment was deleted. */
 		gone?: boolean;
 		/** When it goes to the agent, while it waits for that. */
 		going?: Waiting;
@@ -18,21 +18,24 @@
 	const color = $derived.by(() => {
 		if (look === 'done') return 'bg-mark-done text-white';
 		if (look === 'undone') return 'bg-mark-undone text-white';
-		if (!number) return 'text-mark ring-mark ring-[1.5px] ring-inset';
-		if (look === 'sent' || gone) return 'text-gray-900 ring-gray-700 ring-[1.5px] ring-inset';
-		return 'bg-mark text-white';
+		if (look || gone) return 'text-gray-900 ring-gray-700 ring-[1.5px] ring-inset';
+		return number ? 'bg-mark text-white' : 'text-mark ring-mark ring-[1.5px] ring-inset';
 	});
 </script>
 
-<!-- A comment's number in a list, which turns as its pin on the prototype does. -->
+<!-- A comment's number in a line of its own, which turns as its pin on the prototype does. -->
 <span
-	class="relative grid size-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-semibold {color}"
+	class={[
+		'relative grid size-5 shrink-0 place-items-center rounded-full leading-none font-semibold',
+		Number(number) > 99 ? 'text-[9px]' : 'text-[11px]',
+		color,
+	]}
 	aria-hidden="true"
 >
-	{#if going?.is === 'soon' || going?.is === 'busy'}
+	{#if going && isRunning(going)}
 		<Ring {going} bare />
 	{/if}
-	{#if look === 'done'}
+	{#if look === 'done' || look === 'resolved'}
 		<Check class="size-3 stroke-3" />
 	{:else if look === 'undone'}
 		!

@@ -32,7 +32,7 @@ function missed(turn: Turn) {
 	return [
 		`The person${on ? `, on ${atName(on)}` : ''}: ${ask || '(They sent comments alone.)'}`,
 		comments?.length && `Their comments:\n${recall(comments)}`,
-		state === 'done' && gone?.length && `Comments they deleted:\n${recall(gone)}`,
+		state === 'done' && gone?.length && `Comments they deleted or resolved:\n${recall(gone)}`,
 		`The answer: ${cut(turn) ?? said.at(-1) ?? '(None.)'}`,
 	]
 		.filter(Boolean)

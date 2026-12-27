@@ -48,10 +48,13 @@ export type NotGone = {
 /** Every prototype's, by its id. */
 export type GoingNow = Record<string, Going>;
 
-/** What a window says it's in the middle of: on the `page` that shows, or in the `chat`. */
+/**
+ * What a window says it's in the middle of: on the `page` that shows, in the `chat`, or with an `undo` it
+ * offers in a list or a chat.
+ */
 export type Doing = {
 	window: string;
-	what: 'page' | 'chat';
+	what: 'page' | 'chat' | 'undo';
 	is: boolean;
 	/** The version that words in the chat are about. */
 	version?: string;
