@@ -104,6 +104,22 @@ attempt('a drawing with no words is deleted from the list, brought back, opened 
 	await its.getByRole('button', { name: /A drawing/ }).click(); await opened(page); await until(page, 'its line is there', async () => (await page.locator('.marks > svg:not(.unsent) path').count()) >= 1); check((await field(page).inputValue()) === '', 'it has words'); await page.waitForTimeout(450); await page.mouse.click(pay.x, pay.y); await closed(page); await page.locator('.marks .unsent').waitFor();
 	if (!(await its.count())) await page.getByRole('button', { name: /^All comments/ }).click(); await its.waitFor(); await remove(); await page.waitForTimeout(600); await page.reload(); await settled(page); await page.waitForTimeout(600); check(!(await field(page).count()) && !(await page.locator('.marks .unsent').count()), 'it came back'); check(!((kept(app, 'comments.json') as Line[] | undefined) ?? []).some((one) => !one.words), 'it was added');
 }, { group: 'alone' });
+/** How often the box changes shape by itself, with a last line that ends at its edge: as it is, and with room to break before the arrow. */
+const flips = async (page: Page, before: string) => {
+	await page.evaluate(() => { const box = document.querySelector('.field') as HTMLElement; const seen = { flips: 0 }; Object.assign(window, { seen }); new MutationObserver(() => seen.flips++).observe(box, { attributes: true, attributeFilter: ['class'] }); });
+	const found: string[] = [];
+	for (const breaks of [false, true]) {
+		if (breaks) await page.evaluate(() => document.querySelector('.same i')?.before(document.createElement('wbr')));
+		for (const end of ['e', '"', "'", '(', '”', '?']) { const at: string[] = []; for (let many = 30; many <= 100; many += 1) { await field(page).fill(`${before}${'i'.repeat(many)} Change${end}`); await page.waitForTimeout(40); await page.evaluate(() => { (window as never as { seen: { flips: number } }).seen.flips = 0; }); await page.waitForTimeout(60); const by = await page.evaluate(() => (window as never as { seen: { flips: number } }).seen.flips); if (by > 1) at.push(`${many}:${by}`); }
+			console.log(`      ${breaks ? 'with a break' : 'as it is'}, ends in ${end}: ${at.length ? `flips at ${at.join(' ')}` : 'still'}`); if (at.length) found.push(`${breaks ? 'break ' : ''}${end}`); }
+	}
+	return found;
+};
+attempt('a last line that ends in a quote at the edge leaves the box still, by mouse', async (page) => { const at = await middle(page, '#change'); await page.mouse.click(at.x, at.y); await opened(page); const found = await flips(page, 'a\nb\nc\nd\n'); check(!found.length, `flips: ${found.join(' ')}`); }, { group: 'edge' });
+attempt('a last line that ends in a quote at the edge leaves the box still, by finger', async (page) => { const head = await middle(page, 'h1'); await stroke(page, wave(head)); await opened(page); const found = await flips(page, 'a\nb\nc\n'); check(!found.length, `flips: ${found.join(' ')}`); }, { group: 'edge', size: 'tablet' });
+attempt('a part the arrow keys marked, then D', async (page) => {
+	const live = () => page.locator('.marks .live').count(); await glass(page).focus(); await page.keyboard.press('ArrowDown'); await until(page, 'one is marked', async () => (await live()) === 1); await page.keyboard.press('d'); await page.waitForTimeout(300); const left = await live(); const pay = await middle(page, '#pay'); await page.mouse.move(pay.x, pay.y, { steps: 4 }); await page.waitForTimeout(300); console.log(`      marked after D: ${left}, once the mouse moves: ${await live()}`); check(!left, 'it stays marked');
+}, { group: 'edge' });
 attempt('drawn on a part and on a box, it keeps what it is on', async (page, app) => {
 	const at = await middle(page, '#pay'); await page.mouse.click(at.x, at.y); await opened(page); await page.keyboard.type('Move it here'); await optionDrag(page, wave({ x: at.x - 100, y: at.y - 160 })); await until(page, 'a line on the button', async () => (await drawnNow(page)) === 1 && (await label(page)).join() === 'Drawing on Button “Check out”'); check((await page.locator('.marks .live').count()) === 1, 'its outline went'); await page.keyboard.press('Enter'); await closed(page);
 	const one = await save(page, app, 'Move it here'); check(one.shape?.box?.width === 1 && one.shape.lines?.length === 1 && one.on[0]?.name.includes('Check out'), JSON.stringify(one).slice(0, 300));
