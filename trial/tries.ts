@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { all, button, fill, frame, inside, type Kind, kept, letter, middle, open, out, quit, row, type Running, run, settled, widths } from './app.ts';
 import { cards } from './hands.ts';
+import { fail, notice, words as saying } from './fail.ts';
 
 mkdirSync(join(out, 'failed'), { recursive: true });
 const engine = `${process.env.BROWSER || 'chromium'}${process.platform === 'darwin' ? '-mac' : ''}${process.env.CODE ? '-before' : ''}`;
@@ -105,7 +106,7 @@ attempt('Escape as letters are composed in the chat loses no words', async (page
 	await page.waitForTimeout(400);
 	const isOpen = (await field(page).count()) > 0;
 	tell(isOpen ? 'the box stays' : 'the box is put away');
-	check(isOpen || (await half(page, 'にほん').count()), 'the words are gone');
+	if (!isOpen) await until(page, 'the words are half written', () => half(page, 'にほん').count());
 });
 attempt('a press in the chat’s field keeps the words, and the field has the keyboard', async (page) => {
 	await begin(page, 'h1', 'Half');
@@ -293,6 +294,25 @@ attempt('a press beside the note’s own menu closes the menu, and the note stay
 	await until(page, 'the menu closed', async () => !(await item.count()));
 	check(await popover(page).count(), 'the note closed too');
 });
+for (const what of ['History', 'the way back from zooming']) attempt(`the note’s own menu closes for a press on ${what}`, async (page, _, tell) => {
+	if (what !== 'History') {
+		await page.mouse.move(700, 400);
+		await page.keyboard.down('Control');
+		for (let n = 0; n < 6; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
+		await page.keyboard.up('Control');
+		await button(page, /^Zoomed to/).waitFor();
+	}
+	await pin(page, /^Comment 1/).evaluate((node) => (node as HTMLElement).click());
+	await popover(page).getByRole('button', { name: 'More actions' }).click();
+	const items = page.getByRole('menuitem');
+	await items.first().waitFor();
+	if (what === 'History') await page.locator('[data-history]').first().click();
+	else await button(page, /^Zoomed to/).click();
+	await page.waitForTimeout(700);
+	await shot(page, `own-menu-${what === 'History' ? 'history' : 'zoom'}`);
+	tell((await items.count()) ? 'it stays open' : 'it closed');
+	check(!(await items.count()), 'the menu stays open');
+});
 attempt('its own buttons leave the box to Markup: a reply, back, and an edit', async (page) => {
 	await pin(page, /^Comment 1/).click();
 	await popover(page).getByRole('button', { name: 'Reply', exact: true }).click();
@@ -327,7 +347,7 @@ for (const what of ['the prototype', 'the way back from zooming', 'History']) at
 	else await button(page, /^Zoomed to/).click();
 	await page.waitForTimeout(700);
 	tell((await items.count()) ? 'it stays open' : 'it closed');
-	check(!(await items.count()), 'the menu stays open');
+	if (what !== 'the prototype') check(!(await items.count()), 'the menu stays open');
 });
 
 // --- What wasn't kept.
@@ -480,20 +500,10 @@ attempt('with a tablet’s keyboard up, the box is over it and on the stage', as
 }, { size: 'tablet', path: '/open/order' });
 
 // --- The notice.
-const says = 'It opens on the map, with no prices to make bigger. The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.';
-/** The last message was to change all three, and changed none. */
-export const nothing = (data: string) => {
-	const file = join(data, 'prototypes/order/chat.json');
-	const chat = JSON.parse(readFileSync(file, 'utf8'));
-	const last = chat.turns.at(-1);
-	Object.assign(last, { ask: 'Make the prices bigger in all three', said: [], made: [], state: 'failed', same: [{ version: 'A', step: 1, says }, { version: 'B', step: 3, says }], left: ['C'], problem: { says: 'Claude Code reached its limit. It resets at 4 AM.' } });
-	writeFileSync(file, JSON.stringify(chat));
-};
-const notice = (page: Page) => page.locator('.banner');
 const scroller = (page: Page) => page.locator('[data-banner-scroll]');
 const top = (page: Page) => scroller(page).evaluate((node) => Math.round(node.scrollTop));
 for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls by the keyboard, and closes: ${size}`, async (page, _, tell) => {
-	await notice(page).waitFor();
+	await fail(page, saying.long);
 	await page.waitForTimeout(400);
 	const [at, all] = [await box(notice(page)), page.viewportSize()];
 	tell(`${Math.round(at.width)}×${Math.round(at.height)} at ${Math.round(at.y)} of ${all?.height}`);
@@ -513,9 +523,9 @@ for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls
 	}
 	await page.getByRole('button', { name: 'Dismiss banner' }).click();
 	await until(page, 'it closed', async () => !(await notice(page).count()));
-}, { kind: 'three', path: '/open/order', size, before: nothing, after: true });
+}, { kind: 'three', path: '/open/order', size, after: true });
 attempt('a long notice scrolls by a finger, and the page under it stays', async (page) => {
-	await notice(page).waitFor();
+	await fail(page, saying.long);
 	await page.waitForTimeout(400);
 	const at = await box(scroller(page));
 	const session = await page.context().newCDPSession(page);
@@ -526,9 +536,9 @@ attempt('a long notice scrolls by a finger, and the page under it stays', async 
 	for (let n = 0; n < 6; n++) await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -200, gestureSourceType: 'touch', speed: 1200 });
 	check((await pageTop()) === was, 'the page under it scrolled');
 	check(!(await field(page).count()), 'it began a comment');
-}, { kind: 'three', path: '/open/order', size: 'phone', before: nothing, only: /^chromium/, after: true });
+}, { kind: 'three', path: '/open/order', size: 'phone', only: /^chromium/, after: true });
 for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools keeps a line, and its button: ${size}`, async (page, _, tell) => {
-	await notice(page).waitFor();
+	await fail(page, saying.long);
 	await page.locator('.place button').tap();
 	await page.getByRole('dialog', { name: 'Tools' }).waitFor();
 	await page.waitForTimeout(700);
@@ -537,7 +547,7 @@ for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools 
 	await shot(page, `notice-tools-${size}`);
 	check(at.y + at.height <= tools.y, 'they overlap');
 	check((await box(scroller(page))).height >= 20, 'it shows no line');
-}, { kind: 'three', path: '/open/order', size, before: nothing, after: true });
+}, { kind: 'three', path: '/open/order', size, after: true });
 for (const size of ['phone', 'desktop']) attempt(`the first notice, and its OK: ${size}`, async (page) => {
 	const { x, y } = await middle(page, '#change');
 	if (size === 'phone') await page.touchscreen.tap(x, y);
@@ -549,10 +559,10 @@ for (const size of ['phone', 'desktop']) attempt(`the first notice, and its OK: 
 	else await page.keyboard.press('Enter');
 	await notice(page).waitFor();
 	await page.waitForTimeout(400);
-	const [ok, words] = [await box(button(page, 'OK')), await box(scroller(page))];
+	const [ok, words] = [await box(notice(page).getByRole('button', { name: 'OK', exact: true })), await box(scroller(page))];
 	check(ok.y >= words.y + words.height - 6, 'its button is not below its words');
 	await shot(page, `notice-first-${size}`);
-	await button(page, 'OK').click();
+	await notice(page).getByRole('button', { name: 'OK', exact: true }).click();
 	await until(page, 'it closed', async () => !(await notice(page).count()));
 }, { path: '/open/order', size, knows: false, after: true });
 

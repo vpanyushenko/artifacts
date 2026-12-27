@@ -2,21 +2,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from '@playwright/test';
-import { all, button, fill, inside, type Kind, middle, open, out, quit, type Running, run, settled, widths } from './app.ts';
+import { all, button, fill, inside, type Kind, open, out, quit, type Running, run, settled, widths } from './app.ts';
+import { comment, fail, notice, signOut, words } from './fail.ts';
 
-const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
-const says = 'It opens on the map, with no prices to make bigger. The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.';
-const limit = { says: 'Claude Code reached its limit. It resets at 4 AM.' };
-const last = (data: string, change: object) => {
-	const file = join(data, 'prototypes/order/chat.json');
-	const chat = JSON.parse(readFileSync(file, 'utf8'));
-	Object.assign(chat.turns.at(-1), change);
-	writeFileSync(file, JSON.stringify(chat));
-};
-const long = (data: string) => last(data, { ask: 'Make the prices bigger in all three', said: [], made: [], state: 'failed', same: [{ version: 'A', step: 1, says }, { version: 'B', step: 3, says }], left: ['C'], problem: limit });
-const short = (data: string) => last(data, { ask: 'Round the corners more', said: [], made: [], state: 'failed', problem: limit });
-const same = (data: string) => last(data, { ask: 'Make the prices bigger in A', said: [], made: [], state: 'done', same: [{ version: 'A', step: 1, says: 'The prices are that size already.' }] });
-const signedOut = (data: string) => last(data, { ask: 'Round the corners more', said: [], made: [], state: 'failed', problem: { says: 'Claude Code isn’t signed in.', command: 'claude auth login' } });
 const paint = (file: string, css: string) => (data: string) => {
 	const path = join(data, 'prototypes/order/versions', file);
 	writeFileSync(path, readFileSync(path, 'utf8').replace('</style>', `${css}</style>`));
@@ -28,43 +16,31 @@ const under = {
 	busy: 'body{background:repeating-linear-gradient(45deg,#f43f5e 0 14px,#fbbf24 14px 28px,#0ea5e9 28px 42px)}',
 };
 type Scene = { kind?: Kind; path?: string; sizes: string[]; knows?: boolean; before?: (data: string) => void; ready?: (page: Page, app: Running) => Promise<unknown> };
-const there = async (page: Page) => {
-	await page.getByRole('status').filter({ hasText: /Claude Code|Nothing|already/ }).first().waitFor();
-};
-const told = async (page: Page) => {
-	const { x, y } = await middle(page, '#change');
-	if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await page.touchscreen.tap(x, y);
-	else await page.mouse.click(x, y);
-	await field(page).waitFor();
-	await page.waitForTimeout(500);
-	await field(page).fill('Say when it’s ready');
-	await field(page).press('Enter');
-	await page.getByText('Comments send themselves').waitFor();
-};
-const work = (words: string) => async (page: Page) => {
+const work = (words: string, ms = 5200) => async (page: Page) => {
 	await page.getByRole('textbox', { name: /^Message to/ }).fill(words);
 	await page.keyboard.press('Enter');
 	await button(page, 'Stop').waitFor();
-	await page.waitForTimeout(5200);
+	await page.waitForTimeout(ms);
 };
 const scenes: Record<string, Scene> = {
-	'notice-long': { kind: 'three', path: '/open/order', sizes: ['desktop', 'between', 'phone', 'small'], before: long, ready: there },
-	'notice-short': { path: '/open/order', sizes: ['desktop', 'phone'], before: short, ready: there },
-	'notice-same': { kind: 'three', path: '/open/order', sizes: ['desktop', 'phone'], before: same, ready: there },
-	'notice-command': { path: '/open/order', sizes: ['desktop', 'phone'], before: signedOut, ready: there },
-	'notice-first': { path: '/open/order', sizes: ['desktop', 'phone'], knows: false, ready: told },
+	'notice-long': { kind: 'three', path: '/open/order', sizes: ['desktop', 'between', 'phone', 'small'], ready: (page) => fail(page, words.long) },
+	'notice-short': { path: '/open/order', sizes: ['desktop', 'phone'], ready: (page) => fail(page, words.short) },
+	'notice-same': { kind: 'three', path: '/open/order', sizes: ['desktop', 'phone'], ready: (page) => fail(page, words.same) },
+	'notice-command': { path: '/open/order', sizes: ['desktop', 'phone'], before: signOut, ready: (page) => fail(page, words.signedOut) },
+	'notice-first': { path: '/open/order', sizes: ['desktop', 'phone'], knows: false, ready: async (page) => { await comment(page, words.signedOut); await notice(page).waitFor(); } },
 	working: { sizes: ['desktop', 'narrow'], ready: work('Make the prices bigger very slowly') },
-	'working-three': { kind: 'three', sizes: ['narrow'], ready: work('Make the prices bigger in all three very slowly') },
+	'working-three': { kind: 'three', sizes: ['narrow'], ready: work('Make the prices bigger in all three very slowly', 14_000) },
 };
 for (const [name, css] of Object.entries(under)) {
-	scenes[`notice-on-${name}`] = { path: '/open/order', sizes: ['desktop'], before: (data) => { short(data); paint('3.html', css)(data); }, ready: there };
+	scenes[`notice-on-${name}`] = { path: '/open/order', sizes: ['desktop'], before: paint('3.html', css), ready: (page) => fail(page, words.short) };
 }
 
 const only = new RegExp(process.env.ONLY || '.');
 const looks = ['light', 'dark'] as const;
 const sides = ['before', 'after'] as const;
 mkdirSync(join(out, 'sheets'), { recursive: true });
-const picked = Object.entries(scenes).filter(([name]) => only.test(name)).flatMap(([name, scene]) => scene.sizes.map((size) => ({ name, size, scene })));
+const [part = 0, parts = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
+const picked = Object.entries(scenes).filter(([name]) => only.test(name)).flatMap(([name, scene]) => scene.sizes.map((size) => ({ name, size, scene }))).filter((_, at) => at % parts === part);
 const lines: string[] = [];
 const jobs = picked.flatMap(({ name, size, scene: { kind = 'one', path = '/', knows = true, before, ready } }) => looks.flatMap((colorScheme) => sides.map((side) => async () => {
 	const what = `${name}-${size}-${colorScheme}-${side}`;

@@ -24,6 +24,7 @@ await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250)
 event({ type: 'content_block_start', index: 1, content_block: { type: 'tool_use', name: 'Write' } });
 if (/stops at its limit/.test(asked)) { say({ type: 'assistant', error: 'rate_limit' }); say({ type: 'result', is_error: true, result: "You've reached your limit. It resets at 4 AM." }); process.exit(); }
 let index = 2;
+const none = `It opens on the map, with no prices to make bigger.${/at length/.test(words) ? ' The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.' : ''}`;
 const tell = async (text: string) => { index += 1; event({ type: 'content_block_start', index, content_block: { type: 'text' } }); event({ type: 'content_block_delta', index, delta: { text } }); await wait(60); };
 const end = () => { say({ type: 'result', is_error: false, result: 'done' }); process.exit(); };
 const half = async (file: string, page: string) => { writeFileSync(file, page.slice(0, 900)); await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250); writeFileSync(file, page); };
@@ -51,7 +52,7 @@ if (change) {
 	const answer = (says: string) => writeFileSync('answers.json', JSON.stringify(its.map((comment) => ({ comment, done: true, says }))));
 	if (/answers at the end/.test(words) && letter === 'C') answer('The prices are bigger in both.');
 	if (/puts its answer right/.test(words) && words.includes(`${letter} has none`)) answer(`The prices are bigger, but there are none in ${letter}.`);
-	if (words.includes(`${letter} has none`)) { if (!/without a word/.test(words)) await tell('It opens on the map, with no prices to make bigger.'); end(); }
+	if (words.includes(`${letter} has none`)) { if (!/without a word/.test(words)) await tell(none); end(); }
 	await half(file, readFileSync(file, 'utf8').replace('</style>', `${bigger}</style>`));
 	await tell(letter === 'A' ? 'The prices are bigger, beside each drink in the list.' : 'The prices are bigger, under the map.'); end();
 }
@@ -75,7 +76,7 @@ if (named.length) {
 	const its = [...new Set([...now.matchAll(/"comment": "([\w-]+)",\n\s+"says"/g)].map(([, id]) => id))];
 	if (its.length && !/answers at the end/.test(words)) writeFileSync('answers.json', JSON.stringify(its.map((comment) => ({ comment, done: true, says: 'The prices are bigger.' }))));
 	if (!left.includes(opened)) end();
-	if (words.includes(`${opened} has none`)) { await tell('It opens on the map, with no prices to make bigger.'); end(); }
+	if (words.includes(`${opened} has none`)) { await tell(none); end(); }
 	await half('index.html', readFileSync('index.html', 'utf8').replace('</style>', `${bigger}</style>`));
 	await tell('The prices are bigger, and still under each drink.'); end();
 }
