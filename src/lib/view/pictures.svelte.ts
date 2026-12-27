@@ -27,6 +27,11 @@ export class Pictures {
 		return this.#found.get(address) === 'none';
 	}
 
+	/** Those there were none of are asked for once more: as the app closed, it may only have been gone. */
+	askAgain() {
+		for (const [address, found] of this.#found) if (found === 'none') this.#found.delete(address);
+	}
+
 	/** Those before that are still on their way are called off, but for these. */
 	want(addresses: string[]) {
 		this.#wanted = addresses;

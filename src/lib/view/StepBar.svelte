@@ -40,7 +40,7 @@
 {#snippet line(text: string, look: string)}
 	<TitleTooltip {text} showWhenTruncated>
 		{#snippet children(tooltip)}
-			<span class="block {look}" dir="auto" {@attach tooltip}>{text}</span>
+			<span class="block truncate {look}" dir="auto" {@attach tooltip}>{text}</span>
 		{/snippet}
 	</TitleTooltip>
 {/snippet}
@@ -62,10 +62,15 @@
 		{#key name}
 			<Chip label={name} color={isNew ? 'blue' : 'gray'} class={chipClass} />
 		{/key}
-		<div class="min-w-0 flex-1">
-			{@render line(main, tight ? 'line-clamp-2' : 'truncate')}
-			{#if rest}
-				{@render line(rest, 'truncate text-xs leading-5 text-gray-900')}
+		<div class={['min-w-0 flex-1', { 'line-clamp-3': tight }]}>
+			{#if tight}
+				<span class="block" dir="auto">{main}</span>
+				<span class="block text-xs leading-5 text-gray-900" dir="auto">{rest}</span>
+			{:else}
+				{@render line(main, '')}
+				{#if rest}
+					{@render line(rest, 'text-xs leading-5 text-gray-900')}
+				{/if}
 			{/if}
 		</div>
 	</div>
