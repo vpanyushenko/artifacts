@@ -3,7 +3,6 @@
 	import { DropdownPopover, DropdownWrapper } from 'tglow-ui';
 	import type { Rect } from '../core/types.ts';
 	import { touched } from '../narrow.ts';
-	import { sight } from './sight.svelte.ts';
 
 	type Props = {
 		label: string;
@@ -33,20 +32,25 @@
 	}: Props = $props();
 
 	const edge = 8;
-	/** Between it and what it's about, besides the kit's own, for the number on the corner of that. */
+	/** The kit's own, between it and what it hangs from. */
+	const gap = 8;
+	/** Besides that, for the number on the corner of what it's about. */
 	const more = 2;
 	let height = $state(0);
 	/** What it takes, with the room around it. */
-	const tall = $derived(height + 3 * edge);
+	const tall = $derived(more + gap + height + edge);
 	/**
-	 * Where a tablet's keyboard leaves room for it: under what it's about, over that, or on it. The kit
-	 * places it by the whole window, and doesn't see the keyboard.
+	 * Where the stage has room for it: under what it's about, over that, or on it. The kit goes by the
+	 * whole window, so it would lie on what's above the stage, or behind a tablet's keyboard. Once it can
+	 * be told what to stay within, this, the width and what `place` keeps to go.
 	 */
 	const side = $derived.by(() => {
-		const isUnder = near.y + near.height + tall <= bounds.y + bounds.height;
-		if (!sight.now.isTyping || isUnder) return 'under';
+		if (near.y + near.height + tall <= bounds.y + bounds.height) return 'under';
 		return near.y - tall >= bounds.y ? 'over' : 'on';
 	});
+	const width = $derived(
+		`min(${touched.current ? '24rem' : '20.625rem'}, ${bounds.width - 2 * edge}px)`,
+	);
 	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
 
 	/**
@@ -79,18 +83,19 @@
 <svelte:window onkeydowncapture={hearEscape} />
 
 <!-- The kit would close it for any press outside, as on the divider or for one more line of a drawing,
-     so what it asks isn't done: Markup.svelte knows what each press is for. -->
+     so what it asks isn't done: Markup.svelte knows what each press is for. Once the kit says why it
+     closes, and lets that be turned down, this and `hearEscape` go. -->
 <DropdownPopover
 	anchor={place}
 	bind:isOpen={() => true, () => {}}
 	horizontalAlign="left"
 	verticalAlign={side === 'over' ? 'top' : 'bottom'}
-	width={touched.current ? '24rem' : '20.625rem'}
+	{width}
 	role="dialog"
 	aria-label={label}
 	class={[
-		'pointer-events-auto cursor-auto overflow-y-auto focus-visible:ring-focus focus-visible:ring-primary',
-		writing ? 'pt-1.25 pr-0 pb-0 pl-3 ring-primary' : 'px-3 pointer-coarse:py-2.5',
+		'pointer-events-auto cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		writing ? 'ring-primary' : '',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
 	{@attach (node: HTMLElement) => {
@@ -102,6 +107,11 @@
 >
 	<!-- It would close for each of its own buttons too, but for those in a wrapper inside it. -->
 	<DropdownWrapper class="block w-full">
-		<div bind:offsetHeight={height}>{@render children()}</div>
+		<div
+			class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}
+			bind:offsetHeight={height}
+		>
+			{@render children()}
+		</div>
 	</DropdownWrapper>
 </DropdownPopover>

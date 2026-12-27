@@ -324,8 +324,14 @@
 		if (placed) near = placed.rect;
 	});
 
-	/** Whether the page was scrolled since what's open is about was last in sight. */
+	/** Whether it was a scroll that took what's open is about out of sight, or there was one since. */
 	let isScrolled = $state(false);
+	/** When the page was last laid out at another size, as by the divider. */
+	let laidOut = -Infinity;
+	$effect.pre(() => {
+		void [screen.width, screen.height];
+		laidOut = performance.now();
+	});
 	const isOut = $derived(
 		Boolean(near && (near.y + near.height <= view.y || near.y >= view.y + view.height)),
 	);
@@ -1074,7 +1080,9 @@
 	export function heard({ key, pressed, held: isHeldThere, scrolls }: Told) {
 		if (isHeldThere !== undefined) held = isHeldThere;
 		if (scrolls) {
-			isScrolled = true;
+			// Where its parts are now was told ahead of this. A page that's just been laid out at another size
+			// is scrolled by the browser, to keep what's read in place: nobody scrolled it away.
+			if (isOut && performance.now() - laidOut > 300) isScrolled = true;
 			if (pointer) look();
 		}
 		if (pressed) keyed = false;

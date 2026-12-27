@@ -14,6 +14,9 @@
 
 	let button = $state<HTMLElement>();
 	let open = $state(false);
+	let surface = $state<HTMLElement>();
+	// It has the keyboard as it opens, or a key would still be for the prototype behind it.
+	$effect(() => surface?.focus({ preventScroll: true }));
 	const now = $derived(phones.now);
 	const count = $derived(now.is === 'on' ? now.count : 0);
 	const many = $derived(count === 1 ? '1 phone is on' : `${count} phones are on`);
@@ -37,6 +40,14 @@
 		wasOn = now.is === 'on';
 	});
 </script>
+
+<!-- The kit keeps a dialog open as the keyboard goes on from it, and a menu could open beside it. -->
+<svelte:window
+	onfocusin={({ target }) => {
+		if (!open || !(target instanceof Node)) return;
+		if (!surface?.contains(target) && !button?.contains(target)) open = false;
+	}}
+/>
 
 <Button
 	icon={QrCode}
@@ -69,7 +80,13 @@
 	horizontalAlign="right"
 	verticalAlign="bottom"
 	width="17rem"
-	class="cursor-auto overflow-y-auto"
+	class="cursor-auto overflow-y-auto focus-visible:ring-focus focus-visible:ring-primary"
+	{@attach (node: HTMLElement) => {
+		surface = node;
+		return () => {
+			surface = undefined;
+		};
+	}}
 >
 	<div class="grid gap-2 px-1.5 py-1 text-pretty">
 		{#if now.is === 'off' && now.why === 'no network'}
