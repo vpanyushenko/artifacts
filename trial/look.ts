@@ -9,19 +9,22 @@ type Scene = Partial<Made> & { side?: 'before' | 'after'; size?: string; path?: 
 const round = (page: Page) => page.locator('.place button');
 const enter = async (page: Page) => { await round(page).tap(); await page.getByRole('dialog', { name: 'Tools' }).waitFor(); await still(page); };
 const drag = async (page: Page, x: number, y: number) => { const at = (await round(page).boundingBox())!; const cdp = await page.context().newCDPSession(page); const touch = (type: string, touchPoints: object[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints } as never); const from = { x: at.x + 22, y: at.y + 22 }; await touch('touchStart', [from]); for (let n = 1; n < 11; n++) await touch('touchMove', [{ x: from.x + ((x - from.x) * n) / 10, y: from.y + ((y - from.y) * n) / 10 }]); await touch('touchEnd', []); await still(page); };
+const quiet = async (page: Page) => { await enter(page); await page.locator('.panel').getByRole('button', { name: 'Comment', exact: true }).tap(); };
 const pairs: Record<string, Scene> = {
 	'closed-before': { side: 'before' }, 'closed-after': {},
 	'open-before': { side: 'before', does: async (page) => { await page.getByRole('button', { name: /^History/ }).first().tap(); await page.getByRole('menuitemradio').first().waitFor(); } }, 'open-after': { does: enter },
 	'many-before': { side: 'before', versions: 26 }, 'many-after': { versions: 26, does: async (page) => { await enter(page); await page.locator('.panel [aria-haspopup="menu"]').tap(); } },
 	'wide-before': { side: 'before', size: 'sideways' }, 'wide-after': { size: 'sideways', does: enter },
+	'quiet-before': { side: 'before', comments: 0, does: (page) => page.locator('[data-commenting]').tap() }, 'quiet-after': { comments: 0, does: (page) => quiet(page) },
+	'app-before': { side: 'before', size: 'slim', path: '/' }, 'app-after': { size: 'slim', path: '/' }, 'app-open': { size: 'slim', path: '/', does: async (page) => { await round(page).click(); } },
 };
 const states: Record<string, Scene> = {
-	one: { versions: 1, steps: 40, path: '/open/order', does: enter }, 'one-closed': { versions: 1, steps: 3, path: '/open/order' }, four: { versions: 4, does: enter },
+	one: { versions: 1, steps: 40, path: '/open/order', does: enter }, 'one-closed': { versions: 1, steps: 3, path: '/open/order' }, 'one-quiet': { versions: 1, steps: 3, path: '/open/order', does: (page) => quiet(page) }, four: { versions: 4, does: enter },
 	off: { comments: 0, does: async (page) => { await enter(page); await page.locator('.panel').getByRole('button', { name: 'Comment', exact: true }).tap(); } },
 	older: { does: async (page) => { await enter(page); for (let n = 0; n < 2; n++) { await page.getByRole('button', { name: 'Back a step' }).tap(); await still(page); } } },
 	fresh: { does: async (page, app) => { await still(page); put(app.data, 'C', 3); await page.locator('.place .bg-primary').waitFor(); } }, 'fresh-open': { does: async (page, app) => { await still(page); put(app.data, 'C', 3); await page.locator('.place .bg-primary').waitFor(); await enter(page); } },
 	tucked: { does: (page) => drag(page, 359, 420) }, places: { does: async (page) => { await round(page).click({ button: 'right' }); } },
-	cut: { does: async (page, app) => { await still(page); await app.stop(); await page.locator('.place .bg-amber-600').waitFor({ timeout: 15000 }); } }, 'cut-open': { does: async (page, app) => { await still(page); await app.stop(); await page.locator('.place .bg-amber-600').waitFor({ timeout: 15000 }); await enter(page); } },
+	'cut-quiet': { does: async (page, app) => { await quiet(page); await still(page); await app.stop(); await page.locator('.place .bg-amber-600').waitFor({ timeout: 15000 }); } }, cut: { does: async (page, app) => { await still(page); await app.stop(); await page.locator('.place .bg-amber-600').waitFor({ timeout: 15000 }); } }, 'cut-open': { does: async (page, app) => { await still(page); await app.stop(); await page.locator('.place .bg-amber-600').waitFor({ timeout: 15000 }); await enter(page); } },
 	notice: { told: false, does: async (page) => { await drag(page, 330, 20); await page.touchscreen.tap(120, 150); await page.getByRole('textbox', { name: 'Your comment' }).fill('Make this bigger'); await page.getByRole('button', { name: /^Add comment/ }).tap(); await page.getByRole('button', { name: 'OK', exact: true }).waitFor(); } },
 	writing: { does: async (page) => { await page.touchscreen.tap(120, 330); await page.getByRole('textbox', { name: 'Your comment' }).fill('Make this bigger'); } }, cards: { does: async (page) => { await enter(page); await page.locator('.panel [data-history]').tap(); await still(page, 1500); } },
 	window: { size: 'slim', does: async (page) => { await round(page).click(); } },
