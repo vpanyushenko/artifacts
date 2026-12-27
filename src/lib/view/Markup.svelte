@@ -703,6 +703,8 @@
 		const turn = turns;
 		begun = performance.now();
 		const wasOn = commenting;
+		// What a drag by the same finger, pencil or mouse would do.
+		const how = trace?.line ? 'Draw' : 'Drag a box';
 		// As it's pressed, but where nothing is known to be: a phone gives a field its keyboard only then.
 		if (!open && !('spot' in what && isBare)) {
 			const spot = 'spot' in what ? { ...what.spot, width: 0, height: 0 } : undefined;
@@ -719,7 +721,7 @@
 		const page = link;
 		if (!page || !found) {
 			if (was?.kind === 'begun') close();
-			if (!open) say('There’s nothing to comment on there. Drag a box around what you mean.');
+			if (!open) say(`There’s nothing to comment on there. ${how} around what you mean.`);
 			return;
 		}
 		hover = undefined;
@@ -825,19 +827,26 @@
 		while (pointer && at !== pointer) {
 			at = pointer;
 			const found = await link?.at({ x: at.x / scale, y: at.y / scale });
-			if (!covers || !pointer) continue;
+			if (!covers || draws || !pointer) continue;
 			hover = found;
 			isBare = !found;
 		}
 		looking = false;
 	}
-	function forget() {
-		pointer = undefined;
+	function unmark() {
 		hover = undefined;
 		isBare = false;
 	}
+	function forget() {
+		pointer = undefined;
+		unmark();
+	}
 	$effect(() => {
 		if (!covers) untrack(forget);
+		// A mouse that draws points at no part: its lines say what they're on.
+		else if (draws) untrack(() => pointer && unmark());
+		// It points again, from where it was left.
+		else untrack(() => pointer && !press && look());
 	});
 
 	/** The fingers down. Two scroll the page, as with one it's drawn on. */
@@ -894,9 +903,10 @@
 				if (Math.hypot(x - lastX, y - lastY) > 1.5) line?.push([x, y]);
 			}
 			press = { ...press, to, ...(line && { line }) };
-		} else if (!was && !press && !draws) {
+		} else if (!was && !press) {
 			pointer = to;
-			look();
+			if (draws) unmark();
+			else look();
 		}
 	}
 

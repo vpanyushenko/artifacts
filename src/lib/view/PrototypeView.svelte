@@ -112,7 +112,11 @@
 	const older = $derived(step.number === newest ? undefined : step.number);
 	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
 	let commenting = $state(true);
-	let drawing = $state(false);
+	/** Whether the next comment is drawn with no key held. It's for the version that's open. */
+	let drawing = $derived.by(() => {
+		void at;
+		return false;
+	});
 	/** A comment belongs to a finished page, so a draft can only be looked at and used. */
 	const drafting = $derived(!newest);
 	let markup = $state<ReturnType<typeof Markup>>();
