@@ -22,9 +22,11 @@ jobs:
           - { name: "Touch, Chrome", keeps: touch, group: touch, run: node trial/tries.ts }
           - { name: "Touch, Safari", keeps: touch-webkit, group: touch, browser: webkit, run: node trial/tries.ts }
           - { name: "Touch, Firefox", keeps: touch-firefox, group: touch, browser: firefox, run: node trial/tries.ts }
+          - { name: "First gesture, Firefox", keeps: first-firefox, group: first, browser: firefox, times: 10, run: node trial/tries.ts }
+          - { name: "First gesture, Chrome", keeps: first, group: first, times: 10, run: node trial/tries.ts }
           - { name: "Widths", keeps: widths, fonts: true, run: node trial/widths.ts }
           - { name: "Pictures", keeps: look, fonts: true, run: node trial/look.ts }
-          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: cfe2bf17b67b648833f21d32f99c9744e1faeaf0, run: node trial/look.ts }
+          - { name: "Pictures before", keeps: look-before, fonts: true, side: before, sha: 8704a34776d507452a89a189da4bc1003d5fc7e0, run: node trial/look.ts }
           - { name: "The app", keeps: window, run: "xvfb-run -a node trial/window.ts" }
     defaults:
       run:
@@ -57,6 +59,7 @@ jobs:
           STATES: ${{ matrix.states }}
           AT: ${{ matrix.at }}
           GROUP: ${{ matrix.group }}
+          TIMES: ${{ matrix.times }}
           BROWSER: ${{ matrix.browser }}
           SIDE: ${{ matrix.side }}
       - if: always()
