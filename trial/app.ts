@@ -108,7 +108,7 @@ export const button = (page: Page, name: string | RegExp) => page.getByRole('but
 export const row = (page: Page, name: string | RegExp) => page.getByRole('menuitemradio', { name }).first();
 export const choice = (page: Page, name: string | RegExp) => page.getByRole('tab', { name }).first();
 /** The letter in the switch, and the page that shows. */
-export const letter = (page: Page, one: string) => page.locator('fieldset[aria-label="Version"]').getByRole('tab', { name: new RegExp(`^Version ${one}\\b`) });
+export const letter = (page: Page, one: string) => page.locator('fieldset[aria-label="Version"], [role="tablist"][aria-label="Version"]').getByRole('tab', { name: new RegExp(`^Version ${one}\\b`) });
 export const frame = (page: Page) => page.locator('.screen iframe:not([inert])');
 export const inside = (page: Page) => page.frameLocator('.screen iframe:not([inert])');
 export async function middle(page: Page, selector: string) {
