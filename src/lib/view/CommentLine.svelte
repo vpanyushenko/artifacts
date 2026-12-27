@@ -61,7 +61,7 @@
 
 {#snippet what()}
 	{const isOff = $derived(offered || now === 'deleted')}
-	<Bubble {number} {look} gone={now === 'deleted'} {going} />
+	<Bubble number={now === 'draft' ? undefined : number} {look} gone={now === 'deleted'} {going} />
 	<span class="min-w-0 flex-1">
 		<!-- The same as its number, for who can't see that. -->
 		<span class="sr-only">{number ? `Comment ${number}` : 'Comment'}, {stands}:</span>
