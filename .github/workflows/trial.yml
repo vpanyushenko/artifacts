@@ -35,13 +35,10 @@ jobs:
           - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/6", run: "node trial/talk.ts" }
           - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/6", run: "node trial/talk.ts" }
           - { name: "Talk 6, Firefox", keeps: talk-6-firefox, quick: true, browser: firefox, part: "5/6", run: "node trial/talk.ts" }
-          - { name: "On, on the merge alone", keeps: on-before, quick: true, sha: 8a8c8044, code: ../before, only: "^on ", run: "node trial/talk.ts" }
-          - { name: "Pictures, chat", keeps: look-chat, quick: true, fonts: true, sha: 298283ea, only: "^(waiting|answered|check-open|next-step)$", run: "node trial/look.ts" }
-          - { name: "Pictures, browser", keeps: look-browser, quick: true, fonts: true, sha: 298283ea, only: "^(browser-list|browser-note|versions)$", run: "node trial/look.ts" }
-          - { name: "Pictures, older", keeps: look-older, quick: true, fonts: true, sha: 298283ea, only: "^older", run: "node trial/look.ts" }
-          - { name: "Empty frames, Chrome", keeps: flash, flat: true, sha: b564dcbff5890966115e6526b0a81d5440a29632, run: "node trial/flash.ts" }
-          - { name: "Empty frames, Safari", keeps: flash-webkit, flat: true, browser: webkit, sha: b564dcbff5890966115e6526b0a81d5440a29632, run: "node trial/flash.ts" }
-          - { name: "Empty frames, Firefox", keeps: screen-firefox, flat: true, browser: firefox, sha: b564dcbff5890966115e6526b0a81d5440a29632, run: "xvfb-run -a -s '-screen 0 1280x1000x24' node trial/screen.ts" }
+          - { name: "On 7, on main", keeps: on-main, quick: true, sha: 298283ea, code: ../before, only: "^on 7", run: "node trial/talk.ts" }
+          - { name: "Empty frames, Chrome", keeps: flash, flat: true, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Safari", keeps: flash-webkit, flat: true, browser: webkit, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Firefox", keeps: screen-firefox, flat: true, browser: firefox, sha: 298283ea, bare: true, run: "xvfb-run -a -s '-screen 0 1280x1000x24' node trial/screen.ts" }
     defaults:
       run:
         shell: bash
@@ -69,6 +66,7 @@ jobs:
         run: |
           git fetch -q --depth 60 origin feat-22-comments-and-chat-as-one main; git fetch -q --depth 1 origin b564dcbff5890966115e6526b0a81d5440a29632
           git worktree add -q --detach ../before ${{ matrix.sha }}
+          if [ "${{ matrix.bare }}" = true ]; then sed -i "s/under = timeline.isShown .*;/under = undefined;/" ../before/src/lib/view/Stage.svelte; (cd ../before; git diff | grep "^[+-]"); fi
           cd ../before && sed -i 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
       - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
         timeout-minutes: 7
