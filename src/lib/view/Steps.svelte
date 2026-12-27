@@ -212,16 +212,22 @@
 		}, 100);
 		return () => clearTimeout(later);
 	});
+	/** When the page that shows came, and how long its picture stays over it: StepCard.svelte has why. */
+	let came = 0;
+	const paints = 300;
+	$effect(() => {
+		void shown;
+		came = performance.now();
+	});
 	// Once it's back in its place it goes. The page that was opened can still be on its way there.
 	$effect(() => {
 		if (!timeline.isShown || timeline.isOpen || !timeline.isStill) return;
 		const { looked } = timeline;
-		if (looked ? shown === looked.page && asked.page === shown : shown === opened.page) {
-			untrack(() => timeline.end());
-			return;
-		}
-		const late = setTimeout(() => timeline.end(), 3000);
-		return () => clearTimeout(late);
+		const isThere = looked ? shown === looked.page && asked.page === shown : shown === opened.page;
+		const wait = isThere ? came + paints - performance.now() : 3000;
+		if (wait <= 0) return untrack(() => timeline.end());
+		const later = setTimeout(() => timeline.end(), wait);
+		return () => clearTimeout(later);
 	});
 
 	// What was open as this last looked: its version, its place, and how many steps there were.

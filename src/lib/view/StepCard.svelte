@@ -132,8 +132,12 @@
 		will-change: opacity;
 	}
 
+	/* Its page has come under it. A browser takes a frame or two to paint one that was hidden, so its picture
+	   goes only after that. */
 	.live .page {
-		visibility: hidden;
+		box-shadow: none;
+		opacity: 0;
+		transition: opacity var(--motion-duration-quick) var(--motion-ease-out) 160ms;
 	}
 
 	img {
