@@ -1,0 +1,56 @@
+name: Trial
+on:
+  push:
+    branches: [trial-22]
+concurrency:
+  group: trial-22
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  trial:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.on || 'ubuntu-latest' }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/2", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/2", run: "node trial/talk.ts" }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: mkdir -p trial-out && bun install --frozen-lockfile
+      - run: |
+          if [ "${{ matrix.quick }}" = true ]; then sed -i 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts; fi
+          (if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}; else bun run browsers; fi > /dev/null) & browsers=$!
+          bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
+          wait $browsers
+      - if: matrix.fonts
+        run: trial/fonts.sh
+      - if: matrix.sha
+        run: |
+          git fetch -q --depth 1 origin ${{ matrix.sha }}
+          git worktree add -q ../before FETCH_HEAD
+          cd ../before && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
+      - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+        timeout-minutes: 7
+        env:
+          ONLY: ${{ matrix.only }}
+          BROWSER: ${{ matrix.browser }}
+          PART: ${{ matrix.part || '0/1' }}
+      - if: always()
+        run: trial/keep.sh ${{ matrix.keeps }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
