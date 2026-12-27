@@ -314,7 +314,9 @@
 		const late = new Promise((done) => setTimeout(done, 300));
 		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
 		if (page !== step.page || !ready.has(page) || stays) return;
-		under = timeline.isShown || shown === page ? undefined : loaded;
+		// While there's one, the page that shows isn't painted yet, and would hold nothing.
+		const before = under ?? loaded;
+		under = timeline.isShown || before?.step.page === page ? undefined : before;
 		loaded = { letter, step };
 	}
 	$effect(() => {
@@ -325,16 +327,20 @@
 		});
 	});
 
-	// It goes once the new one is painted, or soon: a page can be too busy to say, or show what's under it.
+	// It goes once the new one is painted, or in a while: a page can have nothing to paint, or be too busy to
+	// say. On a slow machine a first picture takes more than half a second.
 	$effect(() => {
-		const was = under;
-		if (!was || !shown) return;
+		if (!under || !shown) return;
+		let isOver = false;
 		const go = () => {
-			if (under === was) under = undefined;
+			if (!isOver) under = undefined;
 		};
 		links[shown]?.painted().then(go);
-		const late = setTimeout(go, 200);
-		return () => clearTimeout(late);
+		const late = setTimeout(go, 1000);
+		return () => {
+			isOver = true;
+			clearTimeout(late);
+		};
 	});
 
 	/** That page by its address, which stays the same as History opens and closes over it. */

@@ -17,17 +17,31 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "App on macOS latest, this first", keeps: own-first-latest, on: macos-latest, flat: true, sha: 298283ea, run: "trial/turns.sh" }
-          - { name: "App on macOS 15, this first", keeps: own-first-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh" }
-          - { name: "The three again 1, chromium", keeps: again-1-chromium, quick: true, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 1, webkit", keeps: again-1-webkit, quick: true, browser: webkit, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 1, firefox", keeps: again-1-firefox, quick: true, browser: firefox, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 2, chromium", keeps: again-2-chromium, quick: true, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 2, webkit", keeps: again-2-webkit, quick: true, browser: webkit, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 2, firefox", keeps: again-2-firefox, quick: true, browser: firefox, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 3, chromium", keeps: again-3-chromium, quick: true, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 3, webkit", keeps: again-3-webkit, quick: true, browser: webkit, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
-          - { name: "The three again 3, firefox", keeps: again-3-firefox, quick: true, browser: firefox, only: "^(found 2c|found 3|on 2)", run: "node trial/talk.ts" }
+          - { name: "App on macOS latest, this first", keeps: own-first-latest, on: macos-latest, flat: true, sha: 298283ea, run: "trial/turns.sh after hold after" }
+          - { name: "App on macOS latest, main first", keeps: own-last-latest, on: macos-latest, flat: true, sha: 298283ea, run: "trial/turns.sh hold after after" }
+          - { name: "App on macOS 15, this first", keeps: own-first-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh after hold after" }
+          - { name: "App on macOS 15, main first", keeps: own-last-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh hold after after" }
+          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Chrome", keeps: talk-4, quick: true, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Chrome", keeps: talk-5, quick: true, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Chrome", keeps: talk-6, quick: true, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Safari", keeps: talk-1-webkit, quick: true, browser: webkit, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Safari", keeps: talk-2-webkit, quick: true, browser: webkit, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Safari", keeps: talk-3-webkit, quick: true, browser: webkit, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Safari", keeps: talk-4-webkit, quick: true, browser: webkit, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Safari", keeps: talk-5-webkit, quick: true, browser: webkit, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Safari", keeps: talk-6-webkit, quick: true, browser: webkit, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Firefox", keeps: talk-1-firefox, quick: true, browser: firefox, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Firefox", keeps: talk-2-firefox, quick: true, browser: firefox, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Firefox", keeps: talk-3-firefox, quick: true, browser: firefox, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Firefox", keeps: talk-6-firefox, quick: true, browser: firefox, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Empty frames, Chrome", keeps: flash, flat: true, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Safari", keeps: flash-webkit, flat: true, browser: webkit, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Firefox", keeps: screen-firefox, flat: true, browser: firefox, sha: 298283ea, bare: true, run: "xvfb-run -a -s '-screen 0 1280x1000x24' node trial/screen.ts" }
     defaults:
       run:
         shell: bash
