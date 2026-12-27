@@ -64,7 +64,12 @@ export class Pictures {
 			for (const one of old.slice(0, Math.max(0, this.#found.size - most))) this.#found.delete(one);
 			this.#next();
 		};
-		picture.onload = () => end(picture);
+		// Read ahead of being drawn, which would hold up the frame it first shows in.
+		picture.onload = () =>
+			picture.decode().then(
+				() => this.#coming.get(address) === picture && end(picture),
+				() => end('none'),
+			);
 		picture.onerror = () => end('none');
 		picture.src = address;
 	}
