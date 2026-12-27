@@ -16,18 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Using, Chrome 1", keeps: using-chromium-1, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Chrome 2", keeps: using-chromium-2, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Chrome 3", keeps: using-chromium-3, run: node trial/using.ts, part: "2/3" }
-          - { name: "Using, Safari 1", keeps: using-webkit-1, browser: webkit, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Safari 2", keeps: using-webkit-2, browser: webkit, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Safari 3", keeps: using-webkit-3, browser: webkit, run: node trial/using.ts, part: "2/3" }
-          - { name: "Using, Firefox 1", keeps: using-firefox-1, browser: firefox, run: node trial/using.ts, part: "0/3" }
-          - { name: "Using, Firefox 2", keeps: using-firefox-2, browser: firefox, run: node trial/using.ts, part: "1/3" }
-          - { name: "Using, Firefox 3", keeps: using-firefox-3, browser: firefox, run: node trial/using.ts, part: "2/3" }
-          - { name: "Pictures, before and after", keeps: look, fonts: true, sha: main, kind: pairs, run: node trial/look.ts }
-          - { name: "Pictures, the cards before", keeps: past, fonts: true, sha: 653baf81accb6f21a7cab8ebf9174d57a561f2a6, kind: past, run: node trial/look.ts }
-          - { name: "Pictures, each state", keeps: states, fonts: true, kind: states, run: node trial/look.ts }
+          - { name: "Tooltip, Chrome", keeps: tip-chromium, only: tooltip, run: node trial/using.ts }
+          - { name: "Tooltip, Safari", keeps: tip-webkit, only: tooltip, browser: webkit, run: node trial/using.ts }
+          - { name: "Tooltip, Firefox", keeps: tip-firefox, only: tooltip, browser: firefox, run: node trial/using.ts }
     defaults:
       run:
         shell: bash

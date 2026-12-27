@@ -173,6 +173,15 @@ attempt('its tooltip shows by the keyboard too', async (page) => {
 	if (!(await has(round(page)))) return console.log('      Tab skips buttons here'); await tip.waitFor(); await still(page); const [a, b] = [await box(round(page)), await box(tip)]; check(b.x >= 0 && b.x + b.width <= a.x && b.y + b.height <= 800, JSON.stringify([a, b])); await page.keyboard.press('Escape');
 }, { size: 'slim' });
 
+attempt('its tooltip after a drag by the mouse, and with the menu of places', async (page) => {
+	const tip = page.locator('[data-tg-tooltip]'); const away = async () => { await page.mouse.move(250, 300); await still(page, 900); }; const over = async () => { const at = await box(round(page)); await page.mouse.move(at.x + 20, at.y + 20); return at; };
+	await page.evaluate(() => { for (const type of ['pointerenter', 'pointerleave', 'pointerdown']) document.querySelector('.place')!.parentElement!.addEventListener(type, () => console.log(`HEARD ${type}`)); }); page.on('console', (one) => one.text().startsWith('HEARD') && console.log(`      ${one.text()}`));
+	await over(); await tip.waitFor(); const at = await box(round(page)); await page.mouse.down(); await page.mouse.move(at.x - 120, at.y - 100, { steps: 6 }); await still(page, 300); check(!(await tip.count()), 'it shows in a drag'); await page.mouse.up(); await still(page); console.log(`      after the drag: ${await tip.count()} tooltips`); await away();
+	await round(page).focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await still(page); const byKey = (await has(round(page))) ? await tip.count() : 'Tab skips it'; console.log(`      by the keyboard after a drag: ${byKey}`);
+	await page.mouse.move(251, 301); await still(page, 900); await over(); await tip.waitFor(); console.log('      pointed at again: 1');
+	await page.mouse.click((await box(round(page))).x + 20, (await box(round(page))).y + 20, { button: 'right' }); await places(page).waitFor(); await still(page); check(!(await tip.count()), 'it shows over the menu of places'); await page.keyboard.press('Escape'); await gone(page, 'closed'); check(byKey !== 0, 'none by the keyboard after a drag');
+}, { size: 'slim' });
+
 const [part = 0, of = 1] = (process.env.PART ?? '0/1').split('/').map(Number); process.setMaxListeners(0);
 const failed: string[] = [];
 await all(tries.filter(({ name }, at) => at % of === part && (!process.env.ONLY || new RegExp(process.env.ONLY).test(name))).map(({ name, does, size, more, path, ...made }) => async () => {
