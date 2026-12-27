@@ -36,18 +36,29 @@
 	/** Between it and what it's about, besides the kit's own, for the number on the corner of that. */
 	const more = 2;
 	let height = $state(0);
+	/** What it takes, with the room around it. */
+	const tall = $derived(height + 3 * edge);
+	/**
+	 * Where a tablet's keyboard leaves room for it: under what it's about, over that, or on it. The kit
+	 * places it by the whole window, and doesn't see the keyboard.
+	 */
+	const side = $derived.by(() => {
+		const isUnder = near.y + near.height + tall <= bounds.y + bounds.height;
+		if (!sight.now.isTyping || isUnder) return 'under';
+		return near.y - tall >= bounds.y ? 'over' : 'on';
+	});
 	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
 
 	/**
 	 * What it hangs from, in the window's pixels: what of that is on the stage, or the edge it's all
-	 * behind. So it's never over the chat, nor under a tablet's keyboard, which the kit doesn't see.
+	 * behind, so it's never over the chat.
 	 */
 	function place() {
+		// The kit looks for room again as what's read here changes, so also as it grows.
+		void height;
 		const from = ground?.getBoundingClientRect();
 		if (!from) return null;
-		// Its height is asked for with no keyboard too, so the kit looks for room again as it grows.
-		const under = height + 3 * edge;
-		const last = bounds.y + bounds.height - edge - (sight.now.isTyping ? under : 0);
+		const last = bounds.y + bounds.height - edge - (side === 'on' ? tall : 0);
 		const x = within(near.x, bounds.x + edge, bounds.x + bounds.width - edge);
 		const y = within(near.y - more, bounds.y + edge, last);
 		const end = within(near.y + near.height + more, y, last);
@@ -73,7 +84,7 @@
 	anchor={place}
 	bind:isOpen={() => true, () => {}}
 	horizontalAlign="left"
-	verticalAlign="bottom"
+	verticalAlign={side === 'over' ? 'top' : 'bottom'}
 	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
