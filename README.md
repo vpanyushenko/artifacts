@@ -36,7 +36,7 @@ At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is 
 
 A prototype fills the space it has, at its real size, and is laid out again as you move the divider or the window. **Phone**, **Tablet** and **Desktop**, in the menu of sizes over it, show it as big as one of those, shrunk to fit.
 
-Pinch on the trackpad to zoom in on what's under the pointer, up to four times, or turn a mouse's wheel with Command held. Two fingers then move around it, and at its edge the page scrolls. The corner says how far in you are, as **150%**: press it to go back. By keyboard, **+** and **-** zoom and **0** goes back. You can comment while zoomed in, and another version opens at the same place. A prototype that has a pinch of its own, as a map does, gets it with **Use**.
+Pinch on the trackpad to zoom in on what's under the pointer, up to four times, or turn a mouse's wheel with Command held. Two fingers then move around it, and at its edge the page scrolls. The corner says how far in you are, as **150%**: press it to go back. By keyboard, **+** and **-** zoom and **0** goes back. You can comment while zoomed in, and another version opens at the same place. A prototype that has a pinch of its own, as a map does, gets it with **Comment** off.
 
 ## Run it
 
