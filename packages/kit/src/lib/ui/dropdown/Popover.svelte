@@ -144,8 +144,10 @@
   let wrapper_focus_place: FocusPlace | null = null;
   // How a click outside closed it: from what had focus in it, and whether the press landed on a
   // control (a field, a button), which acts and keeps focus off the trigger whether or not the
-  // browser gave it focus (Safari gives a pressed button none).
-  let click_close: { from: Element | null; isOnControl: boolean } | null = null;
+  // browser gave it focus (Safari gives a pressed button none). `isGoingDown` for a right-click,
+  // which closes it before the browser has moved focus for the press.
+  let click_close: { from: Element | null; isOnControl: boolean; isGoingDown?: boolean } | null =
+    null;
   let is_press_on_control = false;
   // Closed through its own close (Esc, a pick, Tab out, a click outside), not code's hideDropdown.
   let is_closed_by_person = false;
@@ -226,10 +228,14 @@
 
       const closed = readClosed(left_from, is_by_person);
 
-      tick().then(() => {
+      function returnFocus() {
         // Opened again meanwhile: it holds focus as it opens.
         if (!active) returnDropdownFocus(closed);
-      });
+      }
+
+      // Handed back ahead of the press's own move, focus would go to the page after all.
+      if (closed_by_click?.isGoingDown) setTimeout(returnFocus);
+      else tick().then(returnFocus);
     });
   });
 
@@ -320,40 +326,49 @@
   }
 
   // The least width what it holds fits in: a list of a set width needs all of it, text only its
-  // longest word.
+  // longest word. Given a `width`, it is that width.
   let content_width = 0;
 
-  // Against the window's far edge it has no room at all, so it is only as wide as it must be.
-  function readContentWidth(surface: HTMLElement) {
-    const { left, right, minWidth, maxWidth } = surface.style;
+  // Against the window's far edge it has no room at all, so it is only as wide as it must be. A set
+  // width keeps to the least and most its classes allow.
+  function readContentWidth(surface: HTMLElement, set_width: string | undefined) {
+    const { left, right, width: placed_width, minWidth, maxWidth } = surface.style;
 
-    Object.assign(surface.style, { left: "100%", right: "auto", minWidth: "0", maxWidth: "none" });
+    Object.assign(surface.style, {
+      left: "100%",
+      right: "auto",
+      width: set_width ?? "",
+      minWidth: set_width ? "" : "0",
+      maxWidth: set_width ? "" : "none"
+    });
 
     const least_width = surface.offsetWidth;
 
-    Object.assign(surface.style, { left, right, minWidth, maxWidth });
+    Object.assign(surface.style, { left, right, width: placed_width, minWidth, maxWidth });
 
     return least_width;
   }
 
-  // Read as it opens, and again as what it holds changes (the Filter menu's fields give way to a
-  // field's own, wider, list).
-  function fitContent(surface: HTMLElement) {
-    function fit() {
-      const next_width = readContentWidth(surface);
+  // Read as it opens, and again as its set width changes (a chart card's, as the card resizes) or
+  // what it holds does (the Filter menu's fields give way to a field's own, wider, list).
+  function fitContent(set_width: string | undefined) {
+    return (surface: HTMLElement) => {
+      function fit() {
+        const next_width = readContentWidth(surface, set_width);
 
-      if (next_width === content_width) return;
+        if (next_width === content_width) return;
 
-      content_width = next_width;
-      computePosition();
-    }
+        content_width = next_width;
+        computePosition();
+      }
 
-    const observer = new MutationObserver(fit);
+      const observer = new MutationObserver(fit);
 
-    untrack(fit);
-    observer.observe(surface, { childList: true, subtree: true });
+      untrack(fit);
+      observer.observe(surface, { childList: true, subtree: true });
 
-    return () => observer.disconnect();
+      return () => observer.disconnect();
+    };
   }
 
   function computePosition() {
@@ -406,7 +421,8 @@
     // as the class is, so at the App's smaller --ui-scale the floor shrinks with the content
     // instead of leaving an empty strip beside it. An anchor is no trigger, and can be as wide as a
     // row or a paragraph, so there the floor is 14rem alone.
-    const min_w = Math.max(is_anchored ? 0 : rect.width, 14 * root_font_size);
+    const floor_width = 14 * root_font_size;
+    const min_w = Math.max(is_anchored ? 0 : rect.width, floor_width);
 
     // An anchor can be partly past the window's edge, dragged or scrolled there; it stays inside.
     const left = is_anchored ? Math.max(gutter, rect.left) : rect.left;
@@ -438,21 +454,22 @@
 
     anchored_side = align_right ? "right" : "left";
 
-    // Neither direction has room for the popover's own minimum width: stop anchoring and clamp into
-    // the viewport between equal gutters, which reads as centered at phone width. Auto mode only --
-    // an explicit horizontalAlign is the caller's decision and stays authoritative.
-    if (horizontalAlign !== "left" && horizontalAlign !== "right") {
-      if (room_leftward < min_w && room_rightward < min_w) {
-        h_style = `left: ${gutter}px;`;
-        room = window.innerWidth - gutter * 2;
-        anchored_side = "center";
-      } else if (!width && Math.max(room_leftward, room_rightward) < content_width) {
-        // What it holds (a filter's list) fits on neither side: it keeps its full width and slides
-        // inward, up to the gutter.
-        h_style = align_right ? `left: ${gutter}px;` : `right: ${gutter}px;`;
-        room = Math.min(content_width, window.innerWidth - gutter * 2);
-        anchored_side = "center";
-      }
+    const window_room = window.innerWidth - gutter * 2;
+    const is_side_set = horizontalAlign === "left" || horizontalAlign === "right";
+    const needed_width = width ? content_width : Math.max(content_width, floor_width);
+
+    if (!is_side_set && room_leftward < min_w && room_rightward < min_w) {
+      // Neither direction has room for the popover's own minimum width: stop anchoring and clamp
+      // into the viewport between equal gutters, which reads as centered at phone width.
+      h_style = `left: ${gutter}px;`;
+      room = window_room;
+      anchored_side = "center";
+    } else if (Math.ceil(room) < needed_width) {
+      // It doesn't fit on the side it was given, or on the roomier one: it keeps its full width (its
+      // `width`, or what a filter's list needs) and slides inward, up to the gutter.
+      h_style = align_right ? `left: ${gutter}px;` : `right: ${gutter}px;`;
+      room = Math.min(needed_width, window_room);
+      anchored_side = "center";
     }
 
     // Without an explicit `width` the popover is shrink-to-fit: min(max-content, available space).
@@ -465,9 +482,14 @@
     // TODO(anchor-positioning): once Safari 18.7 ages out (~June 2027) the
     // whole computePosition() can be replaced with `position-anchor` + `anchor()`
     // / `anchor-size(width)` in pure CSS.
-    const w_style = width
-      ? `width: ${width};`
-      : `min-width: ${Math.min(min_w, room)}px; max-width: ${room}px;`;
+    let w_style = `min-width: ${Math.min(min_w, room)}px; max-width: ${room}px;`;
+
+    // A set width stands, unless the window is narrower.
+    if (width && content_width > window_room) {
+      w_style = `width: ${window_room}px; min-width: 0;`;
+    } else if (width) {
+      w_style = `width: ${width};`;
+    }
 
     // It grows to show every row up to the room on the side it opens, as a macOS menu does, and
     // scrolls only past that, so a short window never cuts off its bottom.
@@ -484,7 +506,7 @@
     kept_sides = null;
     // Opened by the press now under way (a right-click, words being selected), or moved by it to
     // another anchor: that press ends outside it without being a press outside it.
-    is_press_from_before = true;
+    is_press_spent = true;
 
     if (!anchor) {
       closeWithAnchor();
@@ -533,19 +555,23 @@
     if (active) computePosition();
   }
 
-  // A window resize moves the trigger without resizing it, so its observer never fires.
+  // A window resize moves the trigger without resizing it, so its observer never fires. A width set
+  // in the window's own units changes with it.
   function onresize() {
-    if (active) computePosition();
+    if (!active) return;
+    if (surface_element) content_width = readContentWidth(surface_element, width);
+
+    computePosition();
   }
 
   function onmouseup(event: MouseEvent) {
     const is_from_inside = is_press_from_inside;
-    const is_from_before = is_press_from_before;
+    const is_spent = is_press_spent;
 
     is_press_from_inside = false;
-    is_press_from_before = false;
+    is_press_spent = false;
 
-    if (!active || is_from_before || !claimOverlayPointerDismiss(event, overlay_owner)) return;
+    if (!active || is_spent || !claimOverlayPointerDismiss(event, overlay_owner)) return;
 
     const target = event.target as HTMLElement;
     const wrapper = parent_element?.closest(".tg-dropdown-wrapper");
@@ -670,9 +696,9 @@
 
   // Whether the press now under way began inside the open popover.
   let is_press_from_inside = false;
-  // Hung from an anchor: whether that press began before it opened, or before it moved to the anchor
-  // it has now.
-  let is_press_from_before = false;
+  // Whether that press closes nothing as it ends: a right-click, which closes as it goes down, or
+  // hung from an anchor, a press begun before it opened, or before it moved to the anchor it has now.
+  let is_press_spent = false;
 
   // On its trigger, or on the element it hangs from, whose own click opens and closes it.
   function isPressOnAnchor(target: Element) {
@@ -681,27 +707,35 @@
     );
   }
 
-  // A right-click outside closes one hung from an anchor as it goes down, ahead of the menu it asks
-  // for, which can be this same one somewhere else.
+  // A right-click outside closes it as it goes down, ahead of the menu it asks for: a Mac's own takes
+  // the button's release, and one hung from an anchor can be this same one somewhere else.
   function closeOnRightClick(event: PointerEvent) {
     const is_right_click = event.button === 2 || (IS_MAC && event.button === 0 && event.ctrlKey);
 
-    if (!is_anchored || !active || !is_right_click || is_press_from_inside) return;
+    if (!active || !is_right_click) return;
+
+    // On every open popover, so its release never closes the one under the one it closed.
+    is_press_spent = true;
+
+    if (is_press_from_inside) return;
     if (!(event.target instanceof Element) || isPressOnAnchor(event.target)) return;
-
-    is_press_from_before = true;
-
     if (!claimOverlayPointerDismiss(event, overlay_owner)) return;
 
-    click_close = { from: focused_inside, isOnControl: is_press_on_control };
+    click_close = {
+      from: focused_inside,
+      isOnControl: is_press_on_control,
+      isGoingDown: true
+    };
+
     closePopover();
-    context.open_source = "pointer";
+
+    if (is_anchored) context.open_source = "pointer";
   }
 
   function onpointerdown(event: PointerEvent) {
     const wrapper = findWrapper();
 
-    is_press_from_before = is_anchored && !active;
+    is_press_spent = is_anchored && !active;
     is_press_from_inside = Boolean(
       active && event.target instanceof Node && surface_element?.contains(event.target)
     );
@@ -756,7 +790,7 @@
       {...props}
       {@attach closeOnTabOut}
       {@attach trackFocusInside}
-      {@attach fitContent}
+      {@attach fitContent(width)}
     >
       {#if title || caption}
         <div data-tg-dropdown-heading class="pt-1" role="none">
