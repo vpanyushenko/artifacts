@@ -65,11 +65,12 @@
 	inert
 >
 	<div class="page">
+		<!-- Read beside all else while it's far behind. As it comes to the front it's never a frame late. -->
 		{#each seen as picture (picture)}
 			<img
 				src={picture}
 				alt=""
-				decoding="async"
+				decoding={stand.isStrip ? 'async' : 'sync'}
 				class={{ comes: !first.has(picture) }}
 				onanimationend={() => {
 					whole = picture;
@@ -131,8 +132,12 @@
 		will-change: opacity;
 	}
 
+	/* Its page has come under it. A browser takes a frame or two to paint one that was hidden, so its picture
+	   goes only after that. */
 	.live .page {
-		visibility: hidden;
+		box-shadow: none;
+		opacity: 0;
+		transition: opacity var(--motion-duration-quick) var(--motion-ease-out) 160ms;
 	}
 
 	img {

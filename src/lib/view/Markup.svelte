@@ -505,7 +505,7 @@
 	}
 
 	/** Closes what's open and the list. Both stay when what was sent wasn't kept. */
-	async function leave() {
+	export async function leave() {
 		if ((await settle()) && listed) closeList();
 	}
 
