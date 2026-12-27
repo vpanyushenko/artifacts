@@ -6,6 +6,7 @@ import { middle } from './app.ts';
 /** What the stand-in does goes by these words. */
 export const words = {
 	long: 'Make the prices bigger in all three, at length. A has none, B has none, limit at C.',
+	longer: 'Make the prices bigger in all three, at great length. A has none, B has none, limit at C.',
 	short: 'This stops at its limit',
 	same: 'Make the prices bigger in A alone, though A has none',
 	signedOut: 'Say when it’s ready',

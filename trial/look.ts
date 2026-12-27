@@ -23,7 +23,8 @@ const work = (words: string, ms = 5200) => async (page: Page) => {
 	await page.waitForTimeout(ms);
 };
 const scenes: Record<string, Scene> = {
-	'notice-long': { kind: 'three', path: '/open/order', sizes: ['desktop', 'between', 'phone', 'small'], ready: (page) => fail(page, words.long) },
+	'notice-longer': { kind: 'three', path: '/open/order', sizes: ['between', 'phone', 'small'], ready: (page) => fail(page, words.longer) },
+	'notice-long': { kind: 'three', path: '/open/order', sizes: ['desktop'], ready: (page) => fail(page, words.long) },
 	'notice-short': { path: '/open/order', sizes: ['desktop', 'phone'], ready: (page) => fail(page, words.short) },
 	'notice-same': { kind: 'three', path: '/open/order', sizes: ['desktop', 'phone'], ready: (page) => fail(page, words.same) },
 	'notice-command': { path: '/open/order', sizes: ['desktop', 'phone'], before: signOut, ready: (page) => fail(page, words.signedOut) },
@@ -69,6 +70,17 @@ const jobs = picked.flatMap(({ name, size, scene: { kind = 'one', path = '/', kn
 			return `“${words?.textContent}” ${room}, the row ${row?.clientWidth}, the time “${time?.innerText.trim()}” ${Math.round(time?.getBoundingClientRect().width ?? 0)}`;
 		});
 		lines.push(`${what}: ${said}`);
+		// The same for each thing it can say there.
+		const each = await label.evaluate((node) => {
+			const words = node.querySelector<HTMLElement>('.truncate');
+			if (!words) return '';
+			const says = ['is thinking', 'is working', 'is reading the page', 'is reading the pages', 'is writing the page', 'is writing B, 2 of 3', 'is changing B, 2 of 3', 'is making B, 2 of 3', 'got no answer, and is trying again'];
+			return ['Claude Code', 'Codex'].flatMap((name) => says.map((one) => {
+				words.textContent = `${name} ${one}`;
+				return `${name} ${one}: ${words.scrollWidth > words.clientWidth ? `CUT at ${words.clientWidth} of ${words.scrollWidth}` : 'whole'}`;
+			})).join('\n   ');
+		});
+		if (colorScheme === 'light') lines.push(`${what} each:\n   ${each}`);
 	}
 	await page.context().close();
 	await app.stop();

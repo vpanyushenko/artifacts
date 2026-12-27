@@ -296,7 +296,7 @@ attempt('a press beside the note’s own menu closes the menu, and the note stay
 });
 for (const what of ['History', 'the way back from zooming']) attempt(`the note’s own menu closes for a press on ${what}`, async (page, _, tell) => {
 	if (what !== 'History') {
-		await page.mouse.move(700, 400);
+		const at = await middle(page, '#pay'); await page.mouse.move(at.x, at.y);
 		await page.keyboard.down('Control');
 		for (let n = 0; n < 6; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
 		await page.keyboard.up('Control');
@@ -503,7 +503,7 @@ attempt('with a tablet’s keyboard up, the box is over it and on the stage', as
 const scroller = (page: Page) => page.locator('[data-banner-scroll]');
 const top = (page: Page) => scroller(page).evaluate((node) => Math.round(node.scrollTop));
 for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls by the keyboard, and closes: ${size}`, async (page, _, tell) => {
-	await fail(page, saying.long);
+	await fail(page, saying.longer);
 	await page.waitForTimeout(400);
 	const [at, all] = [await box(notice(page)), page.viewportSize()];
 	tell(`${Math.round(at.width)}×${Math.round(at.height)} at ${Math.round(at.y)} of ${all?.height}`);
@@ -525,7 +525,7 @@ for (const size of ['phone', 'small', 'desktop']) attempt(`a long notice scrolls
 	await until(page, 'it closed', async () => !(await notice(page).count()));
 }, { kind: 'three', path: '/open/order', size, after: true });
 attempt('a long notice scrolls by a finger, and the page under it stays', async (page) => {
-	await fail(page, saying.long);
+	await fail(page, saying.longer);
 	await page.waitForTimeout(400);
 	const at = await box(scroller(page));
 	const session = await page.context().newCDPSession(page);
@@ -538,7 +538,10 @@ attempt('a long notice scrolls by a finger, and the page under it stays', async 
 	check(!(await field(page).count()), 'it began a comment');
 }, { kind: 'three', path: '/open/order', size: 'phone', only: /^chromium/, after: true });
 for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools keeps a line, and its button: ${size}`, async (page, _, tell) => {
-	await fail(page, saying.long);
+	await fail(page, saying.longer);
+	// Its list came up by itself, over the round button.
+	await page.keyboard.press('Escape');
+	await until(page, 'the list closed', async () => !(await list(page).count()));
 	await page.locator('.place button').tap();
 	await page.getByRole('dialog', { name: 'Tools' }).waitFor();
 	await page.waitForTimeout(700);

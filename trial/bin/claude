@@ -24,7 +24,9 @@ await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250)
 event({ type: 'content_block_start', index: 1, content_block: { type: 'tool_use', name: 'Write' } });
 if (/stops at its limit/.test(asked)) { say({ type: 'assistant', error: 'rate_limit' }); say({ type: 'result', is_error: true, result: "You've reached your limit. It resets at 4 AM." }); process.exit(); }
 let index = 2;
-const none = `It opens on the map, with no prices to make bigger.${/at length/.test(words) ? ' The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.' : ''}`;
+const long = ' The list under it has only the names, and each opens a page of its own with its price, which is that size already. Say where you want one, beside each name or on the map, and it goes in at the size the others have.';
+const longer = ' On the map there is a card for each place, and that has its hours, how far it is on foot, and how long the wait is, but not what anything costs. A price there would push the hours onto a second line at 390 px, so the card would be taller than what is left under the map. The last order at the foot has a total, which is 14 px, as are all the totals here.';
+const none = `It opens on the map, with no prices to make bigger.${/at (great )?length/.test(words) ? long : ''}${/at great length/.test(words) ? longer : ''}`;
 const tell = async (text: string) => { index += 1; event({ type: 'content_block_start', index, content_block: { type: 'text' } }); event({ type: 'content_block_delta', index, delta: { text } }); await wait(60); };
 const end = () => { say({ type: 'result', is_error: false, result: 'done' }); process.exit(); };
 const half = async (file: string, page: string) => { writeFileSync(file, page.slice(0, 900)); await wait(/very slowly/.test(words) ? 4000 : /slowly/.test(words) ? 1500 : 250); writeFileSync(file, page); };
