@@ -6,6 +6,7 @@
 	import { ago } from '#lib/view/ago.ts';
 	import History from '#lib/view/History.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
+	import type PrototypeView from '#lib/view/PrototypeView.svelte';
 
 	type Props = {
 		prototypes: Prototype[];
@@ -22,8 +23,11 @@
 		/** Asks for a new one, where there's a chat to do that in. */
 		onnew?: () => void;
 		onversion: (to: Opened) => void;
+		/** Opens the history of the one that shows, and says which step is in front there. */
+		history?: ReturnType<typeof PrototypeView>['history'];
 	};
-	const { prototypes, prototype, letter, older, off, onopen, onnew, onversion }: Props = $props();
+	const { prototypes, prototype, letter, older, off, onopen, onnew, onversion, history }: Props =
+		$props();
 
 	// No folder's name can be this, so no prototype's id is.
 	const fresh = '/new';
@@ -69,5 +73,14 @@
 />
 <!-- A phone's tools have no room for it. -->
 {#if narrow.current && prototype && letter}
-	<History {prototype} {letter} {older} {off} named={wordy.current} {onversion} />
+	<History
+		{prototype}
+		{letter}
+		{older}
+		off={history?.front === undefined ? off : undefined}
+		named={wordy.current}
+		front={history?.front}
+		onback={() => history?.toggle()}
+		{onversion}
+	/>
 {/if}

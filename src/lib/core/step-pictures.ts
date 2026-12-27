@@ -157,15 +157,15 @@ export async function openStepPictures(root: string, prototypes: Prototypes, dra
 		isFirst = false;
 	});
 
-	/** `/page/<key>/B2/picture`: how that step looks. 404 where there's no picture, nor an app to take it. */
+	/** `/page/<key>/B2/picture`: how that step looks. 204 where there's no picture, nor an app to take it. */
 	const servePictures: Middleware = async (request, response, next) => {
 		const asked = readPictureAddress(request.url);
 		if (!asked) return next();
 		const { page, shot, scrolls } = asked;
 		const one = steps.get(page);
 		const none = () => {
-			response.writeHead(404, { 'content-type': 'text/plain', 'cache-control': 'no-store' });
-			response.end('There is no picture of this step.');
+			response.writeHead(204, { 'cache-control': 'no-store' });
+			response.end();
 		};
 		if (!one || !shot) return none();
 		seenAt.set(one.id, shot);

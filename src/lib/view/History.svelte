@@ -122,16 +122,17 @@
 		<!-- Pressed, it's the way back. A comment that's being written stays open under it. -->
 		<Button
 			{id}
-			theme="outline"
-			icon={isFaced ? undefined : HistoryIcon}
-			label={isFaced || !named ? undefined : 'History'}
+			theme={outlined ? 'outline' : 'ghost'}
+			icon={isIcon && !isFaced ? HistoryIcon : undefined}
+			label={isIcon ? (named && !isFaced ? 'History' : undefined) : step}
 			ariaLabel={several ? `History of ${letter}` : `History: ${step}`}
 			aria-pressed={front !== undefined}
+			data-history
 			data-keeps-open
-			tip={named ? undefined : 'History'}
+			tip={isIcon && named ? undefined : 'History'}
 			{off}
 			placement="bottom"
-			class="px-2.5 font-medium aria-pressed:bg-blue-100 aria-pressed:text-blue-900 aria-pressed:ring-blue-400 aria-pressed:hover:bg-blue-200 aria-pressed:[&_svg]:text-blue-900"
+			class="shrink-0 px-2.5 font-medium tabular-nums aria-pressed:bg-blue-100 aria-pressed:text-blue-900 aria-pressed:ring-blue-400 aria-pressed:hover:bg-blue-200 aria-pressed:[&_svg]:text-blue-900"
 			onclick={onback}
 		>
 			{#if isFaced}
