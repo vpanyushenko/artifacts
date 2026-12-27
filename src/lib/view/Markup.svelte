@@ -1180,10 +1180,12 @@
 	onkeydowncapture={(event) => {
 		keyed = true;
 		held = drawsWith(event);
-		// A line that's still being drawn is taken back alone: the kit, or the field with its words, would
-		// close what it's for too. While letters are composed it's for those: 229 is Safari's.
-		if (event.key !== 'Escape' || !press || event.isComposing || event.keyCode === 229) return;
-		press = undefined;
+		// While letters are composed it's for those: 229 is Safari's.
+		if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return;
+		// Only what's on top goes, as with a press: a line that's still being drawn, or a menu. The kit, or
+		// the field with its words, would close what's under it, or that instead.
+		if (press) press = undefined;
+		else if (!open || !closeMenus()) return;
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	}}
