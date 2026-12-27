@@ -413,7 +413,8 @@
 			(listed && root.querySelector<HTMLElement>('#comments')) ||
 			glass ||
 			ground?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
-			(aboveIt(list.length || unsent.length ? listButton : toolButton) ?? aboveIt(toolButton));
+			aboveIt(listButton) ||
+			aboveIt(toolButton);
 		focusOn(to);
 	}
 
