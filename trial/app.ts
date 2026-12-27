@@ -91,6 +91,7 @@ export const widths: Record<string, BrowserContextOptions> = {
 	tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true },
 	phone: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
 	small: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+	sideways: { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true },
 };
 export async function open(app: Running, path: string, options: BrowserContextOptions): Promise<Page> {
 	browser ??= await (process.env.BROWSER === 'firefox' ? firefox : isSafari ? webkit : chromium).launch(); if (process.env.BROWSER === 'firefox') options = { ...options, isMobile: undefined };

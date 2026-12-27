@@ -120,7 +120,7 @@ attempt('the menu of places goes with a press on the button, a drag and the keys
 });
 attempt('the menu of places goes as the comments’ list opens by itself', async (page) => {
 	await page.touchscreen.tap(120, 130); await page.getByRole('textbox', { name: 'Your comment' }).fill('Bigger'); await page.getByRole('button', { name: /^Add comment/ }).tap(); await until(page, 'the button is back', () => seen(page)); await still(page); await hold(page);
-	await until(page, 'the list opens with the answer', async () => (await page.locator('#comments').count()) > 0, 600); await gone(page, 'gone with the button'); await page.keyboard.press('Escape'); await until(page, 'Escape closes the list', async () => !(await page.locator('#comments').count())); await until(page, 'the button is back', () => seen(page)); await still(page); check(!(await places(page).count()), 'the menu came back');
+	await until(page, 'the list opens with the answer', async () => (await page.locator('#comments').count()) > 0, 600); await gone(page, 'gone with the button'); await still(page); await page.keyboard.press('Escape'); await until(page, 'Escape closes the list', async () => !(await page.locator('#comments').count())); await until(page, 'the button is back', () => seen(page)); await still(page); check(!(await places(page).count()), 'the menu came back');
 });
 attempt('its tooltip is beside it and all in the window', async (page) => {
 	const tip = page.locator('[data-tg-tooltip]'); const size = page.viewportSize()!;
@@ -130,7 +130,7 @@ attempt('its tooltip is beside it and all in the window', async (page) => {
 		await page.mouse.move(250, 300); await still(page, 900); const at = await box(round(page)); await page.mouse.move(at.x + 20, at.y + 20); await fits(`pointed at, ${side}`); await page.screenshot({ path: join(out, `tooltip-${side}.png`) });
 	}
 	const at = await box(round(page)); await page.mouse.down(); await page.mouse.move(at.x + 120, at.y - 100, { steps: 6 }); await still(page, 200); check(!(await tip.count()), 'it shows in a drag'); await page.mouse.up(); await still(page); check(!(await panel(page).count()), 'a drag by the mouse opened it');
-	await page.mouse.move(250, 300); await still(page, 900); await round(page).focus(); await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); if (await has(round(page))) await fits('by the keyboard'); else console.log('      Tab skips buttons here');
+
 }, { size: 'slim' });
 attempt('the view’s own keys do nothing under the panel', async (page) => {
 	await round(page).click(); await panel(page).waitFor(); await still(page); const isOn = () => panel(page).getByRole('button', { name: 'Comment', exact: true }).getAttribute('aria-pressed');
@@ -156,6 +156,22 @@ for (const versions of [3, 4]) attempt(`none of its controls is over another, ${
 	for (const [n, a] of all.entries()) for (const b of all.slice(n + 1)) { const [wide, high] = [Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0), Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)]; check(wide < 0.6 || high < 0.6, `${a.name} and ${b.name} share ${wide.toFixed(1)}×${high.toFixed(1)}`); }
 	if (isTouch) check(all.filter(({ name }) => name !== 'Close').every((one) => one.y1 - one.y0 >= 43.5), 'one has less than 44 px'); else console.log('      no finger here');
 }, { versions, comments: 2 });
+
+for (const [size, width] of [['small', 360], ['phone', 390], ['sideways', 740]] as const) attempt(`History has a way back, ${width} px wide`, async (page, app) => {
+	const list = page.getByRole('listbox'); const cards = async () => { await enter(page); await panel(page).locator('[data-history]').tap(); await list.waitFor(); await still(page, 900); }; const x = page.getByRole('button', { name: 'Back to v7', exact: true });
+	await cards(); const area = await x.evaluate((one) => { const { left, right, top, bottom } = one.getBoundingClientRect(); const layer = getComputedStyle(one, '::after'); const by = (side: 'top' | 'right' | 'bottom' | 'left') => (layer.position === 'absolute' ? Number.parseFloat(layer[side]) || 0 : 0); return { isTouch: matchMedia('(pointer: coarse)').matches, x: left + by('left'), y: top + by('top'), width: right - left - by('left') - by('right'), height: bottom - top - by('top') - by('bottom'), drawn: right - left, wide: innerWidth }; });
+	console.log(`      ${JSON.stringify(area)}`); if (area.isTouch) check(area.width >= 43.5 && area.height >= 43.5, 'less than 44 px'); check(area.x + area.width <= area.wide && area.y >= 0, 'past the edge'); check(Math.abs(area.wide - (area.x + area.width / 2) - 24) < 1.5, 'not in the corner');
+	const under = await page.evaluate(({ x, y, width, height }) => [...document.querySelectorAll('.card')].filter((one) => { const at = one.getBoundingClientRect(); return getComputedStyle(one).visibility !== 'hidden' && Math.min(at.right, x + width) - Math.max(at.left, x) > 0.5 && Math.min(at.bottom, y + height) - Math.max(at.top, y) > 0.5; }).length, area); check(!under, `${under} pages are under it`);
+	await page.getByRole('button', { name: 'Back a step' }).tap(); await still(page); await page.getByRole('button', { name: 'Back a step' }).tap(); await still(page); await x.tap(); await until(page, 'the cards are gone', async () => !(await list.count())); await until(page, 'the button is back', () => seen(page)); await until(page, 'with the focus', () => has(round(page))); check((await live(page)) === 'B7', await live(page)); check(!(await panel(page).count()), 'the panel is open');
+	await cards(); await app.stop(); await until(page, 'it hears that the app is closed', async () => (await round(page).getAttribute('aria-label'))?.includes('The app is closed'), 80); for (let n = 0; n < 6; n++) { await page.getByRole('button', { name: 'Back a step' }).tap(); await still(page, 300); } check((await page.getByRole('button', { name: /^Open v1/ }).getAttribute('aria-disabled')) === 'true', 'v1 can be opened'); await x.tap(); await until(page, 'gone with the app closed', async () => !(await list.count())); await until(page, 'back with the app closed', () => seen(page)); check((await live(page)) === 'B7', await live(page));
+}, { size });
+attempt('its tooltip shows by the keyboard too', async (page) => {
+	const tip = page.locator('[data-tg-tooltip]'); const on = () => page.evaluate(() => { const one = document.activeElement; return `${one?.tagName} ${one?.className.toString().slice(0, 40)} ${one?.getAttribute('aria-label')?.slice(0, 30)}`; });
+	await round(page).focus(); await page.keyboard.press('Shift+Tab'); console.log(`      before it: ${await on()}`); await page.keyboard.press('Tab'); console.log(`      on it: ${await on()}, ${await tip.count()} tooltips`);
+	if (/IFRAME/.test(await on())) return; for (const key of ['ArrowUp', 'ArrowDown']) await page.keyboard.press(key);
+	const glass = page.locator('.glass'); if (await glass.count()) { await glass.first().focus(); for (let n = 0; n < 6 && !(await has(round(page))); n++) { await page.keyboard.press('Tab'); console.log(`      Tab: ${await on()}, ${await tip.count()} tooltips`); } }
+	if (!(await has(round(page)))) return console.log('      Tab skips buttons here'); await tip.waitFor(); await still(page); const [a, b] = [await box(round(page)), await box(tip)]; check(b.x >= 0 && b.x + b.width <= a.x && b.y + b.height <= 800, JSON.stringify([a, b])); await page.keyboard.press('Escape');
+}, { size: 'slim' });
 
 const [part = 0, of = 1] = (process.env.PART ?? '0/1').split('/').map(Number); process.setMaxListeners(0);
 const failed: string[] = [];
