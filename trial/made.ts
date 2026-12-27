@@ -7,7 +7,7 @@ export type Made = { versions: number; steps: number; comments?: number; answere
 const names = ['One list', 'Big tiles', 'Pickup first', 'By category', 'Search first', 'Photos of every drink, as big as the screen', 'Last order first'];
 export const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
 const hour = 3_600_000;
-export const pageOf = (letter: string, step: number) => page({ ...lookOf(Math.min(step, 7), 7).look, title: `Riverside Coffee ${letter}${step}`, pay: letter === 'B' ? '#2f6339' : '#1d4ed8' }, 'body{min-height:1400px}');
+export const pageOf = (letter: string, step: number) => page({ ...lookOf(Math.min(step, 7), 7).look, title: `Riverside Coffee ${letter}${step}`, pay: letter === 'B' ? '#2f6339' : '#1d4ed8' }, `body{min-height:1400px}${process.env.FLAT ? `html,body{background:hsl(${{ A: 25, C: 215 }[letter] ?? 120 + step * 22} 95% 38%)!important}main{visibility:hidden}` : ''}`);
 export function put(data: string, letter: string, step: number, ago = 0) { const file = join(data, 'prototypes/order/versions', letter === 'A' ? '' : letter, `${step}.html`); mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, pageOf(letter, step)); const at = (Date.now() - ago * hour) / 1000; utimesSync(file, at, at); }
 let port = 0;
 export async function make({ versions, steps, comments = 0, answered = false, told = true }: Made, { code = '.', draws = false } = {}): Promise<Server> {
