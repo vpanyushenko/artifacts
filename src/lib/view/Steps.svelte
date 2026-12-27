@@ -339,9 +339,11 @@
 		if (event.key !== 'Escape' || !timeline.isOpen || event.isComposing) return;
 		const writes = 'input, textarea, select, [contenteditable]';
 		if (event.target instanceof Element && event.target.closest(writes)) return;
-		if (document.querySelector('[data-tg-popover-surface]')) return;
+		// One on the page, as a comment being written, is out of sight with the rest of what's over it.
+		const isMenu = (one: Element) => one.checkVisibility({ visibilityProperty: true });
+		if ([...document.querySelectorAll('[data-tg-popover-surface]')].some(isMenu)) return;
 		event.preventDefault();
-		event.stopPropagation();
+		event.stopImmediatePropagation();
 		back();
 	}
 
