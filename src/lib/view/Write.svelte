@@ -138,8 +138,8 @@
 >
 	<div class="lines pr-2" bind:this={lined}>
 		<!-- The same words unseen behind the field give it its height, in every browser, with room after the
-		     last of them for the arrow. -->
-		<p
+		     last of them for the arrow. The kit gives a paragraph a size of its own. -->
+		<div
 			class="same"
 			dir="auto"
 			aria-hidden="true"
@@ -150,7 +150,7 @@
 			}}
 		>
 			<span bind:this={said}>{words || hint}</span><i></i>
-		</p>
+		</div>
 		<TextareaInput
 			rows={1}
 			dir="auto"
