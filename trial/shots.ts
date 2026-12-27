@@ -6,7 +6,7 @@ import { serve } from './steps.ts';
 const history = (page: Page) => page.getByRole('button', { name: /^History/ }).first();
 const still = (page: Page) => page.waitForTimeout(1600);
 type Scene = { name: string; count?: number; several?: boolean; draws?: boolean; path?: string; at: (keyof typeof widths | string)[]; does: (page: Page) => Promise<unknown> };
-const enter = async (page: Page, isTouch = false) => { await still(page); await (isTouch ? history(page).tap() : history(page).click()); await page.getByRole('listbox').waitFor(); await still(page); };
+const enter = async (page: Page, isTouch = false) => { await still(page); const isCoarse = isTouch && (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)); await (isCoarse ? page.locator('[data-history]').tap() : page.locator('[data-history]').click()); await page.getByRole('listbox').waitFor(); await still(page); };
 const scenes: Scene[] = [
 	{ name: 'open', several: true, at: ['desktop', 'narrow', 'wide'], does: (page) => enter(page) },
 	{ name: 'back', several: true, at: ['desktop', 'narrow'], does: async (page) => { await enter(page); for (let n = 0; n < 3; n++) await page.keyboard.press('ArrowLeft'); await still(page); } },
@@ -19,6 +19,8 @@ const scenes: Scene[] = [
 	{ name: 'desktop-size', several: true, at: ['desktop'], does: async (page) => { await page.getByRole('button', { name: /^Size: / }).click(); await page.getByRole('menuitemradio', { name: 'Desktop' }).click(); await enter(page); } },
 	{ name: 'bare', several: true, draws: false, at: ['desktop'], does: async (page) => { await enter(page); await still(page); } },
 	{ name: 'browser', several: true, path: '/open/order', at: ['desktop', 'wide', 'tablet'], does: (page) => enter(page) },
+	{ name: 'phone-open', several: true, path: '/open/order', at: ['phone', 'small', 'slim'], does: (page) => enter(page, true) },
+	{ name: 'phone-single', path: '/open/order', at: ['phone'], does: async (page) => { await enter(page, true); await page.getByRole('button', { name: 'Back a step' }).click(); await page.getByRole('button', { name: 'Back a step' }).click(); await still(page); } },
 	{ name: 'opened', several: true, at: ['desktop'], does: async (page) => { await enter(page); await page.keyboard.press('ArrowLeft'); await still(page); await page.keyboard.press('Enter'); await still(page); } },
 ];
 const jobs = scenes.filter(({ name }) => !process.env.ONLY || process.env.ONLY.split(',').includes(name)).flatMap(({ name, count = 7, several, draws = true, path = '/', at, does }) => at.flatMap((width) => (['light', 'dark'] as const).map((colorScheme) => async () => {

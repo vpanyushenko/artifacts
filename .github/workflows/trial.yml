@@ -17,6 +17,9 @@ jobs:
       matrix:
         include:
           - { name: "Pictures", keeps: shots, fonts: true, run: node trial/shots.ts }
+          - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
+          - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
+          - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, run: node trial/using.ts }
     defaults:
       run:
         shell: bash
