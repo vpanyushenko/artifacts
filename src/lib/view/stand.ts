@@ -70,8 +70,10 @@ export function stand(back: number, out: number, { stage, whole, place }: Room):
 		x: between(place.x, card.x, out),
 		y: between(place.y, card.y, out),
 		by: between(place.by, by, out),
-		// Nearly in its place, the one in front covers all but a line of them.
-		shows: far && out < 0.05 ? 0 : within(1 - past * 1.6, 0, 1) * within(behind + 0.5 - far, 0, 1),
+		// Nearly in its place, the one in front covers all but a line of them. It can still be on its way there
+		// itself, less than a step behind.
+		shows:
+			far >= 1 && out < 0.05 ? 0 : within(1 - past * 1.6, 0, 1) * within(behind + 0.5 - far, 0, 1),
 		dim: Math.min(0.72, far * 0.15) * out,
 		isStrip: far >= 1,
 	};

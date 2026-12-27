@@ -29,6 +29,9 @@
 		$props();
 
 	const size = $derived(room.whole);
+	let isDrawn = $state(false);
+	/** Whether there is nothing on it yet, so it hides its page for nothing. */
+	const isEmpty = $derived(!pictures.length && !isDrawn);
 	/** Those that were here as it came stand at once. The others fade in, each over what was there. */
 	const first = untrack(() => new Set(pictures));
 	/** The last that's wholly there, so none under it is drawn any more. */
@@ -49,6 +52,7 @@
 	};
 	async function arrive() {
 		if (scrolls.length) await link?.go(scrolls);
+		isDrawn = true;
 		ondrawn();
 	}
 </script>
@@ -64,7 +68,7 @@
 	style:visibility={stand.shows ? undefined : 'hidden'}
 	inert
 >
-	<div class="page">
+	<div class={['page', { empty: isEmpty }]}>
 		<!-- Read beside all else while it's far behind. As it comes to the front it's never a frame late. -->
 		{#each seen as picture (picture)}
 			<img
@@ -138,6 +142,10 @@
 		box-shadow: none;
 		opacity: 0;
 		transition: opacity var(--motion-duration-quick) var(--motion-ease-out) 160ms;
+	}
+
+	.live .empty {
+		transition: none;
 	}
 
 	img {
