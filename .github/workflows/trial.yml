@@ -17,28 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/6", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/6", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/6", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Chrome", keeps: talk-4, quick: true, part: "3/6", run: "node trial/talk.ts" }
-          - { name: "Talk 5, Chrome", keeps: talk-5, quick: true, part: "4/6", run: "node trial/talk.ts" }
-          - { name: "Talk 6, Chrome", keeps: talk-6, quick: true, part: "5/6", run: "node trial/talk.ts" }
-          - { name: "Talk 1, Safari", keeps: talk-1-webkit, quick: true, browser: webkit, part: "0/6", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Safari", keeps: talk-2-webkit, quick: true, browser: webkit, part: "1/6", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Safari", keeps: talk-3-webkit, quick: true, browser: webkit, part: "2/6", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Safari", keeps: talk-4-webkit, quick: true, browser: webkit, part: "3/6", run: "node trial/talk.ts" }
-          - { name: "Talk 5, Safari", keeps: talk-5-webkit, quick: true, browser: webkit, part: "4/6", run: "node trial/talk.ts" }
-          - { name: "Talk 6, Safari", keeps: talk-6-webkit, quick: true, browser: webkit, part: "5/6", run: "node trial/talk.ts" }
-          - { name: "Talk 1, Firefox", keeps: talk-1-firefox, quick: true, browser: firefox, part: "0/6", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Firefox", keeps: talk-2-firefox, quick: true, browser: firefox, part: "1/6", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Firefox", keeps: talk-3-firefox, quick: true, browser: firefox, part: "2/6", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/6", run: "node trial/talk.ts" }
-          - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/6", run: "node trial/talk.ts" }
-          - { name: "Talk 6, Firefox", keeps: talk-6-firefox, quick: true, browser: firefox, part: "5/6", run: "node trial/talk.ts" }
-          - { name: "On 7, on main", keeps: on-main, quick: true, sha: 298283ea, code: ../before, only: "^on 7", run: "node trial/talk.ts" }
-          - { name: "Empty frames, Chrome", keeps: flash, flat: true, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
-          - { name: "Empty frames, Safari", keeps: flash-webkit, flat: true, browser: webkit, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
-          - { name: "Empty frames, Firefox", keeps: screen-firefox, flat: true, browser: firefox, sha: 298283ea, bare: true, run: "xvfb-run -a -s '-screen 0 1280x1000x24' node trial/screen.ts" }
+          - { name: "App on a Mac, as it is 1", keeps: own-after-1, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
+          - { name: "App on a Mac, as it is 2", keeps: own-after-2, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
+          - { name: "App on a Mac, without the hold 1", keeps: own-bare-1, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
+          - { name: "App on a Mac, without the hold 2", keeps: own-bare-2, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
     defaults:
       run:
         shell: bash
@@ -54,26 +36,27 @@ jobs:
           bun-version-file: package.json
       - run: mkdir -p trial-out && bun install --frozen-lockfile
       - run: |
-          if [ "${{ matrix.quick }}" = true ]; then sed -i 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts; fi
+          if [ "${{ matrix.quick }}" = true ]; then sed -i.bak 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts; fi
           (if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}; else bun run browsers; fi > /dev/null) & browsers=$!
           bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
           wait $browsers
       - if: matrix.flat
-        run: (sudo apt-get update; sudo apt-get install -y --no-install-recommends ffmpeg xvfb) > /dev/null 2>&1; node_modules/.bin/playwright install ffmpeg > /dev/null; which ffmpeg
+        run: if [ "$RUNNER_OS" = macOS ]; then HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg > /dev/null 2>&1; else (sudo apt-get update; sudo apt-get install -y --no-install-recommends ffmpeg xvfb) > /dev/null 2>&1; fi; node_modules/.bin/playwright install ffmpeg > /dev/null; which ffmpeg
       - if: matrix.fonts
         run: trial/fonts.sh
       - if: matrix.sha
         run: |
           git fetch -q --depth 60 origin feat-22-comments-and-chat-as-one main; git fetch -q --depth 1 origin b564dcbff5890966115e6526b0a81d5440a29632
           git worktree add -q --detach ../before ${{ matrix.sha }}
-          if [ "${{ matrix.bare }}" = true ]; then sed -i "s/under = timeline.isShown .*;/under = undefined;/" ../before/src/lib/view/Stage.svelte; (cd ../before; git diff | grep "^[+-]"); fi
-          cd ../before && sed -i 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
+          if [ "${{ matrix.bare }}" = true ]; then sed -i.bak "s/under = timeline.isShown .*;/under = undefined;/" ../before/src/lib/view/Stage.svelte; (cd ../before; git diff | grep "^[+-]"); fi
+          cd ../before && sed -i.bak 's/goesAfter = 10_000/goesAfter = 2_500/' src/lib/core/going.ts && git log --oneline -1 && bun install --frozen-lockfile > /dev/null && bun run build > /dev/null
       - run: ${{ matrix.run }} 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
         timeout-minutes: 7
         env:
           CODE: ${{ matrix.code }}
           ONLY: ${{ matrix.only }}
           BROWSER: ${{ matrix.browser }}
+          SIDE: ${{ matrix.side }}
           FLAT: ${{ matrix.flat }}
           PART: ${{ matrix.part || '0/1' }}
       - if: always()
