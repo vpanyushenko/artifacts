@@ -976,8 +976,8 @@
 	});
 
 	function down(event: PointerEvent) {
-		// A right-click closes it, as it does what the kit opens.
-		if (event.button === 2 && (open || listed)) leave();
+		// A right-click closes it, as it does what the kit opens, but a menu over it first, alone.
+		if (event.button === 2 && !closeMenus() && (open || listed)) leave();
 		if (event.button !== 0) return;
 		const from = spotOf(event);
 		const touch = event.pointerType === 'touch';
@@ -989,8 +989,8 @@
 			forget();
 			return;
 		}
-		// As with a comment or the list: what's open over it is put away, and the next press begins one.
-		if (closeMenus() && !open && !listed) return;
+		// Only what's on top is put away: a menu, then a comment or the list. Nothing begins with that press.
+		if (closeMenus()) return;
 		// What made the press says what a drag of it does, on any screen: a finger or a pencil draws.
 		const isPointed = touch || event.pointerType === 'pen';
 		const byLine = isPointed || drawing || drawsWith(event);
@@ -1180,8 +1180,9 @@
 	onkeydowncapture={(event) => {
 		keyed = true;
 		held = drawsWith(event);
-		// A line that's still being drawn is taken back alone. The kit would close what it's for too.
-		if (event.key !== 'Escape' || !press || popover?.contains(document.activeElement)) return;
+		// A line that's still being drawn is taken back alone: the kit, or the field with its words, would
+		// close what it's for too. While letters are composed it's for those: 229 is Safari's.
+		if (event.key !== 'Escape' || !press || event.isComposing || event.keyCode === 229) return;
 		press = undefined;
 		event.preventDefault();
 		event.stopImmediatePropagation();
