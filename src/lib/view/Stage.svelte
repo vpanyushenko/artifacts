@@ -434,7 +434,7 @@
 					onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
 				></iframe>
 			{/each}
-			{#if card}
+			{#if card?.dim}
 				<div class="haze" style:opacity={card.dim}></div>
 			{/if}
 			{#if closed && !loaded}

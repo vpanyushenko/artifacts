@@ -62,10 +62,7 @@ export function stand(back: number, out: number, { stage, whole, place }: Room):
 		x: between(place.x, card.x, out),
 		y: between(place.y, card.y, out),
 		by: between(place.by, by, out),
-		shows:
-			within(1 - past * 1.6, 0, 1) *
-			within(behind + 0.5 - far, 0, 1) *
-			(far ? within(out * 3, 0, 1) : 1),
+		shows: within(1 - past * 1.6, 0, 1) * within(behind + 0.5 - far, 0, 1),
 		dim: Math.min(0.72, far * 0.15) * out,
 	};
 }

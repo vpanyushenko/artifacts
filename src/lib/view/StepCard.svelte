@@ -79,7 +79,7 @@
 			></iframe>
 		{/if}
 	</div>
-	{#if !isLive}
+	{#if !isLive && stand.dim}
 		<div class="haze" style:opacity={stand.dim}></div>
 	{/if}
 	<Chip
