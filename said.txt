@@ -1,0 +1,18 @@
+ok    a long notice scrolls by the keyboard, and closes: desktop
+      448×596 at 92 of 800
+ok    a long notice scrolls by the keyboard, and closes: phone
+      374×637 at 6 of 844
+ok    a long notice scrolls by the keyboard, and closes: small
+      344×513 at 6 of 740
+ok    a long notice scrolls by a finger, and the page under it stays: with the list open
+      after each swipe it is at 48, 97, 146, 148, 148, 148
+ok    the first notice, and its OK: phone
+ok    the first notice, and its OK: desktop
+ok    a notice over a phone’s tools keeps a line, and its button: phone
+      it ends at 668, the tools start at 676, its words have 650
+ok    a notice over a phone’s tools keeps a line, and its button: small
+      it ends at 564, the tools start at 572, its words have 546
+ok    a long notice scrolls by a finger, and the page under it stays: on its own
+      after each swipe it is at 49, 98, 147, 148, 148, 148
+
+All as it should be
