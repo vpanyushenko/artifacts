@@ -103,7 +103,8 @@
 	role="dialog"
 	aria-label={label}
 	class={[
-		'pointer-events-auto cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
+		'pointer-events-auto z-40 cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
 		writing ? 'ring-primary' : '',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
