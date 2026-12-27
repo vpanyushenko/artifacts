@@ -65,13 +65,14 @@
 	<span class="min-w-0 flex-1">
 		<!-- The same as its number, for who can't see that. -->
 		<span class="sr-only">{number ? `Comment ${number}` : 'Comment'}, {stands}:</span>
-		<span
+		<svelte:element
+			this={isOff ? 's' : 'span'}
 			class={[
 				'block wrap-anywhere whitespace-pre-wrap',
-				{ 'text-gray-900': answer || isOff || now === 'resolved', 'line-through': isOff },
+				{ 'text-gray-900': answer || isOff || now === 'resolved' },
 			]}
 			dir="auto"
-			>{words}</span
+			>{words}</svelte:element
 		>
 		{#if answer}
 			<span
