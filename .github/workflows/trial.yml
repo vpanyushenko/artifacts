@@ -16,9 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Frames, the app", keeps: parts-electron, on: macos-latest, kind: electron, run: node trial/parts.ts }
-          - { name: "Frames, Safari", keeps: parts-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/parts.ts }
-          - { name: "Frames, Firefox", keeps: parts-firefox, on: macos-latest, kind: firefox, browser: firefox, run: node trial/parts.ts }
+          - { name: "Shadow", keeps: shadow, run: node trial/shadow.ts }
     defaults:
       run:
         shell: bash
