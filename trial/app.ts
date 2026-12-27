@@ -58,7 +58,7 @@ export function fill(data: string, kind: Kind) {
 
 let port = 5200 + Number(process.env.PORT_FROM ?? 0);
 export type Running = { link: string; origin: string; data: string; heard: () => { folder: string; session: string; pictures: number; asked: string }[]; stop: (how?: 'SIGKILL') => Promise<void>; again: () => Promise<Running> };
-export async function run(kind: Kind, { code = '.', data = join(out, `data-${port}`), at = port++, isFilled = false, knows = true } = {}): Promise<Running> {
+export async function run(kind: Kind, { code = process.env.CODE || '.', data = join(out, `data-${port}`), at = port++, isFilled = false, knows = true } = {}): Promise<Running> {
 	mkdirSync(data, { recursive: true });
 	if (!isFilled) { fill(data, kind); writeFileSync(join(data, 'server.json'), JSON.stringify({ told: knows })); }
 	const log = `${data}.heard`;
