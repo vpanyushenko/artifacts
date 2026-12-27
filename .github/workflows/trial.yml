@@ -17,10 +17,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "App on a Mac, as it is 1", keeps: own-after-1, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
-          - { name: "App on a Mac, as it is 2", keeps: own-after-2, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
-          - { name: "App on a Mac, without the hold 1", keeps: own-bare-1, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
-          - { name: "App on a Mac, without the hold 2", keeps: own-bare-2, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
+          - { name: "App on a Mac, first picture waited for 1", keeps: own-after-1, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
+          - { name: "App on a Mac, first picture waited for 2", keeps: own-after-2, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
+          - { name: "App on a Mac, as main has it 1", keeps: own-hold-1, on: macos-latest, flat: true, side: hold, sha: 298283ea, run: "node trial/own.ts" }
+          - { name: "App on a Mac, as main has it 2", keeps: own-hold-2, on: macos-latest, flat: true, side: hold, sha: 298283ea, run: "node trial/own.ts" }
+          - { name: "App on a Mac, without the hold", keeps: own-bare-1, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
     defaults:
       run:
         shell: bash

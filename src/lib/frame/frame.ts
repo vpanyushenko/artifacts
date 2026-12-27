@@ -219,8 +219,20 @@ export function runFrame(
 			zooms = now;
 		},
 		take: takePage,
-		painted: () =>
-			new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+		async painted() {
+			const frame = () => new Promise(requestAnimationFrame);
+			await frame();
+			await frame();
+			// Its first picture can be on screen later than that. The browser says when it is.
+			if (performance.getEntriesByType('paint').length) return;
+			await new Promise<void>((done) => {
+				const seen = new PerformanceObserver(() => {
+					seen.disconnect();
+					done();
+				});
+				seen.observe({ type: 'paint', buffered: true });
+			});
+		},
 	};
 	port.onmessage = async ({ data: { id, ask, about } }) => {
 		let answer: unknown;
