@@ -32,7 +32,7 @@ What you ask for goes to the version that's open, and so do its comments. The ot
 
 Ask for a change from an older step as from any other. **Back to B v3** is one press back to its newest. One that came while an older one was open is marked as new.
 
-In History's corner, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
+In History's corner, **Remove B** takes a version away, with Undo. Where there's little room it's a bin alone. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
 
 The pages behind are pictures, which the app takes as each step is made. With no app running, as in `bun run dev`, they're the pages themselves. With **Reduce motion** on, they change without flying past.
 
