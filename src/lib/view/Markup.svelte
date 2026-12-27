@@ -237,9 +237,10 @@
 			const past = isDoneOn(comment, step) || !standsOn(comment, step, Boolean(older));
 			const placed = placeOf(comment.id, comment.shape);
 			if (placed) return [{ comment, past, ...placed }];
-			// With its part gone from the page, the one that's open is where that was.
-			const isOpen = comment.id === commented?.id;
-			return isOpen && near
+			// With its part gone from the page, or out of sight there, the one that's open is where that was. Until
+			// the page has said so, it can still be about to say where it is.
+			const isAway = comment.id === commented?.id && Boolean(places[comment.id]);
+			return isAway && near
 				? [{ comment, past: true, box: near, rect: near, paths: [] as string[] }]
 				: [];
 		}),
