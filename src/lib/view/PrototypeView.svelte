@@ -503,7 +503,7 @@
 				{drafting}
 				comments={all}
 				standing={feed.now}
-				isAway={sheetTop !== undefined || timeline.isOpen || (markup?.isDrawing() ?? false)}
+				isAway={sheetTop !== undefined || timeline.isOpen || (markup?.isTracing() ?? false)}
 				{above}
 				bind:top={toolsTop}
 				bind:this={tools}

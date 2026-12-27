@@ -687,7 +687,7 @@
 	/** Whether a comment is being written on it. */
 	export const isWriting = () => Boolean(writes);
 	/** Whether something is being drawn on it. */
-	export const isDrawing = () => isDrawn;
+	export const isTracing = () => isDrawn;
 
 	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
 	const isDrawn = $derived(Boolean(press && (lineOf(press) || dragged)));
