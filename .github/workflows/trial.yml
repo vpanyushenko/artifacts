@@ -26,11 +26,8 @@ jobs:
           - { name: "Tries 1, Firefox", keeps: tries-1-firefox, browser: firefox, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
           - { name: "Tries 2, Firefox", keeps: tries-2-firefox, browser: firefox, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
           - { name: "Tries 3, Firefox", keeps: tries-3-firefox, browser: firefox, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Round 2, Chrome", keeps: round-2, code: ../before, sha: 8f46237d, only: "slid off|for the label’s undo", run: "node trial/tries.ts" }
-          - { name: "Round 2, Safari", keeps: round-2-webkit, browser: webkit, code: ../before, sha: 8f46237d, only: "slid off|for the label’s undo", run: "node trial/tries.ts" }
-          - { name: "Round 2, Firefox", keeps: round-2-firefox, browser: firefox, code: ../before, sha: 8f46237d, only: "slid off|for the label’s undo", run: "node trial/tries.ts" }
-          - { name: "Main, Chrome", keeps: main, code: ../before, sha: 2e77a255, only: "slid off|for the label’s undo", run: "node trial/tries.ts" }
-          - { name: "On a Mac, Safari", keeps: tries-mac, on: macos-latest, browser: webkit, only: "right-click|divider|middle of one more line|a menu over|slid off", run: "node trial/tries.ts" }
+          - { name: "Main, Chrome", keeps: main, code: ../before, sha: 2e77a255, only: "by keyboard over words|layers|slid off|for the label’s undo", run: "node trial/tries.ts" }
+          - { name: "On a Mac, Safari", keeps: tries-mac, on: macos-latest, browser: webkit, only: "right-click|divider|middle of one more line|a menu over|slid off|by keyboard|layers", run: "node trial/tries.ts" }
     defaults:
       run:
         shell: bash

@@ -6,6 +6,7 @@ import type { Locator, Page } from '@playwright/test';
 import { all, button, fill, frame, inside, type Kind, kept, letter, middle, open, out, quit, row, type Running, run, settled, widths } from './app.ts';
 import { cards } from './hands.ts';
 import { fail, notice, words as saying } from './fail.ts';
+import { around, byKeys, openByKeys } from './layers.ts';
 
 mkdirSync(join(out, 'failed'), { recursive: true });
 const engine = `${process.env.BROWSER || 'chromium'}${process.platform === 'darwin' ? '-mac' : ''}${process.env.CODE ? '-before' : ''}`;
@@ -572,7 +573,7 @@ for (const what of ['History', 'the way back from zooming', 'the label’s undo'
 	check((await on.count()) && !(await cards(page).count()) && (!isLine || (await lines(page)) === 1), 'it did what it does');
 	await chatBox(page).click();
 	await closed(page, 'a press on the chat still puts it away');
-	await half(page, 'Here').waitFor();
+	await page.getByText('Not added yet').waitFor();
 });
 attempt('slid off: a press on the chat let go over the prototype', async (page, _, tell) => {
 	await begin(page, 'h1', 'Here');
@@ -594,6 +595,138 @@ attempt('a menu over a half-written comment closes for the label’s undo, and t
 	await until(page, 'the menu closed', async () => !(await items.count()));
 	await until(page, 'the line is taken back', async () => !(await lines(page)));
 	await stays(page, 'Here', 'the comment closed with the menu');
+});
+
+// --- What's opened by the keyboard over a half-written comment goes first, alone.
+for (const [what, over] of Object.entries(byKeys)) {
+	const { shows, kind } = over;
+	const slug = what.replace(/\W+/g, '-');
+	attempt(`by keyboard over words, ${what}: Escape closes it alone, the next one the comment`, async (page, _, tell) => {
+		await begin(page, 'h1', 'Here');
+		await openByKeys(page, over);
+		await shot(page, `keys-${slug}`);
+		await page.keyboard.press('Escape');
+		await until(page, `${what} closed`, async () => !(await shows(page).count()));
+		await stays(page, 'Here', 'the comment closed with it');
+		tell(`the keyboard is on ${await has(page)}`);
+		await page.keyboard.press('Escape');
+		await closed(page, 'the next Escape closes the comment');
+		await page.waitForTimeout(300);
+		tell((await half(page, 'Here').count()) ? 'the next Escape keeps the words' : 'the next Escape drops them');
+	}, { ...(kind && { kind }) });
+	if (what === 'History') continue;
+	attempt(`by keyboard over words, ${what}: a press on the chat closes it alone, the next one the comment`, async (page) => {
+		await begin(page, 'h1', 'Here');
+		await openByKeys(page, over);
+		const at = await box(page.getByRole('region', { name: 'Conversation' }));
+		const [x, y] = [at.x + 5, at.y + at.height * 0.7];
+		await page.mouse.click(x, y);
+		await until(page, `${what} closed`, async () => !(await shows(page).count()));
+		await stays(page, 'Here', 'the comment closed with it');
+		await page.mouse.click(x, y);
+		await closed(page, 'the next press closes the comment');
+		await page.getByText('Not added yet').waitFor();
+	}, { ...(kind && { kind }) });
+	attempt(`by keyboard over words, ${what}: a press in the comment’s field closes it alone`, async (page) => {
+		await begin(page, 'h1', 'Here');
+		await openByKeys(page, over);
+		const at = await box(field(page));
+		await page.mouse.click(at.x + 20, at.y + at.height / 2);
+		await until(page, `${what} closed`, async () => !(await shows(page).count()));
+		await stays(page, 'Here', 'the comment closed with it');
+		await page.keyboard.type('!');
+		check((await field(page).inputValue()).includes('!'), 'the field has not the keyboard');
+	}, { ...(kind && { kind }) });
+}
+attempt('by keyboard over words, Size: a press on History closes it alone', async (page) => {
+	await begin(page, 'h1', 'Here');
+	const items = await openSizeByKeys(page);
+	await page.locator('[data-history]').first().click();
+	await until(page, 'the menu closed', async () => !(await items.count()));
+	await cards(page).waitFor();
+	await page.waitForTimeout(600);
+	await page.keyboard.press('Escape');
+	await until(page, 'History closed', async () => !(await cards(page).count()), 80);
+	await stays(page, 'Here', 'the comment closed with the menu');
+});
+
+// --- What lies over a comment, and what under it.
+const write = async (page: Page, at: At, isTouch: boolean) => { if (isTouch) await page.touchscreen.tap(at.x, at.y); else { await page.mouse.move(at.x - 3, at.y); await page.mouse.click(at.x, at.y); } await field(page).waitFor(); await page.waitForTimeout(500); };
+for (const size of ['desktop', 'tablet']) {
+	const isTouch = size === 'tablet';
+	attempt(`layers: Size by keyboard lies over the comment, ${size}`, async (page) => {
+		await write(page, await middle(page, isTouch ? 'li:nth-child(1) h2' : 'h1'), isTouch);
+		await field(page).fill('Here');
+		await openByKeys(page, byKeys.Size!);
+		await shot(page, `layers-menu-${size}`);
+		const isOver = await radios(page).evaluateAll((all) => all.every((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return [0.1, 0.5, 0.9].every((by) => one.contains(document.elementFromPoint(left + width * by, top + height / 2))); }));
+		check(isOver, 'something lies over the menu');
+	}, { size });
+	attempt(`layers: a comment’s own menu lies over it, ${size}`, async (page) => {
+		const number = pin(page, /^Comment 1/);
+		if (isTouch) await number.tap(); else await number.click();
+		const more = popover(page).getByRole('button', { name: 'More actions' });
+		if (isTouch) await more.tap(); else await more.click();
+		const items = page.getByRole('menuitem');
+		await items.first().waitFor();
+		await page.waitForTimeout(500);
+		await shot(page, `layers-own-menu-${size}`);
+		check(await items.evaluateAll((all) => all.every((one) => { const { left, top, width, height } = one.getBoundingClientRect(); return one.contains(document.elementFromPoint(left + width / 2, top + height / 2)); })), 'something lies over its menu');
+	}, { size });
+	attempt(`layers: a comment lies over the notice and the numbers, ${size}`, async (page, _, tell) => {
+		await fail(page, saying.longer);
+		if (await list(page).count()) { await page.keyboard.press('Escape'); await until(page, 'the list closed', async () => !(await list(page).count())); }
+		await page.waitForTimeout(400);
+		const at = await box(notice(page));
+		for (const by of [20, 90]) {
+			await write(page, { x: at.x + at.width / 2, y: at.y + at.height + by }, isTouch);
+			const { under, over } = await around(popover(page));
+			tell(`under it: ${under.join(', ') || 'none'}; over it: ${over.join(', ') || 'none'}`);
+			await shot(page, `layers-notice-${by}-${size}`);
+			check(!over.length, 'something lies over it');
+			await page.keyboard.press('Escape');
+			await closed(page, 'closed');
+		}
+		for (const part of ['h1', '#change', '#pay']) {
+			const where = await middle(page, part);
+			if ((await page.evaluate(({ x, y }) => !document.elementFromPoint(x, y)?.closest('.glass'), where))) continue;
+			await write(page, where, isTouch);
+			const { under, over } = await around(popover(page));
+			tell(`${part}, under it: ${under.join(', ') || 'none'}; over it: ${over.join(', ') || 'none'}`);
+			await shot(page, `layers-notice-${part.replace('#', '')}-${size}`);
+			check(!over.length, 'something lies over it');
+			await page.keyboard.press('Escape');
+			await closed(page, 'closed');
+		}
+	}, { kind: 'three', path: '/open/order', size, after: true });
+	attempt(`layers: a comment lies over the way back from zooming, ${size}`, async (page, _, tell) => {
+		const from = await bare(page);
+		await page.mouse.move(from.x, from.y);
+		await page.keyboard.down('Control');
+		for (let n = 0; n < 2; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
+		await page.keyboard.up('Control');
+		const back = await box(button(page, /^Zoomed to/));
+		await page.waitForTimeout(500);
+		for (const by of [60, 110, 170]) {
+			await write(page, { x: back.x + 10, y: back.y - by }, isTouch);
+			const { under, over } = await around(popover(page));
+			tell(`${by} above it, under the comment: ${under.join(', ') || 'none'}; over it: ${over.join(', ') || 'none'}`);
+			await shot(page, `layers-zoom-${by}-${size}`);
+			check(!over.length, 'something lies over it');
+			await page.keyboard.press('Escape');
+			await closed(page, 'closed');
+		}
+	}, { size, path: '/open/order' });
+}
+attempt('layers: a tooltip lies over a comment', async (page) => {
+	await pin(page, /^Comment 1/).click();
+	await popover(page).getByRole('button', { name: 'More actions' }).hover();
+	await page.waitForTimeout(1200);
+	const tip = page.getByRole('tooltip').first();
+	await tip.waitFor();
+	await shot(page, 'layers-tooltip');
+	const [its, under] = [await tip.evaluate((node) => Number(getComputedStyle(node).zIndex)), await popover(page).evaluate((node) => Number(getComputedStyle(node).zIndex))];
+	check(its > under, `it is at ${its}, the comment at ${under}`);
 });
 
 // --- What wasn't kept.
