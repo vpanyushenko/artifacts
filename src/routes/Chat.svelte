@@ -97,15 +97,33 @@
 	});
 	/** The comments as the chat has them: in the messages they went with, in none, and still to go. */
 	const said = $derived(chat.turns && comments?.inChat(messages));
-	/** Each message, after the comments in none that were made before it began. The last row has the rest. */
+	/** A message, or comments on one version that are in none: `waits`, when they're still to go. */
+	type Row = { key: string; turn: TurnOf } | { key: string; lines: Line[]; waits: boolean };
+	/**
+	 * Each message, after the comments in none that were made before it began. What waits is always at the
+	 * end, whatever is said meanwhile. In one list, so that none is drawn anew as another comes before it.
+	 */
 	const rows = $derived.by(() => {
 		const others = [...(said?.others ?? [])];
-		const rows: { turn?: TurnOf; before: Line[] }[] = [];
+		const rows: Row[] = [];
+		const put = (all: Line[], waits = false) => {
+			for (const lines of byVersion(all)) {
+				const [first] = lines;
+				const key = waits ? `waits on ${first?.about.version}` : (first?.key ?? '');
+				rows.push({ key, lines, waits });
+			}
+		};
 		for (const turn of chat.turns ?? []) {
-			const after = others.findIndex(({ at }) => at >= (turn.began ?? 0));
-			rows.push({ turn, before: others.splice(0, after < 0 && turn.began ? Infinity : after) });
+			const { id, began } = turn;
+			if (began) {
+				const after = others.findIndex(({ at }) => at >= began);
+				put(others.splice(0, after < 0 ? others.length : after));
+			}
+			rows.push({ key: id, turn });
 		}
-		return [...rows, { before: others }];
+		put(others);
+		put(said?.waits ?? [], true);
+		return rows;
 	});
 	/** Why those that are still to go didn't, when they didn't. */
 	const kept = $derived(
@@ -289,24 +307,22 @@
 	}}
 />
 
-<!-- Comments that are in no message, those of each version together. -->
-{#snippet those(all: Line[], waits = false)}
+<!-- Comments that are in no message. -->
+{#snippet those(lines: Line[], waits: boolean)}
+	{const letter = $derived(lines[0]?.about.version ?? '')}
+	{const on = $derived(named ? letter : undefined)}
 	{#if comments}
-		{#each byVersion(all) as lines (lines[0]?.about.version)}
-			{const letter = $derived(lines[0]?.about.version ?? '')}
-			{const on = $derived(named ? letter : undefined)}
-			<SaidComments
-				{lines}
-				{comments}
-				title="{inWords(lines.length)}{on ? ` on ${on}` : ''}{waits ? ', not sent yet' : ''}"
-				{on}
-				{waits}
-				{onopen}
-			/>
-			{#if waits && versions.length && !versions.some((one) => one.letter === letter)}
-				<Aside end>Set aside, as {letter} was removed.</Aside>
-			{/if}
-		{/each}
+		<SaidComments
+			{lines}
+			{comments}
+			title="{inWords(lines.length)}{on ? ` on ${on}` : ''}{waits ? ', not sent yet' : ''}"
+			{on}
+			{waits}
+			{onopen}
+		/>
+		{#if waits && versions.length && !versions.some((one) => one.letter === letter)}
+			<Aside end>Set aside, as {letter} was removed.</Aside>
+		{/if}
 	{/if}
 {/snippet}
 
@@ -334,9 +350,9 @@
 				bind:element={thread}
 				contentClass="flex flex-col gap-5"
 			>
-				{#each rows as { turn, before } (turn?.id)}
-					{@render those(before)}
-					{#if turn}
+				{#each rows as row (row.key)}
+					{#if 'turn' in row}
+						{const { turn } = $derived(row)}
 						<Turn
 							{turn}
 							lines={said?.sent.get(turn.id) ?? []}
@@ -349,10 +365,10 @@
 							onagain={() => change((id) => again(id, turn.id, { agent, ...opened }))}
 							ontakeback={() => change((id) => takeBack(id, turn.id))}
 						/>
+					{:else}
+						{@render those(row.lines, row.waits)}
 					{/if}
 				{/each}
-				<!-- Always at the end, whatever is said meanwhile. -->
-				{@render those(said?.waits ?? [], true)}
 				{#if kept?.why && comments}
 					<Aside end does={isStuck(kept) ? { 'Try again': comments.tryAgain } : {}}>
 						{#if !kept.why.inChat}
