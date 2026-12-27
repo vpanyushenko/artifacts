@@ -30,11 +30,15 @@
 
 	let surface = $state<HTMLElement>();
 	const owner = Symbol('reach-menu');
-	/** Escape is no longer its own once it closes, though it's there until it has faded. */
+	// Escape is its own until it closes, not until it has faded. Opened again meanwhile, it's the same one.
 	let release: (() => void) | undefined;
-	$effect(() => {
+	const claim = () => {
+		release?.();
 		release = registerOverlay(owner, { getElement: () => surface });
-		return release;
+	};
+	$effect(() => {
+		claim();
+		return () => release?.();
 	});
 	/** Whether Tab was pressed last. A finger that held what opened this gives that the focus as it lifts. */
 	let isTabbed = false;
@@ -66,6 +70,7 @@
 	bind:this={surface}
 	in:motionScale={{ spring: 'snappy' }}
 	out:motionFade={{ duration: 'quick' }}
+	onintrostart={claim}
 	onoutrostart={() => release?.()}
 	onfocusout={({ relatedTarget }) => {
 		// Tab leads on from it, as from any menu.
