@@ -66,6 +66,7 @@
 			<img
 				src={picture}
 				alt=""
+				decoding="async"
 				class={{ comes: !first.has(picture) }}
 				style:height="{whole.height}px"
 			>

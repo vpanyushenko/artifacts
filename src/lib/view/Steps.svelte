@@ -359,6 +359,8 @@
 		off ?? (prototype.on === letter ? 'An agent is changing it' : undefined),
 	);
 	const ring = $derived(stand(0, timeline.out, room));
+	/** Whether that has room for its words beside the pages behind. */
+	const isClear = $derived(stand(behind - 1, 1, room).x > 128);
 	/** Whether the list has the keyboard, which says each step by itself. */
 	let isHeard = $state(false);
 </script>
@@ -469,11 +471,14 @@
 		{#if several}
 			<div class="absolute top-2 left-2" style:opacity={timeline.out}>
 				<Button
-					theme="outline"
+					theme="ghost"
 					icon={Trash2}
-					label="Remove {letter}"
+					label={isClear ? `Remove ${letter}` : undefined}
+					ariaLabel="Remove {letter}"
+					tip={isClear ? undefined : `Remove ${letter}`}
 					off={whyKept}
-					class="h-8 bg-background-100 px-2.5 text-red-900 [&_svg]:text-red-900"
+					placement="bottom"
+					class="h-8 min-w-8 px-2 font-normal text-gray-900 hover:text-red-900 active:text-red-900 [&_svg]:text-current"
 					onclick={remove}
 				/>
 			</div>
