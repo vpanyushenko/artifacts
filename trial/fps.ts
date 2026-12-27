@@ -17,21 +17,22 @@ const about = await page.evaluate(() => { const gl = document.createElement('can
 console.log(kind, JSON.stringify(about));
 const watch = () => page.evaluate(() => { const all: number[] = []; (window as any).seen = all; const next = (now: number) => { all.push(now); (window as any).watching = requestAnimationFrame(next); }; (window as any).watching = requestAnimationFrame(next); });
 const read = () => page.evaluate(() => { cancelAnimationFrame((window as any).watching); return (window as any).seen as number[]; });
+let isTraced = false;
 async function measure(name: string, does: () => Promise<unknown>) {
 	const events: any[] = [];
-	if (cdp) { cdp.removeAllListeners('Tracing.dataCollected'); cdp.on('Tracing.dataCollected', ({ value }) => events.push(...value)); await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['cc', 'benchmark', 'blink', 'gpu', 'viz', 'toplevel', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'devtools.timeline', '__metadata'] } } as never).catch((error) => console.log(`      no trace: ${error.message.split('\n')[0]}`)); }
+	if (cdp && isTraced) { cdp.removeAllListeners('Tracing.dataCollected'); cdp.on('Tracing.dataCollected', ({ value }) => events.push(...value)); await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['cc', 'benchmark', 'blink', 'gpu', 'viz', 'toplevel', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame', 'devtools.timeline', '__metadata'] } } as never).catch((error) => console.log(`      no trace: ${error.message.split('\n')[0]}`)); }
 	await watch(); await does(); const all = await read();
-	if (cdp && events) { const ended = new Promise((done) => cdp.once('Tracing.tracingComplete', done)); await cdp.send('Tracing.end').then(() => ended, () => undefined); }
+	if (cdp && isTraced) { const ended = new Promise((done) => cdp.once('Tracing.tracingComplete', done)); await cdp.send('Tracing.end').then(() => ended, () => undefined); }
 	const gaps = all.slice(1).map((at, n) => at - (all[n] as number)).sort((a, b) => a - b); const total = gaps.reduce((sum, one) => sum + one, 0);
 	const at = (part: number) => (gaps[Math.min(gaps.length - 1, Math.floor(gaps.length * part))] ?? 0).toFixed(1);
 	const states: Record<string, number> = {}; for (const one of events) { const state = one.args?.chrome_frame_reporter?.state ?? one.args?.frame_reporter?.state; if (state) states[state] = (states[state] ?? 0) + 1; }
 	const long = events.filter((one) => one.name === 'RunTask' && one.dur > 16_000).map((one) => Math.round(one.dur / 1000));
 	const line = { name, frames: gaps.length, aSecond: Number(((gaps.length / total) * 1000).toFixed(1)), middle: at(0.5), p95: at(0.95), p99: at(0.99), longest: at(1), over20ms: gaps.filter((one) => one > 20).length, ...(cdp && { frameStates: states, longTasks: long }) };
-	console.log(JSON.stringify(line)); if (cdp) { const names = new Map(events.filter((one) => one.name === 'thread_name').map((one) => [`${one.pid} ${one.tid}`, one.args.name])); const sums: Record<string, number> = {}; for (const one of events) if (one.ph === 'X' && one.dur && /^(Paint|Layerize|Commit|UpdateLayerTree|UpdateLayoutTree|Layout|PrePaint|Decode Image|Draw LazyPixelRef|RasterTask|ImageDecodeTask|FunctionCall|FireAnimationFrame|EvaluateScript|ParseHTML|HitTest|Decode LazyPixelRef|GPUTask|SwapBuffers|DrawFrame|Display::DrawAndSwap|SkiaRenderer::.*|MajorGC|MinorGC|V8.GC.*|EventDispatch|RunMicrotasks)$/.test(one.name)) { const key = `${names.get(`${one.pid} ${one.tid}`) ?? one.tid} · ${one.name}`; sums[key] = (sums[key] ?? 0) + one.dur / 1000; } console.log('      ' + Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name, ms]) => `${name} ${Math.round(ms)}`).join(' | ')); } return line;
+	console.log(JSON.stringify(line)); if (cdp && isTraced) { const names = new Map(events.filter((one) => one.name === 'thread_name').map((one) => [`${one.pid} ${one.tid}`, one.args.name])); const sums: Record<string, number> = {}; for (const one of events) if (one.ph === 'X' && one.dur && /^(Paint|Layerize|Commit|UpdateLayerTree|UpdateLayoutTree|Layout|PrePaint|Decode Image|Draw LazyPixelRef|RasterTask|ImageDecodeTask|FunctionCall|FireAnimationFrame|EvaluateScript|ParseHTML|HitTest|Decode LazyPixelRef|GPUTask|SwapBuffers|DrawFrame|Display::DrawAndSwap|SkiaRenderer::.*|MajorGC|MinorGC|V8.GC.*|EventDispatch|RunMicrotasks)$/.test(one.name)) { const key = `${names.get(`${one.pid} ${one.tid}`) ?? one.tid} · ${one.name}`; sums[key] = (sums[key] ?? 0) + one.dur / 1000; } console.log('      ' + Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name, ms]) => `${name} ${Math.round(ms)}`).join(' | ')); } return line;
 }
 const list = page.getByRole('listbox'); const all: object[] = [];
 const run = async (name: string, does: () => Promise<unknown>) => all.push(await measure(name, does));
-for (let turn = 1; turn <= 3; turn++) {
+for (let turn = 1; turn <= 5; turn++) { isTraced = turn === 5;
 	await run(`${turn} at rest, nothing open`, () => page.waitForTimeout(1500));
 	await run(`${turn} opening`, async () => { await page.locator('[data-history]').click(); await page.waitForTimeout(700); });
 	await list.hover();
