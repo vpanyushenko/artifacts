@@ -171,7 +171,9 @@
 		white-space: nowrap;
 	}
 
+	/* With room for its button beside it, however narrow the page is shown. */
 	.joined {
+		max-width: min(260px, calc(100% - 1.5rem));
 		border-start-end-radius: 0;
 		border-end-end-radius: 0;
 	}
