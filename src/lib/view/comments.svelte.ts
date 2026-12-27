@@ -1,8 +1,10 @@
 import { isNew } from '../core/comment.ts';
 import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
 import type { Standing } from '../live.svelte.ts';
+import type { Goings } from './going.svelte.ts';
 import { signs } from './standing.ts';
 import type { Unsent } from './unsent.svelte.ts';
+import type { Waiting } from './waits.ts';
 
 /** A name for a new comment. `randomUUID` isn't there on a phone, which has no https here. */
 export const newId = () =>
@@ -21,6 +23,7 @@ export class Comments {
 	readonly #unsent: Unsent;
 	readonly #now: () => Standing;
 	readonly #isWorking: () => boolean;
+	readonly #goings: Goings;
 	/** The one that is being written here. */
 	#open = $state<string>();
 	/**
@@ -40,7 +43,12 @@ export class Comments {
 		prototype: string,
 		version: string,
 		fed: () => Comment[],
-		{ unsent, now, isWorking }: { unsent: Unsent; now: () => Standing; isWorking: () => boolean },
+		{
+			unsent,
+			now,
+			isWorking,
+			goings,
+		}: { unsent: Unsent; now: () => Standing; isWorking: () => boolean; goings: Goings },
 	) {
 		this.#prototype = prototype;
 		this.#version = version;
@@ -48,6 +56,7 @@ export class Comments {
 		this.#unsent = unsent;
 		this.#now = now;
 		this.#isWorking = isWorking;
+		this.#goings = goings;
 	}
 
 	/** Whether the app is, so nothing can be sent now. What's written is kept until it's back. */
@@ -96,6 +105,11 @@ export class Comments {
 		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
 	}
 
+	/** Has one that was taken back as it was. */
+	putBack({ id, words, about }: One) {
+		this.#unsent.write(this.#prototype, { id, words, about });
+	}
+
 	/** The one this window had open when it was closed or loaded again. */
 	get left(): One | undefined {
 		const { of, id } = this.#unsent.open ?? {};
@@ -119,21 +133,31 @@ export class Comments {
 		return this.#gone.some(({ at }) => at > Date.now() - undoable);
 	}
 
-	/** The ids of those to send: finished, not sent, and with no change to them half written. */
-	ready(older: number | undefined): string[] {
-		const halves = this.unsent.map(({ id }) => id);
-		const ready = this.of(older).filter((one) => isNew(one) && !halves.includes(one.id));
-		return ready.map(({ id }) => id);
+	/**
+	 * Says whether someone's in the middle of something on it in this window, and is called again as they
+	 * go on: nothing goes meanwhile.
+	 */
+	doing(is: boolean) {
+		this.#goings.doing(this.#prototype, 'page', is);
 	}
 
-	/** How many are still being written, here or in another window: new ones, and changes to one. */
-	unfinished(older: number | undefined): number {
-		const list = this.of(older);
-		return this.unsent.filter(({ id, words, about }) => {
-			if (list.some((one) => one.id === id)) return !about;
-			return Boolean(words.trim() && about && (!older || about.step === older));
-		}).length;
+	/**
+	 * How those stand that wait to go, on the steps `of` gives. Nothing with none, or while the app isn't
+	 * heard.
+	 */
+	going(older: number | undefined): Waiting | undefined {
+		const going = this.closed ? undefined : this.#goings.of(this.#prototype);
+		if (!going) return;
+		const here = this.of(older).filter(isNew);
+		const those = (ids: string[] = []) => ids.filter((id) => here.some((one) => one.id === id));
+		const ids = those(going.ids);
+		if (ids.length) return { ...going, ids };
+		const held = those(going.held);
+		return held.length ? { ...going, ids: held, is: 'busy', until: undefined } : undefined;
 	}
+
+	/** Tries those again that didn't go. Whether that was heard. */
+	tryAgain = () => this.#goings.tryAgain(this.#prototype);
 
 	/** The server's answer, read to its end: one left unread holds on to its connection. */
 	async #ask(method: string, path: string, body: unknown) {
@@ -222,22 +246,6 @@ export class Comments {
 		const isFailed = all.includes('failed');
 		if (isFailed) this.#gone.push(one);
 		return id || isFailed ? undefined : this.restore();
-	}
-
-	/** Sends them to the agent as one message. Gives how many went, or nothing when that failed. */
-	async send(ids: string[], to: { agent?: string; step?: number }): Promise<number | undefined> {
-		try {
-			const response = await fetch(`/send/${encodeURIComponent(this.#prototype)}`, {
-				method: 'POST',
-				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ comments: ids, version: this.#version, ...to }),
-				signal: AbortSignal.timeout(20_000),
-			});
-			const said = await response.text();
-			return response.ok ? JSON.parse(said).sent : undefined;
-		} catch {
-			return;
-		}
 	}
 
 	/** Sends the page a comment was made on, for its picture. The comment holds without one. */

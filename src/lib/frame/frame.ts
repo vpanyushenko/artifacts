@@ -237,6 +237,29 @@ export function runFrame(parts: Parts, takePage: () => string, watch: typeof wat
 		characterData: true,
 	});
 	addEventListener('pointerdown', () => tell({ pressed: true }), quietly);
+	// A finger that scrolls is no pointer any more, and still down: its touches say when it's up.
+	const lift = (event: Event) => {
+		const isUp =
+			event instanceof PointerEvent
+				? event.pointerType !== 'touch'
+				: !(event as TouchEvent).touches.length;
+		if (isUp) tell({ pressed: false });
+	};
+	for (const event of ['pointerup', 'pointercancel', 'touchend', 'touchcancel']) {
+		addEventListener(event, lift, quietly);
+	}
+
+	// The key that has a mouse draw, wherever the keyboard is: the view covers the page while it's held.
+	let held = false;
+	const hold = ({ altKey, ctrlKey }: { altKey: boolean; ctrlKey: boolean }) => {
+		const now = altKey && !ctrlKey;
+		if (now || held) tell({ held: now });
+		held = now;
+	};
+	window.addEventListener('keydown', (event) => !event.repeat && hold(event), quietly);
+	window.addEventListener('keyup', hold, quietly);
+	window.addEventListener('pointermove', hold, quietly);
+	window.addEventListener('blur', () => hold({ altKey: false, ctrlKey: false }));
 
 	// After the page's own, which may have dealt with it.
 	addEventListener('click', (event) => {
@@ -269,7 +292,7 @@ export function runFrame(parts: Parts, takePage: () => string, watch: typeof wat
 		const writes = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 		if (target instanceof Element && target.closest(writes)) return;
 		const undo = key === 'z' && (metaKey || ctrlKey);
-		if (undo || (/^([vcd]|Escape)$/i.test(key) && !metaKey && !ctrlKey)) tell({ key });
+		if (undo || (/^([cd]|Escape)$/i.test(key) && !metaKey && !ctrlKey)) tell({ key });
 	});
 
 	parent.postMessage('artifacts', '*', [theirs]);

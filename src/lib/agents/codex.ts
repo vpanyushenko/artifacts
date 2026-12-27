@@ -128,17 +128,26 @@ function doingIn(item: Line): Doing | undefined {
 	return all.length && all.every((one: Line) => looks.includes(one.type)) ? 'reading' : 'working';
 }
 
-function problemIn(error: Line): Problem {
+/** When the last of its limits that are used up is over, in milliseconds, if it said so. */
+function resetOf(limits: Line): number | undefined {
+	const used = [limits?.primary, limits?.secondary].filter((one) => one?.usedPercent >= 100);
+	const resets = used.map((one) => Number(one.resetsAt) * 1000).filter((at) => at > 0);
+	return resets.length ? Math.max(...resets) : undefined;
+}
+
+/** `limits` is what it last said of them. */
+function problemIn(error: Line, limits: Line): Problem {
 	// Signed out since it was asked, it can say so in its message alone.
 	const refused = /\b401 Unauthorized\b/.test(error?.message);
 	if (refused || error?.codexErrorInfo === 'unauthorized') return signedOut;
 	if (typeof error?.message !== 'string') return cut;
 	const isLimit = /LimitExceeded$/.test(String(error.codexErrorInfo));
-	return { says: error.message, ...(isLimit && { lasts: 'limit' }) };
+	return { says: error.message, ...(isLimit && { lasts: 'limit', until: resetOf(limits) }) };
 }
 
 export const codex: Agent = {
 	id: 'codex',
+	host: 'chatgpt.com',
 
 	async problem() {
 		const path = findTool('codex');
@@ -174,6 +183,7 @@ export const codex: Agent = {
 			stopping = false;
 			turn = undefined;
 			const heard = new Set<string>();
+			let limits: Line;
 			let over = false;
 			const end = (event: AgentEvent & { type: 'end' }) => {
 				if (over) return;
@@ -197,11 +207,12 @@ export const codex: Agent = {
 					if (!heard.has(id)) tell({ type: 'says', piece: id, text: String(whole) });
 				}
 				if (method === 'error' && params.willRetry) tell({ type: 'does', what: 'retrying' });
+				if (method === 'account/rateLimits/updated') limits = params.rateLimits;
 				if (method !== 'turn/completed') return;
 				const { status, error } = params.turn;
 				if (status === 'completed') end({ type: 'end', how: 'done' });
 				else if (status === 'interrupted') end({ type: 'end', how: 'stopped' });
-				else end({ type: 'end', how: 'failed', problem: problemIn(error) });
+				else end({ type: 'end', how: 'failed', problem: problemIn(error, limits) });
 			}
 
 			const mine = open(path, folder, told, (says) =>

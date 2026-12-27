@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { ChatMessage } from 'tglow-ui';
 	import type { SentComment } from '#lib/core/types.ts';
-	import { aboutOf } from '#lib/view/about.ts';
+	import { aboutOf, wordsOf } from '#lib/view/about.ts';
 	import Bubble from '#lib/view/Bubble.svelte';
 	import { lookOf, says } from '#lib/view/look.ts';
 
@@ -43,7 +43,7 @@
 									{ 'text-gray-900': comment.answer },
 								]}
 								dir="auto"
-								>{comment.words}</span
+								>{wordsOf(comment)}</span
 							>
 							{#if comment.answer}
 								<span class="block wrap-anywhere whitespace-pre-wrap" dir="auto"
@@ -51,9 +51,11 @@
 								>
 							{:else}
 								<small class="block text-xs wrap-anywhere"
-									>{comment.was ? 'Changed · ' : comment.again ? 'Again · ' : ''}{aboutOf(
-										comment,
-									)}</small
+									>{comment.was !== undefined
+										? 'Changed · '
+										: comment.again
+											? 'Again · '
+											: ''}{aboutOf(comment)}</small
 								>
 							{/if}
 						</span>

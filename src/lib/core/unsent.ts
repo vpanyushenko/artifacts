@@ -2,7 +2,7 @@
 // closed window nor a stopped app loses it. Every window hears of it as it's typed.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isId, readAbout } from './comment.ts';
+import { isId, readAbout, saysAny } from './comment.ts';
 import { readOwn, writeOwn } from './folder.ts';
 import type { Middleware } from './http.ts';
 import { answer, readFields } from './json.ts';
@@ -73,8 +73,8 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 
 	const put = (of: string, one: Unsent) => {
 		const others = (all.get(of) ?? []).filter(({ id }) => id !== one.id);
-		const next = [...others, one.words.trim() ? one : { id: one.id, words: '', at: one.at }];
-		const old = next.filter(({ words }) => !words).slice(0, -goneKept);
+		const next = [...others, saysAny(one) ? one : { id: one.id, words: '', at: one.at }];
+		const old = next.filter((each) => !saysAny(each)).slice(0, -goneKept);
 		all.set(
 			of,
 			next.filter((each) => !old.includes(each)),
@@ -84,15 +84,17 @@ export async function keepUnsent(root: string, ids: string[], isThere: (id: stri
 	};
 
 	return {
+		/** What's being written for a prototype. */
+		of: (of: string) => (all.get(of) ?? []).filter(saysAny),
 		/**
-		 * Keeps it in place of what was there, or with no words takes that out. Not over a newer one,
-		 * nor where those very words were sent or taken back since.
+		 * Keeps it in place of what was there, or with nothing to it takes that out. Not over a newer one,
+		 * nor where that very one was sent or taken back since.
 		 */
 		async set(of: string, one: Unsent) {
 			if (of && !isThere(of)) return false;
 			const before = all.get(of)?.find(({ id }) => id === one.id);
-			if (!before && !one.words.trim()) return false;
-			if (before && (before.words ? before.at > one.at : before.at >= one.at)) return false;
+			if (!before && !saysAny(one)) return false;
+			if (before && (saysAny(before) ? before.at > one.at : before.at >= one.at)) return false;
 			await put(of, one);
 			return true;
 		},

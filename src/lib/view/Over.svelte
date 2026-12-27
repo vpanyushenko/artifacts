@@ -1,0 +1,78 @@
+<script lang="ts">
+	import { X } from '@lucide/svelte';
+	import type { Snippet } from 'svelte';
+	import type { Rect } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
+	import { listPlace } from './CommentList.svelte';
+
+	type Props = {
+		/** The stage around the screen, from the screen's top left. On a phone the screen is all of it. */
+		bounds?: Rect;
+		/** Where a phone's sheet starts, from the window's top, while one is open. */
+		sheetTop?: number;
+		/** What stands ahead of its first line. */
+		icon?: Snippet;
+		/** Closes it. None, for one that its own buttons do. */
+		onclose?: () => void;
+		children: Snippet;
+	};
+	const { bounds, sheetTop, icon, onclose, children }: Props = $props();
+
+	const widest = 448;
+	/** Its words need this much. */
+	const least = 240;
+	const gap = 8;
+	/**
+	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
+	 * It's so with the list closed too, so neither moves as the other comes. Beside a chat there can be
+	 * no room for both: the list then comes over it. It's at the screen's top, or at the stage's when
+	 * that's out of sight.
+	 */
+	const place = $derived.by(() => {
+		if (!bounds) return;
+		const list = listPlace();
+		const beside = bounds.width - list.edge - list.width - gap;
+		const end = beside - gap < least ? bounds.width - gap : beside;
+		const width = Math.min(widest, end - gap);
+		const left = bounds.x + Math.min((bounds.width - width) / 2, end - width);
+		const top = Math.max(0, bounds.y) + 6;
+		return { left, top, width, highest: bounds.y + bounds.height - top - 6 };
+	});
+	let notice = $state<HTMLElement>();
+	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line. */
+	const highest = $derived(
+		sheetTop === undefined || !notice
+			? place?.highest
+			: Math.max(56, sheetTop - notice.getBoundingClientRect().top - gap),
+	);
+</script>
+
+<!-- A notice over the prototype. As the kit's notices look, and it stays until it's closed. The kit's
+     banner stands in a page: in as little room as this, its × goes under the words. -->
+<div
+	role="status"
+	class={[
+		'pointer-events-auto absolute top-1.5 z-2 flex max-h-[calc(100%-0.75rem)] items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
+		{ 'inset-x-2 mx-auto max-w-md': !place },
+	]}
+	style:left={place && `${place.left}px`}
+	style:top={place && `${place.top}px`}
+	style:width={place && `${place.width}px`}
+	style:max-height={highest && `${highest}px`}
+	bind:this={notice}
+>
+	{#if icon}
+		<!-- In the middle of the first line. -->
+		<span class="grid h-7 shrink-0 place-items-center">{@render icon()}</span>
+	{/if}
+	<div class="min-w-0 flex-1 wrap-anywhere">{@render children()}</div>
+	{#if onclose}
+		<Button
+			icon={X}
+			ariaLabel="Close"
+			tip="Close"
+			class="sticky top-0 h-7 min-w-7 rounded-full"
+			onclick={onclose}
+		/>
+	{/if}
+</div>

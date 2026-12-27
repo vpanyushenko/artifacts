@@ -72,6 +72,7 @@ What a person points at is a part of the page, by its name, so make the page of 
 ## Comments
 
 - A comment is about the part of the page it's on. Do what each one asks, there, and nothing else.
+- They come by themselves, a few at a time, as the person goes on looking at what you made. More can come next, so do these now, and keep what the ones before had you do.
 - It changes the version it's on and no other, unless its own words or the message with it name others, as "do this in all three" does. Those are changed as any others are.
 - When one can be read two ways, do the likelier and say which you took. When two can't both be done, do the later one and say so.
 - Answer each comment, in the way its message asks: what you did or, when you didn't, why.

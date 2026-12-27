@@ -43,7 +43,7 @@ function readZooming(value: unknown): Zooming | undefined {
 
 /** What the page says unasked, read into what can be used of it. */
 function readTold(value: unknown): Told {
-	const { places, scrolls, outside, pressed, key, zooming } = fieldsOf(value);
+	const { places, scrolls, outside, pressed, held, key, zooming } = fieldsOf(value);
 	const zoomed = zooming === undefined ? undefined : readZooming(zooming);
 	return {
 		...(places !== undefined && {
@@ -59,7 +59,8 @@ function readTold(value: unknown): Told {
 			})),
 		}),
 		...(outside === true && { outside }),
-		...(pressed === true && { pressed }),
+		...(typeof held === 'boolean' && { held }),
+		...(typeof pressed === 'boolean' && { pressed }),
 		...(typeof key === 'string' && { key }),
 		...(zoomed && { zooming: zoomed }),
 	};

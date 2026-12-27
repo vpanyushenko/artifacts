@@ -8,7 +8,7 @@ import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
 import { firstLetter } from '../core/letters.ts';
 import { mostPictures, type Prototypes } from '../core/prototypes.ts';
-import type { At } from '../core/types.ts';
+import type { At, Comment } from '../core/types.ts';
 import type { Look } from '../guide/check.ts';
 import { guide } from '../guide/guide.ts';
 import type { AgentEvent, Session } from './agent.ts';
@@ -25,6 +25,7 @@ import {
 	canAskAgain,
 	hasCome,
 	hold,
+	olderOf,
 	place,
 	readTurn,
 	storyOf,
@@ -50,11 +51,15 @@ type Chat = Kept & {
 /** The version a message is about, and its step when that isn't the newest. */
 type About = { version?: string; step?: number };
 
+/** How a message ended: its agent, and the `problem` that cut it short, or the person did. */
+export type Ended = { agent: AgentId; problem?: Problem; byPerson?: boolean };
+
 /** Words come many at a time. They're sent on, and saved, this often. */
 const sendsEvery = 40;
 const savesEvery = 1000;
 
 const closed = 'The app closed before this was done.';
+const tookBack: Problem = { says: 'You took them back.' };
 
 export type Chats = ReturnType<typeof openChats>;
 
@@ -62,7 +67,11 @@ export type Chats = ReturnType<typeof openChats>;
 export function openChats(prototypes: Prototypes, look?: Look) {
 	const { sent } = prototypes.comments;
 	const chats = new Map<string, Promise<Chat | undefined>>();
+	/** Those of them that were read. */
+	const there = new Map<string, Chat>();
 	let over = false;
+	/** Told when no agent is at work in a prototype any more, and how its last message ended. */
+	let rests: (id: string, ended?: Ended) => void = () => {};
 
 	async function read(id: string): Promise<Chat | undefined> {
 		const folder = prototypes.folder(id);
@@ -157,7 +166,7 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		chats.set(id, chat);
 		// Not there yet, or not to be read just now: looked for again the next time.
 		chat.then(
-			(found) => found || chats.delete(id),
+			(found) => (found ? there.set(id, found) : chats.delete(id)),
 			() => chats.delete(id),
 		);
 		return chat;
@@ -234,10 +243,15 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	/** Whether the version a turn is on was removed. It's set aside then, for when that's back. */
 	const isAside = (id: string, { on }: Turn) => Boolean(on && !prototypes.newest(id, on.version));
 
+	/** What's to be done next of what waits. */
+	const nextOf = ({ id, turns }: Chat) =>
+		turns.find((one) => one.state === 'waiting' && !isAside(id, one));
+
 	/** Does what waits, one at a time, until nothing does. */
 	async function work(chat: Chat): Promise<void> {
 		const { id } = chat;
-		const turn = chat.turns.find((one) => one.state === 'waiting' && !isAside(id, one));
+		const turn = nextOf(chat);
+		if (!turn && !chat.now) rests(id);
 		if (over || chat.now || !turn) return;
 		const checking = new AbortController();
 		chat.now = { stopping: false, checking };
@@ -340,9 +354,14 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		delete turn.doing;
 		delete turn.making;
 		if (turn.state === 'failed') await giveBack(chat, hold(chat.turns));
+		// Stopped or at its limit as its page was checked, it's done all the same. What's next would meet that.
+		const byPerson = chat.now?.stopping || undefined;
+		const met = turn.made?.at(-1)?.unchecked;
+		const problem = byPerson ? stopped : (turn.problem ?? (met?.lasts && met));
 		chat.finished = undefined;
 		chat.now = undefined;
 		if (over) return;
+		rests(id, { agent: turn.agent, problem, byPerson });
 		changed(chat);
 		return work(chat);
 	}
@@ -372,9 +391,13 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	});
 	// As its chat is read, a page that was finished as the app closed is a step, and what was sent then
 	// and came to nothing is given back, for whoever opens the prototype, in a browser too.
-	for (const id of prototypes.ids()) {
-		find(id).catch((error) => console.error(`Could not read the chat of ${id}:`, error));
-	}
+	const opened = Promise.all(
+		prototypes
+			.ids()
+			.map((id) =>
+				find(id).catch((error) => console.error(`Could not read the chat of ${id}:`, error)),
+			),
+	);
 
 	async function put(chat: Chat, turn: Pick<Turn, 'id' | 'ask' | 'comments' | 'agent' | 'on'>) {
 		place(chat.turns, { ...turn, state: 'waiting', said: [] });
@@ -428,19 +451,35 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		add,
 		/**
 		 * Sends the comments `ids` on that version as one message, as `add` does words. One that's sent
-		 * already stays where it is. Without a `picked` agent, as where there's no chat, the one last asked
-		 * gets it. Gives how many went, or nothing when there's no such prototype or version.
+		 * already stays where it is. When they go is in going.ts.
 		 */
-		async send(id: string, ids: string[], picked?: AgentId, about: About = {}) {
+		async send(id: string, ids: string[], agent: AgentId, about: About) {
 			const chat = await find(id);
 			const on = stepFor(id, about);
 			if (!chat || !on) return;
-			const agent = picked ?? (await usual(chat));
 			const message = randomUUID();
 			const comments = await sent.send(id, ids, message, on.version);
 			if (comments.length) await put(chat, { id: message, ask: '', comments, agent, on });
-			return comments.length;
 		},
+		/** Settles once every conversation there was as the app opened is read. */
+		opened,
+		/** Whether an agent is at work there, or about to be. */
+		isBusy(id: string) {
+			const chat = there.get(id);
+			return Boolean(chat && (chat.now || nextOf(chat)));
+		},
+		onRest(tell: typeof rests) {
+			rests = tell;
+		},
+		/** The agent that was last asked there. */
+		last: (id: string) => there.get(id)?.turns.at(-1)?.agent,
+		/** The one that gets comments there: the one `picked` in the chat, or where none was, the last one asked. */
+		async agentFor(id: string, picked?: AgentId) {
+			const chat = await find(id);
+			return picked ?? (chat ? usual(chat) : 'claude');
+		},
+		/** The older step a comment is for, or nothing for its version's newest. */
+		olderFor: (id: string, comment: Comment) => olderOf(there.get(id)?.turns ?? [], comment),
 		/**
 		 * Asks `agent` for what was held, stopped or failed. What was held starts from the step it was
 		 * asked on; the others are asked anew, as `add` has it, and comments alone on their own version,
@@ -462,10 +501,14 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			}),
 		/** Takes back what no agent has begun. Its comments are the person's to send again. */
 		async takeBack(id: string, turnId: string) {
+			let agent: AgentId | undefined;
 			const isThere = await amend(id, turnId, (turns, turn) => {
-				if (!turn.began) turns.splice(turns.indexOf(turn), 1);
+				if (turn.began) return;
+				turns.splice(turns.indexOf(turn), 1);
+				if (turn.comments) agent = turn.agent;
 			});
 			if (isThere) await sent.release(id, turnId);
+			if (agent) rests(id, { agent, problem: tookBack, byPerson: true });
 			return isThere;
 		},
 		/** Stops the agent. What waited is held. */

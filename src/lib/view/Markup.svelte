@@ -1,17 +1,30 @@
 <script lang="ts">
 	import { flushSync, onDestroy, untrack } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { app } from 'tglow-ui';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
-	import { around, boxOn, linesAt, linesOn, placeShape } from '../core/shape.ts';
+	import { isNew, most, saysAny } from '../core/comment.ts';
+	import { leftAfter } from '../core/going.ts';
+	import {
+		around,
+		boxOn,
+		countLines,
+		drawOn,
+		isDrawing,
+		linesAt,
+		linesOn,
+		placeShape,
+	} from '../core/shape.ts';
 	import type { About, Comment, Unsent as One, Point, Rect, Shape } from '../core/types.ts';
 	import type { Found, Picked, Place, Spot, Told } from '../frame/messages.ts';
 	import Button from '../kit/Button.svelte';
-	import { narrow } from '../narrow.ts';
+	import { narrow, touched } from '../narrow.ts';
 	import Answer from './Answer.svelte';
-	import { aboutOf } from './about.ts';
+	import { aboutOf, wordsOf } from './about.ts';
 	import CommentList from './CommentList.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { type Comments, newId } from './comments.svelte.ts';
+	import { drawsWith } from './holding.ts';
 	import { type Link, scaled } from './link.svelte.ts';
 	import { lookOf, saysOf } from './look.ts';
 	import Marks, { type Mark } from './Marks.svelte';
@@ -21,9 +34,9 @@
 	import { say } from './say.ts';
 	import { sight } from './sight.svelte.ts';
 	import type { ViewSize } from './sizes.ts';
-	import { type Tool, toolFor } from './tools.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
+	import { shortOf, wholeOf } from './waits.ts';
 
 	type Props = {
 		comments: Comments;
@@ -33,6 +46,8 @@
 		step: number;
 		/** That same number, when there's a newer one: then its own comments alone show. */
 		older: number | undefined;
+		/** The number of its version's newest step. */
+		newest: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
 		size: ViewSize;
@@ -43,7 +58,10 @@
 		bounds: Rect;
 		/** What of the screen is in sight, on the same ground. */
 		view: Rect;
-		tool: Tool;
+		/** Whether a press on the prototype comments on it. Off, it works by itself. */
+		commenting: boolean;
+		/** Whether the next one is drawn with no key held. */
+		drawing: boolean;
 		/** Whether the list of comments is open. */
 		listed: boolean;
 		/** How far down the page is to be moved, so what's open on a phone doesn't cover what it's on. */
@@ -59,13 +77,15 @@
 		version,
 		step,
 		older,
+		newest,
 		drafting,
 		size,
 		screen,
 		scale,
 		bounds,
 		view,
-		tool = $bindable(),
+		commenting = $bindable(),
+		drawing = $bindable(),
 		listed = $bindable(),
 		shift = $bindable(),
 		sheetTop = $bindable(),
@@ -80,6 +100,8 @@
 	type Draft = {
 		id: string;
 		about: About;
+		/** Whether it was begun by drawing, so it's on whatever is under its lines, however many they are. */
+		drawn: boolean;
 		/** Where what it's on was. Nothing, when that isn't on the page now. */
 		over?: Rect;
 		/** The page as it was, for the picture. */
@@ -87,7 +109,7 @@
 	};
 	type Open =
 		/** Pressed just now: the page has still to say what's there. */
-		| { kind: 'begun'; isDrawn: boolean }
+		| { kind: 'begun'; drawn: boolean }
 		| { kind: 'new'; draft: Draft }
 		| { kind: 'read' | 'edit'; comment: Comment }
 		/** One shown from elsewhere that's on the prototype no more. */
@@ -99,6 +121,8 @@
 	let trouble = $state('');
 	/** What there is to know of the words, where they aren't only what was written here. */
 	let note = $state('');
+	/** Whether the key that has a mouse draw is held. */
+	let held = $state(false);
 
 	let root: HTMLElement | undefined;
 	/** What moves with the page under it. */
@@ -114,6 +138,11 @@
 	const subject = $derived(drafted ? { id: drafted.id, ...drafted.about } : commented);
 	/** Whether what is open is being written, which says itself when it was not kept. */
 	const writes = $derived(open && ['begun', 'new', 'edit'].includes(open.kind));
+	/** Whether it's a new comment that's open. */
+	const isFresh = $derived(open?.kind === 'begun' || open?.kind === 'new');
+	const isSaid = $derived(saysAny({ words, about: subject }));
+	/** Whether a mouse draws as it's dragged. A finger or a pencil always does. */
+	const draws = $derived(held || drawing);
 	const list = $derived(comments.of(older));
 	/** New ones still being written, which aren't open here. */
 	const unsent = $derived(comments.newOnes(older).filter(({ id }) => id !== drafted?.id));
@@ -138,7 +167,7 @@
 				comments.keep({ id: now.draft.id, words: written, about: now.draft.about });
 			} else if (now?.kind === 'edit') {
 				const { id, words: was } = now.comment;
-				comments.keep({ id, words: written === was ? '' : written, was });
+				comments.keep({ id, words: written.trim() === was ? '' : written, was });
 			}
 		});
 	});
@@ -184,30 +213,53 @@
 			return placed ? [{ one, ...placed }] : [];
 		}),
 	);
+	/** How those that show here stand, while they wait to go to the agent. */
+	const going = $derived(comments.going(older));
+	/** When one that isn't sent yet goes, in a few words. */
+	const waits = (comment: Comment) => (isNew(comment) ? shortOf(comment.id, going) : undefined);
 	const pins = $derived([
-		...kept.map(({ comment, number, rect }) => ({
+		...kept.map(({ comment, number, box, rect }) => ({
 			id: comment.id,
 			number,
 			look: lookOf(comment),
-			says: `Comment ${number}, ${saysOf(comment)}: ${comment.words}`,
-			rect,
+			rect: box ?? rect,
+			says: `Comment ${number}, ${(waits(comment) ?? saysOf(comment)).toLowerCase()}: ${wordsOf(comment)}`,
+			hint: waits(comment),
+			going: going?.ids.includes(comment.id) ? going : undefined,
 			onopen: () => read(comment),
 		})),
-		...half.map(({ one, rect }) => ({
+		...half.map(({ one, box, rect }) => ({
 			id: one.id,
-			says: `Go on writing: ${one.words}`,
-			rect,
+			says: `Go on writing: ${wordsOf(one)}`,
+			rect: box ?? rect,
 			onopen: () => goOn(one),
 		})),
 	]);
 
-	type Press = { id: number; touch: boolean; from: Spot; to: Spot; line?: Point[] };
+	type Press = {
+		id: number;
+		touch: boolean;
+		from: Spot;
+		to: Spot;
+		line?: Point[];
+		/** Whether that line is for the comment that was open as it was begun. */
+		joins: boolean;
+	};
 	let press = $state.raw<Press>();
+	/** The fingers down. Two scroll the page, as with one it's drawn on. */
+	const fingers = new SvelteMap<number, Spot>();
 	/** What was boxed or drawn, until there's a comment on it, so it stays in sight meanwhile. */
 	let traced = $state.raw<Press[]>([]);
 	const trace = $derived(press ?? traced.at(-1));
 	/** How far a press can go and still be on one spot. A finger is less sure of it. */
 	const slackOf = (touch: boolean) => (touch ? 12 : 8);
+	/** What's drawn, once it's more than a press on one spot. */
+	function lineOf({ line, touch }: Press) {
+		const { width, height } = around(line ?? []);
+		return Math.max(width, height) > slackOf(touch) ? line : undefined;
+	}
+	/** Whether presses on the prototype come here, and not to it. */
+	const covers = $derived(!drafting && (commenting || draws || Boolean(press)));
 	const dragged = $derived.by(() => {
 		if (!trace || trace.line) return;
 		const box = around([
@@ -219,22 +271,31 @@
 
 	const marks = $derived.by((): Mark[] => {
 		const shown: Mark[] = [
-			...kept.map(({ comment, rect, paths }) => ({
+			...kept.map(({ comment, box, rect, paths }) => ({
 				id: comment.id,
+				box,
 				rect,
 				paths,
 				look: lookOf(comment),
 			})),
-			...half.map(({ one, rect, paths }) => ({ id: one.id, rect, paths, unsent: true })),
+			...half.map(({ one, box, rect, paths }) => ({ id: one.id, box, rect, paths, unsent: true })),
 		];
 		// For a moment after it's sent, it's both.
 		if (drafted && !list.some(({ id }) => id === drafted.id)) {
 			const placed = placeOf(drafted.id, drafted.about.shape, drafted.over);
 			const name = aboutOf(drafted.about);
-			if (placed) shown.push({ id: drafted.id, ...placed, name, live: true });
-		} else if ((!open || open.kind === 'begun') && !listed && !dragged && !trace?.line && hover) {
-			const { name, rect } = hover;
-			shown.push({ id: 'hover', rect: scaled(rect, scale), paths: [], name, live: true });
+			// By touch the sheet has it, where a finger finds it.
+			const onundo = canUndo && !touched.current ? undoLine : undefined;
+			if (placed) shown.push({ id: drafted.id, ...placed, name, onundo, live: true });
+		} else if (
+			(!open || open.kind === 'begun') &&
+			!listed &&
+			!dragged &&
+			!(trace && lineOf(trace)) &&
+			hover
+		) {
+			const box = scaled(hover.rect, scale);
+			shown.push({ id: 'hover', box, rect: box, paths: [], name: hover.name, live: true });
 		}
 		const past = open?.kind === 'past' ? open.comment : undefined;
 		// As it's reopened, it's one of the others again.
@@ -242,8 +303,10 @@
 			const placed = placeOf(past.id, past.shape);
 			if (placed) shown.push({ id: past.id, ...placed, look: lookOf(past) });
 		}
-		if (dragged) shown.push({ id: 'dragged', rect: dragged, paths: [], live: true });
-		const lines = [...traced, press].flatMap((one) => (one?.line ? [one.line] : []));
+		if (dragged) shown.push({ id: 'dragged', box: dragged, rect: dragged, paths: [], live: true });
+		const lines = [...traced, press]
+			.map((one) => one && lineOf(one))
+			.filter((line) => line !== undefined);
 		if (lines.length) {
 			const { rect, paths } = placeShape({ lines }, unit);
 			shown.push({ id: 'drawn', rect, paths });
@@ -311,10 +374,13 @@
 
 	/** What opens and closes the list, above the prototype. */
 	const listButton = '[aria-controls="comments"]';
+	/** What turns commenting on and off, there too. */
+	const toolButton = '[data-commenting]';
+	const aboveIt = (what: string) => root?.closest('section')?.querySelector<HTMLElement>(what);
 
 	/**
 	 * Moves the keyboard off what's about to close, rather than to nowhere: to the list, the
-	 * prototype, the comment's number, or with Use what's above the prototype.
+	 * prototype, the comment's number, or with commenting off what's above the prototype.
 	 */
 	function stepBack() {
 		if (!root?.contains(document.activeElement)) return;
@@ -322,11 +388,7 @@
 			(listed && root.querySelector<HTMLElement>('#comments')) ||
 			glass ||
 			ground?.querySelector<HTMLElement>(':scope > [aria-expanded="true"]') ||
-			root
-				.closest('section')
-				?.querySelector<HTMLElement>(
-					list.length || unsent.length ? listButton : '[role="tab"][aria-selected="true"]',
-				);
+			aboveIt(list.length || unsent.length ? listButton : toolButton);
 		focusOn(to);
 	}
 
@@ -334,6 +396,8 @@
 	function close(isKept = false) {
 		stepBack();
 		if (subject && writes) comments.leave(subject.id, isKept);
+		// Its key is for one comment.
+		if (isFresh) drawing = false;
 		open = undefined;
 		near = undefined;
 		traced = [];
@@ -354,7 +418,7 @@
 	);
 	const later = $derived(comments.closed ? `You can do this ${comments.sign.once}` : undefined);
 
-	/** What was written on its way to be kept. Whoever would close it meanwhile waits for it too. */
+	/** What was sent on its way to be kept. Whoever would close it meanwhile waits for it too. */
 	let keeping = $state.raw<Promise<void>>();
 	function keep(): Promise<void> {
 		keeping ??= send().finally(() => {
@@ -366,8 +430,8 @@
 	async function send() {
 		// What it's on is still looked for, or a line just drawn on it.
 		if (finishing) await finishing;
+		if (!isSaid || !subject || comments.closed) return;
 		const said = words.trim();
-		if (!said || !subject || comments.closed) return;
 		trouble = '';
 		const { id } = subject;
 		const was = open;
@@ -401,33 +465,35 @@
 	/** Whether another prototype or version took its place, whose list isn't this one's to open or close. */
 	let replaced = false;
 
-	/** Closes what's open, keeping what was written. Whether it's closed: it isn't if that failed. */
+	/**
+	 * Closes what's open. What was written or drawn stays half written, for later: only who makes it
+	 * sends it. Whether it's closed: what was sent and couldn't be kept isn't, to try again.
+	 */
 	async function settle(): Promise<boolean> {
-		if (!writes || !words.trim()) close();
-		else if (comments.closed) close(true);
-		else await keep();
+		// It has no place to be kept at while what it's on is still looked for, nor has a line just drawn on it.
+		const isPlaced = () => open?.kind !== 'begun' || !(open.drawn || words.trim());
+		if (!isPlaced() || drafted) await finishing;
+		if (keeping) await keeping;
+		else if (isPlaced()) close(Boolean(words.trim() || (isFresh && isSaid)));
 		return !open && !replaced;
 	}
 
-	/** Closes what's open and the list. Both stay when what was written wasn't kept, to try again. */
+	/** Closes what's open and the list. Both stay when what was sent wasn't kept. */
 	async function leave() {
 		if ((await settle()) && listed) closeList();
 	}
 
-	/** Opens or closes the list, once what was written is kept. */
+	/** Opens or closes the list, once what's open is closed. */
 	export async function toggleList() {
 		const to = !listed;
 		quietly = false;
 		if (await settle()) listed = to;
 	}
 
-	// A comment can be half written as another prototype or version takes its place.
+	// A comment can be half written as another prototype or version takes its place, and stays so.
 	onDestroy(() => {
-		if (writes && subject) {
-			keep();
-			// Until that's done, and if it can't be, as with the app closed, it's one of those half written.
-			comments.leave(subject.id, true);
-		}
+		if (writes && subject) comments.leave(subject.id, true);
+		comments.doing(false);
 		replaced = true;
 	});
 
@@ -479,7 +545,14 @@
 			about.size.width === screen.width &&
 			about.size.height === screen.height;
 		words = written;
-		open = { kind: 'new', draft: { id, about, over, page: isSame ? page?.take() : undefined } };
+		const taken = isSame ? page?.take() : undefined;
+		open = { kind: 'new', draft: { id, about, drawn: isDrawing(about.shape), over, page: taken } };
+	}
+
+	/** Takes one that's half written away, from the list. */
+	function removeHalf(one: One) {
+		comments.leave(one.id, false);
+		say('Comment deleted', { label: 'Undo', onclick: () => comments.putBack(one) });
 	}
 
 	/** Being taken off here. Its note stays until Undo takes its place, whichever says first that it is gone. */
@@ -516,6 +589,16 @@
 		if (open !== was) return;
 		if (done) edit(comments.list.find(({ id }) => id === comment.id) ?? comment);
 		else trouble = 'Not reopened. Check that artifacts is open, then try again.';
+	}
+
+	/** Whether the last ones weren't sent, for something nobody can tell the end of. */
+	const isStuck = $derived(going?.is === 'stuck' && !going.why?.ends);
+	async function tryAgain() {
+		const was = open;
+		trouble = '';
+		if (!(await comments.tryAgain()) && open === was) {
+			trouble = 'Not sent. Check that artifacts is open, then try again.';
+		}
 	}
 
 	async function restore(id?: string) {
@@ -564,12 +647,43 @@
 	export const of = () => version;
 	/** Whether someone's in the middle of something on it. */
 	export const isBusy = () => Boolean(open || press);
+	/** Whether a comment is being written on it. */
+	export const isWriting = () => Boolean(writes);
+
+	/** Whether a line or a box is being drawn, and not only a finger down, as at the start of a scroll. */
+	const isDrawn = $derived(Boolean(press && (lineOf(press) || dragged)));
+	const isWaiting = $derived(list.some((one) => one.id === commented?.id && isNew(one)));
+	/**
+	 * Whether someone's in the middle of something that changes a comment. It's the one place that says so:
+	 * while it is, no comment goes to the agent by itself, and the page that shows doesn't change under it.
+	 * Reading one that still waits is that too: they may be about to change it. Scrolling isn't.
+	 */
+	const doing = $derived(
+		isDrawn ||
+			Boolean(removing || (open && open.kind !== 'past' && (open.kind !== 'read' || isWaiting))),
+	);
+	/** Whether a finger or the mouse is down on it, or just was and the page has still to say on what. */
+	const isPressed = $derived(Boolean(press || traced.length || fingers.size));
+	/** Left alone for a minute, it holds back neither. */
+	let isLeft = $state(false);
+	/** Whether the page that shows stays for now. A scroll keeps that as well, though not the comments. */
+	export const isHeld = () => (doing || isPressed) && !isLeft;
+	$effect(() => {
+		// Each of these is going on with it.
+		void [open, words, press, fingers.size];
+		comments.doing(doing);
+		isLeft = false;
+		const alone = setTimeout(() => {
+			isLeft = true;
+		}, leftAfter);
+		return () => clearTimeout(alone);
+	});
 
 	/** Whether the list opened by itself, so the keyboard stays where it is. */
 	let quietly = $state(false);
 	/** Opens the list by itself, as once an agent has answered, but not over what someone's doing. */
 	export function showList() {
-		if (open || press || listed) return;
+		if (open || isPressed || listed) return;
 		quietly = true;
 		listed = true;
 	}
@@ -588,90 +702,130 @@
 	}
 
 	let begun = 0;
+	/** The second half of a double click, whose first has just opened it. */
+	const isTwice = () => isFresh && !words && performance.now() - begun < 400;
 	/** How many were begun: the last one counts. */
 	let turns = 0;
-	/** Starts a comment on what was pointed at, boxed or drawn on. */
+	/**
+	 * Starts a comment on what was pointed at, boxed or drawn on. With `its`, it's the one that's open
+	 * that was drawn on: `stays` is what it's on, unless that's whatever is there now.
+	 */
 	async function begin(
 		what: Parameters<Link['pick']>[0],
-		shapeOf: (picked: Picked) => Shape | undefined = () => undefined,
-		id = newId(),
+		shapeOf: (over: Rect) => Shape | undefined = () => undefined,
+		its: { id?: string; drawn: boolean; stays?: Pick<Picked, 'on' | 'over'> } = { drawn: false },
 	) {
 		turns += 1;
 		const turn = turns;
 		begun = performance.now();
-		const used = tool;
+		const wasOn = commenting;
+		// What a drag by the same finger, pencil or mouse would do.
+		const how = trace?.line ? 'Draw' : 'Drag a box';
 		// As it's pressed, but where nothing is known to be: a phone gives a field its keyboard only then.
 		if (!open && !('spot' in what && isBare)) {
 			const spot = 'spot' in what ? { ...what.spot, width: 0, height: 0 } : undefined;
 			const over = 'box' in what ? what.box : (hover?.rect ?? spot);
 			near = over && scaled(over, scale);
-			open = { kind: 'begun', isDrawn: tool === 'draw' && 'box' in what };
+			open = { kind: 'begun', drawn: its.drawn };
 			flushSync();
 		}
 		const was = open;
-		const picked = await find(what);
+		const found = await find(what);
 		// Closed, sent or taken back meanwhile, or another one was begun.
 		if (replaced || turn !== turns || open !== was) return;
-		if (!was && (listed || tool !== used)) return;
+		if (!was && (listed || commenting !== wasOn)) return;
 		const page = link;
-		if (!page || !picked) {
+		if (!page || !found) {
 			if (was?.kind === 'begun') close();
-			if (!open) say('There’s nothing to comment on there. Drag a box around what you mean.');
+			if (!open) say(`There’s nothing to comment on there. ${how} around what you mean.`);
 			return;
 		}
 		hover = undefined;
-		const { on, over, scroll } = picked;
-		const shape = shapeOf(picked);
+		const { on, over } = its.stays ?? found;
+		const { scroll } = found;
+		const shape = shapeOf(over);
 		near = placeShape(shape, scaled(over, scale)).rect;
 		const { rect } = placeShape(shape, over);
 		const about: About = {
 			version,
 			step,
+			// Made on an older one that was opened, it's for that one.
+			...(older && newest && { newest }),
 			size: { name: size, width: screen.width, height: screen.height },
 			on,
 			...(shape && { shape }),
 			place: { ...rect, x: rect.x + scroll.x, y: rect.y + scroll.y },
 		};
+		const { id = newId(), drawn } = its;
 		// Where the page last said it is, is where it was with a line less.
 		const { [id]: _, ...others } = places;
 		places = others;
-		open = { kind: 'new', draft: { id, about, over, page: page.take() } };
+		open = { kind: 'new', draft: { id, about, drawn, over, page: page.take() } };
 	}
 
-	const inPage = (rect: Rect) => scaled(rect, 1 / scale);
+	const pointInPage = ([x, y]: Point): Point => [x / scale, y / scale];
 
-	/** Whether it's a drawing that's being commented on. */
-	const isDrawing = $derived.by(() => {
-		if (open?.kind === 'begun') return open.isDrawn;
-		return Boolean(drafted?.about.shape && 'lines' in drafted.about.shape);
+	/** Where what the new comment is on is now, or was when that was last seen. */
+	const under = $derived.by(() => {
+		const place = drafted && places[drafted.id];
+		return typeof place === 'object' ? place : drafted?.over;
 	});
-	/** Another line drawn while a drawing's comment is open is part of that drawing. */
-	const adding = $derived(tool === 'draw' && !keeping && isDrawing);
+	const lineCount = $derived(countLines(subject?.shape));
+
+	/** Gives the comment that's open the lines `change` makes of those it has. */
+	async function redraw(change: (lines: Point[][]) => Point[][]) {
+		if (!drafted || keeping) return;
+		const { id, about, drawn } = drafted;
+		const lines = change(under ? linesAt(about.shape, under) : []);
+		if (lines.length > most.lines) {
+			say(`One comment takes ${most.lines} lines. Add it, then go on in another.`);
+			return;
+		}
+		const box = lines.length ? around(lines.flat()) : under;
+		if (!box) return;
+		// A drawing is on what's under its lines, as is one whose part is gone from the page.
+		if (!under || (drawn && lines.length)) {
+			return begin({ box }, (over) => linesOn(lines, over), { id, drawn: true });
+		}
+		const stays = { on: about.on, over: under };
+		const shapeOf = (over: Rect) => (drawn ? undefined : drawOn(about.shape, lines, over));
+		return begin({ box }, shapeOf, { id, drawn, stays });
+	}
+
+	/** The last line, or the last press, until it's part of a comment. */
+	let finishing: Promise<unknown> | undefined;
+	function follow(done: Promise<unknown>) {
+		const mine = done.finally(() => {
+			if (finishing === mine) finishing = undefined;
+		});
+		finishing = mine;
+	}
+
+	const undoLine = () =>
+		follow(Promise.resolve(finishing).then(() => redraw((lines) => lines.slice(0, -1))));
+	const canUndo = $derived(isFresh && lineCount > 0 && Boolean(under));
 
 	/** `before` is the one before it, while that isn't done. */
-	async function finish({ from, line, touch }: Press, before?: Promise<unknown>) {
-		const tapped = { spot: { x: from.x / scale, y: from.y / scale } };
-		if (!line) {
-			if (!dragged) return begin(tapped);
-			const box = inPage(dragged);
-			return begin({ box }, ({ over }) => boxOn(box, over));
-		}
-		const drawn = around(line);
-		if (Math.max(drawn.width, drawn.height) <= slackOf(touch)) {
-			return adding ? settle() : begin(tapped);
-		}
-		const joins = adding;
-		// Drawn while what the one before is on was still looked for, which it's to be part of.
-		if (joins && before) {
+	async function finish(done: Press, before?: Promise<unknown>) {
+		const line = lineOf(done);
+		// Pressed beside the comment that's open, that's done.
+		if (done.joins && !line) return isTwice() ? undefined : settle();
+		if (line) {
+			// No more points than a comment takes.
+			const each = Math.ceil(line.length / most.points);
+			const drawn = line.filter((_, at) => at % each === 0).map(pointInPage);
+			if (!done.joins) {
+				return begin({ box: around(drawn) }, (over) => linesOn([drawn], over), { drawn: true });
+			}
+			// What the comment is on can still be looked for.
 			await before;
-			if (!isDrawing) return;
+			return redraw((others) => [...others, drawn]);
 		}
-		const place = drafted && places[drafted.id];
-		const over = typeof place === 'object' ? place : drafted?.over;
-		const others = joins && over ? linesAt(drafted?.about.shape, over) : [];
-		const lines = [...others, line.map(([x, y]): Point => [x / scale, y / scale])];
-		const box = around(lines.flat());
-		return begin({ box }, ({ over }) => linesOn(lines, over), joins ? drafted?.id : undefined);
+		if (done.line || !dragged) {
+			return begin({ spot: { x: done.from.x / scale, y: done.from.y / scale } });
+		}
+		const box = scaled(dragged, 1 / scale);
+		return begin({ box }, (over) => boxOn(box, over));
 	}
 
 	const spotOf = (event: MouseEvent): Spot => {
@@ -689,17 +843,27 @@
 		while (pointer && at !== pointer) {
 			at = pointer;
 			const found = await link?.at({ x: at.x / scale, y: at.y / scale });
-			if (tool === 'use' || !pointer) continue;
+			if (!covers || draws || !pointer) continue;
 			hover = found;
 			isBare = !found;
 		}
 		looking = false;
 	}
-	function forget() {
-		pointer = undefined;
+	function unmark() {
 		hover = undefined;
 		isBare = false;
 	}
+	function forget() {
+		pointer = undefined;
+		unmark();
+	}
+	$effect(() => {
+		if (!covers) untrack(forget);
+		// A mouse that draws points at no part: its lines say what they're on.
+		else if (draws) untrack(() => pointer && unmark());
+		// It points again, from where it was left.
+		else untrack(() => pointer && !press && look());
+	});
 
 	/** Whether there's gray all around what's in sight, for a ring to stand out on. */
 	const hasRoom = $derived(view.width + 8 < bounds.width && view.height + 8 < bounds.height);
@@ -733,9 +897,6 @@
 		});
 	});
 
-	/** The fingers down. Two scroll the page, as with one it's drawn or boxed on. */
-	const fingers = new Map<number, Spot>();
-
 	function down(event: PointerEvent) {
 		if (event.button !== 0) return;
 		const from = spotOf(event);
@@ -748,19 +909,20 @@
 			forget();
 			return;
 		}
-		if (listed || (open && !adding)) {
-			// The second half of a double click, whose first has just opened it.
-			const isTwice = performance.now() - begun < 400;
-			if ((open?.kind === 'new' || open?.kind === 'begun') && !words && isTwice) return;
-			leave();
+		// What made the press says what a drag of it does, on any screen: a finger or a pencil draws.
+		const isPointed = touch || event.pointerType === 'pen';
+		const byLine = isPointed || drawing || drawsWith(event);
+		const joins = isFresh && byLine && !keeping;
+		if (listed || (open && !joins)) {
+			if (!isTwice()) leave();
 			return;
 		}
-		if (!adding) focusOn(glass);
+		if (!joins) focusOn(glass);
 		glass?.setPointerCapture(event.pointerId);
-		const line: Point[] | undefined = tool === 'draw' ? [[from.x, from.y]] : undefined;
-		press = { id: event.pointerId, touch, from, to: from, ...(line && { line }) };
-		// A finger or a pencil comes from nowhere, so what's under it is asked as it lands.
-		if (event.pointerType !== 'mouse') {
+		const line: Point[] | undefined = byLine ? [[from.x, from.y]] : undefined;
+		press = { id: event.pointerId, touch, from, to: from, joins, ...(line && { line }) };
+		// It comes from nowhere, so what's under it is asked as it lands.
+		if (isPointed) {
 			forget();
 			pointer = from;
 			look();
@@ -786,14 +948,13 @@
 				if (Math.hypot(x - lastX, y - lastY) > 1.5) line?.push([x, y]);
 			}
 			press = { ...press, to, ...(line && { line }) };
-		} else if (!was && !press && tool === 'comment') {
+		} else if (!was && !press) {
 			pointer = to;
-			look();
+			if (draws) unmark();
+			else look();
 		}
 	}
 
-	/** The last press, until there's a comment on it. */
-	let finishing: Promise<unknown> | undefined;
 	function up(event: PointerEvent) {
 		fingers.delete(event.pointerId);
 		if (press?.id !== event.pointerId) return;
@@ -801,13 +962,13 @@
 		if (event.pointerType !== 'mouse') pointer = undefined;
 		traced = [...traced, done];
 		press = undefined;
-		const mine = finish(done, finishing).finally(() => {
-			traced = traced.filter((one) => one !== done);
-			if (finishing === mine) finishing = undefined;
-			// Lifted, a finger points at nothing.
-			if (!pointer) forget();
-		});
-		finishing = mine;
+		follow(
+			finish(done, finishing).finally(() => {
+				traced = traced.filter((one) => one !== done);
+				// Lifted, a finger points at nothing.
+				if (!pointer) forget();
+			}),
+		);
 	}
 
 	function cancel(event: PointerEvent) {
@@ -845,49 +1006,64 @@
 		}
 	}
 
+	/** Leaves the prototype to work by itself. What had the keyboard here goes, so its button has it. */
+	function stopCommenting() {
+		if (root?.contains(document.activeElement)) focusOn(aboveIt(toolButton));
+		commenting = false;
+	}
+
 	/** Whether the view had a use for the key. */
 	function shortcut(key: string, undo: boolean) {
-		const picked = toolFor(key);
+		const letter = key.toLowerCase();
 		if (undo) {
-			if (!comments.canRestore) return false;
-			restore();
+			if (canUndo) undoLine();
+			else if (comments.canRestore) restore();
+			else return false;
 		} else if (key === 'Escape') {
 			// A menu that's open takes it, and hears it after this.
 			if (app.dropdownId) return false;
-			if (!open && !listed) return false;
-			if (open) close();
-			else {
+			if (press) press = undefined;
+			else if (open) close();
+			else if (listed) {
 				listed = false;
 				document.querySelector<HTMLElement>(listButton)?.focus();
-			}
-		} else if (picked && !drafting) tool = picked;
-		else return false;
+			} else if (drawing) drawing = false;
+			else if (commenting && !drafting) stopCommenting();
+			else return false;
+		} else if (drafting) return false;
+		else if (letter === 'c') {
+			if (commenting) stopCommenting();
+			else commenting = true;
+		} else if (letter === 'd') {
+			if (!isFresh) leave();
+			drawing = !drawing;
+		} else return false;
 		return true;
 	}
 
 	/** What the page says unasked. */
-	export function heard({ key, pressed, scrolls }: Told) {
+	export function heard({ key, pressed, held: isHeldThere, scrolls }: Told) {
+		if (isHeldThere !== undefined) held = isHeldThere;
 		if (scrolls && pointer) look();
 		if (pressed) keyed = false;
 		if (pressed && (open || listed)) leave();
 		if (key) shortcut(key, key === 'z');
 	}
 
-	let picked = untrack(() => tool);
+	let wasOn = untrack(() => commenting);
 	$effect(() => {
-		if (tool === picked) return;
-		picked = tool;
+		if (commenting === wasOn) return;
+		wasOn = commenting;
 		untrack(() => {
 			settle();
 			forget();
-			// What's pressed as the tool changes is over, though it may never be heard to end.
+			// What's pressed as that changes is over, though it may never be heard to end.
 			fingers.clear();
 			press = undefined;
+			drawing = false;
 			stepped = '';
-			// The arrow keys then move between parts, but for who's moving between the tools with them.
-			if (!document.activeElement?.matches(':focus-visible')) {
-				focusOn(glass);
-			}
+			// The arrow keys then move between parts, but for who's on the button with the keyboard.
+			if (!document.activeElement?.matches(':focus-visible')) focusOn(glass);
 		});
 	});
 	$effect(() => {
@@ -911,11 +1087,22 @@
 </script>
 
 <svelte:window
-	onkeydowncapture={() => {
+	onkeydowncapture={(event) => {
 		keyed = true;
+		held = drawsWith(event);
+	}}
+	onkeyupcapture={(event) => {
+		held = drawsWith(event);
+	}}
+	onpointermovecapture={(event) => {
+		held = drawsWith(event);
 	}}
 	onpointerdowncapture={() => {
 		keyed = false;
+	}}
+	onblur={() => {
+		// It can be let go where nobody hears it.
+		held = false;
 	}}
 	onkeydown={(event) => {
 		const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
@@ -930,7 +1117,7 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked, and Send leaves what's being written.
+		// The list's own button does it when it's clicked. The divider and the way back from zooming leave it be.
 		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
 	}}
 />
@@ -942,6 +1129,8 @@
 		{note}
 		off={comments.closed ? closed : undefined}
 		fresh={open?.kind !== 'edit'}
+		lines={lineCount}
+		waits={open?.kind === 'begun' ? open.drawn : drafted?.drawn}
 		onsave={keep}
 		oncancel={() => {
 			const was = commented;
@@ -951,6 +1140,7 @@
 			near = at;
 			open = { kind: 'read', comment: was };
 		}}
+		onundo={canUndo ? undoLine : undefined}
 	/>
 {/snippet}
 
@@ -990,8 +1180,11 @@
 		undo={undoing}
 		{unsent}
 		ongoon={goOn}
+		onremove={removeHalf}
 		off={noDelete}
 		{later}
+		{going}
+		ontryagain={isStuck ? tryAgain : undefined}
 		trouble={writes ? undefined : trouble}
 		onshow={show}
 		onedit={async (comment) => (await settle()) && edit(comment)}
@@ -1024,10 +1217,16 @@
 					onclick={() => edit(now)}
 					{@attach tooltip}
 				>
-					{now.words}
+					{wordsOf(now)}
 				</button>
 			{/snippet}
 		</TitleTooltip>
+		{#if isNew(now) && !begunOn(now)}
+			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, going)}</p>
+			{#if isStuck && going?.ids.includes(now.id)}
+				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
+			{/if}
+		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
 			<div class={['answer', lookOf(now)]}>
 				<Answer
@@ -1049,7 +1248,7 @@
 	{:else if open?.kind === 'past'}
 		{const { comment } = $derived(open)}
 		<header class="flex items-center gap-2">{@render about(comment)}</header>
-		<p class="words past" dir="auto">{comment.words}</p>
+		<p class="words past" dir="auto">{wordsOf(comment)}</p>
 		<div class={['answer', lookOf(comment)]}>
 			<Answer {comment} off={later} onreopen={() => reopen(comment)} />
 		</div>
@@ -1064,7 +1263,7 @@
 
 <div class="markup" bind:this={root}>
 	<div class="ground" style:translate={shift ? `0 ${shift}px` : undefined} bind:this={ground}>
-		{#if tool !== 'use' && !drafting}
+		{#if covers}
 			<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
@@ -1073,6 +1272,7 @@
 					hasRoom
 						? 'rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-background-200'
 						: 'focus-visible:ring-inset',
+					{ pencil: press ? press.line : draws },
 				]}
 				style:left="{view.x}px"
 				style:top="{view.y}px"
@@ -1153,6 +1353,14 @@
 		-webkit-user-select: none;
 		user-select: none;
 		-webkit-touch-callout: none;
+	}
+
+	/* A pencil, held by its point. */
+	.pencil {
+		cursor:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='white' stroke='%23006bff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/%3E%3C/svg%3E")
+			2 22,
+			crosshair;
 	}
 
 	/* The kit's button holds one line. This one holds a comment. */

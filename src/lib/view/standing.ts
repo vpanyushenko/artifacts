@@ -8,7 +8,7 @@ type Sign = {
 	hint: string;
 	/** What to do about it, where nothing can show. */
 	next: string;
-	/** When it's over, for what can't be done until then: `You can send once the app is back`. */
+	/** When it's over, for what can't be done until then: `You can do this once the app is back`. */
 	once: string;
 	/** What becomes of the words in a field. */
 	kept: string;

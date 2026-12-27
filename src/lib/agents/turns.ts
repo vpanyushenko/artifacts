@@ -1,7 +1,7 @@
 // A conversation's turns: how they're kept, their order, and what the history says of each step.
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
-import type { At, Story, Unchanged } from '../core/types.ts';
+import type { At, Comment, Story, Unchanged } from '../core/types.ts';
 import type { AgentId, Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
@@ -92,6 +92,23 @@ export function addMade(turns: Turn[], turn: Turn, made: Made) {
 }
 
 /**
+ * The older step a comment is for, or nothing for its version's newest. One made on an older step is for
+ * that, and one made as an agent was changing that step for what came of it. So it never takes away
+ * what a newer step has, unless the person went back for that.
+ */
+export function olderOf(turns: Turn[], comment: Pick<Comment, 'version' | 'step' | 'newest'>) {
+	const { version, step, newest } = comment;
+	if (!newest) return;
+	const hasNext = turns.some(({ on, made = [] }) =>
+		made.some((one) => {
+			const from = one.from ?? (on?.version === version ? on.step : undefined);
+			return one.version === version && one.step > newest && from === step;
+		}),
+	);
+	return hasNext ? undefined : step;
+}
+
+/**
  * Which versions a turn was to change and didn't, for where there's no chat to say it. Those it did
  * change show it in the switch between versions.
  */
@@ -110,9 +127,11 @@ function inALine(text: string) {
 
 /** What a turn asked for. In quotes, as what was done stands under it. */
 function askedOf({ ask, comments = [] }: Turn): string | undefined {
-	const words = inALine(ask || comments[0]?.words || '');
+	const [first] = comments;
+	const words = inALine(ask || first?.words || '');
+	const said = words ? `“${words}”` : first && 'A drawing';
 	const more = ask ? 0 : comments.length - 1;
-	return words && `“${words}”${more > 0 ? `, and ${more} more` : ''}`;
+	return said && `${said}${more > 0 ? `, and ${more} more` : ''}`;
 }
 
 /**

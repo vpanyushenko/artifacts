@@ -2,7 +2,10 @@
 	import { Check, Pencil } from '@lucide/svelte';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import type { Rect } from '../core/types.ts';
+	import { narrow, touched } from '../narrow.ts';
 	import type { Look } from './look.ts';
+	import Ring from './Ring.svelte';
+	import type { Waiting } from './waits.ts';
 
 	type Pin = {
 		id: string;
@@ -12,6 +15,10 @@
 		look?: Look;
 		/** What it is, for a screen reader. */
 		says: string;
+		/** What there is to know of it that it doesn't show. */
+		hint?: string;
+		/** When it goes to the agent, while it waits for that. */
+		going?: Waiting;
 		/** Where what it's on is. */
 		rect: Rect;
 		onopen: () => void;
@@ -27,8 +34,8 @@
 	};
 	const { pins, bounds, view, open }: Props = $props();
 
-	/** How far from the stage's edges one stays, so that all of it shows. */
-	const edge = 16;
+	/** How far from the stage's edges one stays, so that all of it shows, and the ring around it. */
+	const edge = $derived(narrow.current || touched.current ? 20 : 18);
 	const isIn = (at: number, length: number, from: number, all: number) =>
 		at < from + all && at + length > from;
 	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
@@ -56,8 +63,8 @@
 	});
 </script>
 
-{#each placed as { id, number, look, says, x, y, onopen } (id)}
-	<TitleTooltip text={number ? '' : 'Go on writing'}>
+{#each placed as { id, number, look, says, hint, going, x, y, onopen } (id)}
+	<TitleTooltip text={number ? (hint ?? '') : 'Go on writing'}>
 		{#snippet children(tooltip)}
 			<button
 				type="button"
@@ -74,6 +81,9 @@
 				onclick={onopen}
 				{@attach tooltip}
 			>
+				{#if going?.is === 'soon' || going?.is === 'busy'}
+					<Ring {going} />
+				{/if}
 				{#if look === 'done'}
 					<Check class="size-3 stroke-3" />
 				{:else if look === 'undone'}

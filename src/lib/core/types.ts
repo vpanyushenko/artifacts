@@ -95,11 +95,15 @@ export type Part = {
 	within?: string;
 };
 
-/** A box or a drawing, in fractions of what the comment is on. */
-export type Shape = { box: Rect } | { lines: Point[][] };
+/**
+ * A box, a drawing, or a box that's drawn on, in fractions of what the comment is on. The box is all of
+ * that where a part was pressed and then drawn on. No list of lines is empty.
+ */
+export type Shape = { box: Rect; lines?: Point[][] } | { lines: Point[][] };
 
 export type Comment = {
 	id: string;
+	/** Empty only where a drawing says it all. */
 	words: string;
 	/** When it was written and last edited, as ISO dates. */
 	made: string;
@@ -107,6 +111,11 @@ export type Comment = {
 	/** The version and the step it was made on, and the screen that showed it. */
 	version: string;
 	step: number;
+	/**
+	 * The newest step there was then, when it was made on an older one that was opened: it's for that
+	 * older one. Without it, a comment is for whichever step is the newest once it goes.
+	 */
+	newest?: number;
 	size: { name: string; width: number; height: number };
 	/** Never empty. */
 	on: Part[];
@@ -146,8 +155,8 @@ export type About = Omit<NewComment, 'id' | 'words'>;
 /**
  * What someone is writing and hasn't sent: a message to the agent, whose id is `chat`; a comment
  * still to be added, with what it's `about`; or a change to one, with the words it had, `was`. With
- * no words it was sent or taken back, which a tab that was closed or out of sight then has to hear:
- * it can still have the words.
+ * no words, nor a drawing, it was sent or taken back, which a tab that was closed or out of sight then
+ * has to hear: it can still have the words.
  */
 export type Unsent = {
 	id: string;

@@ -1,12 +1,15 @@
 // What an agent is sent of the person's comments, and what it answers of each. Both are JSON, so
 // nothing in a comment can be taken for the words around it.
 import { readAnswer } from '../core/comment.ts';
+import { markOf } from '../core/shape.ts';
 import { atName, stepName } from '../core/step.ts';
-import type { Answer, Comment, GoneComment, SentComment, Shape } from '../core/types.ts';
+import type { Answer, Comment, GoneComment, SentComment } from '../core/types.ts';
 
-const marks = (shape: Shape | undefined) => {
-	if (!shape) return 'all of it';
-	return 'box' in shape ? 'a box drawn on it' : 'lines drawn on it';
+const marks = {
+	all: 'all of it',
+	box: 'a box drawn on it',
+	lines: 'lines drawn on it',
+	'box and lines': 'a box and lines drawn on it',
 };
 
 /** How it was seen. A page that filled the space it had was no device's size, so that's said whole. */
@@ -40,10 +43,10 @@ const tell = (comment: SentComment, pictured: string[]) => {
 	return {
 		comment: id,
 		says: words,
-		...(was && { before: was }),
+		...(was !== undefined && { before: was }),
 		...(again && { again }),
 		on: on.map(({ name, within, tag, selector, text }) => ({ name, within, tag, selector, text })),
-		marked: marks(shape),
+		marked: marks[markOf(shape) ?? 'all'],
 		...seenAt(comment),
 		...(picture && { picture }),
 	};
@@ -60,6 +63,10 @@ export function tellComments(comments: SentComment[], pictured: string[]) {
 		`Do what each one says, and leave the rest of the page as it is. It was made on that step of that version, at that screen size and place in its page's own pixels, so in index.html now, what it's on can have moved or changed: go by its name and text where the selector finds nothing.${
 			pictured.length
 				? ' `picture` counts the pictures sent with this, each the page around it as it was, with the mark in blue.'
+				: ''
+		}${
+			comments.some(({ words }) => !words)
+				? ' With nothing in `says`, the lines they drew say it all: read what they want off the picture, and where you can’t tell, answer that with `done` false.'
 				: ''
 		} \`before\` is what the same comment said when you had it last. \`again\` is one you had already, which they want done again: what came of it wasn't right.`,
 		`When you're done with the page, write answers.json beside index.html, with one of these for each comment:`,
@@ -88,7 +95,8 @@ export function tellGone(gone: GoneComment[]) {
 export const recall = (comments: (GoneComment & { answer?: Answer })[]) =>
 	comments
 		.map(({ words, on, version, step, answer }) => {
-			const about = `- On ${on[0]?.name}, ${atName({ version, step })}: “${words}”`;
+			const said = words ? `“${words}”` : 'lines they drew, with no words.';
+			const about = `- On ${on[0]?.name}, ${atName({ version, step })}: ${said}`;
 			return answer
 				? `${about} The answer (${answer.done ? 'done' : 'not done'}): ${answer.says}`
 				: about;

@@ -30,7 +30,7 @@ function answer(response: ServerResponse, status: number, said: unknown = {}) {
 }
 
 /** The version it's about, and the step of it when that isn't the newest. */
-export const readAbout = ({ version, step }: Record<string, unknown>) => ({
+const readAbout = ({ version, step }: Record<string, unknown>) => ({
 	...(isLetter(version) && { version }),
 	...(typeof step === 'number' && { step }),
 });

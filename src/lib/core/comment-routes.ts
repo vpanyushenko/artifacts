@@ -58,9 +58,10 @@ export const serveComments =
 				const made = readNewComment(body);
 				if (made) done = await comments.add(id, made);
 			} else if (change === 'PATCH one' && isId(comment)) {
-				const words = readWords(body.words);
-				if (words) done = await comments.edit(id, comment, words, readWords(body.was));
-				else if (body.deleted === true) done = await comments.remove(id, comment);
+				if (typeof body.words === 'string') {
+					const was = typeof body.was === 'string' ? (readWords(body.was) ?? '') : undefined;
+					done = await comments.edit(id, comment, readWords(body.words) ?? '', was);
+				} else if (body.deleted === true) done = await comments.remove(id, comment);
 				else if (body.closed === true) done = await comments.close(id, comment);
 				else if (body.reopened === true) done = await comments.reopen(id, comment);
 				else if (body.deleted === false || body.closed === false) {
@@ -72,7 +73,7 @@ export const serveComments =
 				if (taken && over) done = await comments.picture(id, comment, taken, over);
 			}
 			if (done === undefined) return answer(response, 400, "That isn't a comment.");
-			if (done && readWords(body.words)) await unsent.drop(id, comment ?? String(body.id));
+			if (done && typeof body.words === 'string') await unsent.drop(id, comment ?? String(body.id));
 			answer(response, done ? 200 : 404, commentsOf(id) ?? []);
 		} catch (error) {
 			console.error('Could not keep a comment:', error);
