@@ -28,7 +28,7 @@ jobs:
           - { name: "Pictures, chat", keeps: look-chat, quick: true, fonts: true, sha: 89c03dc5485ffe99a33ba4f0176e5a5e58ac73ba, only: "^(waiting|answered)$", run: "node trial/look.ts" }
           - { name: "Pictures, note", keeps: look-note, quick: true, fonts: true, sha: 89c03dc5485ffe99a33ba4f0176e5a5e58ac73ba, only: "^(check-open|next-step|versions)$", run: "node trial/look.ts" }
           - { name: "Pictures, browser", keeps: look-browser, quick: true, fonts: true, sha: 89c03dc5485ffe99a33ba4f0176e5a5e58ac73ba, only: "^browser", run: "node trial/look.ts" }
-          - { name: "Clip", keeps: clip, quick: true, fonts: true, sha: 89c03dc5485ffe99a33ba4f0176e5a5e58ac73ba, run: "node trial/clip.ts" }
+          - { name: "Clip", keeps: clip, quick: true, fonts: true, sha: 89c03dc5485ffe99a33ba4f0176e5a5e58ac73ba, run: "(sudo apt-get update; sudo apt-get install -y ffmpeg) > /dev/null 2>&1; node trial/clip.ts" }
     defaults:
       run:
         shell: bash
