@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { initContext } from "../tooltip/context.svelte.js";
-  import TooltipPopover from "../tooltip/Popover.svelte";
+  import AnchoredTooltip from "../tooltip/AnchoredTooltip.svelte";
   import { splitFileNameEnding } from "./files.js";
 
   type Props = {
@@ -19,19 +18,11 @@
 
   let { anchorId, label, name = "", isShowing, class: classes = "" }: Props = $props();
 
-  // A chip is markup in the editor, not a component a tooltip could wrap, so this one points Kit's
-  // popover at it by its id: one line, placed and faded as every Kit tooltip is.
-  const context = initContext();
-
-  $effect.pre(() => {
-    context.root_id = anchorId;
-    context.is_showing = isShowing;
-  });
-
   let name_parts = $derived(name && label.startsWith(name) ? splitFileNameEnding(name) : null);
 </script>
 
-<TooltipPopover class={classes}>
+<!-- A chip is markup in the editor, not a component a tooltip could wrap. -->
+<AnchoredTooltip {anchorId} {isShowing} class={classes}>
   {#if name_parts}
     <!-- The two halves touch: a space between them would show, as the name keeps its own spaces. -->
     <span class="flex min-w-0 whitespace-pre"
@@ -42,4 +33,4 @@
   {:else}
     {label}
   {/if}
-</TooltipPopover>
+</AnchoredTooltip>

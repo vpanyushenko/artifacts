@@ -234,7 +234,7 @@ beside − and + cut it at the top and bottom. -->
     data-tg-stepper
     aria-busy={isLoading ? "true" : undefined}
     class={merge(
-      "relative isolate flex w-full min-w-min items-stretch overflow-hidden rounded-md bg-gray-100 shadow-xs ring-1 ring-gray-400 ring-inset after:pointer-events-none after:absolute after:inset-0 after:z-[2] after:rounded-[inherit] after:content-[''] has-focus-visible:after:ring-focus has-focus-visible:after:ring-primary has-focus-visible:after:ring-inset",
+      "tg-touch-tall tg-touch-text relative isolate flex w-full min-w-min items-stretch overflow-hidden rounded-md bg-gray-100 shadow-xs ring-1 ring-gray-400 ring-inset after:pointer-events-none after:absolute after:inset-0 after:z-[2] after:rounded-[inherit] after:content-[''] has-focus-visible:after:ring-focus has-focus-visible:after:ring-primary has-focus-visible:after:ring-inset",
       size_style.box,
       label || ctx.label || ctx.custom_label ? "mt-2" : "mt-0",
       ctx.error ? "ring-red-800 has-focus-visible:after:ring-red-500" : "",

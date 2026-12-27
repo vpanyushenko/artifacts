@@ -933,10 +933,16 @@ html:not([data-keyboard])
 
   /* A Button other than ghost grows a little under a resting pointer on the same spring, and its
      press goes only to 99%, as far from there as a resting press to 96%. A touch, which never
-     hovers, keeps the 96% press. `--tg-hover-scale` sets the growth; 1 turns it off. */
+     hovers, keeps the 96% press. `--tg-hover-scale` sets the growth; 1 turns it off. One as wide as
+     its place (`w-full` or `flex-1`) only lights, since 1% of it is several pixels, unless some
+     breakpoint gives it another width. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .tg-grows {
       --tg-press-scale: 0.99;
+    }
+
+    .tg-grows:is(.w-full, .flex-1):not([class*=":w-"]) {
+      --tg-hover-scale: 1;
     }
 
     .tg-pressable.tg-grows:hover {

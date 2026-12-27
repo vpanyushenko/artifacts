@@ -6,7 +6,15 @@
  * A choice's `caption` is secondary text in a column at the right of its row, such as how many
  * records hold it. The chip names the choice by its label alone.
  *
- * @typedef {{ value: string; label: string; caption?: string }} FilterOption
+ * A choice's `icon` is drawn before its label in the open list, in the shape a MenuItem takes. The
+ * chip shows none, so it stays as narrow as its words.
+ *
+ * @typedef {{
+ *   value: string;
+ *   label: string;
+ *   caption?: string;
+ *   icon?: import("svelte").Component<{ class?: string }>;
+ * }} FilterOption
  *
  * @typedef {{
  *   key: string;

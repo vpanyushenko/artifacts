@@ -11,6 +11,8 @@
     findInnerWheelTaker,
     watchReaderScrolls
   } from "../../utils/reader-scrolls.js";
+  import { readPlace, restorePlace } from "../../utils/reading-place.js";
+  import { noteNewest } from "./newest.js";
   import { createWheelGesture, shouldFollowChatScroll } from "./scroll.js";
   import { listenForSends, SEND_MOTION_TTL_MS } from "./send-motion.js";
 
@@ -66,6 +68,8 @@
 
   const CATCH_UP_PX = 40;
   const REACH_TOP_PX = 50;
+  // How much of the catch-up label's end fades while the pill grows into it.
+  const LABEL_FADE_PX = 28;
 
   let content: HTMLDivElement | undefined = $state();
   let distance_from_bottom = $state(0);
@@ -74,7 +78,7 @@
   let previous_touch_y = 0;
   let is_scrollbar_pressed = false;
   let scroll_frame: number | null = null;
-  let top_anchor: { node: Element; offset: number } | null = null;
+  let top_place: ReturnType<typeof readPlace> | null = null;
   // Set by glideToEnd until the content next grows, which starts the glide to the end.
   let is_glide_armed = $state(false);
   // Where the content stood when the person sent, for the next pin to glide from, and the glide to
@@ -103,11 +107,12 @@
 
   // The jump's room under the newest message stays when the app clears the jump at the end, so
   // nothing moves in that frame: it goes once the thread next leaves its end, where losing it moves
-  // nothing in view, or its content next grows.
+  // nothing in view, or something next grows under the newest message, which takes its place. Older
+  // messages loading above take none of it.
   let is_jump_room_held = $state(false);
   let has_jump_room = $derived((Boolean(jump) || is_jump_room_held) && !dock);
   let had_jump = false;
-  let content_height_at_hold = 0;
+  let newest_at_hold: ReturnType<typeof noteNewest> | null = null;
   // The last jump, which a dismissed chip keeps showing while it fades out.
   let last_jump: Props["jump"] = null;
 
@@ -123,7 +128,7 @@
       if (has_jump) is_jump_room_held = false;
       else if (had_jump && distance_from_bottom <= CATCH_UP_PX) {
         is_jump_room_held = true;
-        content_height_at_hold = content?.offsetHeight ?? 0;
+        newest_at_hold = content ? noteNewest(content) : null;
       }
     });
 
@@ -395,37 +400,22 @@
     previous_scroll_top = element.scrollTop;
 
     if (element.scrollTop < REACH_TOP_PX && onreachtop) {
-      captureTopAnchor();
+      captureTopPlace();
       onreachtop();
     } else {
-      top_anchor = null;
+      top_place = null;
     }
   }
 
-  // Browsers skip their own scroll anchoring at the very top, where older messages arrive, so the
-  // first message in view is held in place by hand until the reader leaves the top.
-  function captureTopAnchor() {
-    if (!element || !content) return;
-
-    const viewport_top = element.getBoundingClientRect().top;
-    const node = Array.from(content.children).find(
-      (child) => child.getBoundingClientRect().bottom > viewport_top
-    );
-
-    top_anchor = node ? { node, offset: node.getBoundingClientRect().top - viewport_top } : null;
+  // Browsers skip their own scroll anchoring at the very top, where older messages arrive, so what
+  // stands at the top of the view is held in place by hand until the reader leaves the top.
+  function captureTopPlace() {
+    if (element && content) top_place = readPlace(element, content);
   }
 
-  function restoreTopAnchor() {
-    if (!element || !top_anchor || !top_anchor.node.isConnected) return;
+  function restoreTopPlace() {
+    if (!element || !top_place || !restorePlace(element, top_place)) return;
 
-    const offset =
-      top_anchor.node.getBoundingClientRect().top - element.getBoundingClientRect().top;
-
-    const shift = offset - top_anchor.offset;
-
-    if (shift === 0) return;
-
-    element.scrollTop += shift;
     previous_scroll_top = element.scrollTop;
   }
 
@@ -519,9 +509,7 @@
     const resize_observer = new ResizeObserver(() => {
       measureTopicHeight(container, observed_content);
 
-      if (is_jump_room_held && observed_content.offsetHeight > content_height_at_hold) {
-        is_jump_room_held = false;
-      }
+      if (is_jump_room_held && newest_at_hold?.hasGrown()) is_jump_room_held = false;
 
       // A glide reads the end on every frame, so growth only lengthens it.
       if (is_end_gliding) return;
@@ -545,7 +533,7 @@
         return;
       }
 
-      restoreTopAnchor();
+      restoreTopPlace();
       measureScrollDistance();
       // Layout can change the gap without dispatching a scroll event.
       previous_scroll_distance = distance_from_bottom;
@@ -642,24 +630,44 @@
     dismissCatchUp();
   }
 
-  // While the pill springs wider, the new label is cut at its edge instead of ending in an
-  // ellipsis, so the pill only grows into it; at rest, a thread too narrow still shortens it.
-  function clipLabelWhileGrowing(pill: Element, spring: Animation) {
+  // While the pill springs wider, the new label's end fades at the pill's edge instead of being cut
+  // or ending in an ellipsis, so the pill only grows into it; the fade is never wider than what is
+  // still hidden, so it is gone as the last letter fits. At rest, a thread too narrow still shortens
+  // it with an ellipsis.
+  function fadeLabelWhileGrowing(pill: Element, spring: Animation) {
     const spans = Array.from(pill.querySelectorAll("span"));
+    let frame = 0;
 
     catch_up_spring = spring;
 
     for (const span of spans) span.style.textOverflow = "clip";
 
+    function fadeEnds() {
+      for (const span of spans) {
+        const hidden = Math.min(LABEL_FADE_PX, span.scrollWidth - span.clientWidth);
+
+        span.style.maskImage =
+          hidden > 0 ? `linear-gradient(to left, transparent, black ${hidden}px)` : "";
+      }
+
+      frame = requestAnimationFrame(fadeEnds);
+    }
+
     function restore() {
+      cancelAnimationFrame(frame);
+
       // A newer morph cancelled this one and restores the label when it lands.
       if (catch_up_spring !== spring) return;
 
       catch_up_spring = null;
 
-      for (const span of spans) span.style.textOverflow = "";
+      for (const span of spans) {
+        span.style.textOverflow = "";
+        span.style.maskImage = "";
+      }
     }
 
+    fadeEnds();
     spring.finished.then(restore, restore);
   }
 
@@ -681,7 +689,7 @@
 
     const spring = motionMorph(pill, catch_up_width_before);
 
-    if (spring) clipLabelWhileGrowing(pill, spring);
+    if (spring) fadeLabelWhileGrowing(pill, spring);
   });
 
   // Setting isFollowing from outside (a send, a new topic) returns the thread to its end.

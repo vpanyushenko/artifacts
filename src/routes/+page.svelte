@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { SplitView } from 'tglow-ui';
 	import type { Comment } from '#lib/core/types.ts';
 	import Notice from '#lib/Notice.svelte';
 	import { narrow } from '#lib/narrow.ts';
@@ -12,7 +13,6 @@
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
-	import Halves from './Halves.svelte';
 	import OnPhone from './OnPhone.svelte';
 	import { addressOf } from './open/address.ts';
 	import PhoneEnd from './PhoneEnd.svelte';
@@ -124,8 +124,22 @@
 		{/if}
 	</TitleBar>
 	<main>
-		<Halves bind:share>
-			{#snippet left()}
+		<!-- The chat's share is remembered in percent. A window with no room for both has the prototype alone. -->
+		<SplitView
+			label="Resize the chat"
+			bind:share={
+				() => share / 100,
+				(to) => {
+					share = to * 100;
+				}
+			}
+			startShare={0.4}
+			minFirst={280}
+			minSecond={340}
+			oneBelow={640}
+			shown="second"
+		>
+			{#snippet first()}
 				<Chat
 					bind:this={chat}
 					id={shown?.id ?? (awaited ? made : undefined)}
@@ -147,7 +161,7 @@
 					onshow={point}
 				/>
 			{/snippet}
-			{#snippet right()}
+			{#snippet second()}
 				{#if shown && version.shown}
 					<PrototypeView
 						prototype={shown}
@@ -187,7 +201,7 @@
 					</div>
 				{/if}
 			{/snippet}
-		</Halves>
+		</SplitView>
 	</main>
 </div>
 

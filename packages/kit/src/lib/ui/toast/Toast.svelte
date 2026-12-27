@@ -1,9 +1,11 @@
 <script lang="ts">
   import { CircleCheck, CircleX, TriangleAlert } from "@lucide/svelte";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { Button, hideToast } from "../../index.js";
   import { merge } from "../../utils/css.js";
   import { motionFly } from "../../utils/motion.js";
+  import { createTimeLeft } from "../../utils/time-left.svelte.js";
+  import TimeLeftButton from "../button/TimeLeftButton.svelte";
   import { getContext } from "./context.svelte.js";
 
   const generated_id = $props.id();
@@ -16,7 +18,8 @@
     layout?: "top" | "bottom";
     durationMs?: number;
     class?: string;
-    action?: { label: string; onclick: () => void } | null;
+    /** `hasTimeLeft` draws a ring in the button that empties as the toast's time goes, for an Undo. */
+    action?: { label: string; onclick: () => void; hasTimeLeft?: boolean } | null;
     /**
      * `surface`, the page's, or `frame`, the color the app's frame wears, its labels, buttons and
      * icons in the frame's own shades. Left out, the ToastContainer's tone.
@@ -59,57 +62,24 @@
   const FRAME_CLOSE_CLASS = FRAME_BUTTON_STATES;
   let show = $state(false);
 
-  class Timer {
-    remaining: number;
-    callback: () => void;
-    timer_id: ReturnType<typeof setTimeout> | undefined = undefined;
-    start = 0;
-
-    constructor(callback: () => void, delay: number) {
-      this.remaining = delay;
-      this.callback = callback;
-      this.resume();
-    }
-
-    pause() {
-      window.clearTimeout(this.timer_id);
-      this.timer_id = undefined;
-      this.remaining -= Date.now() - this.start;
-    }
-
-    resume() {
-      if (this.timer_id) {
-        return;
-      }
-
-      this.start = Date.now();
-      this.timer_id = setTimeout(this.callback, this.remaining);
-    }
-
-    destroy() {
-      clearTimeout(this.timer_id);
-      this.timer_id = undefined;
-    }
-  }
-
-  let timer: Timer | undefined = $state();
+  const time = createTimeLeft({
+    durationMs: untrack(() => durationMs),
+    onend: () => hideToast(id)
+  });
 
   onMount(() => {
     show = true;
-    timer = new Timer(() => {
-      hideToast(id);
-    }, durationMs);
-
-    return () => timer?.destroy();
   });
 
+  function runAction() {
+    action?.onclick();
+    hideToast(id);
+  }
+
+  // The pointer anywhere on the stack, in the gaps of an open one too, holds every toast in it.
   $effect(() => {
-    if (!timer) return;
-    if (context.expanded) {
-      timer.pause();
-    } else {
-      timer.resume();
-    }
+    if (context.expanded) untrack(() => time.hold("stack"));
+    else untrack(() => time.release("stack"));
   });
 </script>
 
@@ -133,6 +103,7 @@
           is_frame ? "bg-frame-surface ring-frame-ring" : "bg-background-100 ring-gray-alpha-400"
         ]}
         data-toast-tone={is_frame ? "frame" : "surface"}
+        {@attach time.watch}
       >
         <div class="p-4">
           <div class="flex items-start">
@@ -167,16 +138,21 @@
               {/if}
             </div>
             <div class="ml-4 flex shrink-0 items-center gap-1">
-              {#if action}
+              {#if action?.hasTimeLeft}
+                <TimeLeftButton
+                  {time}
+                  label={action.label}
+                  theme="outline"
+                  class={is_frame ? FRAME_ACTION_CLASS : ""}
+                  onclick={runAction}
+                />
+              {:else if action}
                 <Button
                   label={action.label}
                   theme="outline"
                   size="small"
                   class={is_frame ? FRAME_ACTION_CLASS : ""}
-                  onclick={() => {
-                    action.onclick();
-                    hideToast(id);
-                  }}
+                  onclick={runAction}
                 ></Button>
               {/if}
               <Button

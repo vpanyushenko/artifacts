@@ -153,7 +153,7 @@
         tabindex={is_shown && day.getTime() === active.getTime() ? 0 : -1}
         aria-pressed={day_state.is_end}
         class={[
-          "js-tg-nohide-dropdown flex h-9 w-full items-center justify-center text-sm tabular-nums focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary",
+          "js-tg-nohide-dropdown tg-touch-row tg-touch-day flex h-9 w-full items-center justify-center text-sm tabular-nums focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary",
           day_state.is_between && "rounded-none bg-gray-alpha-200",
           day_state.is_end
             ? "rounded-md bg-gray-1000 font-semibold text-background-100"
@@ -173,7 +173,9 @@
   </div>
 {/snippet}
 
-<div class="flex w-64 touch-pan-y touch-pinch-zoom flex-col gap-2">
+<div
+  class="tg-touch-calendar tg-touch-filter-calendar flex w-64 touch-pan-y touch-pinch-zoom flex-col gap-2"
+>
   <div class="flex items-center justify-between">
     <Button
       theme="ghost"

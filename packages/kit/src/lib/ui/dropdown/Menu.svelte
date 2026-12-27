@@ -71,14 +71,11 @@
     followAim(new PointerEvent("pointermove", { clientX: to.x, clientY: to.y }));
   }
 
-  // Gone from the sublist into the gap beside it, the pointer keeps the sublist as one on its way
-  // there does, until a move leaves the gap for anywhere else.
-  function holdInGap({ at, panel }: { at: AimPoint; panel: HTMLElement }) {
+  // The gap between the menu and its sublist belongs to the sublist, however the pointer got there.
+  function isInGap(point: AimPoint, panel: HTMLElement) {
     const menu = readMenuBox();
 
-    if (!menu || !isInBox(at, readAimBridge(menu, panel.getBoundingClientRect()))) return;
-
-    startAim({ from: at, to: at, panel });
+    return Boolean(menu && isInBox(point, readAimBridge(menu, panel.getBoundingClientRect())));
   }
 
   function endAim() {
@@ -106,7 +103,7 @@
     },
     hasOpenSubmenu: () => open_submenu !== null,
     startAim,
-    holdInGap,
+    isInGap,
     isAiming: () => aim !== null,
     isAimingAt: readAimAt
   });

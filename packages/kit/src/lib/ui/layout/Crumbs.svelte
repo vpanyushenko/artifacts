@@ -234,7 +234,7 @@
 </script>
 
 <div
-  class={merge("flex min-w-0 flex-1 items-center overflow-hidden", classes)}
+  class={merge("tg-touch-crumbs flex min-w-0 flex-1 items-center overflow-hidden", classes)}
   data-tg-crumbs-trail
   data-leaf={leafState}
   {@attach observeWidth((width, element) => {
@@ -343,7 +343,7 @@
        animation here is an entrance affordance (the leaf flying up as the header scrolls under);
        nothing about it needs an exit, and the exit is what breaks correctness. -->
   <div
-    class="flex items-center {isLast ? 'min-w-0' : 'shrink-0'}"
+    class="tg-touch-tight flex items-center {isLast ? 'min-w-0' : 'shrink-0'}"
     {@attach observeWidth((width, element) => {
       rendered[config.id] = width;
 
@@ -370,7 +370,7 @@
           href={config.href ?? "#"}
           aria-current={config.current ? "page" : undefined}
           aria-label={iconOnly(config) ? config.label : undefined}
-          class="flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm leading-5 text-gray-1000 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
+          class="tg-touch-target flex min-w-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm leading-5 text-gray-1000 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
         >
           {@render content(config, config.label)}
         </a>
@@ -388,7 +388,7 @@
             <button
               {@attach registerDropdownTrigger(dropdownId)}
               type="button"
-              class="flex shrink-0 items-center rounded-md px-1.5 py-1 text-gray-600 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
+              class="tg-touch-target flex shrink-0 items-center rounded-md px-1.5 py-1 text-gray-600 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
               aria-label={`Switch ${switchName}`}
               aria-haspopup="menu"
               aria-expanded={app.dropdownId === dropdownId}
@@ -441,7 +441,7 @@
   <DropdownWrapper id={overflowId}>
     <button
       type="button"
-      class="flex shrink-0 items-center rounded-md px-2 py-1 text-gray-600 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
+      class="tg-touch-target flex shrink-0 items-center rounded-md px-2 py-1 text-gray-600 hover:bg-hover focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
       aria-label="Show hidden breadcrumbs"
       onclick={() => toggleDropdown(overflowId)}
     >
@@ -452,7 +452,7 @@
         {#each plan.folded as c (c.id)}
           {#if c.isLoading || (c.current && !c.href)}
             <span
-              class="flex items-center gap-2 rounded-md px-3 py-1.5 {c.isLoading
+              class="tg-touch-row flex items-center gap-2 rounded-md px-3 py-1.5 {c.isLoading
                 ? 'text-gray-500'
                 : 'font-medium text-gray-1000'}"
               aria-current={c.current ? "page" : undefined}
@@ -465,7 +465,7 @@
               aria-current={c.current ? "page" : undefined}
               role="menuitem"
               tabindex="-1"
-              class="flex items-center gap-2 rounded-md px-3 py-1.5 text-gray-900 hover:bg-hover"
+              class="tg-touch-row flex items-center gap-2 rounded-md px-3 py-1.5 text-gray-900 hover:bg-hover"
             >
               {@render overflowContent(c)}
             </a>

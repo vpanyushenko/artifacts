@@ -34,7 +34,6 @@
   import type { RichNode } from "../../utils/rich-text.js";
   import type { Color } from "../../utils/types.d.ts";
   import ChatCodeBlock from "../code/ChatCodeBlock.svelte";
-  import DropdownWrapper from "../dropdown/DropdownWrapper.svelte";
   import DropdownPopover from "../dropdown/Popover.svelte";
   import { getShortcutHintWarmth } from "../shortcuts/shortcut-hint.svelte.js";
   import { getAttachmentLink } from "./attachment-link.js";
@@ -2192,11 +2191,8 @@
   // A long paste's chip opens its text under it, in the block a sent message shows it in: a click
   // on the chip, or Enter once Backspace has marked it.
   let root_element: HTMLDivElement | undefined = $state();
-  let opened_paste: {
-    chip: HTMLElement;
-    text: string;
-    box: { top: number; left: number; width: number; height: number };
-  } | null = $state(null);
+  let opened_paste: { chip: HTMLElement; text: string } | null = $state(null);
+  let paste_width = $state(0);
   let is_paste_open = $state(false);
   // The chip whose paste was open as a press began: the popover closes as the press ends, and the
   // click that follows must not open it again.
@@ -2218,47 +2214,47 @@
     return node?.type === "paste" ? node.text : null;
   }
 
-  // The box on the chip's line the opened paste opens against: as wide as the preview, or the field
-  // when that is narrower, and moved along from the chip's left edge only as far as keeps it over
-  // the field, never over a sidebar or whatever sits beside it.
-  function measurePasteBox(chip: HTMLElement) {
-    if (!root_element) return null;
+  function measurePasteWidth() {
+    const field_width = root_element?.getBoundingClientRect().width ?? 0;
 
-    const root_box = root_element.getBoundingClientRect();
-    const box = chip.getBoundingClientRect();
-    const preview_width = PASTE_PREVIEW_WIDTH_REM * readRootFontSize();
-    const width = Math.min(preview_width, root_box.width);
-    const left = Math.max(0, Math.min(box.left - root_box.left, root_box.width - width));
+    return Math.min(PASTE_PREVIEW_WIDTH_REM * readRootFontSize(), field_width);
+  }
 
-    return { top: box.top - root_box.top, left, width, height: box.height };
+  // What the opened paste hangs from: its chip's line, moved along from the chip's left edge only as
+  // far as keeps the paste over the field, never over a sidebar or whatever sits beside it.
+  function readPasteAnchor() {
+    if (!root_element || !opened_paste?.chip.isConnected) return null;
+
+    const { chip } = opened_paste;
+    const field = root_element.getBoundingClientRect();
+    const { left, top, height } = chip.getBoundingClientRect();
+    const x = Math.max(field.left, Math.min(left, field.right - paste_width));
+
+    return { x, y: top, width: paste_width, height, inside: chip };
   }
 
   function openPaste(chip: HTMLElement) {
     const text = readPasteText(chip);
-    const box = measurePasteBox(chip);
 
-    if (text === null || !box) return;
+    if (text === null) return;
 
     caret_at_paste_open = readEditorCaret();
-    opened_paste = { chip, text, box };
+    paste_width = measurePasteWidth();
+    opened_paste = { chip, text };
     is_paste_open = true;
   }
 
   let is_paste_shown = $derived(opened_paste !== null);
 
-  // An opened paste is measured again as its field resizes, such as when the window narrows under
-  // it: measured once, it kept its width and ran past the field's edge.
+  // An opened paste is as wide as its field allows as the field resizes, such as when the window
+  // narrows under it.
   $effect(() => {
     const root = root_element;
 
     if (!root || !is_paste_shown) return;
 
     const observer = new ResizeObserver(() => {
-      if (!opened_paste) return;
-
-      const box = measurePasteBox(opened_paste.chip);
-
-      if (box) opened_paste.box = box;
+      paste_width = measurePasteWidth();
     });
 
     observer.observe(root);
@@ -3356,10 +3352,10 @@
       aria-controls={menu ? menu_id : undefined}
       aria-activedescendant={menu?.items.length ? `${menu_id}-${menu.index}` : undefined}
       contenteditable={isDisabled ? "false" : "true"}
-      style:min-height={`calc(${rows} * var(--chat-line-height) + 1rem)`}
+      style:min-height={`max(calc(${rows} * var(--chat-line-height) + 1rem), var(--tg-touch-height, 0px))`}
       data-rich-chips-open={onopenchip || attachment_link?.canOpen ? "" : undefined}
       class={merge(
-        "rich-editor block w-full rounded-md bg-gray-100 px-3 py-2 text-sm leading-[var(--chat-line-height)] break-words whitespace-pre-wrap text-gray-1000 shadow-xs ring-1 ring-gray-400 ring-inset focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset",
+        "rich-editor tg-touch-tall tg-touch-rich-text block w-full rounded-md bg-gray-100 px-3 py-2 text-sm leading-[var(--chat-line-height)] break-words whitespace-pre-wrap text-gray-1000 shadow-xs ring-1 ring-gray-400 ring-inset focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset",
         isDisabled ? "cursor-not-allowed text-gray-800" : "",
         ctx.error && "ring-red-800",
         classes
@@ -3399,7 +3395,7 @@
 
     {#if !value && placeholder}
       <span
-        class="pointer-events-none absolute top-2 left-3 text-sm leading-[var(--chat-line-height)] text-gray-800"
+        class="tg-touch-rich-text pointer-events-none absolute top-2 left-3 text-sm leading-[var(--chat-line-height)] text-gray-800"
         >{placeholder}</span
       >
     {/if}
@@ -3407,36 +3403,25 @@
     <input type="hidden" {name} {value} disabled={isDisabled} {@attach syncFormReset} />
 
     {#if opened_paste}
-      <!-- A box on the chip's line, as wide as the popover and within the field, which the popover
-    opens against; the chip itself sits in the text. -->
-      <div
-        class="pointer-events-none absolute"
-        style:top={`${opened_paste.box.top}px`}
-        style:left={`${opened_paste.box.left}px`}
-        style:width={`${opened_paste.box.width}px`}
-        style:height={`${opened_paste.box.height}px`}
+      <!-- Its chip sits in the editor, which takes focus back as it closes, even when the chip's
+    click left the editor unfocused. -->
+      <DropdownPopover
+        anchor={readPasteAnchor}
+        bind:isOpen={is_paste_open}
+        opener={editor}
+        role="dialog"
+        aria-label="Pasted text"
+        horizontalAlign="left"
+        width={`${paste_width}px`}
+        class="min-w-0 cursor-auto p-0"
+        data-rich-paste-popover
+        {@attach keepPasteKeys}
       >
-        <DropdownWrapper class="h-full w-full">
-          <!-- Its chip sits in the editor, which takes focus back as it closes, even when the chip's
-        click left the editor unfocused. -->
-          <DropdownPopover
-            bind:isOpen={is_paste_open}
-            opener={editor}
-            role="dialog"
-            aria-label="Pasted text"
-            horizontalAlign="left"
-            width={`${opened_paste.box.width}px`}
-            class="pointer-events-auto cursor-auto p-0"
-            data-rich-paste-popover
-            {@attach keepPasteKeys}
-          >
-            <!-- The popover is the block's frame, so the block draws none of its own. -->
-            <div class="w-full" data-rich-paste-preview>
-              <ChatCodeBlock text={opened_paste.text} isPasted open class="rounded-none ring-0" />
-            </div>
-          </DropdownPopover>
-        </DropdownWrapper>
-      </div>
+        <!-- The popover is the block's frame, so the block draws none of its own. -->
+        <div class="w-full" data-rich-paste-preview>
+          <ChatCodeBlock text={opened_paste.text} isPasted open class="rounded-none ring-0" />
+        </div>
+      </DropdownPopover>
     {/if}
 
     {#if menu}
@@ -3470,7 +3455,7 @@
             aria-selected={index === menu.index}
             tabindex="-1"
             class={[
-              "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-1000"
+              "tg-touch-row flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-1000"
             ]}
             onpointermove={() => {
               if (menu) menu.index = index;

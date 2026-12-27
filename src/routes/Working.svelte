@@ -37,9 +37,10 @@
 	<ChatThinking
 		label={stopping ? 'Stopping' : `${names[turn.agent]} ${does[turn.doing ?? 'working']}`}
 		hasHeading={false}
-		class="min-w-0 [&_[role=status]>span:last-child]:truncate @max-xs:[&_[role=status]]:text-xs"
+		class="min-w-0 @max-xs:[&_[role=status]]:text-xs"
 	/>
-	<!-- The kit's own count of a turn's time comes with one of its tool calls, which isn't told here. -->
+	<!-- The kit's own time has a clock ahead of it, which leaves too little room here to say what it is at.
+	     Once that can be left out, it takes this one's place. -->
 	<span class="tabular-nums">{time}</span>
 	<Button
 		label="Stop"

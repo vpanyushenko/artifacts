@@ -34,7 +34,7 @@ switch input inside a button is invalid, so the track is drawn here and the butt
   tabindex="-1"
   aria-disabled={isDisabled ? "true" : undefined}
   class={merge(
-    "flex h-9 w-full shrink-0 items-center justify-between gap-3 rounded-md px-3 text-left text-sm font-semibold text-gray-1000 transition-colors hover:bg-hover focus-visible:outline-hidden",
+    "tg-touch-row flex h-9 w-full shrink-0 items-center justify-between gap-3 rounded-md px-3 text-left text-sm font-semibold text-gray-1000 transition-colors hover:bg-hover focus-visible:outline-hidden",
     // aria-disabled rather than disabled, so the keys still reach it, as they do a disabled MenuItem.
     isDisabled ? "cursor-not-allowed opacity-50" : "",
     classes

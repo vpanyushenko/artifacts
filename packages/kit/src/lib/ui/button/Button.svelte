@@ -9,6 +9,7 @@
     app,
     Badge,
     BUTTON_COLORS,
+    Chip,
     IconBell,
     IconCalendar,
     IconCheck,
@@ -41,29 +42,20 @@
   } from "../dropdown/context.svelte.js";
   import KeyboardShortcut from "../shortcuts/KeyboardShortcut.svelte";
   import { createSavedShortcutKeys } from "../shortcuts/saved-keys.svelte.js";
+  import { createShortcutHint } from "../shortcuts/shortcut-hint.svelte.js";
   import ShortcutLabel from "../shortcuts/ShortcutLabel.svelte";
   import { registerShortcut } from "../shortcuts/shortcuts.svelte.js";
+  import AnchoredTooltip from "../tooltip/AnchoredTooltip.svelte";
+  import { getContext as getTooltipContext } from "../tooltip/context.svelte.js";
   import { TooltipPopover, TooltipWrapper } from "../tooltip/index.js";
+  import { LABEL_END_SIZES, readLabelEndTone } from "./label-end.js";
   import { resolveNavigationLoading } from "./loading.js";
+  import { BUTTON_FOCUS_RING, createPressHandlers, holdPresses, readPressClass } from "./press.js";
 
   const in_popover = Boolean(getPopoverContext());
   const in_menu = getMenuContext();
   const dropdown_context = getDropdownContext();
-  // The handlers a press runs, which an unavailable button holds back. Focus, blur and hover still
-  // reach it, so its tooltip shows.
-  const BUTTON_PRESS_HANDLERS = [
-    "onclick",
-    "onauxclick",
-    "ondblclick",
-    "onmousedown",
-    "onmouseup",
-    "onpointerdown",
-    "onpointerup",
-    "ontouchstart",
-    "ontouchend",
-    "onkeydown",
-    "onkeyup"
-  ];
+  const surrounding_tooltip = getTooltipContext();
 
   type NativeButtonProps = Omit<
     HTMLButtonAttributes,
@@ -82,6 +74,11 @@
     isLoading?: boolean;
     isDisabled?: boolean;
     label?: string;
+    /**
+     * A chip at the end of the label, such as a version, that always stays whole: only the label
+     * before it shortens. While the label is cut, a tooltip shows it all.
+     */
+    labelEnd?: string;
     icon?:
       | "right"
       | "left"
@@ -121,7 +118,11 @@
     badgeTheme?: BadgeTheme;
     href?: string;
     size?: "small" | "medium" | "large" | "xlarge";
-    /** `soft` is a quiet filled button, for a step's main action when solid is too heavy. */
+    /**
+     * Left out, solid, or outline for a button with only an icon, which is meant to be quiet; one
+     * that asks for `solid` outright is solid. `soft` is a quiet filled button, for a step's main
+     * action when solid is too heavy.
+     */
     theme?: "solid" | "soft" | "ghost" | "outline" | "error";
     color?: Color;
     align?: "left" | "center" | "right";
@@ -162,6 +163,7 @@
     isLoading = $bindable(false),
     isDisabled = $bindable(false),
     label = undefined,
+    labelEnd = undefined,
     icon = undefined,
     percent = $bindable(undefined),
     badge = undefined,
@@ -170,7 +172,7 @@
     href = undefined,
     hrefNewPage = false,
     size = "medium",
-    theme = "solid",
+    theme = undefined,
     color = "gray",
     align = "center",
     form = undefined,
@@ -197,46 +199,19 @@
   let is_disabled = $derived(isLoading || isDisabled);
   let is_loading = $derived(isLoading || app.loading.includes(component_id));
   let is_unavailable = $derived(is_loading || is_disabled);
-  // An unavailable button stays focusable (aria-disabled, never the native disabled), so a keyboard
-  // reaches it and its tooltip says why. Its press handlers are held back instead, so a hold to
-  // confirm cannot start and a key cannot run it.
-  let control_props: any = $derived.by(() => {
-    if (!is_unavailable) return props;
-
-    const held: Record<string, unknown> = Object.fromEntries(
-      Object.entries(props).filter(([name]) => !BUTTON_PRESS_HANDLERS.includes(name))
-    );
-
-    const consumer_onkeydown = props.onkeydown;
-
-    // Its context menu still opens from the keyboard, as a right-click opens it: Shift-F10 and the
-    // Menu key reach its onkeydown while Enter and Space stay held.
-    if (typeof consumer_onkeydown === "function") {
-      held.onkeydown = (
-        event: KeyboardEvent & { currentTarget: EventTarget & HTMLButtonElement }
-      ) => {
-        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
-          consumer_onkeydown(event);
-        }
-      };
-    }
-
-    return held;
+  let control_props: any = $derived(is_unavailable ? holdPresses(props) : props);
+  const press = createPressHandlers({
+    isUnavailable: () => is_unavailable,
+    readProps: () => props
   });
+
   let is_navigating = $derived(navigating.to !== null);
   let was_loading_before_nav = $state(false);
   let resolved_icon_url = $derived(
     iconUrl || (typeof icon === "string" && icon.startsWith("http") ? icon : undefined)
   );
   let resolved_icon = $derived(resolved_icon_url ? undefined : icon);
-  let derived_theme = $derived.by(() => {
-    let resolved_theme = theme;
-
-    if (label && theme === "solid") resolved_theme = "solid";
-    else if (!label && resolved_icon && theme === "solid") resolved_theme = "outline";
-
-    return resolved_theme;
-  });
+  let derived_theme = $derived(theme ?? (!label && resolved_icon ? "outline" : "solid"));
 
   // An icon's, spinner's or progress ring's size unless iconClass gives one, a step bigger on an
   // xlarge button.
@@ -272,6 +247,9 @@
   let is_label_shimmering = $derived(
     is_loading && Boolean(label) && !is_icon && !percent && !prefersReducedMotion.current
   );
+  let shown_label_end = $derived(label ? labelEnd : undefined);
+  let whole_label = $derived([label, shown_label_end].filter(Boolean).join(" "));
+
   // A labeled button in a popover spans it, a row as a menu's are.
   let is_popover_row = $derived(in_popover && Boolean(label) && !is_icon);
 
@@ -279,7 +257,8 @@
   const shown_shortcut = createSavedShortcutKeys(() => shortcut);
   // A row has room at its end for the keys, as a sidebar link does: a left-aligned button is one,
   // since aligning its words only shows when it is wider than them. A button anywhere else shows
-  // them in a tooltip. Fade lays them over the label (ShortcutLabel), so it needs one.
+  // them in a tooltip. Fade lays them over the label (ShortcutLabel), so it needs one, with no chip
+  // at its end, which they would cover.
   let is_row = $derived(Boolean(in_menu) || is_popover_row || align === "left");
   const resolved_shortcut_display = $derived.by(() => {
     if (!has_shortcut) return "none";
@@ -288,10 +267,29 @@
 
     if (mode === "auto") mode = is_row ? "fade" : "tooltip";
 
-    return mode === "fade" && label ? "fade" : "tooltip";
+    return mode === "fade" && label && !shown_label_end ? "fade" : "tooltip";
   });
   const show_fade_label = $derived(resolved_shortcut_display === "fade");
   const show_tooltip_hint = $derived(resolved_shortcut_display === "tooltip");
+  const has_tooltip_keys = $derived(show_tooltip_hint && !is_unavailable);
+
+  let label_element: HTMLElement | undefined = $state();
+  let label_end_class = $derived(
+    merge(LABEL_END_SIZES[size].chip, readLabelEndTone({ theme: derived_theme, color }))
+  );
+
+  // A button with a label end has one tooltip, for the whole label while it's cut and for its
+  // shortcut's keys. Whether it's cut is read as the tooltip shows.
+  const label_hint = createShortcutHint({ canShow: () => isLabelCut() || has_tooltip_keys });
+
+  // A Tooltip around the button with something to say shows alone.
+  function isLabelCut() {
+    if (!label_element || (surrounding_tooltip && surrounding_tooltip.popover_count > 0)) {
+      return false;
+    }
+
+    return label_element.scrollWidth - label_element.clientWidth > 1;
+  }
 
   // Keybinding action reads the latest props at call time, so the write-only registration effect
   // never depends on the (frequently inline) `onclick` identity.
@@ -317,7 +315,7 @@
     try {
       return registerShortcut({
         keys: shortcut,
-        description: shortcutDescription || label || ariaLabel || shortcut,
+        description: shortcutDescription || whole_label || ariaLabel || shortcut,
         group: shortcutGroup,
         action: fireShortcut,
         getElement: () => document.getElementById(component_id),
@@ -347,18 +345,18 @@
     merge(
       "relative flex items-center justify-center rounded-md text-center text-sm font-semibold ring-1 ring-inset",
       derived_theme === "ghost" ? "" : "shadow-xs",
-      in_menu
-        ? "focus-visible:outline-hidden"
-        : "focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-focus",
-      !is_loading && !is_disabled ? "tg-pressable" : "tg-hoverable cursor-not-allowed opacity-50",
+      in_menu ? "focus-visible:outline-hidden" : BUTTON_FOCUS_RING,
+      readPressClass(is_unavailable),
       // A ghost button is a menu item or a quiet action in a row; it presses without growing.
       derived_theme === "ghost" ? "" : "tg-grows",
+      in_menu ? "tg-touch-row" : "tg-touch-target",
       label ? "px-3" : "",
       size === "xlarge" ? "h-14 min-w-14 rounded-xl text-lg" : "",
       size === "xlarge" && label ? "px-6" : "",
       size === "large" ? "h-12 min-w-12 rounded-lg" : "",
       size === "medium" ? "h-9 min-w-9" : "",
       size === "small" ? "h-6 min-w-6" : "",
+      shown_label_end && !hasMenu ? LABEL_END_SIZES[size].button : "",
       is_popover_row ? "w-full" : "",
       show_fade_label ? "group" : "",
       THEMES[derived_theme],
@@ -389,30 +387,6 @@
 
     return value;
   });
-
-  // A click on an unavailable button does nothing: no handler, no link followed, no form submitted
-  // (a form's Enter clicks its submit button, and that click is cancelled here too).
-  function handleClick(event: MouseEvent) {
-    if (is_unavailable) {
-      event.preventDefault();
-      event.stopPropagation();
-      return;
-    }
-
-    const consumer_onclick = props.onclick as any;
-
-    consumer_onclick?.(event);
-  }
-
-  // A middle click opens a link in a new tab without a click event.
-  function handleAuxClick(event: MouseEvent) {
-    if (is_unavailable) {
-      event.preventDefault();
-      return;
-    }
-
-    (props as any).onauxclick?.(event);
-  }
 </script>
 
 {#snippet button_content()}
@@ -525,6 +499,21 @@
             fit="label"
             class={merge("w-full", is_label_shimmering ? "tg-button-label-shimmer" : "")}
           />
+        {:else if shown_label_end}
+          <!-- The label gives up all its room before its end gives any, which only a button narrower
+               than the end asks of it. -->
+          <span class="flex min-w-0 items-center">
+            <span
+              bind:this={label_element}
+              class="min-w-0 shrink-[1000000] truncate"
+              class:tg-button-label-shimmer={is_label_shimmering}>{label}</span
+            >
+            <span class="ml-2 flex min-w-0 shrink">
+              <Chip class={label_end_class} popKey={shown_label_end}>
+                <span class="min-w-0 truncate">{shown_label_end}</span>
+              </Chip>
+            </span>
+          </span>
         {:else}
           <span
             class="truncate text-center text-ellipsis whitespace-nowrap"
@@ -567,8 +556,9 @@
       tabindex={anchor_tabindex}
       class={button_class}
       {...control_props}
-      onclick={handleClick}
-      onauxclick={handleAuxClick}
+      {@attach shown_label_end ? label_hint.attach : undefined}
+      onclick={press.onclick}
+      onauxclick={press.onauxclick}
     >
       {@render button_content()}
     </a>
@@ -586,14 +576,28 @@
       class={button_class}
       {form}
       {...control_props}
-      onclick={handleClick}
+      {@attach shown_label_end ? label_hint.attach : undefined}
+      onclick={press.onclick}
     >
       {@render button_content()}
     </button>
   {/if}
 {/snippet}
 
-{#if show_tooltip_hint}
+{#if shown_label_end}
+  {@render control()}
+  <AnchoredTooltip anchorId={component_id} isShowing={label_hint.is_visible}>
+    <span class="flex items-center gap-2">
+      {#if isLabelCut()}
+        <!-- The button's name says it already, so a screen reader hears it once. -->
+        <span aria-hidden="true">{whole_label}</span>
+      {/if}
+      {#if has_tooltip_keys}
+        <KeyboardShortcut keys={shown_shortcut.keys} size="small" hideOnTouch={false} />
+      {/if}
+    </span>
+  </AnchoredTooltip>
+{:else if show_tooltip_hint}
   <!-- A frame with no box of its own, so the button keeps its place and width (a w-full or flex-1
        button stays so); the tooltip is placed against the button inside it. -->
   <TooltipWrapper class="contents" warmUp>

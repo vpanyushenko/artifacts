@@ -257,7 +257,7 @@ leading span. Keep the span free of text so each option still reads as its label
       id={ctx.id}
       name={is_unavailable ? undefined : id}
       class={merge(
-        "block w-full appearance-none rounded-md border-0 shadow-xs ring-1 ring-inset focus:ring-1 focus:ring-inset sm:text-sm sm:leading-6",
+        "tg-touch-tall tg-touch-text block w-full appearance-none rounded-md border-0 shadow-xs ring-1 ring-inset focus:ring-1 focus:ring-inset sm:text-sm sm:leading-6",
         is_pointer_led ? "" : "focus-visible:ring-focus focus-visible:ring-primary",
         background === "transparent" ? "bg-transparent" : "bg-gray-100",
         CONTROL_PADDINGS[controlSize],
@@ -359,7 +359,7 @@ leading span. Keep the span free of text so each option still reads as its label
       <span
         bind:offsetWidth={leading_width}
         class={merge(
-          "pointer-events-none absolute bottom-0 flex items-center",
+          "tg-touch-tall pointer-events-none absolute bottom-0 flex items-center",
           LEADING_LEFTS[controlSize],
           LEADING_HEIGHTS[controlSize]
         )}
@@ -430,7 +430,7 @@ leading span. Keep the span free of text so each option still reads as its label
 
     /* The customizable select has a 24px minimum height; Kit's small control is shorter. */
     select.tg-select-styled-list {
-      min-block-size: 0;
+      min-block-size: var(--tg-touch-height, 0);
     }
 
     /* The chosen value, in a box of Kit's own: the customizable select wraps its value, and Chrome
@@ -486,7 +486,7 @@ leading span. Keep the span free of text so each option still reads as its label
       grid-template-columns: subgrid;
       grid-auto-flow: dense;
       align-items: center;
-      min-height: 2.25rem;
+      min-height: var(--tg-select-option-height, 2.25rem);
       padding: 0.5rem 0.75rem;
       border-radius: 0.375rem;
       font-size: 0.875rem;

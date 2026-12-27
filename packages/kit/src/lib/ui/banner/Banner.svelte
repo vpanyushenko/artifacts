@@ -48,34 +48,36 @@
     role={banner_role}
   >
     <Card class={merge("p-4", BANNER_COLORS[color], classes)}>
-      <div class="flex w-full flex-wrap items-center gap-3 text-sm">
-        <span class="banner-message min-w-0 flex-1 basis-0">
+      <div class="banner-row grid w-full text-sm">
+        <span class="banner-message min-w-0">
           {@render children?.()}
         </span>
 
         {#if actions}
-          <!-- ml-auto so a wrapped action group sits right, matching how footers align. -->
-          <span class="ml-auto flex shrink-0 items-center gap-2">
+          <span class="banner-actions flex flex-wrap items-center justify-end gap-2">
             {@render actions()}
           </span>
         {/if}
 
         {#if isDismissible}
-          <Button
-            icon="close"
-            ariaLabel="Dismiss banner"
-            theme="outline"
-            class={merge("shrink-0", BANNER_BUTTON_COLORS[color])}
-            iconClass={BANNER_ICON_COLORS[color]}
-            {...props}
-            onclick={(event) => {
-              isShowing = false;
+          <span class="banner-dismiss ml-3 flex">
+            <Button
+              icon="close"
+              size="small"
+              ariaLabel="Dismiss banner"
+              theme="outline"
+              class={merge("tg-touch-banner-close", BANNER_BUTTON_COLORS[color])}
+              iconClass={BANNER_ICON_COLORS[color]}
+              {...props}
+              onclick={(event) => {
+                isShowing = false;
 
-              if (props.onclick) {
-                props.onclick(event);
-              }
-            }}
-          ></Button>
+                if (props.onclick) {
+                  props.onclick(event);
+                }
+              }}
+            ></Button>
+          </span>
         {/if}
       </div>
     </Card>
@@ -83,14 +85,44 @@
 {/if}
 
 <style>
-  /* The banner's own width decides, not the screen's: in a drawer or a narrow column the message
-     takes the whole line and the actions wrap below it instead of squeezing it into a column. */
+  /* The banner's own width decides, not the screen's: in a drawer or a narrow column the actions go
+     below the message instead of squeezing it into a column. The close button stays beside it. */
   .banner {
     container-type: inline-size;
   }
-  @container (width < 40rem) {
-    .banner-message {
-      flex-basis: 100%;
+  .banner-row {
+    grid-template:
+      "message dismiss" auto
+      "actions actions" auto
+      / minmax(0, 1fr) auto;
+  }
+  .banner-message {
+    grid-area: message;
+  }
+  .banner-actions {
+    grid-area: actions;
+    margin-top: 0.75rem;
+  }
+  /* Level with the message's first line: its 1.5rem counts as the line's own 1.25rem, so it never
+     makes a banner of one line taller either. */
+  .banner-dismiss {
+    grid-area: dismiss;
+    align-self: start;
+    margin-block: -0.125rem;
+  }
+  @container (width >= 40rem) {
+    /* Actions taller than the message share what's left above and below it, so the close button
+       stays on the message's first line with the message in their middle. */
+    .banner-row {
+      grid-template:
+        ". actions ." 1fr
+        "message actions dismiss" auto
+        ". actions ." 1fr
+        / minmax(0, 1fr) auto auto;
+    }
+    .banner-actions {
+      margin-top: 0;
+      margin-left: 0.75rem;
     }
   }
 </style>

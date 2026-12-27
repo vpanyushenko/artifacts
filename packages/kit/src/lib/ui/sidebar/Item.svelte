@@ -201,7 +201,7 @@
     <a
       {href}
       class={merge(
-        "group flex w-full items-center justify-between rounded-md py-2 pr-2 pl-3 text-left align-middle text-sm hover:text-gray-1000 focus-visible:outline-hidden",
+        "tg-touch-row group flex w-full items-center justify-between rounded-md py-2 pr-2 pl-3 text-left align-middle text-sm hover:text-gray-1000 focus-visible:outline-hidden",
         focus_ring_class
       )}
       onclick={handleClick}
@@ -212,7 +212,7 @@
     <button
       type="button"
       class={merge(
-        "group flex w-full items-center justify-between rounded-md py-2 pr-2 pl-3 text-left align-middle text-sm focus-visible:outline-hidden",
+        "tg-touch-row group flex w-full items-center justify-between rounded-md py-2 pr-2 pl-3 text-left align-middle text-sm focus-visible:outline-hidden",
         focus_ring_class
       )}
       onclick={handleClick}
@@ -231,7 +231,7 @@
   bind:this={item_element}
   data-sidebar-item
   class={merge(
-    "tg-hoverable -mx-2 flex w-[calc(100%+1rem)] items-center justify-between rounded-md text-gray-1000",
+    "tg-hoverable tg-touch-pass -mx-2 flex w-[calc(100%+1rem)] items-center justify-between rounded-md text-gray-1000",
     active_ctx
       ? "[&:has(:active):not(:hover)]:bg-hover"
       : "hover:bg-hover active:bg-hover has-[:active]:bg-hover",

@@ -9,7 +9,7 @@
   // behind shows through it. A ring set off from the box itself paints the gap, and an outline is
   // drawn in whole device pixels, 1px of --focus-ring-width's 1.5 on a 1x screen.
   const FOCUS_FRAME_CLASS =
-    "-m-0.5 inline-flex rounded-md p-0.5 align-middle has-focus-visible:ring-focus";
+    "tg-touch-pass -m-0.5 inline-flex rounded-md p-0.5 align-middle has-focus-visible:ring-focus";
 
   const generated_id = $props.id();
 
@@ -126,7 +126,7 @@
   disabled={ctx.disabled}
   aria-describedby={error_id}
   class={merge(
-    "relative flex",
+    "tg-touch-pass relative flex",
     orientation === "vertical" ? "flex-col" : "flex-row flex-wrap items-center gap-4"
   )}
   bind:this={element}
@@ -141,7 +141,7 @@
   {/if}
 
   {#each formatted_options as option, index}
-    <div class="space-x-2 flex flex-row items-center">
+    <div class="tg-touch-choice space-x-2 flex flex-row items-center">
       <div>
         <span
           class={[
@@ -188,7 +188,7 @@
       </div>
     </div>
   {:else}
-    <div class="relative space-x-2 flex flex-row items-center">
+    <div class="tg-touch-pass relative space-x-2 flex flex-row items-center">
       <span
         class={[
           FOCUS_FRAME_CLASS,
@@ -226,7 +226,7 @@
       </span>
 
       {#if label}
-        <label for={ctx.id} class="text-sm text-gray-1000">{label}</label>
+        <label for={ctx.id} class="tg-touch-label text-sm text-gray-1000">{label}</label>
       {/if}
     </div>
   {/each}

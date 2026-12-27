@@ -214,6 +214,7 @@
     // An inline control (a switch) sits on the text's baseline, which adds the room under it to the
     // row; held to the line's top, a small control is the whole of a small row's 24px line.
     table_context?.size === "small" ? "py-1.5 [&>*]:align-top" : "py-3",
+    "tg-touch-cell",
     effective_width === "fill" ? "w-full" : "",
     truncate ? "max-w-0" : "",
     effective_href ? "relative" : "",
@@ -260,7 +261,7 @@
     <div
       id={tooltip_id}
       class={merge(
-        "pointer-events-none relative z-10 [&_[data-tg-tooltip-wrapper]]:pointer-events-auto [&_[data-tg-tooltip-wrapper]]:cursor-pointer [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_label]:pointer-events-auto [&_select]:pointer-events-auto [&_textarea]:pointer-events-auto",
+        "tg-touch-pass pointer-events-none relative z-10 [&_[data-tg-tooltip-wrapper]]:pointer-events-auto [&_[data-tg-tooltip-wrapper]]:cursor-pointer [&_a]:pointer-events-auto [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_label]:pointer-events-auto [&_select]:pointer-events-auto [&_textarea]:pointer-events-auto",
         show_tooltip ? "inline-block max-w-full align-middle" : ""
       )}
       onclick={openRowFromTooltip}

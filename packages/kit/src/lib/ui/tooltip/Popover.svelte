@@ -3,6 +3,7 @@
   import { onDestroy, untrack } from "svelte";
   import type { Snippet } from "svelte";
   import { merge } from "../../utils/css.js";
+  import { followBox, readDrawnBox } from "../../utils/follow-box.js";
   import { motionFade, readMotionTiming } from "../../utils/motion.js";
   import { getContext } from "./context.svelte.js";
 
@@ -33,6 +34,8 @@
   let root_element: HTMLElement | undefined;
   let position = $state({ top: 0, left: 0 });
   let is_anchor_moving = $state(false);
+  // Nothing is drawn in a wrapper with no box of its own, so there is nowhere to show it.
+  let is_anchor_missing = $state(false);
 
   function updatePosition(rect: DOMRect) {
     const popover_rect = popover_element?.getBoundingClientRect();
@@ -45,7 +48,21 @@
       height: window.innerHeight
     };
 
-    const resolved_placement = context?.placement ?? "top";
+    const left_of_anchor = rect.left - popover_rect.width - gap;
+    const right_of_anchor = rect.right + gap;
+    const has_room_left = left_of_anchor >= gap;
+    const has_room_right = right_of_anchor + popover_rect.width <= viewport.width - gap;
+    let resolved_placement = context?.placement ?? "top";
+
+    // With no room on either side it goes below, and from there above when below has none.
+    if (
+      (resolved_placement === "left" || resolved_placement === "right") &&
+      !has_room_left &&
+      !has_room_right
+    ) {
+      resolved_placement = "bottom";
+    }
+
     let init_position;
 
     switch (resolved_placement) {
@@ -80,11 +97,6 @@
 
     // A side placement with no room on its side flips to the other, as top and bottom do, before any
     // clamping, so it never slides over its own control.
-    const left_of_anchor = rect.left - popover_rect.width - gap;
-    const right_of_anchor = rect.right + gap;
-    const has_room_left = left_of_anchor >= gap;
-    const has_room_right = right_of_anchor + popover_rect.width <= viewport.width - gap;
-
     if (resolved_placement === "right" && !has_room_right && has_room_left) {
       init_position.left = left_of_anchor;
     } else if (resolved_placement === "left" && !has_room_left && has_room_right) {
@@ -158,49 +170,33 @@
     return document.getAnimations().some((animation) => isMovingAnchor(animation, anchor));
   }
 
-  function isSameBox(a: DOMRect, b: DOMRect) {
-    return a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height;
-  }
-
   // A shown tooltip looks at its anchor each frame. While something moves the anchor, it waits
   // hidden, then takes its place; one left holding a transform for good stops holding the tooltip
-  // after LAND_WAIT_MS. From then on it follows the anchor wherever layout alone carries it (lines
-  // going in above it), which fires no scroll or resize.
+  // after LAND_WAIT_MS. From then on it follows the anchor wherever layout alone carries it.
   function followAnchor(anchor: HTMLElement) {
     const started_at = performance.now();
-    let placed_box: DOMRect | null = null;
-    let frame = 0;
-
-    function lookAgain() {
-      frame = requestAnimationFrame(() => {
-        if (
-          is_anchor_moving &&
-          isAnchorMoving(anchor) &&
-          performance.now() - started_at < LAND_WAIT_MS
-        ) {
-          lookAgain();
-          return;
-        }
-
-        const box = readAnchorRect(anchor);
-        // An anchor taken out of the page, or out of the layout, has nowhere to be followed to.
-        const is_drawn = anchor.isConnected && (box.width > 0 || box.height > 0);
-
-        if (is_anchor_moving || (is_drawn && (!placed_box || !isSameBox(box, placed_box)))) {
-          is_anchor_moving = false;
-          placed_box = box;
-          updatePosition(box);
-        }
-
-        lookAgain();
-      });
-    }
 
     is_anchor_moving = isAnchorMoving(anchor);
-    lookAgain();
+
+    const stop_following = followBox(() => {
+      const is_landing = is_anchor_moving;
+
+      if (is_landing && isAnchorMoving(anchor) && performance.now() - started_at < LAND_WAIT_MS) {
+        return null;
+      }
+
+      const box = readAnchorRect(anchor);
+
+      is_anchor_moving = false;
+
+      // An anchor taken out of the page, or out of the layout, has nowhere to be followed to.
+      const is_drawn = anchor.isConnected && (box.width > 0 || box.height > 0);
+
+      return is_landing || is_drawn ? box : null;
+    }, updatePosition);
 
     return () => {
-      cancelAnimationFrame(frame);
+      stop_following();
       is_anchor_moving = false;
     };
   }
@@ -235,11 +231,14 @@
   }
 
   // A wrapper with no box of its own (`display: contents`, as a Button's keys tooltip has) is placed
-  // against the control inside it.
+  // against what it draws first: never its tooltip, which is in it too, nor what is hidden, such as
+  // the tooltip's own description.
   function readAnchorRect(anchor: HTMLElement) {
-    const box = getComputedStyle(anchor).display === "contents" ? anchor.firstElementChild : anchor;
+    const box = readDrawnBox(anchor, popover_element);
 
-    return (box ?? anchor).getBoundingClientRect();
+    is_anchor_missing = box === null;
+
+    return box ?? anchor.getBoundingClientRect();
   }
 
   $effect(() => {
@@ -322,7 +321,7 @@
       classes
     )}
     style="top: {position.top}px; left: {position.left}px;"
-    style:visibility={is_anchor_moving ? "hidden" : undefined}
+    style:visibility={is_anchor_moving || is_anchor_missing ? "hidden" : undefined}
   >
     {@render children?.()}
   </div>

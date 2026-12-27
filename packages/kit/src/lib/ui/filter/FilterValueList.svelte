@@ -60,6 +60,7 @@
   const switch_hint = createShortcutHint();
 
   let root: HTMLDivElement | undefined = $state();
+  let has_focus = $state(false);
   let search = $state("");
   // What is picked here waits until it is applied: the operator, the ticked values, the typed text.
   let draft_operator = $state("");
@@ -104,6 +105,10 @@
     TEXT_FILTER_OPERATORS.filter((candidate) => field.operators.includes(candidate.value))
   );
   let has_search = $derived(field.options.length > SEARCH_AFTER);
+  // Every option's, not only the rows showing, so a search never moves the labels.
+  let has_icons = $derived(field.options.some((option) => option.icon));
+  // What the - / + hint shows and what its keys do, so one is never there without the other.
+  let can_switch_side = $derived(is_choice && has_focus && !search);
   let visible_options = $derived(
     field.options.filter((option) => option.label.toLowerCase().includes(search.toLowerCase()))
   );
@@ -287,8 +292,6 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    const typed = event.target instanceof HTMLInputElement ? event.target.value : "";
-
     if (event.key === "Escape") {
       escapeSearch(event);
       return;
@@ -313,20 +316,19 @@
       is_arrowing = true;
       moveTo(active_index - 1);
     } else if (event.key === "Enter") {
-      const row = rows[active_index] ?? (typed ? rows[0] : undefined);
+      const row = rows[active_index] ?? (search ? rows[0] : undefined);
 
       event.preventDefault();
 
       if (!row) applyValues();
       else if (event.shiftKey) activateRow(row);
       else pickAndClose(row);
-    } else if (event.key === " " && (!typed.trim() || is_arrowing)) {
+    } else if (event.key === " " && (!search.trim() || is_arrowing)) {
       event.preventDefault();
 
       if (rows[active_index]) activateRow(rows[active_index]);
     } else if (
-      is_choice &&
-      !typed &&
+      can_switch_side &&
       event.key in SIDE_KEYS &&
       !event.metaKey &&
       !event.ctrlKey &&
@@ -334,7 +336,7 @@
     ) {
       event.preventDefault();
       setOperator(SIDE_KEYS[event.key]);
-    } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && onnavigate && !typed) {
+    } else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && onnavigate && !search) {
       event.preventDefault();
       onnavigate(event.key === "ArrowLeft" ? -1 : 1);
     } else if (
@@ -388,9 +390,10 @@
 </script>
 
 {#snippet operatorTabs(operators: FilterOption[], has_key_hint: boolean)}
-  {@const is_key_visible = !search && (isKeyboardOpened || switch_hint.is_visible)}
+  {@const is_key_visible = can_switch_side && (isKeyboardOpened || switch_hint.is_visible)}
   <div {@attach has_key_hint ? switch_hint.attach : undefined}>
     <TabsWrapper
+      ariaLabel="Condition"
       size="medium"
       bind:activeId={
         () => `${uid}-${operator}`, (tab_id: string) => setOperator(tab_id.slice(uid.length + 1))
@@ -442,6 +445,15 @@
       setInput(index, event.currentTarget.value)}
     onkeydown={onInputKeydown}
   />
+{/snippet}
+
+<!-- A row without an icon keeps its room in a list that has them, so the labels line up. -->
+{#snippet icon(row: FilterOption)}
+  {#if has_icons}
+    <span data-filter-icon class="flex h-5 w-4 shrink-0 items-center justify-center text-gray-900">
+      {#if row.icon}<row.icon class="h-4 w-4" />{/if}
+    </span>
+  {/if}
 {/snippet}
 
 <!-- A caption keeps its whole width and the label gives way to it; tabular figures line counts up
@@ -506,7 +518,7 @@
   <div class="flex flex-col gap-2 p-1" bind:this={root}>
     <button
       type="button"
-      class="js-tg-nohide-dropdown flex h-8 items-center gap-1 rounded-md px-1.5 text-left text-sm font-semibold text-gray-1000 hover:bg-hover focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
+      class="js-tg-nohide-dropdown tg-touch-row flex h-8 items-center gap-1 rounded-md px-1.5 text-left text-sm font-semibold text-gray-1000 hover:bg-hover focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
       onclick={() => (date_mode = "")}
     >
       <IconChevronLeft class="h-4 w-4 text-gray-900" />
@@ -526,7 +538,17 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <!-- min-h-0 down to the list lets the list give up height first, so a short popover scrolls the
        rows and keeps the operator tabs, Clear and Apply in view. -->
-  <div class="flex min-h-0 w-60 flex-col gap-1" bind:this={root} {onkeydown}>
+  <div
+    class="flex min-h-0 w-60 flex-col gap-1"
+    bind:this={root}
+    {onkeydown}
+    onfocusin={() => (has_focus = true)}
+    onfocusout={(event) => {
+      const next = event.relatedTarget;
+
+      has_focus = next instanceof Node && Boolean(root?.contains(next));
+    }}
+  >
     {#if is_choice}
       <div class="px-1 pt-0.5 pb-1">
         {@render operatorTabs(CHOICE_FILTER_OPERATORS, true)}
@@ -557,7 +579,7 @@
       aria-multiselectable={!is_single}
       aria-activedescendant={has_search ? undefined : `${uid}-row-${active_index}`}
       tabindex={has_search ? -1 : 0}
-      class="flex max-h-80 min-h-0 flex-col gap-1 overflow-y-auto focus:outline-hidden"
+      class="tg-touch-list flex max-h-80 min-h-0 flex-col gap-1 overflow-y-auto focus:outline-hidden"
       {@attach reserveFloatingThumbRoom}
     >
       {#each rows as row, index (row.value)}
@@ -572,7 +594,7 @@
           aria-selected={is_selected}
           tabindex={-1}
           class={[
-            "js-tg-nohide-dropdown flex h-8 w-full shrink-0 items-center gap-2.5 rounded-md px-2 text-left text-sm text-gray-1000 transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)] focus:outline-hidden",
+            "js-tg-nohide-dropdown tg-touch-row flex h-8 w-full shrink-0 items-center gap-2.5 rounded-md px-2 text-left text-sm text-gray-1000 transition-colors duration-[var(--motion-duration-base)] ease-[var(--motion-ease-out)] focus:outline-hidden",
             is_single ? "font-normal" : "font-medium",
             is_single && is_selected && "bg-gray-alpha-300",
             !(is_single && is_selected) && index === active_index && "bg-hover"
@@ -586,6 +608,7 @@
         >
           {#if is_single}
             <!-- A one-value list highlights its pick, as a MenuItem's, so captions keep the edge. -->
+            {@render icon(row)}
             <span class="min-w-0 flex-1 truncate">{row.label}</span>
             {@render caption(row)}
           {:else}
@@ -600,6 +623,7 @@
                 <IconCheck class="h-3 w-3 stroke-[3] text-white" />
               {/if}
             </span>
+            {@render icon(row)}
             <span class="min-w-0 flex-1 truncate">{row.label}</span>
             {@render caption(row)}
           {/if}
@@ -613,7 +637,7 @@
       <!-- Picks wait for Apply, so ticking several with the mouse never closes the list. -->
       <div
         data-filter-footer
-        class="mt-1 flex items-center justify-between gap-2 border-t border-gray-alpha-400 px-1 pt-2"
+        class="tg-touch-clear mt-1 flex items-center justify-between gap-2 border-t border-gray-alpha-400 px-1 pt-2"
       >
         <Button
           theme="outline"

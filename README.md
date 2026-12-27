@@ -195,7 +195,11 @@ The copy is never edited by hand, and `bun run lint` fails when it was. What thi
 bun run kit:update ../tailglow
 ```
 
-It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
+It keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
+
+It leaves out three parts that only Tailglow can use: its address fields, its payments and its own metrics. Each file that changes for it says so in its first line.
+
+This copy keeps the name tglow-ui, with Tailglow's permission. That gives nobody else a right to the names: if you change it and share your copy, give yours another name.
 
 The kit is bigger than this app needs. Its unused code is left out by itself, and the styles of the parts named in `src/kit-unused.css`. A build that uses one of those stops.
 
@@ -212,4 +216,6 @@ To add a screen, add its line to [e2e/screens.ts](e2e/screens.ts).
 
 ## License
 
-[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. The names Tailglow and tglow-ui are Tailglow's, and no license here gives a right to use them. [Its notice](packages/kit/NOTICE.md) says so too.
+This repository is under [MIT](LICENSE), but for the UI kit in `packages/kit`. That's Tailglow's, under [Apache 2.0](packages/kit/LICENSE), and [its notice](packages/kit/NOTICE) names the work of others in it. Its icons are [Lucide](https://lucide.dev)'s, under [their own license](packages/kit/src/lib/ui/icons/license.txt).
+
+No license here gives a right to the names Tailglow and tglow-ui.

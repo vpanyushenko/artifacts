@@ -65,6 +65,8 @@
 
 	/** Whether there are more lines than show at once. Those scroll, and the arrow is under them. */
 	let isLong = $state(false);
+	/** Whether there's a line right over the arrow's own, whose end a finger can mean. */
+	let isUnder = $state(false);
 	/** Whether the words go from right to left, and end at the left. */
 	let isRtl = $state(false);
 	function measure() {
@@ -73,6 +75,8 @@
 		const most = touched.current ? 4 : 5;
 		const { lineHeight, direction } = getComputedStyle(said);
 		isLong = said.getBoundingClientRect().height > most * Number.parseFloat(lineHeight);
+		isUnder =
+			!isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * Number.parseFloat(lineHeight);
 		isRtl = direction === 'rtl';
 	}
 	$effect(() => {
@@ -124,7 +128,7 @@
 
 {#if touched.current}
 	<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
-	<header class="flex items-center pr-0.5">
+	<header class="flex items-center gap-5 py-2.5 pr-2.5">
 		<small class="flex-1 text-[13px]">{fresh ? 'New comment' : 'Edit comment'}</small>
 		{#if onundo}
 			<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
@@ -133,7 +137,7 @@
 	</header>
 {/if}
 <div
-	class={['field text-sm pointer-coarse:text-base', { long: isLong, rtl: isRtl }]}
+	class={['field tg-touch-text text-sm', { long: isLong, under: isUnder, rtl: isRtl }]}
 	bind:this={whole}
 >
 	<div class="lines pr-2" bind:this={lined}>
@@ -170,10 +174,18 @@
 			}}
 		/>
 	</div>
-	<div class="save">
-		<Button theme="solid" ariaLabel={save} tip={save} off={off ?? missing} onclick={onsave}>
-			<Save class="size-3.5 pointer-coarse:size-4" />
-		</Button>
+	<!-- Its room is told to the kit, whose layer for a finger goes no further. -->
+	<div class="save flex px-2 py-1.75 pointer-coarse:p-2.5">
+		<Button
+			theme="solid"
+			icon={Save}
+			iconClass="size-3.5"
+			ariaLabel={save}
+			tip={save}
+			off={off ?? missing}
+			class="pointer-events-auto rounded-full"
+			onclick={onsave}
+		/>
 	</div>
 </div>
 {#if off || note}
@@ -186,9 +198,6 @@
 <style>
 	.field {
 		--above: 0.25rem;
-		--arrow: 1.5rem;
-		/* What's left under the arrow, beside the middle of the last line. */
-		--under: 7px;
 		position: relative;
 		padding-bottom: 5px;
 	}
@@ -218,9 +227,10 @@
 		white-space: pre-wrap;
 	}
 
+	/* As wide as the arrow, and a little more. */
 	.same i {
 		display: inline-block;
-		width: calc(var(--arrow) + 0.375rem);
+		width: 1.875rem;
 		height: 1px;
 	}
 
@@ -228,46 +238,31 @@
 		width: 0;
 	}
 
-	/* At the end of the last line, or under them all where they scroll. */
+	/* At the end of the last line, or under them all where they scroll. What's around the arrow is the field's. */
 	.save {
-		display: flex;
 		position: absolute;
 		z-index: 1;
-		right: 0.5rem;
-		bottom: var(--under);
+		right: 0;
+		bottom: 0;
+		pointer-events: none;
 	}
 
 	.rtl .save {
 		right: auto;
 		left: 0;
+		padding-left: 0;
 	}
 
-	/* It's small to look at, and there's more around it to press. */
-	.save :global(button) {
-		width: var(--arrow);
-		min-width: 0;
-		height: var(--arrow);
-		min-height: 0;
-		border-radius: 50%;
+	/* A finger on the end of the line over the arrow means the words. */
+	.under .save :global(button::after) {
+		top: 0;
 	}
 
-	.save :global(button::after) {
-		position: absolute;
-		/* Not up, where the line before it is, and no further down than the box goes, which would scroll. */
-		inset: 0 -8px calc(-1 * var(--under)) -6px;
-		content: "";
-	}
-
-	.rtl .save :global(button::after) {
-		inset-inline: -8px -6px;
-	}
-
+	/* The kit's field is taller then. */
 	@media (pointer: coarse) {
 		.field {
-			--above: 0.5rem;
-			--arrow: 1.875rem;
-			--under: 14px;
-			padding-bottom: 9px;
+			--above: 0.625rem;
+			padding-bottom: 0;
 		}
 
 		.long .lines {
