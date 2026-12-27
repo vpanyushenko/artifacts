@@ -75,7 +75,23 @@
 		// What was being sent and wasn't kept is there again, to try once more.
 		if (!(await onclose(reason))) isOpen = true;
 	}
+
+	/**
+	 * Whether the press that's under way began on what leaves this open. The kit asks that only of where a
+	 * press ends, and one can slide off a button, or off the prototype, before it's let go.
+	 */
+	let isLetOff = false;
 </script>
+
+<svelte:window
+	onpointerdowncapture={({ target }) => {
+		isLetOff = target instanceof Element && target.closest('.js-tg-nohide-dropdown') !== null;
+	}}
+	onmouseupcapture={(event) => {
+		if (isLetOff) event.stopPropagation();
+		isLetOff = false;
+	}}
+/>
 
 <DropdownPopover
 	anchor={place}
