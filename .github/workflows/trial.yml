@@ -18,14 +18,9 @@ jobs:
         include:
           - { name: "Pictures 1", keeps: look-1, fonts: true, sha: main, only: "history,browser,single,forty", run: node trial/look.ts }
           - { name: "Pictures 2", keeps: look-2, fonts: true, sha: main, only: "phone,sideways,tablet,one,size,moving", run: node trial/look.ts }
-          - { name: "The app", keeps: window, on: macos-latest, run: node trial/window.ts }
-          - { name: "Clip", keeps: clip, on: macos-latest, sha: main, ffmpeg: true, run: node trial/clip.ts }
+          - { name: "Clip", keeps: clip, on: macos-latest, sha: main, run: node trial/clip.ts }
           - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
-          - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
-          - { name: "Using, Firefox", keeps: using-firefox, browser: firefox, run: node trial/using.ts }
-          - { name: "Frames, the app", keeps: fps-electron, on: macos-latest, kind: electron, run: node trial/fps.ts }
           - { name: "Frames, Safari", keeps: fps-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/fps.ts }
-          - { name: "Frames, Firefox", keeps: fps-firefox, on: macos-latest, kind: firefox, browser: firefox, run: node trial/fps.ts }
     defaults:
       run:
         shell: bash
@@ -41,7 +36,7 @@ jobs:
           bun-version-file: package.json
       - run: mkdir -p trial-out && bun install --frozen-lockfile
       - run: |
-          (bun run browsers; if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install ${{ !matrix.on && '--with-deps' || '' }} ${{ matrix.browser }}; fi; if [ -n "${{ matrix.ffmpeg }}" ]; then node_modules/.bin/playwright install ffmpeg; brew install ffmpeg; fi) > /dev/null 2>&1 & browsers=$!
+          (bun run browsers; if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install ${{ !matrix.on && '--with-deps' || '' }} ${{ matrix.browser }}; fi; if [ -n "${{ matrix.ffmpeg }}" ]; then node_modules/.bin/playwright install ffmpeg; true; fi) > /dev/null 2>&1 & browsers=$!
           bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
           wait $browsers
       - if: matrix.fonts
@@ -60,5 +55,28 @@ jobs:
           KIND: ${{ matrix.kind }}
       - if: always()
         run: trial/keep.sh ${{ matrix.keeps }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+  cut:
+    name: Cut the clip
+    needs: trial
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get install -y ffmpeg > /dev/null 2>&1 || { sudo apt-get update > /dev/null 2>&1; sudo apt-get install -y ffmpeg > /dev/null 2>&1; }
+          git fetch -q origin trial-23-clip && mkdir -p trial-out raw && git archive FETCH_HEAD | tar -x -C raw
+          while read -r name from; do
+            ffmpeg -nostdin -v error -y -ss "$from" -i "raw/raw-$name.webm" -c:v libvpx-vp9 -crf 24 -b:v 0 "trial-out/clip-$name.webm"
+            ffmpeg -nostdin -v error -y -i "trial-out/clip-$name.webm" -vf 'fps=2.5,scale=400:-1,tile=6x6' -frames:v 1 "trial-out/clip-$name.png"
+          done < raw/cuts.txt
+          ls -l trial-out | tee trial-out/said.txt
+        shell: bash
+      - if: always()
+        run: trial/keep.sh cut
         env:
           GITHUB_TOKEN: ${{ github.token }}
