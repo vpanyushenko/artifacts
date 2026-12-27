@@ -1,0 +1,58 @@
+ok    Escape on the prototype drops them too, and leaves commenting on
+ok    Escape as letters are composed in the chat loses no words
+      the box is put away
+ok    a press on another control closes it, and that does its own at once
+      after the menu the keyboard is on BUTTON Size: Fill
+ok    a press on the prototype keeps them, and begins nothing
+ok    a second box
+      none is open, the first is half written
+ok    the divider, by mouse and by keys, leaves it open
+(node:2520) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    a line let go over the box itself joins it
+      the button came up on: glass outline-hidden focus-vis
+ok    Escape in the middle of one more line, the keyboard in the prototype
+      the line alone is taken back, at once, with the keyboard on DIV Prototype. Arrow keys move between its parts, Enter comm
+ok    another number opens that one, and its own keeps it
+ok    the note’s own menu closes for a press on History
+      it closed
+ok    the way back from zooming leaves it open, by keys with commenting off
+      the keyboard is on SPAN New comment
+ok    with Size open, a click on the prototype puts it away and begins nothing
+ok    with Size open, a pencil on the prototype puts it away and begins nothing
+ok    with versions open, a click on the prototype puts it away and begins nothing
+ok    a menu over a note: a right-click on the prototype closes the menu alone, the next one the note
+ok    a menu over the list: a right-click on the prototype closes the menu alone, the next one the list
+ok    a menu over a half-written comment: a right-click on the prototype closes the menu alone, the next one does its own
+ok    slid off: one more line let go over another number
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the chat
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the toolbar
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the gray beside a phone’s screen
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: a press on the chat let go over the prototype
+      it stays
+ok    slid off: a press on History let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the prototypes: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the versions: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the agents: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the phone’s code: a press on the chat closes it alone, the next one the comment
+ok    layers: a comment’s own menu lies over it, tablet
+ok    by keyboard over words, Size: a press on History closes it alone
+ok    layers: a tooltip lies over a comment
+ok    a version’s Undo that fails can be pressed again
+ok    with a tablet’s keyboard up, the box is over it and on the stage
+ok    the note’s Undo that fails can be pressed again, by shortcut
+      the same button, its ring running, the keyboard on BUTTON c64
+ok    layers: a comment lies over what a turn that failed says, and the numbers, desktop
+      under it: none; over it: none
+      under it: none; over it: none
+      h1, under it: the notice; over it: none
+      #change, under it: none; over it: none
+      #pay, under it: none; over it: none
+
+All as it should be
