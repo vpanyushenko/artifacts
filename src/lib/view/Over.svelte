@@ -1,3 +1,13 @@
+<script lang="ts" module>
+	/** How far it is from the screen's top, and from what's under it. */
+	const edge = 6;
+	const gap = 8;
+	/** On a phone it's never made less high than this, so there's always a line of it. */
+	const lowest = 56;
+	/** What's left for one at the top of a phone's screen, so nothing comes over it. */
+	export const leaves = edge + lowest + gap;
+</script>
+
 <script lang="ts">
 	import { X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
@@ -8,20 +18,21 @@
 	type Props = {
 		/** The stage around the screen, from the screen's top left. On a phone the screen is all of it. */
 		bounds?: Rect;
-		/** Where a phone's sheet starts, from the window's top, while one is open. */
+		/** Where a phone's sheet or its tools' panel starts, from the window's top, while one is open. */
 		sheetTop?: number;
+		/** Told where it ends, from there too, and once it's gone. */
+		onend?: (end?: number) => void;
 		/** What stands ahead of its first line. */
 		icon?: Snippet;
 		/** Closes it. None, for one that its own buttons do. */
 		onclose?: () => void;
 		children: Snippet;
 	};
-	const { bounds, sheetTop, icon, onclose, children }: Props = $props();
+	const { bounds, sheetTop, onend, icon, onclose, children }: Props = $props();
 
 	const widest = 448;
 	/** Its words need this much. */
 	const least = 240;
-	const gap = 8;
 	/**
 	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
 	 * It's so with the list closed too, so neither moves as the other comes. Beside a chat there can be
@@ -35,15 +46,21 @@
 		const end = beside - gap < least ? bounds.width - gap : beside;
 		const width = Math.min(widest, end - gap);
 		const left = bounds.x + Math.min((bounds.width - width) / 2, end - width);
-		const top = Math.max(0, bounds.y) + 6;
-		return { left, top, width, highest: bounds.y + bounds.height - top - 6 };
+		const top = Math.max(0, bounds.y) + edge;
+		return { left, top, width, highest: bounds.y + bounds.height - top - edge };
 	});
 	let notice = $state<HTMLElement>();
-	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line. */
+	let height = $state(0);
+	$effect(() => {
+		void [height, place];
+		onend?.(notice?.getBoundingClientRect().bottom);
+	});
+	$effect(() => () => onend?.());
+	/** On a phone it ends over the sheet, and scrolls. */
 	const highest = $derived(
 		sheetTop === undefined || !notice
 			? place?.highest
-			: Math.max(56, sheetTop - notice.getBoundingClientRect().top - gap),
+			: Math.max(lowest, sheetTop - notice.getBoundingClientRect().top - gap),
 	);
 </script>
 
@@ -53,14 +70,16 @@
 <div
 	role="status"
 	class={[
-		'pointer-events-auto absolute top-1.5 z-2 flex max-h-[calc(100%-0.75rem)] items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
-		{ 'inset-x-2 mx-auto max-w-md': !place },
+		'pointer-events-auto absolute top-1.5 z-2 flex items-start gap-2.5 overflow-auto overscroll-contain rounded-lg bg-background-100 py-1.5 pr-1.5 pl-3 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
+		// On a phone there's room under it for the round button.
+		{ 'inset-x-2 mx-auto max-h-[calc(100%-4.5rem)] max-w-md': !place },
 	]}
 	style:left={place && `${place.left}px`}
 	style:top={place && `${place.top}px`}
 	style:width={place && `${place.width}px`}
 	style:max-height={highest && `${highest}px`}
 	bind:this={notice}
+	bind:offsetHeight={height}
 >
 	{#if icon}
 		<!-- In the middle of the first line. -->

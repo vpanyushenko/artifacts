@@ -10,10 +10,12 @@
 		drawing: boolean;
 		/** Whether there's room for its name beside its icon. */
 		named: boolean;
+		/** Whether it takes all the width there is. */
+		wide?: boolean;
 		/** Why nothing can be commented on now. */
 		off?: string;
 	};
-	let { commenting = $bindable(), drawing, named, off }: Props = $props();
+	let { commenting = $bindable(), drawing, named, wide = false, off }: Props = $props();
 
 	const isOn = $derived(commenting && !off);
 </script>
@@ -32,6 +34,7 @@
 	placement="bottom"
 	class={[
 		'font-medium',
+		wide ? 'flex-1' : '',
 		'aria-pressed:bg-blue-100 aria-pressed:text-blue-900 aria-pressed:ring-blue-400 aria-pressed:hover:bg-blue-200',
 		'aria-pressed:[&_svg]:fill-current aria-pressed:[&_svg]:text-blue-900',
 	].join(' ')}

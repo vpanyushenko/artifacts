@@ -13,7 +13,6 @@
 	import { keepFocus } from './focus.ts';
 	import OnPhone from './OnPhone.svelte';
 	import { addressOf } from './open/address.ts';
-	import PhoneEnd from './PhoneEnd.svelte';
 	import { Phones } from './phones.svelte.ts';
 	import { remember } from './remembered.ts';
 	import Strip from './Strip.svelte';
@@ -92,21 +91,24 @@
 	<title>{version.title}</title>
 </svelte:head>
 
-{#snippet above()}
-	<PhoneEnd {view} />
+<!-- Where else to open what shows. A narrow window has no row for it but its own bar. -->
+{#snippet ways()}
+	{#if phones.now.is !== 'none'}
+		<OnPhone {phones} href={elsewhere} />
+	{/if}
+	{#if elsewhere}
+		<OpenElsewhere href={elsewhere} label="Open in your browser" />
+	{/if}
 {/snippet}
 
 <div class="window" aria-busy={!feed.prototypes}>
-	<TitleBar end={narrow.current ? above : undefined}>
+	<TitleBar end={narrow.current && version.shown ? ways : undefined}>
 		{#if feed.prototypes}
 			<Strip
 				prototypes={feed.prototypes}
 				prototype={shown}
-				letter={version.letter}
-				older={version.older}
 				onopen={show}
 				onnew={() => show(null)}
-				onversion={pickVersion}
 			/>
 		{:else}
 			artifacts
@@ -167,17 +169,9 @@
 						}
 						onversion={pickVersion}
 						alone={!hasChat.current}
+						end={narrow.current ? undefined : ways}
 						bind:this={view}
-					>
-						{#snippet end()}
-							{#if phones.now.is !== 'none'}
-								<OnPhone {phones} href={elsewhere} />
-							{/if}
-							{#if elsewhere}
-								<OpenElsewhere href={elsewhere} label="Open in your browser" />
-							{/if}
-						{/snippet}
-					</PrototypeView>
+					/>
 				{:else if feed.prototypes}
 					<div class="none">
 						{#if phones.now.is === 'on'}

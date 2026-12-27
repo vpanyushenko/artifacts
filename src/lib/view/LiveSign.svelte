@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { Marker, Tooltip } from 'tglow-ui';
 	import type { Standing } from '../live.svelte.ts';
-	import { narrow } from '../narrow.ts';
 	import { signs } from './standing.ts';
 
 	const { now }: { now: Standing } = $props();
@@ -25,7 +24,7 @@
 				variant={isLive ? 'fill' : 'ring'}
 				class={isLive ? '' : '[&>span]:border-amber-900'}
 			/>
-			{narrow.current ? sign.short : sign.says}
+			{sign.says}
 		{/if}
 	</p>
 </Tooltip>
