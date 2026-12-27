@@ -21,6 +21,11 @@ jobs:
           - { name: "App on macOS latest, main first", keeps: own-last-latest, on: macos-latest, flat: true, sha: 298283ea, run: "trial/turns.sh hold after after" }
           - { name: "App on macOS 15, this first", keeps: own-first-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh after hold after" }
           - { name: "App on macOS 15, main first", keeps: own-last-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh hold after after" }
+          - { name: "Held, Chrome", keeps: held, quick: true, only: "^held", run: "node trial/talk.ts" }
+          - { name: "Held, Safari", keeps: held-webkit, quick: true, browser: webkit, only: "^held", run: "node trial/talk.ts" }
+          - { name: "Held, Firefox", keeps: held-firefox, quick: true, browser: firefox, only: "^held", run: "node trial/talk.ts" }
+          - { name: "Held on the first fix, Chrome", keeps: held-first, quick: true, only: "^held", code: ../before, sha: e2981799, run: "node trial/talk.ts" }
+          - { name: "Held on main's way, Chrome", keeps: held-main, quick: true, only: "^held", code: ../before, sha: 298283ea, run: "node trial/talk.ts" }
           - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/6", run: "node trial/talk.ts" }
           - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/6", run: "node trial/talk.ts" }
           - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/6", run: "node trial/talk.ts" }
