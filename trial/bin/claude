@@ -2,7 +2,7 @@
 // Stands in for Claude Code: does what the guide says of versions, and keeps what it was sent.
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { bigger, directions, pageOf } from '../pages.ts';
-if (process.argv.includes('auth')) { console.log(JSON.stringify({ loggedIn: !existsSync(`${process.env.TRIAL_HEARD}.out`) })); process.exit(); }
+if (process.argv.includes('auth')) { const loggedIn = !existsSync(`${process.env.TRIAL_HEARD}.out`); console.log(JSON.stringify({ loggedIn })); process.exit(loggedIn ? 0 : 1); }
 const say = (line: object) => console.log(JSON.stringify(line));
 const event = (one: object) => say({ type: 'stream_event', event: one });
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
