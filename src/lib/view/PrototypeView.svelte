@@ -17,10 +17,12 @@
 	import { ready } from './ready.ts';
 	import SizePicker from './SizePicker.svelte';
 	import Stage from './Stage.svelte';
+	import Steps from './Steps.svelte';
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
 	import type { ViewSize } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
+	import { Timeline } from './timeline.svelte.ts';
 	import VersionSwitch from './VersionSwitch.svelte';
 	import Versions from './Versions.svelte';
 	import { nextOf, toldOf } from './waits.ts';
@@ -121,6 +123,28 @@
 	const drafting = $derived(!newest);
 	let markup = $state<ReturnType<typeof Markup>>();
 	let past = $state<ReturnType<typeof History>>();
+	/** Its history, as the pages of its steps, one behind the other. */
+	const timeline = new Timeline();
+	let steps = $state<ReturnType<typeof Steps>>();
+	/** That, for the button that opens it. A phone has it in the row above: its tools have no room. */
+	export const history = {
+		/** The step in front, while it's open. */
+		get front() {
+			const its = versions.find((one) => one.letter === letter)?.steps;
+			return timeline.isOpen ? its?.[timeline.front]?.number : undefined;
+		},
+		toggle: () => steps?.toggle(),
+	};
+	// What's opened over the page wants it in its place.
+	$effect(() => {
+		void [commenting, listed, pointed];
+		untrack(() => steps?.back());
+	});
+	// Another prototype has a stage of its own.
+	$effect.pre(() => {
+		void id;
+		untrack(() => timeline.end());
+	});
 	/** Where a phone's sheet starts, from the window's top, while one is open. */
 	let sheetTop = $state<number>();
 	/** How far down the prototype is moved, so what's written on isn't behind that sheet. */
@@ -223,7 +247,7 @@
 		const seen =
 			known?.of === id ? known.answers : new Set(untrack(() => answersIn(prototype.comments)));
 		known = { of: id, answers: seen };
-		if (markup?.of() !== letter) return;
+		if (markup?.of() !== letter || timeline.isShown) return;
 		const isNews = answers.some((one) => !seen.has(one));
 		for (const one of answers) seen.add(one);
 		if (isNews) untrack(() => !going && markup?.showList());
@@ -249,7 +273,7 @@
 		});
 	});
 	$effect(() => {
-		if (!next || holds) return;
+		if (!next || holds || timeline.isShown) return;
 		const { from, version } = next;
 		next = undefined;
 		untrack(() => from === `${at} ${older}` && onversion({ version }));
@@ -312,7 +336,9 @@
 				{prototype}
 				{letter}
 				{older}
-				off={later}
+				off={timeline.isOpen ? undefined : later}
+				front={history.front}
+				onback={history.toggle}
 				named={room.named.past}
 				outlined
 				{onversion}
@@ -379,12 +405,32 @@
 			{shift}
 			standing={feed.now}
 			{holds}
+			{timeline}
 			bind:this={stage}
 			onheard={(told) => {
 				if (told.pressed !== undefined) isPressed = told.pressed;
 				markup?.heard(told);
 			}}
 		>
+			{#snippet around(its)}
+				<Steps
+					{prototype}
+					{letter}
+					asked={step}
+					{...its}
+					{timeline}
+					scrolled={() => stage?.scrolled() ?? []}
+					has={(page) => stage?.has(page) ?? false}
+					off={later}
+					onversion={(to) => {
+						// What's being written is on the step it was begun on, and is kept there.
+						markup?.leave();
+						onversion(to);
+					}}
+					onleave={() => document.querySelector<HTMLElement>('[data-history]')?.focus()}
+					bind:this={steps}
+				/>
+			{/snippet}
 			{#snippet over(shown)}
 				{#key shown.version}
 					<Markup

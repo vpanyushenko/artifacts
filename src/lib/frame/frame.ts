@@ -7,10 +7,16 @@ import type { watchZooming } from './zooming.ts';
  * Answers the view from inside a prototype's page, and says what happens there. Like parts.ts it's
  * sent there as its own text, so it uses only what it's given.
  */
-export function runFrame(parts: Parts, takePage: () => string, watch: typeof watchZooming) {
+export function runFrame(
+	parts: Parts,
+	takePage: () => string,
+	watch: typeof watchZooming,
+	/** Whether it's still.ts that asks, in the page itself, and no view around it. */
+	isStill = false,
+) {
 	document.currentScript?.remove();
 	// Opened by itself, in a tab.
-	if (parent === window) return;
+	if (parent === window && !isStill) return;
 
 	// A port keeps this apart from any messages of the page's own.
 	const { port1: port, port2: theirs } = new MessageChannel();
@@ -213,11 +219,13 @@ export function runFrame(parts: Parts, takePage: () => string, watch: typeof wat
 			zooms = now;
 		},
 		take: takePage,
+		painted: () =>
+			new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
 	};
-	port.onmessage = ({ data: { id, ask, about } }) => {
+	port.onmessage = async ({ data: { id, ask, about } }) => {
 		let answer: unknown;
 		try {
-			answer = asks[ask as keyof Asks](about as never);
+			answer = await asks[ask as keyof Asks](about as never);
 		} catch (error) {
 			console.warn('artifacts:', error);
 		}

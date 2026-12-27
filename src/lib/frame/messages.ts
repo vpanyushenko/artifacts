@@ -42,6 +42,8 @@ export type Asks = {
 	follow: (comments: { id: string; on: Part[] }[]) => void;
 	/** The page as it is now, to draw a picture of. */
 	take: () => string;
+	/** Answered once it has been drawn from now on, as after it was hidden. */
+	painted: () => Promise<void>;
 };
 
 /** What the script says unasked. */

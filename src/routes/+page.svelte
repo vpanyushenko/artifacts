@@ -117,6 +117,7 @@
 				onopen={show}
 				onnew={() => show(null)}
 				onversion={pickVersion}
+				history={view?.history}
 			/>
 		{:else}
 			artifacts
