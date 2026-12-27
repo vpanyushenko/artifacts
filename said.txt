@@ -1,0 +1,6 @@
+ok    a long notice scrolls by a finger, and the page under it stays: with the list open
+      after each swipe it is at 45, 94, 143, 148, 148, 148
+ok    a long notice scrolls by a finger, and the page under it stays: on its own
+      after each swipe it is at 49, 98, 147, 148, 148, 148
+
+All as it should be
