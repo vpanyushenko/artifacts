@@ -1,0 +1,33 @@
+ok    slid off: one more line let go over another number
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over another number, after Escape
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the gray beside a phone’s screen
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the gray beside a phone’s screen, after Escape
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the chat
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the chat, after Escape
+      the button came up on: glass outline-hidden focus-vis
+(node:5066) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+WRONG slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen: Not so: Escape closes the menu alone
+ok    slid off: one more line let go over the toolbar
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: a menu over a half-written comment, the press let go over another number: Not so: Escape closes the menu alone
+ok    slid off: one more line let go over the toolbar, after Escape
+      the button came up on: glass outline-hidden focus-vis
+WRONG slid off: a press on History let go over the chat does nothing: it closed
+      the button came up on: h-full overflow-y-auto overscr
+WRONG slid off: a menu over a half-written comment, the press let go over the chat: Not so: Escape closes the menu alone
+WRONG slid off: a press on the way back from zooming let go over the chat does nothing: it closed
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a press on the chat let go over the prototype
+      it stays
+WRONG slid off: a press on the label’s undo let go over the chat does nothing: it closed
+      the button came up on: h-full overflow-y-auto overscr
+WRONG slid off: a menu over a half-written comment, the press let go over the toolbar: Not so: Escape closes the menu alone
+WRONG a menu over a half-written comment closes for the label’s undo, and the comment stays: Not so: the menu closed
+
+8 went wrong
