@@ -726,7 +726,8 @@ for (const size of ['desktop', 'tablet']) {
 			throw new Error(`It never met ${name}`);
 		};
 		await meets(pin(page, /^Comment 1/), /^Comment 1/);
-		const from = await bare(page);
+		// To its right, so the buttons there stay in sight, with room under one.
+		const its = await box(glass(page)); const from = { x: its.x + its.width - 30, y: its.y + 215 };
 		await page.mouse.move(from.x, from.y);
 		await page.keyboard.down('Control');
 		for (let n = 0; n < 2; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
