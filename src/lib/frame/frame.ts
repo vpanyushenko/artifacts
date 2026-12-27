@@ -224,7 +224,8 @@ export function runFrame(
 			await frame();
 			await frame();
 			// Its first picture can be on screen later than that. The browser says when it is, or never does, of
-			// a page with nothing in it: nobody waits for it by then.
+			// a page with nothing in it: nobody waits for it by then. Safari says it of no sealed page.
+			if (!PerformanceObserver.supportedEntryTypes.includes('paint')) return;
 			if (performance.getEntriesByType('paint').length) return;
 			await new Promise<void>((done) => {
 				const over = () => {

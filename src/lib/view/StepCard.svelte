@@ -132,7 +132,7 @@
 		will-change: opacity;
 	}
 
-	/* Its page has come under it. A browser takes a frame or two to paint one that was hidden, so its picture
+	/* Its page is there and painted. What says so can be a frame or two ahead of the screen, so its picture
 	   goes only after that. */
 	.live .page {
 		box-shadow: none;

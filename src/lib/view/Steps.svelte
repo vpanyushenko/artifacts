@@ -31,6 +31,8 @@
 		screen: { width: number; height: number };
 		/** The page that shows, which stands among these as the step it is. */
 		shown?: string;
+		/** Whether that one is on screen by now: until then its picture is. */
+		painted: boolean;
 		/** How far the page that's open is scrolled. */
 		scrolled: () => Scrolls;
 		/** Whether a page is here, so it opens with the app closed too. */
@@ -52,6 +54,7 @@
 		room,
 		screen,
 		shown,
+		painted,
 		scrolled,
 		has,
 		off,
@@ -215,18 +218,19 @@
 		}, 100);
 		return () => clearTimeout(later);
 	});
-	/** When the page that shows came, and how long its picture stays over it: StepCard.svelte has why. */
+	/** When the page that shows was on screen, and how long its picture still takes to go from over it. */
 	let came = 0;
 	const paints = 300;
 	$effect(() => {
-		void shown;
+		void [shown, painted];
 		came = performance.now();
 	});
 	// Once it's back in its place it goes. The page that was opened can still be on its way there.
 	$effect(() => {
 		if (!timeline.isShown || timeline.isOpen || !timeline.isStill) return;
 		const { looked } = timeline;
-		const isThere = looked ? shown === looked.page && asked.page === shown : shown === opened.page;
+		const isIt = looked ? shown === looked.page && asked.page === shown : shown === opened.page;
+		const isThere = isIt && painted;
 		const wait = isThere ? came + paints - performance.now() : 3000;
 		if (wait <= 0) return untrack(() => timeline.end());
 		const later = setTimeout(() => timeline.end(), wait);
@@ -416,7 +420,7 @@
 				pictures={picturesOf(step)}
 				draws={begun.has(step.page)}
 				{scrolls}
-				isLive={step.page === shown}
+				isLive={step.page === shown && painted}
 				ondrawn={() => drawn.add(step.page)}
 			/>
 		</div>

@@ -293,11 +293,16 @@ export class Comments {
 		return of === this.#prototype ? this.unsent.find((one) => one.id === id) : undefined;
 	}
 
-	/** Whether there's one on `version` that was deleted or resolved here and can still be brought back. */
-	canRestore = (version: string) => Boolean(this.#lastGone(({ version: of }) => of === version));
+	/** Whether there's one that was deleted or resolved here and can still be brought back. */
+	canRestore = () => Boolean(this.#lastGone());
 
-	#lastGone = (is: (one: { id: string; version: string }) => boolean) =>
-		this.#gone.findLast((one) => one.at > Date.now() - undoable && is(one));
+	/** The one `id`, or the last on any version that is still there to show it on. */
+	#lastGone = (id?: string) =>
+		this.#gone.findLast(
+			(one) =>
+				one.at > Date.now() - undoable &&
+				(id ? one.id === id : this.#versions().some(({ letter }) => letter === one.version)),
+		);
 
 	/**
 	 * Says whether someone's in the middle of something on it in this window, and is called again as they
@@ -380,11 +385,11 @@ export class Comments {
 	}
 
 	/**
-	 * Brings back the comment `id`, or what was deleted or resolved last on `version` and is still kept, as
-	 * it was before that. Gives the one it brought back.
+	 * Brings back the comment `id`, or what was deleted or resolved last, on whichever version, as it
+	 * was before that. Gives the one it brought back.
 	 */
-	async restore(version: string, id?: string): Promise<string | undefined> {
-		const one = this.#lastGone((other) => (id ? other.id === id : other.version === version));
+	async restore(id?: string): Promise<string | undefined> {
+		const one = this.#lastGone(id);
 		if (!one) return;
 		this.#gone = this.#gone.filter((other) => other !== one);
 		const done = await this.#send('PATCH', `/${one.id}`, { [one.how]: false });
@@ -393,7 +398,7 @@ export class Comments {
 			return one.id;
 		}
 		if (done === 'failed') this.#gone.push(one);
-		return id || done === 'failed' ? undefined : this.restore(version);
+		return id || done === 'failed' ? undefined : this.restore();
 	}
 
 	/** What was just taken off from that line, which offers it back. */
@@ -432,7 +437,7 @@ export class Comments {
 			return true;
 		}
 		await done;
-		if (comment && (await this.restore(comment.version, id))) return true;
+		if (comment && (await this.restore(id))) return true;
 		say('Not brought back. Check that artifacts is open, then try again.');
 		return false;
 	}

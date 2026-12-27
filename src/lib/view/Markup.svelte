@@ -658,13 +658,15 @@
 	/** How many times bringing one back failed. */
 	let failures = $state(0);
 	async function restore(id?: string) {
-		const back = comments.find(await comments.restore(version, id));
+		const back = comments.find(await comments.restore(id));
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
 			failures += 1;
 			return;
 		}
-		if (listed) return;
+		// The list has it again, but for one that's of another version, or of a step that isn't the one it lists.
+		if (listed && [...lines.here, ...lines.past].some((line) => line.comment?.id === back.id))
+			return;
 		// Its note's own Undo has it where it was. By the shortcut, it can be one that isn't on this step.
 		if (id || comments.stands(back, on)) openOn(back);
 		else onopen(asLine(back, lastOf(back), comments.working), 'read');
@@ -912,6 +914,24 @@
 		else untrack(() => pointer && !press && look());
 	});
 
+	// While another page is on its way in place of this one, nothing on it is pressed, reached or read. The
+	// keyboard comes back to the prototype once that one's there.
+	let hadFocus = false;
+	$effect.pre(() => {
+		if (link) return;
+		untrack(() => {
+			hadFocus = Boolean(glass) && document.activeElement === glass;
+			press = undefined;
+			fingers.clear();
+			forget();
+		});
+	});
+	$effect(() => {
+		if (!link || !hadFocus) return;
+		hadFocus = false;
+		if (document.activeElement === document.body) untrack(() => focusOn(glass));
+	});
+
 	/** Whether there's gray all around what's in sight, for a ring to stand out on. */
 	const hasRoom = $derived(view.width + 8 < bounds.width && view.height + 8 < bounds.height);
 
@@ -966,8 +986,6 @@
 			if (!isTwice()) leave();
 			return;
 		}
-		// Another page is on its way in place of this one.
-		if (!link) return;
 		if (!joins) focusOn(glass);
 		glass?.setPointerCapture(event.pointerId);
 		const line: Point[] | undefined = byLine ? [[from.x, from.y]] : undefined;
@@ -1053,7 +1071,7 @@
 			pointer = undefined;
 			hover = await link?.step(by === 1 ? 1 : -1);
 			stepped = hover?.name ?? '';
-		} else if (event.key === 'Enter' && hover && !open && link) {
+		} else if (event.key === 'Enter' && hover && !open) {
 			event.preventDefault();
 			begin({ stepped: true });
 		}
@@ -1070,7 +1088,7 @@
 		const letter = key.toLowerCase();
 		if (undo) {
 			if (canUndo) undoLine();
-			else if (comments.canRestore(version)) restore();
+			else if (comments.canRestore()) restore();
 			else return false;
 		} else if (key === 'Escape') {
 			if (press) press = undefined;
@@ -1335,7 +1353,12 @@
 {/snippet}
 
 <div class="markup" bind:this={root}>
-	<div class="ground" style:translate={shift ? `0 ${shift}px` : undefined} bind:this={ground}>
+	<div
+		class="ground"
+		inert={!link}
+		style:translate={shift ? `0 ${shift}px` : undefined}
+		bind:this={ground}
+	>
 		{#if covers}
 			<!-- The parts are the page's, in its own frame, so what moves between them is one control. -->
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
