@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Trash2 } from '@lucide/svelte';
 	import { tick, untrack } from 'svelte';
+	import { on } from 'svelte/events';
 	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
 	import { stepName } from '../core/step.ts';
 	import { pictureOf, type Shot } from '../core/step-picture.ts';
@@ -319,6 +320,13 @@
 		else return;
 		event.preventDefault();
 	}
+	/** A wheel and the keys work the same over all of it, its buttons too. */
+	function hear(over: HTMLElement) {
+		const ends = [on(over, 'wheel', wheel, { passive: false }), on(over, 'keydown', keydown)];
+		return () => {
+			for (const end of ends) end();
+		};
+	}
 	/** Wherever the keyboard is but in something being written, and once no menu is open. */
 	function goBack(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || !timeline.isOpen || event.isComposing) return;
@@ -370,8 +378,7 @@
 		class="over"
 		data-keeps-open
 		style:z-index={2 * count + 1}
-		onwheel={wheel}
-		onkeydown={keydown}
+		{@attach hear}
 		aria-label="History"
 		bind:this={box}
 	>
