@@ -17,6 +17,8 @@ jobs:
       matrix:
         include:
           - { name: "Pictures, before and after", keeps: look, fonts: true, sha: main, kind: pairs, run: node trial/look.ts }
+          - { name: "Clip, before", keeps: clip-before, fonts: true, sha: main, ffmpeg: true, only: before, run: node trial/clip.ts }
+          - { name: "Clip, after", keeps: clip-after, fonts: true, ffmpeg: true, only: after, run: node trial/clip.ts }
           - { name: "Pictures, each state", keeps: states, fonts: true, kind: states, run: node trial/look.ts }
           - { name: "Using, Chrome 1", keeps: using-chromium-1, run: node trial/using.ts, part: "0/2" }
           - { name: "Using, Chrome 2", keeps: using-chromium-2, run: node trial/using.ts, part: "1/2" }
