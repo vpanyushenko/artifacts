@@ -1,3 +1,13 @@
+<script lang="ts" module>
+	/** How far it is from the screen's top, and from what's under it. */
+	const edge = 6;
+	const gap = 8;
+	/** On a phone it's never made less high than this, so there's always a line of it. */
+	const lowest = 56;
+	/** What's left for one at the top of a phone's screen, so nothing comes over it. */
+	export const leaves = edge + lowest + gap;
+</script>
+
 <script lang="ts">
 	import { X } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
@@ -23,7 +33,6 @@
 	const widest = 448;
 	/** Its words need this much. */
 	const least = 240;
-	const gap = 8;
 	/**
 	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
 	 * It's so with the list closed too, so neither moves as the other comes. Beside a chat there can be
@@ -37,8 +46,8 @@
 		const end = beside - gap < least ? bounds.width - gap : beside;
 		const width = Math.min(widest, end - gap);
 		const left = bounds.x + Math.min((bounds.width - width) / 2, end - width);
-		const top = Math.max(0, bounds.y) + 6;
-		return { left, top, width, highest: bounds.y + bounds.height - top - 6 };
+		const top = Math.max(0, bounds.y) + edge;
+		return { left, top, width, highest: bounds.y + bounds.height - top - edge };
 	});
 	let notice = $state<HTMLElement>();
 	let height = $state(0);
@@ -47,11 +56,11 @@
 		onend?.(notice?.getBoundingClientRect().bottom);
 	});
 	$effect(() => () => onend?.());
-	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line. */
+	/** On a phone it ends over the sheet, and scrolls. */
 	const highest = $derived(
 		sheetTop === undefined || !notice
 			? place?.highest
-			: Math.max(56, sheetTop - notice.getBoundingClientRect().top - gap),
+			: Math.max(lowest, sheetTop - notice.getBoundingClientRect().top - gap),
 	);
 </script>
 

@@ -38,7 +38,10 @@ export async function drawPage(
 			const picture = await webContents.capturePage(area);
 			return (still ? picture.toJPEG(85) : picture.toPNG()).toString('base64');
 		};
-		return await Promise.race([drawn(), late]);
+		const drawing = drawn();
+		// Closing its window ends what it waits for, once nobody listens.
+		drawing.catch(() => {});
+		return await Promise.race([drawing, late]);
 	} finally {
 		clearTimeout(timer);
 		window.destroy();

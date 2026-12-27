@@ -14,14 +14,17 @@
 	type Props = Omit<ComponentProps<typeof ToolsPanel>, 'keyed' | 'onclose'> & {
 		/** Whether something else has the screen: a comment, a line being drawn, the history. */
 		isAway: boolean;
-		/** Where what it stays clear of at the top ends, from the window's top. */
+		/** Where what the button stays clear of at the top ends, from the window's top. */
 		above: number;
+		/** The same for the panel and the list over it, which can be less. */
+		free: number;
 		/** Told back: where the panel starts, from the window's top, while it's open. */
 		top?: number;
 	};
 	let {
 		isAway,
 		above,
+		free,
 		top = $bindable(),
 		commenting = $bindable(),
 		comments,
@@ -73,6 +76,9 @@
 	let side = $state<'left' | 'right'>('right');
 	/** The same as `above`, from the top of what the button can stand in. */
 	const least = $derived((above - now.top) * now.scale - (room?.offsetTop ?? 0) + edge);
+
+	/** And from the top of what's in sight. Zoomed in on, that would soon be most of it. */
+	const over = $derived(Math.max(0, Math.min((free - now.top) * now.scale, now.height / 3)));
 
 	let taken = $state(0);
 	$effect(() => {
@@ -127,6 +133,7 @@
 				isCut={Boolean(sign.hint)}
 				room={{ width, height }}
 				{least}
+				isHidden={isAway || isOpen}
 				{keyed}
 				bind:side
 				bind:this={button}
@@ -138,8 +145,10 @@
 	</div>
 	{#if isOpen}
 		<div class="beside" aria-hidden="true" onclick={close} {@attach beside}></div>
+		<!-- As the kit marks what opens over the rest, so the view's keys don't work on what's under it. -->
 		<div
 			class={['tools outline-hidden', side]}
+			data-tg-popover-surface
 			role="dialog"
 			aria-modal="true"
 			aria-label="Tools"
@@ -147,6 +156,7 @@
 			bind:this={panel}
 			bind:offsetHeight={taken}
 			style:transform-origin="bottom {side}"
+			style:--over="{over}px"
 			in:motionScale={{ spring: 'snappy' }}
 			out:motionFade={{ duration: 'quick' }}
 		>
@@ -205,10 +215,12 @@
 		display: flex;
 		position: relative;
 		flex-direction: column;
+		/* With too little room for it, its foot is what stays in reach. */
+		justify-content: flex-end;
 		width: min(24rem, 100% - 1rem);
-		/* Some of the prototype stays in sight over it. */
-		max-height: calc(100% - 4rem);
-		margin: 0 0.5rem calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+		max-height: calc(100% - var(--over) - var(--under));
+		margin: 0 0.5rem var(--under);
+		--under: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
 	}
 
 	.left {

@@ -21,8 +21,7 @@
 		Unplug,
 	} from '@lucide/svelte';
 	import { tick } from 'svelte';
-	import { Marker } from 'tglow-ui';
-	import Button from '../kit/Button.svelte';
+	import { Button, Marker, TooltipPopover, TooltipWrapper } from 'tglow-ui';
 	import type { Item } from '../kit/Items.svelte';
 	import { drags } from './drags.ts';
 	import { Placed } from './place.svelte.ts';
@@ -45,6 +44,8 @@
 		least: number;
 		/** Told back: the side it's at. */
 		side: 'left' | 'right';
+		/** Whether it's out of sight, as while its panel is open. */
+		isHidden: boolean;
 		/** Whether a key was pressed last. */
 		keyed: boolean;
 		onopen: () => void;
@@ -58,6 +59,7 @@
 		room,
 		least,
 		side = $bindable(),
+		isHidden,
 		keyed,
 		onopen,
 	}: Props = $props();
@@ -90,6 +92,7 @@
 	const dragging = drags({
 		onmove: (by, { clientX }) => {
 			if (!drag) {
+				places = undefined;
 				const x = isTab ? at.x + (tab.width - across) / 2 : at.x;
 				from = { x, y: within(place.down * lowest, highest, lowest) };
 			}
@@ -122,8 +125,12 @@
 	// Where it can go with no dragging.
 	let places = $state<{ keyed: boolean }>();
 	function openPlaces(keyed: boolean) {
-		places = { keyed };
+		if (!isHidden) places = { keyed };
 	}
+	// They go with the button, and don't come back with it.
+	$effect.pre(() => {
+		if (isHidden) places = undefined;
+	});
 	async function closePlaces() {
 		const had = places;
 		places = undefined;
@@ -154,6 +161,17 @@
 		else placed.put({ isAway: id === 'away' });
 	}
 
+	const id = $props.id();
+	/** What it does besides, for who points at it or is on it with the keyboard. */
+	const moves = 'Drag it out of your way\nHold it for places to put it';
+
+	/** While the places are open, a press puts those away alone. */
+	function press() {
+		if (places) closePlaces();
+		else if (place.isAway) placed.put({ isAway: false });
+		else onopen();
+	}
+
 	/** Up and down by so much. To the side it's at, it's tucked away there. */
 	function keydown(event: KeyboardEvent) {
 		if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -166,6 +184,7 @@
 			if (to === place.side) placed.put({ isAway: true });
 			else placed.put(place.isAway ? { isAway: false } : { side: to });
 		} else return;
+		places = undefined;
 		event.preventDefault();
 		event.stopPropagation();
 	}
@@ -188,59 +207,64 @@
 		onclose={closePlaces}
 	/>
 {/if}
-<div class={['place', { dragged: drag }]} style:translate="{at.x}px {at.y}px">
-	<Button
-		theme={isOn ? 'solid' : 'outline'}
-		color="blue"
-		size="medium"
-		ariaLabel={says}
-		aria-haspopup="dialog"
-		aria-expanded={false}
-		data-commenting
-		tip={'Drag it out of your way\nHold it for places to put it'}
-		placement={isLeft ? 'right' : 'left'}
-		class={[
-			'touch-none text-base font-semibold shadow-lg select-none',
-			isOn
-				? '[&_svg]:text-white'
-				: 'bg-background-100 ring-gray-alpha-400 hover:bg-gray-100 [&_svg]:text-gray-1000',
-			isTab
-				? `h-12 w-5 min-w-5 px-0 ${isLeft ? 'rounded-l-none rounded-r-lg' : 'rounded-l-lg rounded-r-none'}`
-				: 'h-11 w-11 min-w-11 rounded-full px-0',
-		].join(' ')}
-		onclick={() => (place.isAway ? placed.put({ isAway: false }) : onopen())}
-		onkeydown={keydown}
-		oncontextmenu={(event) => {
-			event.preventDefault();
-			openPlaces(keyed);
-		}}
-		{@attach dragging}
-		{@attach (node: HTMLElement) => {
-			button = node;
-		}}
-	>
-		{#if isTab}
-			{const Way = $derived(isLeft ? ChevronRight : ChevronLeft)}
-			<Way class="size-4 shrink-0" />
-		{:else if isCut}
-			<Unplug class="size-5 shrink-0" />
-		{:else if letter}
-			{letter}
-		{:else}
-			<MessageSquare class="size-5 shrink-0" />
+<!-- The kit's tooltip finds its place by the window, so it's beside what moves the button, not in it. -->
+<TooltipWrapper class="contents" warmUp placement="left" describedBy="{id}-moves">
+	<div class={['place', { dragged: drag }]} style:translate="{at.x}px {at.y}px">
+		<Button
+			theme={isOn ? 'solid' : 'outline'}
+			color="blue"
+			size="medium"
+			ariaLabel={says}
+			aria-haspopup="dialog"
+			aria-expanded={false}
+			data-commenting
+			class={[
+				'shrink-0 touch-none text-base font-semibold shadow-lg select-none',
+				isOn
+					? '[&_svg]:text-white'
+					: 'bg-background-100 ring-gray-alpha-400 hover:bg-gray-100 [&_svg]:text-gray-1000',
+				isTab
+					? `h-12 w-5 min-w-5 px-0 ${isLeft ? 'rounded-l-none rounded-r-lg' : 'rounded-l-lg rounded-r-none'}`
+					: 'h-11 w-11 min-w-11 rounded-full px-0',
+			].join(' ')}
+			onclick={press}
+			onkeydown={keydown}
+			oncontextmenu={(event) => {
+				event.preventDefault();
+				openPlaces(keyed);
+			}}
+			{@attach dragging}
+			{@attach (node: HTMLElement) => {
+				button = node;
+			}}
+		>
+			{#if isTab}
+				{const Way = $derived(isLeft ? ChevronRight : ChevronLeft)}
+				<Way class="size-4 shrink-0" />
+			{:else if isCut}
+				<Unplug class="size-5 shrink-0" />
+			{:else if letter}
+				{letter}
+			{:else}
+				<MessageSquare class="size-5 shrink-0" />
+			{/if}
+		</Button>
+		{#if isCut || isNew}
+			<!-- On the corner of it, with a line around it, so it's seen on the blue too. -->
+			<Marker
+				color={isCut ? 'amber' : 'primary'}
+				size="md"
+				class="pointer-events-none absolute rounded-full ring-2 ring-background-100 {isTab
+					? `-top-1 ${isLeft ? '-right-1' : '-left-1'}`
+					: 'top-0 right-0'}"
+			/>
 		{/if}
-	</Button>
-	{#if isCut || isNew}
-		<!-- On the corner of it, with a line around it, so it's seen on the blue too. -->
-		<Marker
-			color={isCut ? 'amber' : 'primary'}
-			size="md"
-			class="pointer-events-none absolute rounded-full ring-2 ring-background-100 {isTab
-				? `-top-1 ${isLeft ? '-right-1' : '-left-1'}`
-				: 'top-0 right-0'}"
-		/>
+	</div>
+	<span id="{id}-moves" hidden data-tooltip-description>{moves}</span>
+	{#if !places && !drag}
+		<TooltipPopover><p class="whitespace-pre-line">{moves}</p></TooltipPopover>
 	{/if}
-</div>
+</TooltipWrapper>
 
 <style>
 	/* It goes to its place as the kit's own springs do: at once, with less motion. */
