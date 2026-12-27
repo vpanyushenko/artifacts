@@ -103,13 +103,14 @@ export function linesInChat(
 	messages: Message[],
 	{ comments, drafts, working }: { comments: Comment[]; drafts: Line[]; working: boolean },
 ) {
+	const byId = new Map(comments.map((one) => [one.id, one]));
 	/** What a message has as it is now, and all that any has. */
 	const now = new Set<string>();
 	const all = new Set<string>();
 	const sent = new Map<string, Line[]>();
 	for (const { id, comments: its = [] } of messages) {
 		const lines = its.map((was) => {
-			const comment = comments.find((one) => one.id === was.id);
+			const comment = byId.get(was.id);
 			const { id: key } = lastOf(was);
 			const said = comment && saidOn(comment).find((one) => one.id === key);
 			all.add(key);

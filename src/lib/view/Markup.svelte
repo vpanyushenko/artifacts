@@ -1234,7 +1234,8 @@
 			<Button
 				theme="outline"
 				label={comments.halfReply(comment)?.words || 'Reply'}
-				class="w-auto min-w-0 flex-1 justify-start px-2.5 font-normal text-gray-900"
+				align="left"
+				class="w-auto min-w-0 flex-1 px-2.5 font-normal text-gray-900"
 				onclick={() => {
 					// Before the press is over, as a phone gives a field its keyboard only then.
 					reply(comment);

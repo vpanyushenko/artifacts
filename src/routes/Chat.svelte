@@ -15,7 +15,7 @@
 	import Notice from '#lib/Notice.svelte';
 	import type { Comments } from '#lib/view/comments.svelte.ts';
 	import type { Goings } from '#lib/view/going.svelte.ts';
-	import { byVersion, type How, type Line } from '#lib/view/lines.ts';
+	import { byVersion, type How, type Line, type Message } from '#lib/view/lines.ts';
 	import { nameOf, type Opened } from '#lib/view/opened.ts';
 	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
@@ -83,8 +83,20 @@
 				return Boolean(making) || isOther;
 			}) === true,
 	);
+	/** What each message has of comments. It's the same one until that changes, and not with each word an agent says. */
+	let kin: Message[] = [];
+	const messages = $derived.by(() => {
+		const now = (chat.turns ?? []).map(({ id, comments, began }) => ({ id, comments, began }));
+		const isSame = ({ id, comments: its, began }: Message, at: number) => {
+			const was = kin[at];
+			if (was?.id !== id || was.began !== began) return false;
+			return its === was.comments || JSON.stringify(its) === JSON.stringify(was.comments);
+		};
+		if (now.length !== kin.length || !now.every(isSame)) kin = now;
+		return kin;
+	});
 	/** The comments as the chat has them: in the messages they went with, in none, and still to go. */
-	const said = $derived(chat.turns && comments?.inChat(chat.turns));
+	const said = $derived(chat.turns && comments?.inChat(messages));
 	/** Each message, after the comments in none that were made before it began. The last row has the rest. */
 	const rows = $derived.by(() => {
 		const others = [...(said?.others ?? [])];
@@ -281,7 +293,8 @@
 {#snippet those(all: Line[], waits = false)}
 	{#if comments}
 		{#each byVersion(all) as lines (lines[0]?.about.version)}
-			{const on = $derived(named ? lines[0]?.about.version : undefined)}
+			{const letter = $derived(lines[0]?.about.version ?? '')}
+			{const on = $derived(named ? letter : undefined)}
 			<SaidComments
 				{lines}
 				{comments}
@@ -290,6 +303,9 @@
 				{waits}
 				{onopen}
 			/>
+			{#if waits && versions.length && !versions.some((one) => one.letter === letter)}
+				<Aside end>Set aside, as {letter} was removed.</Aside>
+			{/if}
 		{/each}
 	{/if}
 {/snippet}
