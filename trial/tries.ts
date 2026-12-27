@@ -474,6 +474,128 @@ for (const how of ['a click', 'a drawn line', 'a right-click', 'a pencil', 'a fi
 	await stays(page, 'Here', 'the next line closed it');
 }, { ...(how === 'a finger’s line' && { size: 'tablet' }), ...(/pencil|finger/.test(how) && { only: /^chromium/ }) });
 
+// --- A press that ends elsewhere than it began: where it began says what it does.
+type At = { x: number; y: number };
+/** Holds the mouse down on one place, and lets it go on another. */
+async function slide(page: Page, from: At, to: At, during?: () => Promise<unknown>) {
+	await page.mouse.move(from.x, from.y);
+	await page.mouse.down();
+	for (let n = 1; n <= 8; n++) await page.mouse.move(from.x + ((to.x - from.x) * n) / 8, from.y + ((to.y - from.y) * n) / 8);
+	await during?.();
+	await page.mouse.up();
+}
+const center = async (what: Locator): Promise<At> => { const { x, y, width, height } = await box(what); return { x: x + width / 2, y: y + height / 2 }; };
+/** The gray beside a phone's screen, with nothing over it. */
+const gray = (page: Page) => page.locator('.stage').evaluate((node) => {
+	const { left, top, right, bottom } = node.getBoundingClientRect();
+	for (let y = bottom - 60; y > top + 60; y -= 10) for (const x of [left + 10, right - 10]) {
+		const on = document.elementFromPoint(x, y);
+		if (on && node.contains(on) && !on.closest('.glass, [data-tg-popover-surface], button')) return { x, y };
+	}
+	throw new Error('Nowhere is gray');
+});
+const overChat = async (page: Page): Promise<At> => { const { x, y } = await box(chatBox(page)); return { x: x + 60, y: y - 200 }; };
+const ends: Record<string, (page: Page) => Promise<At>> = {
+	'the gray beside a phone’s screen': gray,
+	'another number': (page) => center(pin(page, /^Comment 1/)),
+	'the chat': overChat,
+	'the toolbar': async (page) => { const { x, y } = await center(page.locator('[data-history]').first()); return { x: x - 60, y }; },
+};
+/** Notes what the button comes up on. */
+const hear = (page: Page) => page.evaluate(() => addEventListener('mouseup', ({ target }) => { document.body.dataset.up = (target as Element).className?.toString().slice(0, 30) || (target as Element).nodeName; }, true));
+const heardOn = (page: Page) => page.evaluate(() => document.body.dataset.up);
+const asPhone = async (page: Page) => { await button(page, /^Size: /).click(); await page.getByRole('menuitemradio', { name: /^Phone/ }).click(); await until(page, 'the menu closed', async () => !(await page.getByRole('menuitemradio').count())); await page.waitForTimeout(700); };
+const openSizeByKeys = async (page: Page) => {
+	await button(page, /^Size: /).evaluate((node) => (node as HTMLElement).focus());
+	await page.keyboard.press('Enter');
+	const items = page.getByRole('menuitemradio');
+	await items.first().waitFor();
+	await page.waitForTimeout(300);
+	check(await field(page).count(), 'the comment closed as the menu opened');
+	return items;
+};
+for (const [where, find] of Object.entries(ends)) {
+	for (const isDropped of [false, true]) attempt(`slid off: one more line let go over ${where}${isDropped ? ', after Escape' : ''}`, async (page, _, tell) => {
+		if (find === gray) await asPhone(page);
+		await begin(page, 'h1');
+		await page.waitForTimeout(400);
+		const from = await bare(page);
+		const to = await find(page);
+		await hear(page);
+		await page.mouse.move(from.x, from.y);
+		await page.keyboard.down('Alt');
+		await page.locator('.glass.pencil').waitFor();
+		await slide(page, from, to, async () => { if (isDropped) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); } });
+		await page.keyboard.up('Alt');
+		tell(`the button came up on: ${await heardOn(page)}`);
+		if (!isDropped) await until(page, 'the line joins', async () => (await lines(page)) === 1);
+		await stays(page, '', 'it closed');
+		check((await lines(page)) === (isDropped ? 0 : 1), `it has ${await lines(page)} lines`);
+	});
+	attempt(`slid off: a menu over a half-written comment, the press let go over ${where}`, async (page, _, tell) => {
+		if (find === gray) await asPhone(page);
+		await begin(page, 'h1', 'Here');
+		const items = await openSizeByKeys(page);
+		const from = await bare(page);
+		await page.keyboard.press('Escape');
+		await until(page, 'Escape closes the menu alone', async () => !(await items.count()));
+		const to = await find(page);
+		await openSizeByKeys(page);
+		await hear(page);
+		await slide(page, from, to);
+		tell(`the button came up on: ${await heardOn(page)}`);
+		await until(page, 'the menu closed', async () => !(await items.count()));
+		await stays(page, 'Here', 'the comment closed with the menu');
+		check(!(await lines(page)), 'a line was drawn');
+		await page.mouse.click(from.x, from.y);
+		await closed(page, 'the next press puts it away');
+		await half(page, 'Here').waitFor();
+	});
+}
+for (const what of ['History', 'the way back from zooming', 'the label’s undo']) attempt(`slid off: a press on ${what} let go over the chat does nothing`, async (page, _, tell) => {
+	const isLine = what === 'the label’s undo';
+	if (isLine) { const at = await middle(page, 'li:nth-child(2)'); await draw(page, wave(at.x - 80, at.y)); await field(page).waitFor(); await field(page).fill('Here'); } else await begin(page, '#change', 'Here');
+	if (what === 'the way back from zooming') {
+		const at = await middle(page, '#change');
+		await page.mouse.move(at.x - 200, at.y + 300);
+		await page.keyboard.down('Control');
+		for (let n = 0; n < 6; n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(30); }
+		await page.keyboard.up('Control');
+	}
+	const on = what === 'History' ? page.locator('[data-history]').first() : button(page, isLine ? 'Undo the last line' : /^Zoomed to/);
+	await on.waitFor();
+	await page.waitForTimeout(400);
+	await hear(page);
+	await slide(page, await center(on), await overChat(page));
+	tell(`the button came up on: ${await heardOn(page)}`);
+	await stays(page, 'Here', 'it closed');
+	check((await on.count()) && !(await cards(page).count()) && (!isLine || (await lines(page)) === 1), 'it did what it does');
+	await chatBox(page).click();
+	await closed(page, 'a press on the chat still puts it away');
+	await half(page, 'Here').waitFor();
+});
+attempt('slid off: a press on the chat let go over the prototype', async (page, _, tell) => {
+	await begin(page, 'h1', 'Here');
+	await slide(page, await overChat(page), await bare(page));
+	await page.waitForTimeout(500);
+	const isOpen = (await field(page).count()) > 0;
+	tell(isOpen ? 'it stays' : 'it is put away');
+	if (isOpen) await chatBox(page).click();
+	await closed(page, 'closed');
+	await half(page, 'Here').waitFor();
+});
+attempt('a menu over a half-written comment closes for the label’s undo, and the comment stays', async (page) => {
+	const at = await middle(page, 'li:nth-child(2)');
+	await draw(page, wave(at.x - 80, at.y));
+	await field(page).waitFor();
+	await field(page).fill('Here');
+	const items = await openSizeByKeys(page);
+	await button(page, 'Undo the last line').click();
+	await until(page, 'the menu closed', async () => !(await items.count()));
+	await until(page, 'the line is taken back', async () => !(await lines(page)));
+	await stays(page, 'Here', 'the comment closed with the menu');
+});
+
 // --- What wasn't kept.
 attempt('put away as it is being sent and that fails, it is there again with its words', async (page, app) => {
 	await begin(page, 'h1', 'Bigger');
