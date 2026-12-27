@@ -43,6 +43,7 @@ export class Feed {
 		const comments =
 			this.#comments.get(id) ??
 			new Comments(id, () => prototype()?.comments ?? none, {
+				versions: () => prototype()?.versions ?? [],
 				unsent: this.unsent,
 				now: () => this.now,
 				isWorking: () => Boolean(prototype()?.working),

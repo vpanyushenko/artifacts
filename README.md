@@ -25,7 +25,7 @@ In a browser, on a phone, or in a window with no room for the chat, a list has t
 
 The wait is the app's, one for all your windows: it goes on with the browser closed or the phone locked. When the app was closed or the Mac slept, it starts over. When comments can't go, they stay and say why. With nobody signed in, no internet, or a limit that says when it ends, they go by themselves once that's over. After anything else, or your Stop, they go with your next one, or when you press **Try again**.
 
-A comment on an older step you opened is for that step. One on the newest is for whichever is the newest once it goes, and so is a reply to what came of either.
+A comment on an older step you opened is for that step. It shows there and not on the newest, until it's answered, and a press on it in the chat or the list opens that step. One on the newest is for whichever is the newest once it goes, and so is a reply to what came of either.
 
 Change, resolve or delete one it already has, and it's told in its next message.
 
@@ -154,7 +154,7 @@ Once it's sent, a comment has the message it went in (`sent`) and what the agent
 
 A resolved comment stays in the file, marked `resolved`. One marked `closed`, as they were before there were replies, is the same. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
 
-A version's newest step shows every comment on it that's still open, with the checks of those it did, and says so when what one was on is gone. An older one shows those made on it, and those it did.
+A version's newest step shows every comment on it that's still open, but for those that are for an older one, with the checks of those it did, and says so when what one was on is gone. An older one shows those made on it, and those it did. A comment made on an older step has the newest there was then beside its own (`newest`).
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 

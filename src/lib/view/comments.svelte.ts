@@ -1,6 +1,14 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { lastOf, saidOn } from '../core/comment.ts';
-import type { About, Comment, NewComment, Unsent as One, Rect, Said } from '../core/types.ts';
+import { lastOf, olderOf, saidOn } from '../core/comment.ts';
+import type {
+	About,
+	Comment,
+	NewComment,
+	Unsent as One,
+	Rect,
+	Said,
+	Version,
+} from '../core/types.ts';
 import type { Place } from '../frame/messages.ts';
 import type { Standing } from '../live.svelte.ts';
 import { whereOf } from './about.ts';
@@ -8,7 +16,7 @@ import type { Goings } from './going.svelte.ts';
 import { draftOf, type Line, lineOf, linesInChat, type Message } from './lines.ts';
 import { say } from './say.ts';
 import { signs } from './standing.ts';
-import { standsOn } from './stands.ts';
+import { type On, standsOn } from './stands.ts';
 import type { Unsent } from './unsent.svelte.ts';
 import type { Waiting } from './waits.ts';
 
@@ -24,8 +32,8 @@ const undoable = 60 * 60 * 1000;
 /** How a comment leaves the prototype. */
 export type Leaves = 'deleted' | 'resolved';
 
-/** What shows of the prototype in this window: a step, whether it's an `older` one, and where each comment is on it. */
-type Shows = { version: string; step: number; older: boolean; places: Record<string, Place> };
+/** What shows of the prototype in this window, and where each comment is on it. */
+type Shows = On & { places: Record<string, Place> };
 
 /** What was taken off from its line a moment ago, as it was, and whether that's done. */
 type Offered = { how: Leaves; comment?: Comment; draft?: One; done: Promise<boolean> };
@@ -37,6 +45,7 @@ const takenOf = ({ key, draft, comment }: Line) => (draft ? key : (comment?.id ?
 export class Comments {
 	readonly #prototype: string;
 	readonly #fed: () => Comment[];
+	readonly #versions: () => Version[];
 	readonly #unsent: Unsent;
 	readonly #now: () => Standing;
 	readonly #isWorking: () => boolean;
@@ -63,19 +72,27 @@ export class Comments {
 	/** Deleted or resolved here, the last one last, for Undo. */
 	#gone: { id: string; version: string; how: Leaves; at: number }[] = [];
 
-	/** Those on the prototype of that id, which the feed gives with `fed`. */
+	/** Those on the prototype of that id, which the feed gives with `fed`, as it gives its `versions`. */
 	constructor(
 		prototype: string,
 		fed: () => Comment[],
 		{
+			versions,
 			unsent,
 			now,
 			isWorking,
 			goings,
-		}: { unsent: Unsent; now: () => Standing; isWorking: () => boolean; goings: Goings },
+		}: {
+			versions: () => Version[];
+			unsent: Unsent;
+			now: () => Standing;
+			isWorking: () => boolean;
+			goings: Goings;
+		},
 	) {
 		this.#prototype = prototype;
 		this.#fed = fed;
+		this.#versions = versions;
 		this.#unsent = unsent;
 		this.#now = now;
 		this.#isWorking = isWorking;
@@ -114,10 +131,17 @@ export class Comments {
 		return this.all.find((one) => one.id === id);
 	}
 
-	/** Those that show on a step of the version `version`: its newest, or an `older` one that was opened. */
-	standing(version: string, step: number, older: boolean): Comment[] {
-		return this.all.filter((one) => one.version === version && standsOn(one, step, older));
-	}
+	#stepsOf = (version: string) =>
+		this.#versions().find(({ letter }) => letter === version)?.steps ?? [];
+
+	/** Whether a comment, or a new one that's half written, shows there: `standsOn` has when. */
+	stands = (one: Comment | About, on: On) => standsOn(one, on, this.#stepsOf(one.version));
+
+	/** The older step it's for, or nothing for its version's newest: `olderOf` has when. */
+	olderFor = (one: Comment | About) => olderOf(one, this.#stepsOf(one.version));
+
+	/** Those that show there. */
+	standing = (on: On): Comment[] => this.all.filter((one) => this.stands(one, on));
 
 	/** The same, with those just taken off from their line as they were: each stays in its place there. */
 	get #lined(): Comment[] {
@@ -139,18 +163,24 @@ export class Comments {
 	/** Whether that was sent, from any window. For a moment after, the feed still has it half written too. */
 	#isSaid = (id: string) => this.all.some((one) => saidOn(one).some((said) => said.id === id));
 
-	/** The new ones among them on `version`, or only on an `older` step of it, that aren't open here. */
-	newOnes(version: string, older?: number): (One & { about: About })[] {
-		return this.unsent.flatMap(({ about, ...one }) => {
-			if (!about || one.id === this.#writes || about.version !== version) return [];
-			return older && about.step !== older ? [] : [{ ...one, about }];
+	/** The new ones among them that show there, and aren't open here. */
+	newOnes = (on: On): (One & { about: About })[] =>
+		this.unsent.flatMap(({ about, ...one }) => {
+			if (!about || one.id === this.#writes) return [];
+			return this.stands(about, on) ? [{ ...one, about }] : [];
 		});
-	}
 
 	/** A reply to it that was begun and not sent, here or in another window. */
 	halfReply = ({ id }: Comment) => this.unsent.find(({ to }) => to === id);
 	/** A change to it, the same. */
 	halfEdit = ({ id }: Comment) => this.unsent.find((one) => one.id === id && one.was !== undefined);
+
+	/** The line of what's half written: a new comment, a reply or a change. None once its comment is gone. */
+	draftLine(one: One): Line | undefined {
+		const comment = one.about ? undefined : this.find(one.to ?? one.id);
+		const about = one.about ?? comment;
+		return about && draftOf(one, about, comment);
+	}
 
 	/** A line for each new comment and each reply that's half written, but the one open here. */
 	get #drafts(): Line[] {
@@ -158,31 +188,35 @@ export class Comments {
 		// Another window can have gone on with one that was deleted here, or sent it.
 		const others = this.unsent.filter(({ id }) => !offered.some((one) => one.id === id));
 		return [...others, ...offered].flatMap((one) => {
-			const { id, about, to } = one;
-			if (id === this.#writes || this.#isSaid(id)) return [];
-			if (about) return [draftOf(one, about)];
-			const comment = this.find(to);
-			return comment ? [draftOf(one, comment, comment)] : [];
+			if (one.id === this.#writes || this.#isSaid(one.id)) return [];
+			return this.draftLine(one) ?? [];
 		});
+	}
+
+	/** Whether what a line is of shows there. */
+	#isOn({ comment, draft }: Line, on: On) {
+		const one = comment ?? draft?.about;
+		return one !== undefined && this.stands(one, on);
 	}
 
 	/**
 	 * The lines of a list of those on a version, one each: `here`, those that show on this step of it, with
-	 * what's half written, and `past`, those it's done with, the last first.
+	 * what's half written, and `past`, those it's done with, the last first. The newest step's list has what's
+	 * open on an older one too, which a press on its line opens.
 	 */
-	listed(version: string, step: number, older: boolean): { here: Line[]; past: Line[] } {
+	listed(on: On): { here: Line[]; past: Line[] } {
 		const here: Line[] = [];
 		const past: Line[] = [];
 		for (const one of this.#lined) {
-			if (one.version !== version) continue;
+			if (one.version !== on.version) continue;
 			const line = lineOf(one, lastOf(one), this.working);
-			if (standsOn(one, step, older)) here.push(line);
-			else if (line.state === 'done' || line.state === 'resolved') past.unshift(line);
+			const isOver = line.state === 'done' || line.state === 'resolved';
+			if (this.stands(one, on) || !(on.older || isOver)) here.push(line);
+			else if (isOver) past.unshift(line);
 		}
-		const drafts = this.#drafts.filter(({ about, comment }) => {
-			if (about.version !== version) return false;
-			return !older || (comment ? standsOn(comment, step, true) : about.step === step);
-		});
+		const drafts = this.#drafts.filter((line) =>
+			on.older ? this.#isOn(line, on) : line.about.version === on.version,
+		);
 		return { here: [...here, ...drafts], past };
 	}
 
@@ -195,13 +229,11 @@ export class Comments {
 		});
 
 	/** What a line is on, and why the page that shows can't show that, when it can't. */
-	whereOf({ about, key, comment }: Line): string {
-		const { version, step, older, places } = this.shows ?? {};
-		const isHere =
-			about.version === version &&
-			step !== undefined &&
-			(!comment || standsOn(comment, step, Boolean(older)));
-		return whereOf(about, isHere ? places?.[comment?.id ?? key] : undefined, step ?? about.step);
+	whereOf(line: Line): string {
+		const { about, key, comment } = line;
+		const on = this.shows;
+		const place = on && this.#isOn(line, on) ? on.places[comment?.id ?? key] : undefined;
+		return whereOf(about, place, on?.step ?? about.step);
 	}
 
 	/** Keeps what's being written as it is now, and that this window has it open. */

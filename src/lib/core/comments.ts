@@ -94,6 +94,8 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 		const { sent, answer } = comment ? lastOf(comment) : {};
 		// The agent has the words it had. One that's still waiting to go to it goes with these.
 		if (sent?.begun || answer) takeOut(last);
+		// Whichever step it was made for, once that was answered it's for the newest.
+		if (answer) delete kept.newest;
 		last.words = next;
 		last.edited = now();
 	};

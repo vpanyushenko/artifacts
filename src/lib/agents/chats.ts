@@ -9,7 +9,7 @@ import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
 import { firstLetter } from '../core/letters.ts';
 import { mostPictures, type Prototypes } from '../core/prototypes.ts';
-import type { At, Comment } from '../core/types.ts';
+import type { At } from '../core/types.ts';
 import type { Look } from '../guide/check.ts';
 import { guide } from '../guide/guide.ts';
 import type { AgentEvent, Session } from './agent.ts';
@@ -26,7 +26,6 @@ import {
 	canAskAgain,
 	hasCome,
 	hold,
-	olderOf,
 	place,
 	readTurn,
 	storyOf,
@@ -148,7 +147,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	async function finish(id: string, kept: Kept, turn: Turn, ready: Ready) {
 		const { page, answers, version = firstLetter, is, from } = ready;
 		try {
-			const at = await prototypes.save(id, version, page, { is, ...storyOf(turn) });
+			const story = storyOf(turn, { version, from });
+			const at = await prototypes.save(id, version, page, { is, ...story });
 			const unchecked = { says: 'The app closed.' };
 			const said = turn.said.length;
 			addMade(kept.turns, turn, { ...at, said, ...(from && { from }), unchecked });
@@ -485,8 +485,6 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			const chat = await find(id);
 			return picked ?? (chat ? usual(chat) : 'claude');
 		},
-		/** The older step a comment is for, or nothing for its version's newest. */
-		olderFor: (id: string, comment: Comment) => olderOf(there.get(id)?.turns ?? [], comment),
 		/**
 		 * Asks `agent` for what was held, stopped or failed. What was held starts from the step it was
 		 * asked on; the others are asked anew, as `add` has it, and comments alone on their own version,
