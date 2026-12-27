@@ -116,6 +116,7 @@
 		{items}
 		{off}
 		tip={isIcon && named ? undefined : 'History'}
+		class="shrink-0"
 		onopen={() => {
 			now = Date.now();
 		}}
