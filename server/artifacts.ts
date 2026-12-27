@@ -8,6 +8,7 @@ import { serveChats } from '../src/lib/agents/http.ts';
 import { serveComments, serveDrawings } from '../src/lib/core/comment-routes.ts';
 import { serveFeed, servePages } from '../src/lib/core/http.ts';
 import { openPrototypes } from '../src/lib/core/prototypes.ts';
+import { openStepPictures } from '../src/lib/core/step-pictures.ts';
 import { serveUnsent } from '../src/lib/core/unsent.ts';
 import { serveVersions } from '../src/lib/core/version-routes.ts';
 import type { Browser } from './browser.ts';
@@ -28,12 +29,14 @@ export async function openArtifacts(
 	const prototypes = await openPrototypes(join(data, 'prototypes'), samples, { draw, secret });
 	const chats = openChats(prototypes, look);
 	const goings = await openGoings(prototypes, chats, kept);
+	const stepPictures = await openStepPictures(join(data, 'step-pictures'), prototypes, draw);
 	const isThere = (id: string) => prototypes.folder(id) !== undefined;
 	const keys = makeKeys(kept);
 	/** What shows a prototype and takes comments on it, wherever that's done, with a `chat` or without. */
 	const view = (chat: boolean) => [
 		serveFeed(prototypes, goings, { chat }),
 		serveComments(prototypes),
+		stepPictures.servePictures,
 		serveVersions(prototypes),
 		serveUnsent(prototypes, { chat }),
 		serveGoing(goings, isThere, { chat }),
@@ -44,6 +47,7 @@ export async function openArtifacts(
 		checkHost,
 		servePages(prototypes),
 		serveDrawings(prototypes),
+		stepPictures.serveDrawing,
 		keys.check,
 		checkOrigin,
 		servePhones(phones),
@@ -54,6 +58,7 @@ export async function openArtifacts(
 		await phones.off();
 		goings.close();
 		chats.close();
+		stepPictures.close();
 		prototypes.close();
 	};
 	/** A link to `origin`, with a key of its own. */

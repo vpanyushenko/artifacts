@@ -1,0 +1,134 @@
+<script lang="ts">
+	import { onDestroy, untrack } from 'svelte';
+	import { Chip } from 'tglow-ui';
+	import { stepName } from '../core/step.ts';
+	import type { Step } from '../core/types.ts';
+	import type { Scrolls } from '../frame/messages.ts';
+	import { chipClass } from '../kit/chip.ts';
+	import { Link } from './link.svelte.ts';
+	import type { Room, Stand } from './stand.ts';
+
+	type Props = {
+		step: Step;
+		/** What came since it was last seen at its newest. */
+		isNew: boolean;
+		stand: Stand;
+		room: Room;
+		/** How big its screen is, in its own pixels. */
+		screen: { width: number; height: number };
+		/** Its pictures that are here, by where they're served: each drawn over the one before. */
+		pictures: string[];
+		/** Whether its page itself is drawn, for want of a picture, scrolled as `scrolls` has it. */
+		draws: boolean;
+		scrolls: Scrolls;
+		ondrawn: () => void;
+	};
+	const { step, isNew, stand, room, screen, pictures, draws, scrolls, ondrawn }: Props = $props();
+
+	const { whole } = $derived(room);
+	/** Those that were here as it came stand at once, and the others fade in. */
+	const first = untrack(() => new Set(pictures));
+
+	let frame = $state<HTMLIFrameElement>();
+	let link: Link | undefined;
+	onDestroy(() => link?.close());
+	const greet = ({ data, source, ports: [port] }: MessageEvent) => {
+		if (data !== 'artifacts' || !port || source !== frame?.contentWindow) return;
+		link?.close();
+		link = new Link(
+			port,
+			() => {},
+			() => {},
+		);
+	};
+	async function arrive() {
+		if (scrolls.length) await link?.go(scrolls);
+		ondrawn();
+	}
+</script>
+
+<svelte:window onmessage={greet} />
+
+<div
+	class="card"
+	style:width="{whole.width}px"
+	style:height="{whole.height}px"
+	style:transform="translate({stand.x}px, {stand.y}px) scale({stand.by})"
+	style:opacity={stand.shows}
+	style:visibility={stand.shows ? undefined : 'hidden'}
+	inert
+>
+	<div class="page" style:opacity={1 - stand.dim}>
+		{#each pictures as picture (picture)}
+			<img src={picture} alt="" class={{ comes: !first.has(picture) }}>
+		{/each}
+		{#if draws}
+			<iframe
+				src={step.page}
+				title={stepName(step.number)}
+				sandbox="allow-scripts allow-forms"
+				referrerpolicy="no-referrer"
+				style:width="{screen.width}px"
+				style:height="{screen.height}px"
+				style:scale={whole.width / screen.width}
+				onload={arrive}
+				bind:this={frame}
+			></iframe>
+		{/if}
+	</div>
+	<Chip
+		label={stepName(step.number)}
+		color={isNew ? 'blue' : 'gray'}
+		class="absolute top-1.5 right-2 {chipClass}"
+	/>
+</div>
+
+<style>
+	.card {
+		position: absolute;
+		z-index: var(--at);
+		top: 0;
+		left: 0;
+		overflow: hidden;
+		border-radius: 0.75rem;
+		background: var(--past);
+		box-shadow: var(--past-shadow);
+		transform-origin: 0 0;
+		will-change: transform, opacity;
+	}
+
+	/* Dim with the distance, as in a haze: what's behind it shows through. */
+	.page {
+		position: absolute;
+		inset: 0;
+		background: var(--background-100);
+	}
+
+	img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		/* One of another size, until its own is here. */
+		object-fit: cover;
+		object-position: top left;
+	}
+
+	iframe {
+		position: absolute;
+		inset: 0 auto auto 0;
+		max-width: none;
+		border: 0;
+		transform-origin: 0 0;
+	}
+
+	.comes {
+		animation: comes var(--motion-duration-quick) var(--motion-ease-out);
+	}
+
+	@keyframes comes {
+		from {
+			opacity: 0;
+		}
+	}
+</style>

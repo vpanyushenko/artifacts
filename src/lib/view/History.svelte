@@ -4,6 +4,7 @@
 	import { Chip } from 'tglow-ui';
 	import { stepName } from '../core/step.ts';
 	import type { Prototype } from '../core/types.ts';
+	import Button from '../kit/Button.svelte';
 	import { chipClass } from '../kit/chip.ts';
 	import Menu, { type Item } from '../kit/Menu.svelte';
 	import { ago } from './ago.ts';
@@ -23,6 +24,13 @@
 		named?: boolean;
 		/** Whether it's an outlined button, for the row of controls over the prototype. */
 		outlined?: boolean;
+		/**
+		 * Opens its steps as pages, one behind the other, and puts them away again, in place of the menu.
+		 * Without it there's the menu.
+		 */
+		onback?: () => void;
+		/** The step that's in front there, while it's open. */
+		front?: number;
 		onversion: (to: Opened) => void;
 	};
 	const {
@@ -32,6 +40,8 @@
 		off,
 		named = false,
 		outlined = false,
+		onback,
+		front,
 		onversion,
 	}: Props = $props();
 
@@ -71,7 +81,8 @@
 	]);
 
 	let menu = $state<ReturnType<typeof Menu>>();
-	export const focus = () => menu?.focus();
+	const id = $props.id();
+	export const focus = () => (onback ? document.getElementById(id) : menu)?.focus();
 	/** Whose history it is, as one value: it changes only when that does, and not with each word of the feed. */
 	const whose = $derived(`${prototype.id} ${letter}`);
 	// Removed in another window as this is open, it would be another version's, to remove by mistake.
@@ -95,7 +106,7 @@
 </script>
 
 {#if newest}
-	{const step = $derived(stepName(older ?? newest))}
+	{const step = $derived(stepName(front ?? older ?? newest))}
 	{const isIcon = $derived(several || outlined)}
 	{const isFaced = $derived(outlined && !several)}
 	{#snippet face()}
@@ -107,20 +118,42 @@
 	{/snippet}
 	<!-- Among several, the switch says which step it is. With one, it's said here: in a chip, or in place of
 	     the icon where there's little room. -->
-	<Menu
-		name={several ? `History of ${letter}` : 'History'}
-		icon={isIcon ? HistoryIcon : undefined}
-		label={isIcon && !isFaced ? (named ? 'History' : undefined) : step}
-		face={isFaced ? face : undefined}
-		{outlined}
-		{items}
-		{off}
-		tip={isIcon && named ? undefined : 'History'}
-		class="shrink-0"
-		onopen={() => {
-			now = Date.now();
-		}}
-		onpick={pick}
-		bind:this={menu}
-	/>
+	{#if onback}
+		<!-- Pressed, it's the way back. A comment that's being written stays open under it. -->
+		<Button
+			{id}
+			theme="outline"
+			icon={isFaced ? undefined : HistoryIcon}
+			label={isFaced || !named ? undefined : 'History'}
+			ariaLabel={several ? `History of ${letter}` : `History: ${step}`}
+			aria-pressed={front !== undefined}
+			data-keeps-open
+			tip={named ? undefined : 'History'}
+			{off}
+			placement="bottom"
+			class="px-2.5 font-medium aria-pressed:bg-blue-100 aria-pressed:text-blue-900 aria-pressed:ring-blue-400 aria-pressed:hover:bg-blue-200 aria-pressed:[&_svg]:text-blue-900"
+			onclick={onback}
+		>
+			{#if isFaced}
+				{@render face()}
+			{/if}
+		</Button>
+	{:else}
+		<Menu
+			name={several ? `History of ${letter}` : 'History'}
+			icon={isIcon ? HistoryIcon : undefined}
+			label={isIcon && !isFaced ? (named ? 'History' : undefined) : step}
+			face={isFaced ? face : undefined}
+			{outlined}
+			{items}
+			{off}
+			tip={isIcon && named ? undefined : 'History'}
+			class="shrink-0"
+			onopen={() => {
+				now = Date.now();
+			}}
+			onpick={pick}
+			bind:this={menu}
+		/>
+	{/if}
 {/if}

@@ -12,6 +12,11 @@ export type Draw = (page: {
 	width: number;
 	height: number;
 	area: Rect;
+	/**
+	 * For a JPEG in place of that, of a page as still as it can be: how many pixels one of the page's
+	 * takes, and whether it's on a dark system.
+	 */
+	still?: { scale: number; dark: boolean };
 }) => Promise<Uint8Array>;
 
 /** How much of the page shows around what's marked. */
