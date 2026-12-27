@@ -17,11 +17,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "App on a Mac, first picture waited for 1", keeps: own-after-1, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
-          - { name: "App on a Mac, first picture waited for 2", keeps: own-after-2, on: macos-latest, flat: true, side: after, run: "node trial/own.ts" }
-          - { name: "App on a Mac, as main has it 1", keeps: own-hold-1, on: macos-latest, flat: true, side: hold, sha: 298283ea, run: "node trial/own.ts" }
-          - { name: "App on a Mac, as main has it 2", keeps: own-hold-2, on: macos-latest, flat: true, side: hold, sha: 298283ea, run: "node trial/own.ts" }
-          - { name: "App on a Mac, without the hold", keeps: own-bare-1, on: macos-latest, flat: true, side: bare, sha: 298283ea, bare: true, run: "node trial/own.ts" }
+          - { name: "App on macOS latest, main and this in turns", keeps: own-turns-latest, on: macos-latest, flat: true, sha: 298283ea, run: "trial/turns.sh" }
+          - { name: "App on macOS 15, main and this in turns", keeps: own-turns-15, on: macos-15, flat: true, sha: 298283ea, run: "trial/turns.sh" }
+          - { name: "App on macOS 14, main and this in turns", keeps: own-turns-14, on: macos-14, flat: true, sha: 298283ea, run: "trial/turns.sh" }
+          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Chrome", keeps: talk-4, quick: true, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Chrome", keeps: talk-5, quick: true, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Chrome", keeps: talk-6, quick: true, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Safari", keeps: talk-1-webkit, quick: true, browser: webkit, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Safari", keeps: talk-2-webkit, quick: true, browser: webkit, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Safari", keeps: talk-3-webkit, quick: true, browser: webkit, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Safari", keeps: talk-4-webkit, quick: true, browser: webkit, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Safari", keeps: talk-5-webkit, quick: true, browser: webkit, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Safari", keeps: talk-6-webkit, quick: true, browser: webkit, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Firefox", keeps: talk-1-firefox, quick: true, browser: firefox, part: "0/6", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Firefox", keeps: talk-2-firefox, quick: true, browser: firefox, part: "1/6", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Firefox", keeps: talk-3-firefox, quick: true, browser: firefox, part: "2/6", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/6", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/6", run: "node trial/talk.ts" }
+          - { name: "Talk 6, Firefox", keeps: talk-6-firefox, quick: true, browser: firefox, part: "5/6", run: "node trial/talk.ts" }
+          - { name: "Empty frames, Chrome", keeps: flash, flat: true, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Safari", keeps: flash-webkit, flat: true, browser: webkit, sha: 298283ea, bare: true, run: "node trial/flash.ts" }
+          - { name: "Empty frames, Firefox", keeps: screen-firefox, flat: true, browser: firefox, sha: 298283ea, bare: true, run: "xvfb-run -a -s '-screen 0 1280x1000x24' node trial/screen.ts" }
     defaults:
       run:
         shell: bash
