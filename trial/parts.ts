@@ -34,10 +34,10 @@ const list = page.getByRole('listbox'); const all: object[] = [];
 const run = async (name: string, does: () => Promise<unknown>) => all.push(await measure(name, does));
 const hold = (dy: number, times: number) => page.evaluate(async ({ dy, times }) => { const over = document.querySelector('[role=listbox]') as HTMLElement; const box = over.getBoundingClientRect(); for (let n = 0; n < times; n++) { over.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true, clientX: box.x + 200, clientY: box.y + 300 })); await new Promise((done) => requestAnimationFrame(done)); } }, { dy, times });
 const variants: Record<string, string> = {
-	'as it is': '', 'no shadow': '.card, .card .screen { box-shadow: none !important }', 'no haze': '.haze { display: none !important }', 'square': '.card, .card .screen, .card .page, .card .haze { border-radius: 0 !important }',
-	'no pictures': '.card .page img { display: none !important }', 'no live page': '.card iframe { visibility: hidden !important }', 'nothing of these': '.card, .card .screen { box-shadow: none !important; border-radius: 0 !important } .haze, .card .page img { display: none !important }',
+	'as it is': '', 'no shadow': '.lifted::before { display: none !important }', 'square': '.card, .card .screen, .card .page, .card .haze { border-radius: 0 !important }', 'no back': '.stage > .back { display: none !important }',
+	'no pages behind': '.lifted:not(:has(> .screen)) { display: none !important }', 'no live page': '.card iframe { visibility: hidden !important }',
 };
-for (let turn = 1; turn <= 2; turn++) for (const [name, css] of Object.entries(variants)) {
+for (let turn = 1; turn <= 3; turn++) for (const [name, css] of Object.entries(variants)) {
 	await page.evaluate((css) => { let style = document.getElementById('variant'); if (!style) { style = document.createElement('style'); style.id = 'variant'; document.head.append(style); } style.textContent = css; }, css);
 	await page.waitForTimeout(600);
 	await run(`${name}: opening`, async () => { await page.locator('[data-history]').click(); await page.waitForTimeout(600); });
@@ -47,6 +47,19 @@ for (let turn = 1; turn <= 2; turn++) for (const [name, css] of Object.entries(v
 	await page.waitForTimeout(900);
 	await run(`${name}: closing`, async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(500); });
 	await page.waitForTimeout(600);
+}
+if (cdp) {
+	await page.evaluate(() => { const style = document.getElementById('variant'); if (style) style.textContent = ''; });
+	for (const name of ['opening', 'closing']) {
+		await page.waitForTimeout(1500); if (name === 'closing') { await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(1500); }
+		const events: any[] = []; cdp.on('Tracing.dataCollected', ({ value }) => events.push(...value));
+		await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['cc', 'viz', 'gpu', 'toplevel', 'devtools.timeline', 'disabled-by-default-devtools.timeline', '__metadata'] } } as never);
+		await page.evaluate(() => (document.querySelector('[data-history]') as HTMLElement).click()); await page.waitForTimeout(700);
+		const ended = new Promise((done) => cdp.once('Tracing.tracingComplete', done)); await cdp.send('Tracing.end'); await ended;
+		const names = new Map(events.filter((one) => one.name === 'thread_name').map((one) => [`${one.pid} ${one.tid}`, one.args.name]));
+		const all = events.filter((one) => one.ph === 'X' && one.dur > 6000).sort((a, b) => a.ts - b.ts); const from = all[0]?.ts ?? 0;
+		console.log(`${name}, what took over 6 ms:`); for (const one of all.slice(0, 160)) console.log(`      ${Math.round((one.ts - from) / 1000)} ${names.get(`${one.pid} ${one.tid}`)} ${one.name} ${Math.round(one.dur / 1000)} ${one.args?.data?.functionName ?? ''}`);
+	}
 }
 writeFileSync(join(out, `parts-${kind}.json`), JSON.stringify({ about, all }, null, '\t'));
 await page.screenshot({ path: join(out, `parts-${kind}.png`) }); await close(); await quit();
