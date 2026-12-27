@@ -1,0 +1,36 @@
+ok    a menu over it closes for a press on History
+      it closed
+ok    the divider, by mouse and by keys, leaves it open
+ok    a menu over a note: a finger on the prototype closes the menu alone, the next one the note
+ok    Escape in the middle of one more line, the keyboard in a button of the box
+      the line alone is taken back, at once, with the keyboard on BUTTON Add comment (Enter)
+ok    a menu over a half-written comment: a click on the prototype closes the menu alone, the next one does its own
+ok    slid off: one more line let go over another number
+      the button came up on: glass outline-hidden focus-vis
+(node:1682) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    slid off: one more line let go over the gray beside a phone’s screen
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the chat
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: one more line let go over the toolbar
+      the button came up on: glass outline-hidden focus-vis
+ok    slid off: a press on the chat let go over the prototype
+      it stays
+ok    slid off: a press on History let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the prototypes: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the versions: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the agents: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the phone’s code: a press on the chat closes it alone, the next one the comment
+ok    layers: a comment’s own menu lies over it, tablet
+ok    by keyboard over words, Size: a press on History closes it alone
+ok    layers: a comment lies over what a turn that failed says, and the numbers, desktop
+      under it: none; over it: none
+      under it: none; over it: none
+      h1, under it: the notice; over it: none
+      #change, under it: none; over it: none
+      #pay, under it: none; over it: none
+
+All as it should be
