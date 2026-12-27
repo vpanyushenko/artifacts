@@ -219,11 +219,13 @@ export function runFrame(
 			zooms = now;
 		},
 		take: takePage,
+		painted: () =>
+			new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
 	};
-	port.onmessage = ({ data: { id, ask, about } }) => {
+	port.onmessage = async ({ data: { id, ask, about } }) => {
 		let answer: unknown;
 		try {
-			answer = asks[ask as keyof Asks](about as never);
+			answer = await asks[ask as keyof Asks](about as never);
 		} catch (error) {
 			console.warn('artifacts:', error);
 		}

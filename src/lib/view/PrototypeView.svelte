@@ -422,7 +422,11 @@
 					scrolled={() => stage?.scrolled() ?? []}
 					has={(page) => stage?.has(page) ?? false}
 					off={later}
-					{onversion}
+					onversion={(to) => {
+						// What's being written is on the step it was begun on, and is kept there.
+						markup?.leave();
+						onversion(to);
+					}}
 					onleave={() => document.querySelector<HTMLElement>('[data-history]')?.focus()}
 					bind:this={steps}
 				/>
