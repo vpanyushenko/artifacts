@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChatMessage } from 'tglow-ui';
+	import { ChatMessage, RowButton } from 'tglow-ui';
 	import type { SentComment } from '#lib/core/types.ts';
 	import { aboutOf, wordsOf } from '#lib/view/about.ts';
 	import Bubble from '#lib/view/Bubble.svelte';
@@ -25,10 +25,9 @@
 			{#each comments as comment, index (comment.id)}
 				{const look = $derived(lookOf(comment) ?? 'sent')}
 				<li>
-					<!-- The kit's button holds one line. This one holds a comment, and shows where it was. -->
-					<button
-						type="button"
-						class="tg-hoverable flex w-full items-start gap-2 rounded-md px-1.5 py-1 text-start hover:bg-hover focus-visible:outline-solid focus-visible:outline-focus focus-visible:outline-primary pointer-coarse:min-h-11"
+					<RowButton
+						theme="ghost"
+						class="flex items-start gap-2 px-1.5 py-1 text-start"
 						onclick={() => onshow(comment)}
 					>
 						<Bubble number={index + 1} {look} />
@@ -59,7 +58,7 @@
 								>
 							{/if}
 						</span>
-					</button>
+					</RowButton>
 				</li>
 			{/each}
 		</ol>

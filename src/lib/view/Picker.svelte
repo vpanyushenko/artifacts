@@ -1,7 +1,5 @@
 <script lang="ts" generics="Value extends string">
-	import { on } from 'svelte/events';
-	import { Marker, TabsActive, TabsButton, TabsWrapper } from 'tglow-ui';
-	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { Marker, TabsActive, TabsButton, TabsWrapper, TitleTooltip } from 'tglow-ui';
 	import Lettered from './Lettered.svelte';
 	import Stepped from './Stepped.svelte';
 
@@ -44,71 +42,47 @@
 	const group = $props.id();
 	const all = $derived(Object.entries(options) as [Value, Option][]);
 	const idOf = (option: Value) => `${group}-${option}`;
-
-	/** The kit's switch takes any press, so one on what's off is stopped on its way there. */
-	const holdOff = (node: HTMLElement) =>
-		on(
-			node,
-			'click',
-			(event) => {
-				const { target } = event;
-				if (target instanceof Element && target.closest('[aria-disabled="true"]')) {
-					event.stopPropagation();
-				}
-			},
-			{ capture: true },
-		);
 </script>
 
 <!-- As the kit's own: each is as wide as the widest needs, whatever they show. -->
-<fieldset aria-label={legend} {@attach holdOff}>
-	<TabsWrapper
-		class="grid w-fit auto-cols-fr grid-flow-col grid-rows-1 pointer-coarse:h-11"
-		bind:activeId={
-			() => idOf(value),
-			(id) => {
-				const picked = all.find(([option]) => idOf(option) === id)?.[0];
-				if (picked && picked !== value) value = picked;
-			}
+<TabsWrapper
+	ariaLabel={legend}
+	class="grid w-fit auto-cols-fr grid-flow-col grid-rows-1"
+	bind:activeId={
+		() => idOf(value),
+		(id) => {
+			const picked = all.find(([option]) => idOf(option) === id)?.[0];
+			if (picked && picked !== value) value = picked;
 		}
-	>
-		{#each all as [option, { name, hint, text, tail, fresh, dot }] (option)}
-			{const why = $derived(off[option])}
-			<TitleTooltip text={why ?? hint ?? name} placement="bottom">
-				{#snippet children(tooltip)}
-					<!-- On a touch screen it's as tall as the switch, to a finger. -->
-					<TabsButton
-						id={idOf(option)}
-						useIdAsLabel={false}
-						aria-label={name}
-						aria-disabled={why ? 'true' : undefined}
-						aria-describedby={why ? `${idOf(option)}-off` : undefined}
-						style={each ? `min-width: ${each}px` : undefined}
-						class={[
-							'min-w-8 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-							each ? 'px-0' : 'px-2.5',
-							// The kit's tab shows no focus. A ring would be under the mark of the one that's picked.
-							'focus-visible:outline-focus focus-visible:outline-primary focus-visible:-outline-offset-2 focus-visible:outline-solid',
-							'pointer-coarse:min-w-11 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-1',
-						].join(' ')}
-						{@attach tooltip}
-					>
-						{#if chips}
-							<Stepped letter={text} step={tail} {fresh} />
-						{:else}
-							<Lettered {text} {tail} {fresh} {close} />
-						{/if}
-						{#if dot}
-							<!-- In the corner, over what's written, so the switch is as wide with it as without. -->
-							<Marker color="primary" size="xs" class="absolute top-0.5 right-0.5" />
-						{/if}
-						{#if why}
-							<span id="{idOf(option)}-off" hidden>{why}</span>
-						{/if}
-					</TabsButton>
-				{/snippet}
-			</TitleTooltip>
-		{/each}
-		<TabsActive />
-	</TabsWrapper>
-</fieldset>
+	}
+>
+	{#each all as [option, { name, hint, text, tail, fresh, dot }] (option)}
+		{const why = $derived(off[option])}
+		<!-- One that's off says why in place of this. -->
+		<TitleTooltip text={why ? '' : (hint ?? name)} placement="bottom">
+			{#snippet children(tooltip)}
+				<TabsButton
+					id={idOf(option)}
+					useIdAsLabel={false}
+					aria-label={name}
+					isDisabled={Boolean(why)}
+					disabledReason={why}
+					style={each ? `min-width: ${each}px` : undefined}
+					class={['min-w-8', each ? 'px-0' : 'px-2.5'].join(' ')}
+					{@attach tooltip}
+				>
+					{#if chips}
+						<Stepped letter={text} step={tail} {fresh} />
+					{:else}
+						<Lettered {text} {tail} {fresh} {close} />
+					{/if}
+					{#if dot}
+						<!-- In the corner, over what's written, so the switch is as wide with it as without. -->
+						<Marker color="primary" size="xs" class="absolute top-0.5 right-0.5" />
+					{/if}
+				</TabsButton>
+			{/snippet}
+		</TitleTooltip>
+	{/each}
+	<TabsActive />
+</TabsWrapper>

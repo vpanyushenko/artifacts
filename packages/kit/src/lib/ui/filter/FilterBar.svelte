@@ -419,7 +419,12 @@
   }
 
   // The Filter menu: type to find a field or a value, Enter to pick.
-  type MenuRow = { id: string; field: FilterField; value: string };
+  type MenuRow = {
+    id: string;
+    field: FilterField;
+    value: string;
+    icon?: FilterField["options"][number]["icon"];
+  };
 
   let menu_field_key = $state("");
   let menu_list_mode = $state("");
@@ -441,11 +446,18 @@
     const value_rows = menu_fields.flatMap((field) =>
       field.options
         .filter((option) => option.label.toLowerCase().includes(text))
-        .map((option) => ({ id: `${field.key}:${option.value}`, field, value: option.value }))
+        .map((option) => ({
+          id: `${field.key}:${option.value}`,
+          field,
+          value: option.value,
+          icon: option.icon
+        }))
     );
 
     return [...rows, ...value_rows.slice(0, MENU_VALUE_LIMIT)];
   });
+  // A value without an icon keeps its room beside those that have one, so the labels line up.
+  let has_menu_icons = $derived(menu_rows.some((row) => row.icon));
 
   // The menu opens on its field list. It resets as it opens, not as it closes, so a closing menu
   // fades out showing what was picked.
@@ -659,7 +671,7 @@
             <!-- Esc here clears the list's search first, as Esc in the list does. -->
             <button
               type="button"
-              class="js-tg-nohide-dropdown flex h-8 items-center gap-1 rounded-md px-1.5 text-left text-sm font-semibold text-gray-1000 hover:bg-hover focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
+              class="js-tg-nohide-dropdown tg-touch-row flex h-8 items-center gap-1 rounded-md px-1.5 text-left text-sm font-semibold text-gray-1000 hover:bg-hover focus:outline-hidden focus-visible:ring-focus focus-visible:ring-primary"
               onclick={() => (menu_field_key = "")}
               onkeydown={(event) => {
                 if (event.key === "Escape") menu_value_list?.escapeSearch(event);
@@ -706,13 +718,21 @@
               type="button"
               tabindex={-1}
               class={[
-                "js-tg-nohide-dropdown flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-gray-1000 focus:outline-hidden",
+                "js-tg-nohide-dropdown tg-touch-row flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm font-medium text-gray-1000 focus:outline-hidden",
                 index === menu_active && "bg-hover"
               ]}
               onpointermove={() => (menu_active = index)}
               onclick={() => pickMenuRow(row)}
             >
               {#if row.value}
+                {#if has_menu_icons}
+                  <span
+                    data-filter-icon
+                    class="flex h-5 w-4 shrink-0 items-center justify-center text-gray-900"
+                  >
+                    {#if row.icon}<row.icon class="h-4 w-4" />{/if}
+                  </span>
+                {/if}
                 <span class="min-w-0 flex-1 truncate">
                   {findFilterOptionLabel(row.field, row.value)}
                 </span>
@@ -743,7 +763,7 @@
     {@const raw = filters[key]}
     {@const chip_id = chipId(key)}
     <div
-      class={size === "large" ? "rounded-lg" : "rounded-md"}
+      class={["tg-touch-pass", size === "large" ? "rounded-lg" : "rounded-md"]}
       in:motionFade={{
         delay: is_ready ? (arrival_delays[key] ?? 0) : 0,
         duration: is_ready ? "quick" : "instant"
@@ -755,7 +775,7 @@
           data-tg-filter-arrival={flash_keys.includes(key) ? "" : undefined}
           style:--filter-arrival-delay={`${(arrival_delays[key] ?? 0) + 120}ms`}
           class={[
-            "flex items-stretch shadow-xs ring-1 transition-colors ring-inset",
+            "tg-touch-tight flex items-stretch shadow-xs ring-1 transition-colors ring-inset",
             "has-focus-visible:ring-focus has-focus-visible:ring-primary",
             size_style.chip,
             raw
@@ -768,7 +788,7 @@
             type="button"
             data-filter-stop={chip_id}
             class={[
-              "flex items-center gap-1.5 whitespace-nowrap focus:outline-hidden",
+              "tg-touch-target flex items-center gap-1.5 whitespace-nowrap focus:outline-hidden",
               size === "large" ? "rounded-lg" : "rounded-md",
               size_style.chip_left,
               raw ? size_style.chip_set_right : ["hover:bg-hover", size_style.chip_unset_right]
@@ -795,7 +815,10 @@
               type="button"
               tabindex={-1}
               aria-label={`Clear the ${field.label} filter`}
-              class={["flex items-center text-gray-900 hover:text-gray-1000", size_style.close]}
+              class={[
+                "tg-touch-target flex items-center text-gray-900 hover:text-gray-1000",
+                size_style.close
+              ]}
               onclick={() => setValue(key, null)}
             >
               <IconClose class={size_style.icon} />

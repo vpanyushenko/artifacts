@@ -124,7 +124,7 @@
   {/if}
 
   {#each formatted_options as option, index}
-    <div class="space-x-2 flex flex-row items-center">
+    <div class="tg-touch-choice space-x-2 flex flex-row items-center">
       <div>
         <span
           class={[

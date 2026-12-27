@@ -4,11 +4,12 @@
 
   type Props = {
     elapsedSeconds: number;
-    toolCount: number;
+    /** Tool calls made so far. Left out, the row shows only the time; 0 still shows. */
+    toolCount?: number;
     class?: string;
   };
 
-  let { elapsedSeconds, toolCount, class: classes = "" }: Props = $props();
+  let { elapsedSeconds, toolCount = undefined, class: classes = "" }: Props = $props();
 
   let minutes = $derived(Math.floor(Math.max(0, elapsedSeconds) / 60));
   let seconds = $derived(Math.floor(Math.max(0, elapsedSeconds)) % 60);
@@ -26,9 +27,11 @@
       <span class="inline-block w-[2ch] text-right">{seconds}</span><span>s</span>
     </span>
   </span>
-  <span class="inline-flex items-center gap-2 tabular-nums" data-tool-count>
-    <Wrench class="h-4 w-4" aria-hidden="true" />
-    <span class="min-w-[2ch]">{toolCount}</span>
-    <span class="sr-only">tool calls</span>
-  </span>
+  {#if toolCount !== undefined}
+    <span class="inline-flex items-center gap-2 tabular-nums" data-tool-count>
+      <Wrench class="h-4 w-4" aria-hidden="true" />
+      <span class="min-w-[2ch]">{toolCount}</span>
+      <span class="sr-only">tool calls</span>
+    </span>
+  {/if}
 </span>

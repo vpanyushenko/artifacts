@@ -128,6 +128,7 @@
 		untrack(() => pictures.want(wanted));
 	});
 
+	// Closed, the app may only have been gone.
 	$effect(() => {
 		if (!off) untrack(() => pictures.askAgain());
 	});
@@ -257,6 +258,8 @@
 	function wheel(event: WheelEvent) {
 		event.preventDefault();
 		if (event.ctrlKey) return;
+		// What's under the pointer is another by then.
+		pointed = undefined;
 		const line = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
 		const { deltaX, deltaY } = event;
 		const by = (Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY) * line;
@@ -336,9 +339,11 @@
 		if (event.key !== 'Escape' || !timeline.isOpen || event.isComposing) return;
 		const writes = 'input, textarea, select, [contenteditable]';
 		if (event.target instanceof Element && event.target.closest(writes)) return;
-		if (document.querySelector('[data-tg-popover-surface]')) return;
+		// One on the page, as a comment being written, is out of sight with the rest of what's over it.
+		const isMenu = (one: Element) => one.checkVisibility({ visibilityProperty: true });
+		if ([...document.querySelectorAll('[data-tg-popover-surface]')].some(isMenu)) return;
 		event.preventDefault();
-		event.stopPropagation();
+		event.stopImmediatePropagation();
 		back();
 	}
 
@@ -444,18 +449,6 @@
 				</div>
 			{/each}
 		</div>
-		{#if several}
-			<div class="absolute top-2 left-2" style:opacity={timeline.out}>
-				<Button
-					theme="outline"
-					icon={Trash2}
-					label="Remove {letter}"
-					off={whyKept}
-					class="h-8 bg-background-100 px-2.5 text-red-900 [&_svg]:text-red-900"
-					onclick={remove}
-				/>
-			</div>
-		{/if}
 		<div
 			class="absolute inset-x-2.5 bottom-2.5"
 			style:transform="translateY({(1 - timeline.out) * 130}%)"
@@ -473,6 +466,18 @@
 				onopen={open}
 			/>
 		</div>
+		{#if several}
+			<div class="absolute top-2 left-2" style:opacity={timeline.out}>
+				<Button
+					theme="outline"
+					icon={Trash2}
+					label="Remove {letter}"
+					off={whyKept}
+					class="h-8 bg-background-100 px-2.5 text-red-900 [&_svg]:text-red-900"
+					onclick={remove}
+				/>
+			</div>
+		{/if}
 	</fieldset>
 {/if}
 

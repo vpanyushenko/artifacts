@@ -126,8 +126,8 @@
   {placeholder}
   class={merge(
     variant === "inline"
-      ? "min-w-16 flex-1 border-0 bg-transparent px-1 py-0 text-gray-1000 outline-hidden placeholder:text-gray-800 focus:border-0 focus:ring-0 focus:outline-hidden sm:text-sm sm:leading-6"
-      : "block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
+      ? "tg-touch-text min-w-16 flex-1 border-0 bg-transparent px-1 py-0 text-gray-1000 outline-hidden placeholder:text-gray-800 focus:border-0 focus:ring-0 focus:outline-hidden sm:text-sm sm:leading-6"
+      : "tg-touch-tall tg-touch-text block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
     classes
   )}
   onfocus={handleFocus}

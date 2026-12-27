@@ -28,9 +28,13 @@ The letters over the prototype switch between them in place: the same size, as f
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
-**History**, beside the letters, has the open version's steps, newest first: under each, what you asked for and what the agent did, in a line. With only one version it says which step is open, as **v2**, since there are no letters to. Open an older step to look, or to ask for a change from there. **Back to B v3** is one press back to its newest. This took the place of the **Before** button: the step before is the second in the menu.
+**History**, beside the letters, goes back through the open version's steps, as Time Machine goes through a Mac's folders. The page that's open comes forward as a card, and those before it stand behind, each smaller and dimmer. Scroll, swipe, use the arrow keys, or press a page to go to it. Under it is what you asked for it, when, and what the agent did. **Open v5** puts that page in its place, at the size, the zoom and the scroll you had. Escape or History again goes back to the one that was open. With only one version the button says which step that is, as **v2**, since there are no letters to.
 
-At the menu's foot, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
+Ask for a change from an older step as from any other. **Back to B v3** is one press back to its newest. One that came while an older one was open is marked as new.
+
+In History's corner, **Remove B** takes a version away, with Undo. Its letter is never used again, and its pages stay on disk. What you had asked of it and was still waiting is set aside, and goes on if it's back.
+
+The pages behind are pictures, which the app takes as each step is made. With no app running, as in `bun run dev`, they're the pages themselves. With **Reduce motion** on, they change without flying past.
 
 ## Its size, and zooming
 
@@ -145,6 +149,8 @@ A closed comment stays in the file, marked `closed`, to reopen from the chat. A 
 
 A version's newest step shows every comment on it, and says so when what one was on is gone. An older one shows those made on it.
 
+Beside `prototypes`, `step-pictures` has a picture of each step for its history, a folder for each prototype. They go with the version or the prototype they're of, and the folder can be deleted at any time: the app takes them again. 40 steps are about 3 MB at one size, and it keeps the last three sizes. None leaves your Mac but to a phone or a browser you opened the prototype on.
+
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
 An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
@@ -189,7 +195,11 @@ The copy is never edited by hand, and `bun run lint` fails when it was. What thi
 bun run kit:update ../tailglow
 ```
 
-It leaves out what only Tailglow can use, keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
+It keeps the versions of the packages Tailglow runs on, and says in `packages/kit/SOURCE` which commit it took. Tailwind and Lucide stay on the kit's versions in `package.json`: `bun run lint` says when they don't.
+
+It leaves out three parts that only Tailglow can use: its address fields, its payments and its own metrics. Each file that changes for it says so in its first line.
+
+This copy keeps the name tglow-ui, with Tailglow's permission. That gives nobody else a right to the names: if you change it and share your copy, give yours another name.
 
 The kit is bigger than this app needs. Its unused code is left out by itself, and the styles of the parts named in `src/kit-unused.css`. A build that uses one of those stops.
 
@@ -206,4 +216,6 @@ To add a screen, add its line to [e2e/screens.ts](e2e/screens.ts).
 
 ## License
 
-[MIT](LICENSE), but for the UI kit in `packages/kit`: it's Tailglow's, all rights reserved until it's open sourced, and its Lucide icons keep their own license. The names Tailglow and tglow-ui are Tailglow's, and no license here gives a right to use them. [Its notice](packages/kit/NOTICE.md) says so too.
+This repository is under [MIT](LICENSE), but for the UI kit in `packages/kit`. That's Tailglow's, under [Apache 2.0](packages/kit/LICENSE), and [its notice](packages/kit/NOTICE) names the work of others in it. Its icons are [Lucide](https://lucide.dev)'s, under [their own license](packages/kit/src/lib/ui/icons/license.txt).
+
+No license here gives a right to the names Tailglow and tglow-ui.

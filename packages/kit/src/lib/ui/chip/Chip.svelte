@@ -104,7 +104,7 @@
         <button
           type="button"
           aria-label={`Remove ${label}`}
-          class="ml-1 shrink-0 rounded-xs text-current hover:bg-gray-alpha-200 focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden"
+          class="tg-touch-chip-end ml-1 shrink-0 rounded-xs text-current hover:bg-gray-alpha-200 focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden"
           onclick={ondelete}
         >
           <IconClose class="h-3 w-3 text-current" />

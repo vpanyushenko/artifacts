@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { Chip } from 'tglow-ui';
-	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { Chip, TitleTooltip } from 'tglow-ui';
 	import { stepName } from '../core/step.ts';
 	import type { Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
@@ -47,7 +46,7 @@
 
 <div
 	class={[
-		'mx-auto flex max-w-2xl items-center gap-x-1 rounded-xl bg-background-100 p-1.5 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
+		'mx-auto flex max-w-2xl items-center gap-x-1 rounded-xl pointer-coarse:gap-x-2 bg-background-100 p-1.5 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',
 		{ 'flex-wrap': tight },
 	]}
 >

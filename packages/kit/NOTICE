@@ -1,0 +1,83 @@
+tglow-ui
+Copyright 2024-2026 Tailglow, Inc.
+
+tglow-ui is licensed under the Apache License, Version 2.0. The full text is
+in the LICENSE file beside this one. The license covers this package only.
+
+
+THE NAMES
+
+The license covers the code, not the names. As its section 6 says, it gives no
+right to use the names Tailglow and tglow-ui, or their logos. Those stay with
+Tailglow, Inc.
+
+You may say that your app uses tglow-ui, or is built with it. If you change
+tglow-ui and share your copy, give the copy another name, and don't suggest
+that Tailglow made or approved it.
+
+
+NOT COVERED BY THE LICENSE
+
+These belong to others, and Tailglow can't license them to you:
+
+- The Google logo (google_logo.png and google_logo_dark_mode.png in
+  patterns/address) is Google's. AddressInput shows it beside Google's address
+  suggestions. Google's own terms say how it may be used.
+- The Pokemon names and numbers in the component catalog's examples
+  (src/routes) belong to The Pokemon Company and its affiliates. They are
+  sample data for the catalog and aren't in the tglow-ui package.
+
+
+WORK FROM OTHERS
+
+tglow-ui includes the work below, each under its own license.
+
+Lucide: icons in ui/icons, and the panel icon in
+ui/layout/LayoutSidebarButton.svelte. ISC License, in full in
+ui/icons/license.txt. Parts of Lucide come from Feather, under the MIT License
+below.
+  https://lucide.dev
+
+Google Maps JavaScript API loader: patterns/address/maps.js, from the code
+samples in Google's documentation, changed for tglow-ui. Apache License,
+Version 2.0, in full in LICENSE.
+  https://developers.google.com/maps/documentation/javascript/load-maps-js-api
+
+Under the MIT License, whose text follows:
+
+- Feather (parts of Lucide)
+  Copyright (c) 2013-2023 Cole Bemis
+  https://github.com/feathericons/feather
+- Heroicons: the error icon in the fields in ui/input and ui/autocomplete, the
+  search icon in ui/command-palette, and the arrows in ui/chart/Stat.svelte
+  Copyright (c) Tailwind Labs, Inc.
+  https://github.com/tailwindlabs/heroicons
+- @lukeed/uuid: utils/uuid.js, changed for tglow-ui
+  Copyright (c) Luke Edwards <luke.edwards05@gmail.com> (lukeed.com)
+  https://github.com/lukeed/uuid
+- addressfield.json: the countries' address fields in
+  patterns/address/addresses.json.js, changed for tglow-ui
+  Copyright (c) 2014 Tableau Software
+  https://github.com/tableau-mkt/addressfield.json
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The packages tglow-ui installs beside itself aren't part of it, and each comes
+with its own license. Among them are the fonts (Fontsource, SIL Open Font
+License 1.1) and the flags (circle-flags, MIT License).

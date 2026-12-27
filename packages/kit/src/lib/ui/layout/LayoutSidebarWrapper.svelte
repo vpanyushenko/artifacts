@@ -7,6 +7,7 @@
   import { motionFade, motionFly, readMotionTiming } from "../../utils/motion.js";
   import { claimOverlayEscape, registerOverlay } from "../../utils/overlay-stack.js";
   import { setShortcutLayer } from "../shortcuts/shortcut-layer.js";
+  import { addShortcutTarget } from "../shortcuts/shortcut-targets.js";
   import { getContext } from "./context.svelte.js";
   import { isPanelMotionOn, slidePanelFromEdge } from "./motion.js";
   import { SIDEBAR_WIDTH_REM } from "./width.enums.js";
@@ -50,6 +51,8 @@
     app.hasSidebar = true;
     app.showSidebar = showOnMount && !app.isMobile ? true : false;
   });
+
+  onMount(() => addShortcutTarget("sidebar"));
 
   onDestroy(() => {
     app.hasSidebar = false;

@@ -13,8 +13,8 @@ import type { Prototypes } from './prototypes.ts';
 import { readPictureAddress, type Shot } from './step-picture.ts';
 import type { At, Prototype } from './types.ts';
 
-/** How many sizes a step has a picture of: the last ones it was taken at. */
-const mostSizes = 2;
+/** How many sizes a step has a picture of, the last ones it was taken at: the app, a browser and a phone each have their own. */
+const mostSizes = 3;
 
 type Kept = At & { id: string; key: string; saved: number };
 type Job = { picture: Promise<Uint8Array | undefined>; asks: number };

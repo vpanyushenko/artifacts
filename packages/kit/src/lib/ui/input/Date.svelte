@@ -83,6 +83,7 @@
     ctx.loading = isLoading;
     ctx.disabled = isDisabled;
     ctx.value = value;
+    ctx.placeholder = placeholder ?? "";
   });
 
   $effect(() => {
@@ -217,7 +218,7 @@
         event.preventDefault();
       }}
       class={merge(
-        "block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus:ring-1 focus:ring-gray-400 focus:ring-inset focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
+        "tg-touch-tall tg-touch-text block w-full min-w-12 rounded-md border-0 bg-gray-100 py-1.5 shadow-xs ring-1 ring-gray-400 ring-inset placeholder:text-gray-800 focus:ring-1 focus:ring-gray-400 focus:ring-inset focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-inset sm:text-sm sm:leading-6",
         size_style?.field ?? "",
         ctx?.label || ctx?.custom_label ? "mt-2" : "mt-0",
         classes

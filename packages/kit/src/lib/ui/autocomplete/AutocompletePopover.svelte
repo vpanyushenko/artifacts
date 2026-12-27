@@ -28,6 +28,7 @@
   const context = getAutocompleteContext();
   let open_below = $state(true);
   let fixed_style = $state("");
+  let popover_element: HTMLDivElement | undefined;
 
   function getAnchorElement() {
     const editor = context.getEditorElement();
@@ -61,9 +62,13 @@
     else if (horizontalAlign === "left") align_right = false;
     else align_right = window.innerWidth - rect.right < rect.left;
 
+    // Given a width with too little room for it on its side, it slides inward, up to the padding.
+    // With none it is as wide as its field, and stays on it.
+    const set_width = width ? (popover_element?.offsetWidth ?? 0) : 0;
+    const furthest = window.innerWidth - viewport_padding - set_width;
     const horizontal_style = align_right
-      ? `right: ${Math.max(viewport_padding, window.innerWidth - rect.right)}px;`
-      : `left: ${Math.max(viewport_padding, rect.left)}px;`;
+      ? `right: ${Math.max(viewport_padding, Math.min(window.innerWidth - rect.right, furthest))}px;`
+      : `left: ${Math.max(viewport_padding, Math.min(rect.left, furthest))}px;`;
 
     const width_style = width
       ? `width: ${width};`
@@ -75,6 +80,7 @@
   }
 
   function connectPopover(node: HTMLDivElement) {
+    popover_element = node;
     computePosition();
 
     const anchor = getAnchorElement();

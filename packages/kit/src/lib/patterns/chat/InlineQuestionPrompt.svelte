@@ -1522,7 +1522,7 @@
         aria-label="About this question"
         aria-haspopup="dialog"
         aria-expanded={app.dropdownId === detail_id}
-        class="tg-pressable mt-0.5 rounded-sm p-0.5 text-gray-900 hover:bg-hover hover:text-gray-1000"
+        class="tg-touch-question-detail tg-pressable mt-0.5 rounded-sm p-0.5 text-gray-900 hover:bg-hover hover:text-gray-1000"
         onclick={(event) => openDetail(event.currentTarget, detail_id)}
       >
         <Info class="h-4 w-4" />
@@ -1585,7 +1585,7 @@
         disabled={is_submitting}
         data-question-choice={choice_index}
         class={merge(
-          "flex w-full items-start gap-3 rounded-md px-2 py-2 text-left text-sm transition-colors",
+          "tg-touch-row tg-touch-question-choice flex w-full items-start gap-3 rounded-md px-2 py-2 text-left text-sm transition-colors",
           highlights[index] === choice_index ? "bg-hover" : "",
           choice.isDisabled ? "cursor-not-allowed opacity-50" : ""
         )}
@@ -1762,7 +1762,7 @@
               tabindex={-1}
               aria-expanded={false}
               aria-label="Show options"
-              class="tg-pressable -mr-1 shrink-0 rounded-sm p-1 text-gray-900 hover:bg-hover hover:text-gray-1000"
+              class="tg-touch-question-fold tg-pressable -mr-1 shrink-0 rounded-sm p-1 text-gray-900 hover:bg-hover hover:text-gray-1000"
               onclick={() => (optionsCollapsed = false)}
               {@attach tooltip}
             >
@@ -1775,6 +1775,7 @@
       <div class={merge("flex min-h-0 flex-col", media ? "shrink-0" : "")} in:motionSlide>
         {#if is_multi_question}
           <TabsWrapper
+            ariaLabel="Questions"
             bind:activeId={active_tab}
             theme="tabs"
             size="medium"
@@ -1852,7 +1853,7 @@
                         tabindex={-1}
                         aria-expanded={true}
                         aria-label="Hide options"
-                        class="tg-pressable -mr-1 shrink-0 rounded-sm p-1 text-gray-900 hover:bg-hover hover:text-gray-1000"
+                        class="tg-touch-question-fold tg-pressable -mr-1 shrink-0 rounded-sm p-1 text-gray-900 hover:bg-hover hover:text-gray-1000"
                         onclick={() => (optionsCollapsed = true)}
                         {@attach tooltip}
                       >
@@ -1892,7 +1893,12 @@
                     {@attach fitCommentHeight}
                   >
                     <!-- The key stays beside the comment's first line as the comment grows. -->
-                    <KBD keys="C" size="small" hideOnTouch={false} class="mt-2 shrink-0" />
+                    <KBD
+                      keys="C"
+                      size="small"
+                      hideOnTouch={false}
+                      class="tg-touch-question-key mt-2 shrink-0"
+                    />
                     <div class="min-w-0 flex-1">
                       {#if isRichNote(index)}
                         <RichTextarea
@@ -2023,7 +2029,7 @@
 
     {#if !optionsCollapsed}
       <div
-        class="flex min-h-10 shrink-0 items-center justify-between gap-3 border-t border-gray-alpha-200 px-4 py-1.5 text-xs text-gray-900"
+        class="tg-touch-question-bar flex min-h-10 shrink-0 items-center justify-between gap-3 border-t border-gray-alpha-200 px-4 py-1.5 text-xs text-gray-900"
       >
         <span class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           {#if active_tab === review_tab}
@@ -2052,7 +2058,7 @@
             <button
               type="button"
               tabindex={-1}
-              class="tg-pressable -mx-1 rounded-sm px-1 py-0.5 hover:bg-hover hover:text-gray-1000 disabled:cursor-not-allowed"
+              class="tg-touch-question-dismiss tg-pressable -mx-1 rounded-sm px-1 py-0.5 hover:bg-hover hover:text-gray-1000 disabled:cursor-not-allowed"
               disabled={is_submitting}
               onclick={() => ondismiss?.(questions)}
             >

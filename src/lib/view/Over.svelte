@@ -48,7 +48,8 @@
 </script>
 
 <!-- A notice over the prototype. As the kit's notices look, and it stays until it's closed. The kit's
-     banner stands in a page: in as little room as this, its × goes under the words. -->
+     banner stands in a page: it has no place for an icon, and doesn't scroll where there's little room.
+     Once it does both, over a page too, it takes this one's place. -->
 <div
 	role="status"
 	class={[

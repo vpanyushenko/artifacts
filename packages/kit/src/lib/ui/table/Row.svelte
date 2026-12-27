@@ -248,6 +248,16 @@
     return listenFromHoveredRow();
   });
 
+  // No pointerleave comes for a row taken out under the pointer, and holding it would hold the page
+  // it was in.
+  $effect(() => {
+    const row = row_element;
+
+    return () => {
+      if (hovered_row === row) hovered_row = null;
+    };
+  });
+
   // One highlight, as a menu has: while a row holds keyboard focus, moving the pointer onto another
   // row, in this table or another, moves focus there, so the light follows the pointer and the arrows
   // go on from that row. A pointer at rest under rows that move never takes it.

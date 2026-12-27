@@ -72,7 +72,7 @@ export const hideLoading = (prop) => {
  *   layout?: "top" | "bottom";
  *   durationMs?: number;
  *   caption?: string;
- *   action?: { label: string; onclick: () => void };
+ *   action?: { label: string; onclick: () => void; hasTimeLeft?: boolean };
  *   tone?: "surface" | "frame";
  * }} ShowToastOptions
  */

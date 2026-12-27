@@ -114,7 +114,10 @@
 		{#if named}
 			<span class="mr-1.5">History</span>
 		{/if}
-		<Chip label={step} class={chipClass} />
+		<!-- It pops as a new step comes, but not at each one that's gone through. -->
+		{#key front}
+			<Chip label={step} class={chipClass} />
+		{/key}
 	{/snippet}
 	<!-- Among several, the switch says which step it is. With one, it's said here: in a chip, or in place of
 	     the icon where there's little room. -->
