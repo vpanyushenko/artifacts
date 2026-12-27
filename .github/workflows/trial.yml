@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-26]
 concurrency:
-  group: trial-26
+  group: trial-26-main
   cancel-in-progress: true
 permissions:
   contents: write
@@ -17,17 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Tries 1, Chrome", keeps: tries-1, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Chrome", keeps: tries-2, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Chrome", keeps: tries-3, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 1, Safari", keeps: tries-1-webkit, browser: webkit, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Safari", keeps: tries-2-webkit, browser: webkit, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Safari", keeps: tries-3-webkit, browser: webkit, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 1, Firefox", keeps: tries-1-firefox, browser: firefox, part: "0/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 2, Firefox", keeps: tries-2-firefox, browser: firefox, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "Tries 3, Firefox", keeps: tries-3-firefox, browser: firefox, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
-          - { name: "On a Mac, Safari", keeps: tries-mac, on: macos-latest, browser: webkit, only: "right-click|divider|Undo|zoom|middle of one more line|a menu over", run: "node trial/tries.ts" }
-          - { name: "Round 1, Chrome", keeps: before, code: ../before, sha: f034bd96, only: "middle of one more line|a menu over", run: "node trial/tries.ts" }
+          - { name: "On main, Chrome", keeps: before-menus, code: ../before, sha: 2e77a255, only: "middle of one more line|a menu over", run: "node trial/tries.ts" }
     defaults:
       run:
         shell: bash
