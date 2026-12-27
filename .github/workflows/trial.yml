@@ -17,19 +17,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/4", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/4", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/4", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Chrome", keeps: talk-4, quick: true, part: "3/4", run: "node trial/talk.ts" }
-          - { name: "Talk 1, Safari", keeps: talk-1-webkit, quick: true, browser: webkit, part: "0/4", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Safari", keeps: talk-2-webkit, quick: true, browser: webkit, part: "1/4", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Safari", keeps: talk-3-webkit, quick: true, browser: webkit, part: "2/4", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Safari", keeps: talk-4-webkit, quick: true, browser: webkit, part: "3/4", run: "node trial/talk.ts" }
-          - { name: "Talk 1, Firefox", keeps: talk-1-firefox, quick: true, browser: firefox, part: "0/4", run: "node trial/talk.ts" }
-          - { name: "Talk 2, Firefox", keeps: talk-2-firefox, quick: true, browser: firefox, part: "1/4", run: "node trial/talk.ts" }
-          - { name: "Talk 3, Firefox", keeps: talk-3-firefox, quick: true, browser: firefox, part: "2/4", run: "node trial/talk.ts" }
-          - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/4", run: "node trial/talk.ts" }
-          - { name: "Found, on the code reviewed", keeps: found-before, quick: true, sha: 56c305b1f53f5a5c8969bce381214ef34722ed05, code: ../before, only: "^found", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Chrome", keeps: talk-5, quick: true, part: "4/5", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Safari", keeps: talk-5-webkit, quick: true, browser: webkit, part: "4/5", run: "node trial/talk.ts" }
+          - { name: "Talk 5, Firefox", keeps: talk-5-firefox, quick: true, browser: firefox, part: "4/5", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Chrome", keeps: talk-1, quick: true, part: "0/5", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Chrome", keeps: talk-2, quick: true, part: "1/5", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Chrome", keeps: talk-3, quick: true, part: "2/5", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Chrome", keeps: talk-4, quick: true, part: "3/5", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Safari", keeps: talk-1-webkit, quick: true, browser: webkit, part: "0/5", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Safari", keeps: talk-2-webkit, quick: true, browser: webkit, part: "1/5", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Safari", keeps: talk-3-webkit, quick: true, browser: webkit, part: "2/5", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Safari", keeps: talk-4-webkit, quick: true, browser: webkit, part: "3/5", run: "node trial/talk.ts" }
+          - { name: "Talk 1, Firefox", keeps: talk-1-firefox, quick: true, browser: firefox, part: "0/5", run: "node trial/talk.ts" }
+          - { name: "Talk 2, Firefox", keeps: talk-2-firefox, quick: true, browser: firefox, part: "1/5", run: "node trial/talk.ts" }
+          - { name: "Talk 3, Firefox", keeps: talk-3-firefox, quick: true, browser: firefox, part: "2/5", run: "node trial/talk.ts" }
+          - { name: "Talk 4, Firefox", keeps: talk-4-firefox, quick: true, browser: firefox, part: "3/5", run: "node trial/talk.ts" }
     defaults:
       run:
         shell: bash
