@@ -8,4 +8,4 @@ export const undoKey = isMac ? '⌘Z' : 'Ctrl+Z';
 type Keys = { altKey: boolean; ctrlKey: boolean };
 
 /** Whether the key that draws is held, as any event of the mouse or the keyboard says. With Control it's AltGr, which types. */
-export const isHeld = ({ altKey, ctrlKey }: Keys) => altKey && !ctrlKey;
+export const drawsWith = ({ altKey, ctrlKey }: Keys) => altKey && !ctrlKey;

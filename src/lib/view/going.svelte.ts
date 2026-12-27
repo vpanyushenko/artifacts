@@ -1,5 +1,5 @@
 import { untrack } from 'svelte';
-import type { Doing, GoingNow } from '../core/going.ts';
+import { type Doing, type GoingNow, leftAfter } from '../core/going.ts';
 import { newId } from './comments.svelte.ts';
 import type { Waiting } from './waits.ts';
 
@@ -11,9 +11,14 @@ type Mine = {
 	of: string;
 	what: Doing['what'];
 	version?: string;
+	/** When it last went on, by `performance.now()`. */
+	at: number;
 	goesOn: boolean;
 	later?: ReturnType<typeof setTimeout>;
 };
+
+/** Whether it still holds them back, and wasn't left alone for so long that it doesn't. */
+const isOn = ({ at }: Mine) => performance.now() - at < leftAfter;
 
 /**
  * How the comments that aren't sent yet stand, which go to the agent by themselves. The wait is the
@@ -46,7 +51,7 @@ export class Goings {
 		$effect(() => {
 			if (!this.#isLive()) return;
 			untrack(() => {
-				for (const one of this.#mine.values()) this.#say(one, true);
+				for (const one of this.#mine.values()) if (isOn(one)) this.#say(one, true);
 				if (this.#agent) this.#post('', { agent: this.#agent });
 			});
 		});
@@ -99,9 +104,10 @@ export class Goings {
 			this.#say(was, false);
 		} else if (was?.later) {
 			was.version = version;
+			was.at = performance.now();
 			was.goesOn = true;
 		} else {
-			const mine: Mine = { of, what, version, goesOn: false };
+			const mine: Mine = { of, what, version, at: performance.now(), goesOn: false };
 			this.#mine.set(key, mine);
 			this.#say(mine, true);
 			mine.later = setTimeout(() => {
@@ -109,6 +115,17 @@ export class Goings {
 				if (mine.goesOn) this.doing(of, what, true, mine.version);
 			}, saysEvery);
 		}
+	}
+
+	/** From now on the message that's being written in the chat, if one is, is about `version`. */
+	about(of: string, version?: string) {
+		const key = `${of} chat`;
+		const was = this.#mine.get(key);
+		if (!was || was.version === version) return;
+		if (!isOn(was)) return this.doing(of, 'chat', false);
+		clearTimeout(was.later);
+		this.#mine.delete(key);
+		this.doing(of, 'chat', true, version);
 	}
 
 	/** Tries those again that didn't go. */

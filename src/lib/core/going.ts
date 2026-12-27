@@ -4,18 +4,25 @@
 /** How long after the person last did something on a prototype its comments go, in milliseconds. */
 export const goesAfter = 10_000;
 
-/** The same, in words. */
+/**
+ * How long something begun and then left alone, as a half-written box, holds back the others and the
+ * page's next step, in milliseconds.
+ */
+export const leftAfter = 60_000;
+
+/** `goesAfter` in words. */
 export const goesIn = `${goesAfter / 1000} seconds`;
 
 /** How a prototype's comments that aren't sent yet stand. There's none without one that's finished. */
 export type Going = {
-	/** Those it's about, by their ids. Any others wait for longer, as for a message being written. */
+	/** Those it's about, by their ids. */
 	ids: string[];
+	/** With `soon`, those that don't go with them: a message is being written about their version. */
+	held?: string[];
 	/**
 	 * `soon`: they go `in` so long, as the person has left the prototype alone. `busy`: someone's in the
 	 * middle of something there. `working`: an agent is, and they go once it's done. `stuck`: the last
-	 * ones didn't go, and `why`. `new`: nobody was told yet that
-	 * comments go by themselves.
+	 * ones didn't go, and `why`. `new`: nobody was told yet that comments go by themselves.
 	 */
 	is: 'soon' | 'busy' | 'working' | 'stuck' | 'new';
 	/** From when it was said, in milliseconds. */
