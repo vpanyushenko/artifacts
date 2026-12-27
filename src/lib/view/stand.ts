@@ -51,13 +51,16 @@ const between = (from: number, to: number, part: number) => from + (to - from) *
 export function stand(back: number, out: number, { stage, whole, place }: Room): Stand {
 	const top = topOf(stage);
 	const room = { width: stage.width - 2 * beside, height: stage.height - top - footOf(stage) };
-	const front = Math.min(0.9, room.width / whole.width, room.height / whole.height);
+	const fits = Math.min(0.9, room.width / whole.width, room.height / whole.height);
+	// Its sides and its top are on whole pixels, so its edges are sharp once it's still.
+	const side = Math.round((stage.width - whole.width * fits) / 2);
+	const front = (stage.width - 2 * side) / whole.width;
 	const far = Math.max(0, back);
 	const past = within(-back, 0, 1);
 	// As things at even distances look: they shrink toward a line over the stage.
 	const near = past ? 1 / (1 - 0.34 * past) : 1 / (1 + 0.123 * far);
 	const line = top * 2.9;
-	const over = top + (room.height - whole.height * front) / 2 - line;
+	const over = Math.round(top + (room.height - whole.height * front) / 2) - line;
 	const by = front * near;
 	const card = {
 		x: (stage.width - whole.width * by) / 2,

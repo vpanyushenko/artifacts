@@ -3,7 +3,7 @@ import { SvelteMap } from 'svelte/reactivity';
 /** A browser asks one address for six things at most at once, and the page in front goes ahead of these. */
 const atOnce = 2;
 /** As many stay at hand once they're seen. */
-const most = 24;
+const most = 100;
 
 /** Gets the steps' pictures, by where they're served: those that are wanted, the first of them first. */
 export class Pictures {
