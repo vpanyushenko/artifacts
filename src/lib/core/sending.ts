@@ -51,6 +51,16 @@ export function takeOut(said: Kept) {
 export const isWithAgent = (kept: Kept) =>
 	Boolean(kept.told) || keptOn(kept).some((one) => heardOf(one) !== undefined);
 
+/**
+ * Has one that was brought back go again, when its agent was told that nothing more was wanted and had
+ * never answered it: it would wait for that forever.
+ */
+export function askAgain(kept: Kept) {
+	const last = lastKept(kept);
+	const isLeft = Object(last.sent).begun && !readAnswer(last.answer);
+	if (isLeft && !isWithAgent(kept)) takeOut(last);
+}
+
 export function keepSent(change: Change) {
 	/** Goes through those that can be read. Gives whether the change was kept. */
 	const each = (id: string, does: (kept: Kept, comment: Comment) => boolean) =>
@@ -148,7 +158,7 @@ export function keepSent(change: Change) {
 		 * of them once it has gone on to other versions.
 		 */
 		settle: (id: string, message: string, answers: Map<string, Answer>) =>
-			each(id, (kept, { id: comment }) => {
+			each(id, (kept, { id: comment, resolved }) => {
 				const told = toldOf(kept);
 				const all = keptOn(kept);
 				const its = isDeleted(kept)
@@ -165,9 +175,7 @@ export function keepSent(change: Change) {
 				delete kept.told;
 				if (told.gone) {
 					for (const one of all) delete one.heard;
-					// Brought back since, it's one the agent doesn't have: what it never answered goes again.
-					const last = lastKept(kept);
-					if (Object(last.sent).begun && !readAnswer(last.answer)) takeOut(last);
+					if (!isDeleted(kept) && !resolved) askAgain(kept);
 					return true;
 				}
 				const said = all.find((one) => one.id === told.of) ?? kept;
