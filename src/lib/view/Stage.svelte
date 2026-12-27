@@ -180,14 +180,14 @@
 		const found = loaded.letter === letter ? steps.findIndex((one) => one.number === number) : -1;
 		const at = found < 0 ? timeline.at : found;
 		const { x, y, by, shows, dim } = stand(timeline.at - at, timeline.out, space);
-		// As round as the pictures behind it, by the size it has here.
-		const round = Math.min(1, timeline.out * 3);
+		// As round as the pictures behind it, by the size it has here. All at once, as it's painted anew then.
+		const isOut = timeline.out > 0.15;
 		return {
 			transform: `translate(${x - from.x}px, ${y - from.y}px) scale(${by / zoom.by})`,
 			shows,
 			dim,
 			order: Math.round(3 * at + 2),
-			corner: (fills ? 0 : 8) * (1 - round) + 12 * zoom.by * round,
+			corner: isOut ? 12 * zoom.by : fills ? 0 : 8,
 		};
 	});
 

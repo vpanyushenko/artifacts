@@ -4,6 +4,8 @@ import { within } from './within.ts';
 
 /** How long it takes to go about two thirds of what's left, in milliseconds. */
 const pace = 80;
+/** Further than this it begins nearer: at that speed nobody sees the ones between, and each has a picture to draw. */
+const farthest = 6;
 /** This near it's there: less than a pixel of the way. */
 const there = 0.0015;
 /** A push goes on to the next step from this much of one, or else falls back. Longer ones end at the nearest. */
@@ -74,6 +76,7 @@ export class Timeline {
 		this.#isOpen = false;
 		this.#held = undefined;
 		this.#to = within(at, 0, this.#last);
+		this.#at = within(this.#at, this.#to - farthest, this.#to + farthest);
 		this.#move();
 	}
 
@@ -107,6 +110,7 @@ export class Timeline {
 		if (!this.#isOpen) return;
 		this.#held = undefined;
 		this.#to = within(to, 0, this.#last);
+		this.#at = within(this.#at, this.#to - farthest, this.#to + farthest);
 		this.#move();
 	}
 
