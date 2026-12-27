@@ -393,7 +393,6 @@
 		style:opacity={card?.shows}
 		style:visibility={card?.shows === 0 ? 'hidden' : undefined}
 		style:z-index={card?.order}
-		style:--dim={card?.dim}
 		inert={Boolean(card)}
 		style:left="{from.x}px"
 		style:top="{from.y}px"
@@ -435,6 +434,9 @@
 					onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
 				></iframe>
 			{/each}
+			{#if card}
+				<div class="haze" style:opacity={card.dim}></div>
+			{/if}
 			{#if closed && !loaded}
 				<div class="absolute inset-0 grid p-6">
 					<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
@@ -503,13 +505,14 @@
 	}
 
 	.card .screen {
-		background: var(--past);
 		box-shadow: var(--past-shadow);
 	}
 
-	.card iframe {
-		background: var(--background-100);
-		opacity: calc(1 - var(--dim));
+	.haze {
+		position: absolute;
+		inset: 0;
+		background: var(--past);
+		will-change: opacity;
 	}
 
 	/* Its comments, and all else that's over the page: what's being written there stays as it is. */

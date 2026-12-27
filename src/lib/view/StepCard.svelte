@@ -61,7 +61,7 @@
 	style:visibility={stand.shows ? undefined : 'hidden'}
 	inert
 >
-	<div class="page" style:opacity={1 - stand.dim}>
+	<div class="page">
 		{#each pictures as picture (picture)}
 			<img src={picture} alt="" class={{ comes: !first.has(picture) }}>
 		{/each}
@@ -79,6 +79,9 @@
 			></iframe>
 		{/if}
 	</div>
+	{#if !isLive}
+		<div class="haze" style:opacity={stand.dim}></div>
+	{/if}
 	<Chip
 		label={stepName(step.number)}
 		color={isNew ? 'blue' : 'gray'}
@@ -92,9 +95,8 @@
 		z-index: var(--at);
 		top: 0;
 		left: 0;
-		overflow: hidden;
 		border-radius: 0.75rem;
-		background: var(--past);
+		background: var(--background-100);
 		box-shadow: var(--past-shadow);
 		transform-origin: 0 0;
 		will-change: transform, opacity;
@@ -105,11 +107,18 @@
 		box-shadow: none;
 	}
 
-	/* Dim with the distance, as in a haze: what's behind it shows through. */
-	.page {
+	.page,
+	.haze {
 		position: absolute;
 		inset: 0;
-		background: var(--background-100);
+		overflow: hidden;
+		border-radius: inherit;
+	}
+
+	/* Dim with the distance. Only its opacity changes on the way, so nothing is painted again. */
+	.haze {
+		background: var(--past);
+		will-change: opacity;
 	}
 
 	.live .page {
