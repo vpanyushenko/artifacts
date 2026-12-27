@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ArrowUp } from '@lucide/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ChatComposer, ChatThread, TextareaInput } from 'tglow-ui';
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
@@ -153,6 +153,17 @@
 	const write = (prototype: string, words: string) =>
 		unsent.write(prototype, { id: 'chat', words });
 	const writes = (is: boolean) => id && going.doing(id, 'chat', is, opened?.version);
+	// What's being written is about another version once that's opened. Another prototype has its own words.
+	$effect(() => {
+		const version = opened?.version;
+		if (id) untrack(() => going.about(id, version));
+	});
+	$effect(() => {
+		const of = id;
+		return () => {
+			if (of) going.doing(of, 'chat', false);
+		};
+	});
 	const text = $derived(keptFor(about));
 	let sending = $state(false);
 	/**
