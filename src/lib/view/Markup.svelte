@@ -33,7 +33,7 @@
 	import Sheet from './Sheet.svelte';
 	import { say } from './say.ts';
 	import { sight } from './sight.svelte.ts';
-	import type { Size } from './sizes.ts';
+	import type { ViewSize } from './sizes.ts';
 	import Undo from './Undo.svelte';
 	import Write from './Write.svelte';
 	import { shortOf, wholeOf } from './waits.ts';
@@ -50,12 +50,14 @@
 		newest: number | undefined;
 		/** Whether that page is still a draft, which takes no comments. */
 		drafting: boolean;
-		size: Size;
+		size: ViewSize;
 		/** How big the page's screen is, in its own pixels, and how big it's shown. */
 		screen: { width: number; height: number };
 		scale: number;
 		/** The stage around the screen, from the screen's top left. */
 		bounds: Rect;
+		/** What of the screen is in sight, on the same ground. */
+		view: Rect;
 		/** Whether a press on the prototype comments on it. Off, it works by itself. */
 		commenting: boolean;
 		/** Whether the next one is drawn with no key held. */
@@ -81,6 +83,7 @@
 		screen,
 		scale,
 		bounds,
+		view,
 		commenting = $bindable(),
 		drawing = $bindable(),
 		listed = $bindable(),
@@ -92,9 +95,6 @@
 	// Another prototype or version has a layer of its own. What this one still sends stays with its own
 	// comments.
 	const comments = untrack(() => given);
-
-	const width = $derived(screen.width * scale);
-	const height = $derived(screen.height * scale);
 
 	/** A comment not kept yet. */
 	type Draft = {
@@ -326,7 +326,7 @@
 	/** The same, with the name shown over or under a part that's being commented on. */
 	const nearby = $derived.by(() => {
 		if (!near || !drafted) return near;
-		const over = near.y < 26 ? 0 : 24;
+		const over = near.y - view.y < 26 ? 0 : 24;
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
@@ -683,7 +683,7 @@
 	let quietly = $state(false);
 	/** Opens the list by itself, as once an agent has answered, but not over what someone's doing. */
 	export function showList() {
-		if (open || press || listed) return;
+		if (open || isPressed || listed) return;
 		quietly = true;
 		listed = true;
 	}
@@ -865,6 +865,38 @@
 		else untrack(() => pointer && !press && look());
 	});
 
+	/** Whether there's gray all around what's in sight, for a ring to stand out on. */
+	const hasRoom = $derived(view.width + 8 < bounds.width && view.height + 8 < bounds.height);
+
+	// What's kept in the pixels it's shown at goes along as it's zoomed, moved or laid out at another size.
+	let was = untrack(() => ({ scale, x: bounds.x, y: bounds.y }));
+	$effect.pre(() => {
+		const now = { scale, x: bounds.x, y: bounds.y };
+		untrack(() => {
+			const by = was.scale ? now.scale / was.scale : 1;
+			const went = { x: now.x - was.x, y: now.y - was.y };
+			was = now;
+			if (by === 1 && !went.x && !went.y) return;
+			// The mouse stayed where it was, over whatever is there now.
+			if (pointer) {
+				pointer = { x: pointer.x + went.x, y: pointer.y + went.y };
+				look();
+			}
+			if (by === 1) return;
+			const spot = ({ x, y }: Spot) => ({ x: x * by, y: y * by });
+			const again = (one: Press): Press => ({
+				...one,
+				from: spot(one.from),
+				to: spot(one.to),
+				...(one.line && { line: one.line.map(([x, y]): Point => [x * by, y * by]) }),
+			});
+			if (near) near = scaled(near, by);
+			if (press) press = again(press);
+			// The same ones, as each is taken out once there's a comment on it.
+			traced = traced.map((one) => Object.assign(one, again(one)));
+		});
+	});
+
 	function down(event: PointerEvent) {
 		if (event.button !== 0) return;
 		const from = spotOf(event);
@@ -950,8 +982,8 @@
 	}
 
 	function wheel(event: WheelEvent) {
-		// A pinch comes as a wheel with Control held, and zooms.
-		if (event.ctrlKey) return;
+		// The stage took it, to zoom or to move what's zoomed in on. In a narrow window a pinch is the browser's.
+		if (event.defaultPrevented || event.ctrlKey) return;
 		event.preventDefault();
 		const line = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : 1;
 		scroll(spotOf(event), event.deltaX * line, event.deltaY * line);
@@ -1085,8 +1117,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked.
-		if (!target.closest(listButton)) leave();
+		// The list's own button does it when it's clicked. The divider and the way back from zooming leave it be.
+		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
 	}}
 />
 
@@ -1236,9 +1268,16 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
 				class={[
-					'glass rounded-lg outline-hidden focus-visible:ring-focus focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background-200',
+					'glass outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
+					hasRoom
+						? 'rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-background-200'
+						: 'focus-visible:ring-inset',
 					{ pencil: press ? press.line : draws },
 				]}
+				style:left="{view.x}px"
+				style:top="{view.y}px"
+				style:width="{view.width}px"
+				style:height="{view.height}px"
 				style:touch-action={sight.now.isZoomed ? 'pinch-zoom' : 'none'}
 				tabindex={0}
 				role="application"
@@ -1259,8 +1298,8 @@
 			></div>
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
-		<Marks {marks} within={narrow.current ? width : undefined} />
-		<Pins {pins} {width} {height} edge={narrow.current ? 20 : 0} open={commented?.id} />
+		<Marks {marks} {bounds} {view} />
+		<Pins {pins} {bounds} {view} open={commented?.id} />
 	</div>
 	{#if narrow.current}
 		{#if listed}

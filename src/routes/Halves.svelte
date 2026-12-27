@@ -61,6 +61,7 @@
 	<hr
 		tabindex="0"
 		aria-label="Chat's width"
+		data-keeps-open
 		aria-orientation="vertical"
 		aria-valuenow={Math.round(now)}
 		aria-valuemin={Math.round(min)}

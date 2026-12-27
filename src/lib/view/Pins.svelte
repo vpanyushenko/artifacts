@@ -2,6 +2,7 @@
 	import { Check, Pencil } from '@lucide/svelte';
 	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
 	import type { Rect } from '../core/types.ts';
+	import { narrow, touched } from '../narrow.ts';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
 	import type { Waiting } from './waits.ts';
@@ -25,26 +26,36 @@
 	type Props = {
 		/** Each that can be seen. */
 		pins: Pin[];
-		width: number;
-		height: number;
-		/** How far from the screen's edges they stay, where nothing's around it to show the rest of one. */
-		edge?: number;
+		/** The whole stage, from the screen's top left, and what of the screen is in sight on it. */
+		bounds: Rect;
+		view: Rect;
 		/** The one that's open. */
 		open?: string;
 	};
-	const { pins, width, height, edge = 0, open }: Props = $props();
+	const { pins, bounds, view, open }: Props = $props();
+
+	/** How far from the stage's edges one stays, so that all of it shows, and the ring around it. */
+	const edge = $derived(narrow.current || touched.current ? 20 : 18);
+	const isIn = (at: number, length: number, from: number, all: number) =>
+		at < from + all && at + length > from;
+	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
 
 	/** Each on its mark's corner, within the screen, and beside any other already there. */
 	const placed = $derived.by(() => {
 		const taken: { x: number; y: number }[] = [];
+		const left = Math.max(view.x, bounds.x + edge);
+		const right = Math.min(view.x + view.width, bounds.x + bounds.width - edge);
+		const top = Math.max(view.y, bounds.y + edge);
+		const bottom = Math.min(view.y + view.height, bounds.y + bounds.height - edge);
 		return pins
 			.filter(
 				({ rect }) =>
-					rect.x < width && rect.x + rect.width > 0 && rect.y < height && rect.y + rect.height > 0,
+					isIn(rect.x, rect.width, view.x, view.width) &&
+					isIn(rect.y, rect.height, view.y, view.height),
 			)
 			.map((pin) => {
-				let x = Math.min(pin.rect.x + pin.rect.width, width - edge);
-				const y = Math.max(edge, pin.rect.y);
+				let x = within(pin.rect.x + pin.rect.width, left, right);
+				const y = within(pin.rect.y, top, bottom);
 				while (taken.some((at) => Math.abs(at.x - x) < 24 && Math.abs(at.y - y) < 24)) x -= 26;
 				taken.push({ x, y });
 				return { ...pin, x, y };

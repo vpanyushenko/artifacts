@@ -8,7 +8,7 @@
 	import type { Opened } from '#lib/view/opened.ts';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
 	import { say } from '#lib/view/say.ts';
-	import { isSize } from '#lib/view/sizes.ts';
+	import { isViewSize } from '#lib/view/sizes.ts';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
@@ -27,7 +27,6 @@
 	let size = $state(untrack(() => data.size));
 	let agent = $state(untrack(() => data.agent));
 	$effect(() => remember('share', share));
-	$effect(() => remember('size', size));
 
 	// The app has one window, which is the same one after it was closed.
 	const feed = new Feed(() => localStorage);
@@ -81,7 +80,7 @@
 		const { version: letter, step } = comment;
 		if (!shown?.versions.some((one) => one.letter === letter)) return say(`${letter} was removed.`);
 		picked = version.follow({ version: letter, step });
-		if (isSize(comment.size.name)) size = comment.size.name;
+		if (isViewSize(comment.size.name)) size = comment.size.name;
 		pointed = { of: shown?.id, comment };
 	}
 	/** Another version or step was opened since, so a comment that was picked is over. */
@@ -154,7 +153,13 @@
 						letter={version.letter}
 						step={version.shown}
 						{feed}
-						bind:size
+						bind:size={
+							() => size,
+							(picked) => {
+								size = picked;
+								remember('size', picked);
+							}
+						}
 						onversion={pickVersion}
 						pointed={pointed?.of === shown.id ? pointed : undefined}
 						bind:this={view}

@@ -25,7 +25,8 @@
 	/**
 	 * In the stage's middle, or as near to that as leaves the list of comments its place at the right.
 	 * It's so with the list closed too, so neither moves as the other comes. Beside a chat there can be
-	 * no room for both: the list then comes over it.
+	 * no room for both: the list then comes over it. It's at the screen's top, or at the stage's when
+	 * that's out of sight.
 	 */
 	const place = $derived.by(() => {
 		if (!bounds) return;
@@ -33,13 +34,15 @@
 		const beside = bounds.width - list.edge - list.width - gap;
 		const end = beside - gap < least ? bounds.width - gap : beside;
 		const width = Math.min(widest, end - gap);
-		return { left: bounds.x + Math.min((bounds.width - width) / 2, end - width), width };
+		const left = bounds.x + Math.min((bounds.width - width) / 2, end - width);
+		const top = Math.max(0, bounds.y) + 6;
+		return { left, top, width, highest: bounds.y + bounds.height - top - 6 };
 	});
 	let notice = $state<HTMLElement>();
 	/** On a phone it ends over the sheet, and scrolls. That always leaves it a line. */
 	const highest = $derived(
 		sheetTop === undefined || !notice
-			? undefined
+			? place?.highest
 			: Math.max(56, sheetTop - notice.getBoundingClientRect().top - gap),
 	);
 </script>
@@ -53,6 +56,7 @@
 		{ 'inset-x-2 mx-auto max-w-md': !place },
 	]}
 	style:left={place && `${place.left}px`}
+	style:top={place && `${place.top}px`}
 	style:width={place && `${place.width}px`}
 	style:max-height={highest && `${highest}px`}
 	bind:this={notice}

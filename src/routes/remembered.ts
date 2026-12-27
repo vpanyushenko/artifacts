@@ -4,7 +4,8 @@
  */
 export const remembered = {
 	share: 'artifacts-share',
-	size: 'artifacts-size',
+	/** The size that was picked. Before there was Fill, `artifacts-size` was kept with nobody picking it. */
+	size: 'artifacts-picked-size',
 	open: 'artifacts-open',
 	version: 'artifacts-version',
 	agent: 'artifacts-agent',

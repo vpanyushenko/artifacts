@@ -1,6 +1,6 @@
 import { isAgent } from '#lib/agents/names.ts';
 import { isLetter } from '#lib/core/letters.ts';
-import { isSize, type Size } from '#lib/view/sizes.ts';
+import { isViewSize, type ViewSize } from '#lib/view/sizes.ts';
 import type { PageServerLoad } from './$types';
 import { remembered } from './remembered.ts';
 
@@ -11,7 +11,7 @@ export const load: PageServerLoad = ({ cookies }) => {
 	const version = cookies.get(remembered.version);
 	return {
 		share: share > 0 && share < 100 ? share : 40,
-		size: isSize(size) ? size : ('phone' satisfies Size),
+		size: isViewSize(size) ? size : ('fill' satisfies ViewSize),
 		open: cookies.get(remembered.open),
 		/** The version of it that was open. */
 		version: isLetter(version) ? version : undefined,

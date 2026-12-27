@@ -1,6 +1,7 @@
 import { readParts, readRect } from '../core/comment.ts';
 import type { Rect } from '../core/types.ts';
 import type { Asks, Found, Picked, Place, Scrolls, Spot, Told } from '../frame/messages.ts';
+import type { Zooming } from '../frame/zooming.ts';
 
 type Fields = Record<string, unknown>;
 
@@ -12,7 +13,8 @@ const longest = 3000;
 
 function readSpot(value: unknown): Spot {
 	const { x, y } = fieldsOf(value);
-	return { x: Number(x) || 0, y: Number(y) || 0 };
+	const read = (at: unknown) => (Number.isFinite(Number(at)) ? Number(at) : 0);
+	return { x: read(x), y: read(y) };
 }
 
 const readPlace = (value: unknown): Place =>
@@ -31,9 +33,18 @@ function readPicked(value: unknown): Picked | undefined {
 	return parts && rect ? { on: parts, over: rect, scroll: readSpot(scroll) } : undefined;
 }
 
+function readZooming(value: unknown): Zooming | undefined {
+	const { by, key, dx, dy } = fieldsOf(value);
+	if (key === '+' || key === '-' || key === '0') return { key };
+	if (typeof by === 'number') return by > 0 && by < 100 ? { ...readSpot(value), by } : undefined;
+	const { x, y } = readSpot({ x: dx, y: dy });
+	return { ...readSpot(value), dx: x, dy: y };
+}
+
 /** What the page says unasked, read into what can be used of it. */
 function readTold(value: unknown): Told {
-	const { places, scrolls, outside, pressed, held, key } = fieldsOf(value);
+	const { places, scrolls, outside, pressed, held, key, zooming } = fieldsOf(value);
+	const zoomed = zooming === undefined ? undefined : readZooming(zooming);
 	return {
 		...(places !== undefined && {
 			places: Object.fromEntries(
@@ -51,6 +62,7 @@ function readTold(value: unknown): Told {
 		...(typeof held === 'boolean' && { held }),
 		...(typeof pressed === 'boolean' && { pressed }),
 		...(typeof key === 'string' && { key }),
+		...(zoomed && { zooming: zoomed }),
 	};
 }
 
@@ -62,11 +74,14 @@ export class Link {
 	/** Where the followed comments are now. Undefined until the page has first said. */
 	places = $state.raw<Record<string, Place>>();
 	readonly #port: MessagePort;
+	readonly #reveal: (rect: Rect) => void;
 	readonly #waiting = new Map<number, (answer: unknown) => void>();
 	#asked = 0;
 
-	constructor(port: MessagePort, hear: (told: Told) => void) {
+	/** `reveal` hears where in the page something was stepped to or shown, to have it in sight. */
+	constructor(port: MessagePort, hear: (told: Told) => void, reveal: (rect: Rect) => void) {
 		this.#port = port;
+		this.#reveal = reveal;
 		port.onmessage = ({ data }) => {
 			const { id, answer } = fieldsOf(data);
 			if (typeof id === 'number') this.#settle(id, answer);
@@ -94,12 +109,21 @@ export class Link {
 	}
 
 	at = async (spot: Spot) => readFound(await this.#ask('at', spot));
-	step = async (by: 1 | -1) => readFound(await this.#ask('step', by));
+	async step(by: 1 | -1) {
+		const found = readFound(await this.#ask('step', by));
+		if (found) this.#reveal(found.rect);
+		return found;
+	}
 	pick = async (what: Parameters<Asks['pick']>[0]) => readPicked(await this.#ask('pick', what));
 	scroll = (by: Parameters<Asks['scroll']>[0]) => void this.#ask('scroll', by);
 	go = (scrolls: Scrolls) => this.#ask('go', scrolls);
 	/** Where it is once shown. Nothing when it can't be, as in a dialog that's closed. */
-	show = async (on: Parameters<Asks['show']>[0]) => readRect(await this.#ask('show', on));
+	async show(on: Parameters<Asks['show']>[0]) {
+		const rect = readRect(await this.#ask('show', on));
+		if (rect) this.#reveal(rect);
+		return rect;
+	}
+	zooms = (now: Parameters<Asks['zooms']>[0]) => void this.#ask('zooms', now);
 	follow = (comments: Parameters<Asks['follow']>[0]) => void this.#ask('follow', comments);
 	/** The page as it is now, as text to send on. */
 	async take(): Promise<string | undefined> {
