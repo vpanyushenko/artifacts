@@ -19,7 +19,7 @@
 	import Stage from './Stage.svelte';
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
-	import type { Size } from './sizes.ts';
+	import type { ViewSize } from './sizes.ts';
 	import Trouble from './Trouble.svelte';
 	import VersionSwitch from './VersionSwitch.svelte';
 	import Versions from './Versions.svelte';
@@ -32,7 +32,7 @@
 		step: Step;
 		/** The feed it came from. */
 		feed: Feed;
-		size: Size;
+		size: ViewSize;
 		onversion: (to: Opened) => void;
 		/** Whether there's no chat beside it, so what came of a message is said here. */
 		alone?: boolean;

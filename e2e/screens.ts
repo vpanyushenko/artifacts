@@ -16,6 +16,18 @@ async function comment(page: Page) {
 	await page.getByRole('textbox', { name: 'Your comment' }).fill('Show the total on this button');
 }
 
+/** Zoomed in on the button, with a comment on it. A phone zooms by itself, so it stays as it is there. */
+async function zoomIn(page: Page) {
+	const button = page.frameLocator('iframe').getByRole('button', { name: 'Check out' });
+	const at = await button.boundingBox();
+	if (!at) throw new Error('The sample has no Check out.');
+	await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+	await page.keyboard.down('Control');
+	for (let turn = 0; turn < 4; turn++) await page.mouse.wheel(0, -20);
+	await page.keyboard.up('Control');
+	await comment(page);
+}
+
 /** As if phones were let in: really doing it would show in the others, with a code of its own each time. */
 async function letPhonesIn(page: Page) {
 	const now = { is: 'on', origin: 'http://192.168.1.23:54455', key: 'k'.repeat(32), count: 0 };
@@ -34,6 +46,7 @@ async function letPhonesIn(page: Page) {
 export const screens: Record<string, Screen> = {
 	home: { path: '/' },
 	commenting: { path: '/', ready: comment },
+	zoomed: { path: '/', ready: zoomIn },
 	'on-a-phone': { path: '/', ready: letPhonesIn },
 	browser: { path: '/open/order' },
 	'browser-commenting': { path: '/open/order', ready: comment },

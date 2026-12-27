@@ -1,17 +1,23 @@
 <script lang="ts">
-	import { Monitor, Smartphone, Tablet } from '@lucide/svelte';
+	import { Maximize, Monitor, Smartphone, Tablet } from '@lucide/svelte';
 	import Menu from '../kit/Menu.svelte';
-	import { isSize, type Size, sizes } from './sizes.ts';
+	import { isViewSize, sizes, type ViewSize } from './sizes.ts';
 
 	type Props = {
-		size: Size;
+		size: ViewSize;
 		/** Whether there's room for its name beside its icon. */
 		named: boolean;
 	};
 	let { size = $bindable(), named }: Props = $props();
 
-	const icons = { phone: Smartphone, tablet: Tablet, desktop: Monitor };
-	const all = Object.entries(sizes).map(([id, { name }]) => ({ id: id as Size, name }));
+	const icons = { fill: Maximize, phone: Smartphone, tablet: Tablet, desktop: Monitor };
+	const names = {
+		fill: 'Fill',
+		phone: sizes.phone.name,
+		tablet: sizes.tablet.name,
+		desktop: sizes.desktop.name,
+	};
+	const all = Object.entries(names).map(([id, name]) => ({ id: id as ViewSize, name }));
 	const items = $derived(
 		all.map(({ id, name }) => ({ id, label: name, icon: icons[id], checked: id === size })),
 	);
@@ -32,13 +38,13 @@
 
 <Menu
 	name="Size"
-	label={sizes[size].name}
-	tip={named ? undefined : `Size: ${sizes[size].name}`}
+	label={names[size]}
+	tip={named ? undefined : `Size: ${names[size]}`}
 	{face}
 	outlined
 	{items}
 	class="shrink-0"
 	onpick={(picked) => {
-		if (isSize(picked)) size = picked;
+		if (isViewSize(picked)) size = picked;
 	}}
 />

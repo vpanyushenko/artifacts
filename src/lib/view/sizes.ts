@@ -7,5 +7,8 @@ export const sizes = {
 
 export type Size = keyof typeof sizes;
 
-export const isSize = (value: unknown): value is Size =>
-	typeof value === 'string' && Object.hasOwn(sizes, value);
+/** What a person sees it at: one of those screens, or `fill`, all of the space there is for it. */
+export type ViewSize = 'fill' | Size;
+
+export const isViewSize = (value: unknown): value is ViewSize =>
+	value === 'fill' || (typeof value === 'string' && Object.hasOwn(sizes, value));

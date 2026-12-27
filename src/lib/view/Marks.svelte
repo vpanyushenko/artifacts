@@ -29,15 +29,27 @@
 
 	type Props = {
 		marks: Mark[];
-		/** How wide the screen is, where there's nothing beside it for a box to stand out on. */
-		within?: number;
+		/** The whole stage, from the screen's top left, and what of the screen is in sight on it. */
+		bounds: Rect;
+		view: Rect;
 	};
-	const { marks, within }: Props = $props();
+	const { marks, bounds, view }: Props = $props();
 
-	const sides = ({ x, width }: Rect) => {
-		const [left, right] = [x - 2, x + width + 2];
-		if (within === undefined) return { left, width: right - left };
-		return { left: Math.max(0, left), width: Math.min(within, right) - Math.max(0, left) };
+	/** From where to where a box goes: around its part, and in sight wherever that part's own edge is. */
+	const along = (at: number, length: number, first: number, end: number) => {
+		const from = at < first - 1 ? at - 2 : Math.max(first, at - 2);
+		const to = at + length > end + 1 ? at + length + 2 : Math.min(end, at + length + 2);
+		return { from, length: to - from };
+	};
+	const boxOf = ({ x, y, width, height }: Rect) => ({
+		across: along(x, width, bounds.x, bounds.x + bounds.width),
+		down: along(y, height, bounds.y, bounds.y + bounds.height),
+	});
+	/** Where a name goes: over its part, or under it, or in it with no room there either. */
+	const nameTop = ({ y, height }: Rect) => {
+		if (y - view.y >= 26) return y - 25;
+		const [first, under] = [view.y + 4, y + height + 5];
+		return under + 21 > view.y + view.height ? first : Math.max(first, under);
 	};
 </script>
 
@@ -52,17 +64,23 @@
 			</svg>
 		{/if}
 		{#if box}
+			{const its = $derived(boxOf(box))}
 			<span
 				class={['box', look, { live, unsent }]}
-				style:left="{sides(box).left}px"
-				style:top="{box.y - 2}px"
-				style:width="{sides(box).width}px"
-				style:height="{box.height + 4}px"
+				style:left="{its.across.from}px"
+				style:top="{its.down.from}px"
+				style:width="{its.across.length}px"
+				style:height="{its.down.length}px"
 			></span>
 		{/if}
 		{#if name}
-			<div class="name" style:top="{at.y < 26 ? Math.max(4, at.y + at.height + 5) : at.y - 25}px">
-				<i style:flex-basis="{Math.max(0, at.x - 2)}px"></i>
+			<div
+				class="name"
+				style:left="{view.x}px"
+				style:top="{nameTop(at)}px"
+				style:width="{view.width}px"
+			>
+				<i style:flex-basis="{Math.max(0, at.x - 2 - view.x)}px"></i>
 				<em class={{ joined: onundo }} aria-hidden="true">{name}</em>
 				{#if onundo}
 					<TitleTooltip text="Undo the last line ({undoKey})">

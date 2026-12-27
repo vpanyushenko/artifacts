@@ -5,12 +5,16 @@
 	import { stepName } from '../core/step.ts';
 	import type { Prototype, Rect, Step } from '../core/types.ts';
 	import type { Scrolls, Told } from '../frame/messages.ts';
+	import { watchZooming, type Zooming } from '../frame/zooming.ts';
 	import type { Standing } from '../live.svelte.ts';
 	import Notice from '../Notice.svelte';
-	import { Link } from './link.svelte.ts';
+	import { narrow } from '../narrow.ts';
+	import { Link, scaled } from './link.svelte.ts';
 	import { say } from './say.ts';
-	import { type Size, sizes } from './sizes.ts';
+	import { sizes, type ViewSize } from './sizes.ts';
 	import { signs } from './standing.ts';
+	import Zoomed from './Zoomed.svelte';
+	import { Zoom } from './zoom.svelte.ts';
 
 	/** What's laid over the screen is told of it. */
 	type Shown = {
@@ -22,16 +26,19 @@
 		older: number | undefined;
 		/** How big the screen is, in the prototype's own pixels. */
 		screen: { width: number; height: number };
+		/** How big one of those is shown, zoomed in or not. */
 		scale: number;
 		bounds: Rect;
+		/** What of the screen is in sight, on the same ground. */
+		view: Rect;
 	};
 	type Props = {
 		prototype: Prototype;
 		/** The version to show, by its letter, and its step, or the draft of the first. */
 		letter: string;
 		step: Step;
-		size: Size;
-		/** Whether its screen is the whole stage, as on a phone, and not one of that size on it. */
+		size: ViewSize;
+		/** Whether its screen is the whole stage whatever its size, as on a phone. */
 		fills?: boolean;
 		/** How far down it's moved, in pixels. */
 		shift?: number;
@@ -48,7 +55,7 @@
 		letter,
 		step,
 		size,
-		fills = false,
+		fills: isWhole = false,
 		shift = 0,
 		standing,
 		holds = false,
@@ -57,17 +64,73 @@
 	}: Props = $props();
 	const closed = $derived(standing === 'closed' || standing === 'refused');
 
-	let width = $state(0);
-	let height = $state(0);
+	const fills = $derived(isWhole || size === 'fill');
+	let room = $state.raw<DOMRectReadOnly>();
+	// In whole pixels, and a part of one too many rather than a line of gray at the end.
+	const width = $derived(Math.ceil(room?.width ?? 0));
+	const height = $derived(Math.ceil(room?.height ?? 0));
 	const pad = $derived(fills ? 0 : 18);
-	const screen = $derived(fills ? { width, height } : sizes[size]);
-	const scale = $derived(fills ? 1 : Math.min(1, width / screen.width, height / screen.height));
+	const screen = $derived(isWhole || size === 'fill' ? { width, height } : sizes[size]);
+	/** How big it's shown with all of it in sight. */
+	const fit = $derived(fills ? 1 : Math.min(1, width / screen.width, height / screen.height));
+	const all = $derived({ width: width + 2 * pad, height: height + 2 * pad });
+	const whole = $derived({ width: screen.width * fit, height: screen.height * fit });
+	const zoom = new Zoom(() => ({ stage: all, whole }));
+	const scale = $derived(fit * zoom.by);
+	/** The screen's top left, on the stage: it's in the middle of that, until it's zoomed in on. */
+	const from = $derived(zoom.from);
 	/** The whole stage, from the screen's top left. */
-	const bounds = $derived({
-		x: -(width - screen.width * scale) / 2 - pad,
-		y: -(height - screen.height * scale) / 2 - pad,
-		width: width + 2 * pad,
-		height: height + 2 * pad,
+	const bounds = $derived({ x: -from.x, y: -from.y, ...all });
+	const view = $derived.by(() => {
+		const [x, y] = [Math.max(0, bounds.x), Math.max(0, bounds.y)];
+		return {
+			x,
+			y,
+			width: Math.min(screen.width * scale, bounds.x + bounds.width) - x,
+			height: Math.min(screen.height * scale, bounds.y + bounds.height) - y,
+		};
+	});
+
+	// Another size starts whole, and so does a window that's now too narrow to zoom in.
+	$effect.pre(() => {
+		void [size, narrow.current];
+		untrack(() => zoom.reset());
+	});
+
+	let stage: HTMLElement | undefined;
+	/** Zooms by what was asked on the stage. What's left of a move at its edge scrolls the prototype. */
+	function zoomBy(asked: Zooming) {
+		if (!shown) return;
+		const rest = zoom.hear(asked);
+		if (!rest || !('x' in asked) || !(rest.dx || rest.dy)) return;
+		links[shown]?.scroll({
+			x: (asked.x - from.x) / scale,
+			y: (asked.y - from.y) / scale,
+			dx: rest.dx / scale,
+			dy: rest.dy / scale,
+		});
+	}
+	/** Whether it's over something laid over the prototype that scrolls by itself, as the list does. */
+	function isOverList({ target }: Event) {
+		for (let at = target; at instanceof Element && at !== stage; at = at.parentElement) {
+			if (/auto|scroll/.test(getComputedStyle(at).overflowY)) return true;
+		}
+		return false;
+	}
+	const watch = (over: HTMLElement) =>
+		watchZooming({
+			over,
+			first: true,
+			takes: (isPinch, event) => isPinch || (zoom.isIn && !isOverList(event)),
+			hear(asked) {
+				if (!('x' in asked)) return zoomBy(asked);
+				const { left, top } = over.getBoundingClientRect();
+				zoomBy({ ...asked, x: asked.x - left, y: asked.y - top });
+			},
+		});
+	// With commenting off the prototype's page has the pointer, and says what it has no use for.
+	$effect(() => {
+		if (shown) links[shown]?.zooms({ can: !narrow.current, isIn: zoom.isIn });
 	});
 
 	/** A step's page, and the letter of its version. */
@@ -141,11 +204,24 @@
 		if (data !== 'artifacts' || !port || !page) return;
 		links[page]?.close();
 		greeted.add(page);
-		const link = new Link(port, (told) => {
+		const hear = (told: Told) => {
 			if (page !== shown) return;
 			if (told.scrolls) scrolls = told.scrolls;
 			if (told.outside) say('That leads outside the prototype.');
+			const { zooming } = told;
+			if (zooming && !narrow.current) {
+				const at = 'x' in zooming && {
+					x: from.x + zooming.x * scale,
+					y: from.y + zooming.y * scale,
+				};
+				zoomBy({ ...zooming, ...at });
+			}
 			onheard(told);
+		};
+		const link = new Link(port, hear, (rect) => {
+			if (page !== shown) return;
+			const { x, y, width, height } = scaled(rect, scale);
+			zoom.reveal({ x: from.x + x, y: from.y + y, width, height });
 		});
 		links = { ...links, [page]: link };
 		// Later than it's waited for, on a slow machine.
@@ -241,71 +317,78 @@
 <div
 	class="relative min-h-0 overflow-hidden bg-background-200"
 	style:padding="{pad}px"
+	bind:this={stage}
+	{@attach narrow.current ? undefined : watch}
 	aria-busy={shown !== step.page && !stays}
 >
+	<div class="size-full" bind:contentRect={room}></div>
 	<div
-		class="grid size-full place-items-center"
-		bind:clientWidth={width}
-		bind:clientHeight={height}
+		class="absolute"
+		style:left="{from.x}px"
+		style:top="{from.y}px"
+		style:width="{screen.width * scale}px"
+		style:height="{screen.height * scale}px"
 	>
 		<div
-			class="relative"
-			style:width="{screen.width * scale}px"
-			style:height="{screen.height * scale}px"
+			class={[
+				'screen absolute inset-0 overflow-hidden bg-background-100',
+				{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
+			]}
+			style:translate={shift ? `0 ${shift}px` : undefined}
 		>
-			<div
-				class={[
-					'screen absolute inset-0 overflow-hidden bg-background-100',
-					{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
-				]}
-				style:translate={shift ? `0 ${shift}px` : undefined}
-			>
-				{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
-					{const waits = $derived(page !== shown)}
-					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
-					<iframe
-						src={page}
-						title="{prototype.title}, version {of}, {stepName(number)}"
-						sandbox="allow-scripts allow-forms"
-						referrerpolicy="no-referrer"
-						class={{ waiting: waits }}
-						inert={waits}
-						style:width="{screen.width}px"
-						style:height="{screen.height}px"
-						style:scale
-						{@attach (frame: HTMLIFrameElement) => {
-							// It's the same for as long as the frame is there, however often the pages are gone through.
-							const its = untrack(() => page);
-							frames.set(its, frame);
-							return () => {
-								if (frames.get(its) !== frame) return;
-								frames.delete(its);
-								// Opened again later, as an older step can be, it's new.
-								for (const all of [opened, ready, missed]) all.delete(its);
-							};
-						}}
-						onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
-					></iframe>
-				{/each}
-				{#if closed && !loaded}
-					<div class="absolute inset-0 grid p-6">
-						<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
-					</div>
-				{/if}
-			</div>
-			{#if loaded}
-				{@render over({
-					link: links[loaded.step.page],
-					version: loaded.letter,
-					step: loaded.step.number,
-					older,
-					screen,
-					scale,
-					bounds,
-				})}
+			{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
+				{const waits = $derived(page !== shown)}
+				<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
+				<iframe
+					src={page}
+					title="{prototype.title}, version {of}, {stepName(number)}"
+					sandbox="allow-scripts allow-forms"
+					referrerpolicy="no-referrer"
+					class={{ waiting: waits }}
+					inert={waits}
+					style:width="{screen.width}px"
+					style:height="{screen.height}px"
+					style:scale
+					{@attach (frame: HTMLIFrameElement) => {
+						// It's the same for as long as the frame is there, however often the pages are gone through.
+						const its = untrack(() => page);
+						frames.set(its, frame);
+						return () => {
+							if (frames.get(its) !== frame) return;
+							frames.delete(its);
+							// Opened again later, as an older step can be, it's new.
+							for (const all of [opened, ready, missed]) all.delete(its);
+						};
+					}}
+					onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
+				></iframe>
+			{/each}
+			{#if closed && !loaded}
+				<div class="absolute inset-0 grid p-6">
+					<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
+				</div>
 			{/if}
 		</div>
+		{#if loaded}
+			{@render over({
+				link: links[loaded.step.page],
+				version: loaded.letter,
+				step: loaded.step.number,
+				older,
+				screen,
+				scale,
+				bounds,
+				view,
+			})}
+		{/if}
 	</div>
+	<Zoomed
+		{zoom}
+		onleave={() => {
+			const glass = stage?.querySelector<HTMLElement>('[role="application"]');
+			(glass ?? frames.get(shown ?? ''))?.focus({ preventScroll: true });
+		}}
+	/>
 </div>
 
 <style>
