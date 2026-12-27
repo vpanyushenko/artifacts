@@ -50,8 +50,11 @@
 	/** The step it's for, as `v3` or `B v3`, while another one shows. */
 	const place = $derived.by(() => {
 		const at = comments.elsewhere(line);
-		if (!at || heading === atName(at) || (at.isNewest && heading === at.version)) return;
-		return nameOf(at, comments.several);
+		if (!at) return;
+		// Under “On B” it's the newest of B, but not for who has an older one of that open.
+		const isNewest =
+			at.isNewest && heading === at.version && comments.shows?.version !== at.version;
+		return isNewest || heading === atName(at) ? undefined : nameOf(at, comments.several);
 	});
 
 	// It's offered back for as long as its line is there: not once the list is closed, or another chat opens.

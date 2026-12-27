@@ -41,6 +41,8 @@
 		room: Room;
 		screen: { width: number; height: number };
 		shown: string | undefined;
+		/** Whether that one is on screen by now: until then its picture is. */
+		painted: boolean;
 		/** The step that's open. */
 		opened: Step;
 	};
@@ -157,6 +159,8 @@
 	/** The page before, under the new one for a moment. A browser takes a frame or two to paint one that was
 	 * hidden, and would show nothing meanwhile. */
 	let under = $state.raw<Page>();
+	/** Whether the page that shows is on screen by now, or has had long enough to be. */
+	let painted = $state(false);
 
 	/** The page that's open while History has others in front, which stays as it was left. */
 	let kept = $state.raw<Page>();
@@ -315,7 +319,9 @@
 		if (page !== step.page || !ready.has(page) || stays) return;
 		// While there's one, the page that shows isn't painted yet, and would hold nothing.
 		const before = under ?? loaded;
-		under = timeline.isShown || before?.step.page === page ? undefined : before;
+		const isBack = before?.step.page === page;
+		under = timeline.isShown || isBack ? undefined : before;
+		if (shown !== page) painted = isBack;
 		loaded = { letter, step };
 	}
 	$effect(() => {
@@ -330,10 +336,12 @@
 	// say, and one that says so early only shows early. On a slow Mac a first picture can take half a second.
 	$effect(() => {
 		const page = shown;
-		if (!under || !page || leaving) return;
+		if (!page || painted || leaving) return;
 		let isOver = false;
 		const go = () => {
-			if (!isOver) under = undefined;
+			if (isOver) return;
+			painted = true;
+			under = undefined;
 		};
 		untrack(() => links[page])
 			?.painted()
@@ -515,7 +523,7 @@
 		/>
 	</div>
 	{#if own}
-		{@render around({ room: space, screen, shown, opened: own.step })}
+		{@render around({ room: space, screen, shown, painted, opened: own.step })}
 	{/if}
 </div>
 
