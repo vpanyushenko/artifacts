@@ -16,6 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "Frames, the app", keeps: fps-electron, on: macos-latest, kind: electron, run: node trial/fps.ts }
+          - { name: "Frames, Chrome", keeps: fps-chromium, on: macos-latest, kind: chromium, run: node trial/fps.ts }
+          - { name: "Frames, Safari", keeps: fps-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/fps.ts }
           - { name: "Pictures", keeps: shots, fonts: true, run: node trial/shots.ts }
           - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
           - { name: "Using, Safari", keeps: using-webkit, browser: webkit, run: node trial/using.ts }
@@ -35,7 +38,7 @@ jobs:
           bun-version-file: package.json
       - run: mkdir -p trial-out && bun install --frozen-lockfile
       - run: |
-          (bun run browsers; if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install --with-deps ${{ matrix.browser }}; fi) > /dev/null & browsers=$!
+          (bun run browsers; if [ -n "${{ matrix.browser }}" ]; then node_modules/.bin/playwright install ${{ !matrix.on && '--with-deps' || '' }} ${{ matrix.browser }}; fi) > /dev/null & browsers=$!
           bun run build > trial-out/build.txt 2>&1 || { cat trial-out/build.txt; exit 1; }
           wait $browsers
       - if: matrix.fonts
@@ -46,6 +49,7 @@ jobs:
           BROWSER: ${{ matrix.browser }}
           PART: ${{ matrix.part || '0/1' }}
           ONLY: ${{ matrix.only }}
+          KIND: ${{ matrix.kind }}
       - if: always()
         run: trial/keep.sh ${{ matrix.keeps }}
         env:
