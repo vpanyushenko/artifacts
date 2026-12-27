@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from 'node:crypto';
 import { existsSync, watch } from 'node:fs';
 import { cp, mkdir, mkdtemp, rename } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { olderOf } from './comment.ts';
 import { keepComments } from './comments.ts';
 import { makeFolder } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
@@ -196,6 +197,11 @@ export async function openPrototypes(
 		/** Where a prototype's folder is, or nothing when there's no such prototype. */
 		folder: (id: string) => (isThere(id) ? join(root, id) : undefined),
 		newest,
+		/** The older step a comment is for, or nothing for its version's newest. */
+		olderFor(id: string, comment: Comment) {
+			const its = versionsOf(id).find(({ letter }) => letter === comment.version);
+			return olderOf(comment, its?.steps ?? []);
+		},
 		/** Makes a new prototype for an agent to work on next, with nothing to see yet, and gives its id. */
 		async create(ask: string) {
 			const id = await makeFolder(root, ask);

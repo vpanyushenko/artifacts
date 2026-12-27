@@ -5,7 +5,7 @@
 	import { narrow, touched } from '../narrow.ts';
 	import type { Look } from './look.ts';
 	import Ring from './Ring.svelte';
-	import type { Waiting } from './waits.ts';
+	import { isRunning, type Waiting } from './waits.ts';
 
 	type Pin = {
 		id: string;
@@ -70,7 +70,7 @@
 				type="button"
 				class={[
 					look,
-					{ unsent: !number },
+					{ unsent: !number, many: Number(number) > 99 },
 					'tg-touch-target text-xs leading-none font-semibold pointer-coarse:text-sm pointer-coarse:leading-none',
 					'focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
 				]}
@@ -81,10 +81,10 @@
 				onclick={onopen}
 				{@attach tooltip}
 			>
-				{#if going?.is === 'soon' || going?.is === 'busy'}
+				{#if going && isRunning(going)}
 					<Ring {going} />
 				{/if}
-				{#if look === 'done'}
+				{#if look === 'done' || look === 'resolved'}
 					<Check class="size-3 stroke-3" />
 				{:else if look === 'undone'}
 					!
@@ -125,8 +125,14 @@
 		--color: var(--color-mark-undone);
 	}
 
-	.sent {
+	.sent,
+	.resolved {
 		--color: var(--color-mark-sent);
+	}
+
+	/* Three figures, in the same circle. */
+	.many {
+		font-size: 0.625rem;
 	}
 
 	.sent,

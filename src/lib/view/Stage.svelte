@@ -41,6 +41,8 @@
 		room: Room;
 		screen: { width: number; height: number };
 		shown: string | undefined;
+		/** Whether that one is on screen by now: until then its picture is. */
+		painted: boolean;
 		/** The step that's open. */
 		opened: Step;
 	};
@@ -157,6 +159,8 @@
 	/** The page before, under the new one for a moment. A browser takes a frame or two to paint one that was
 	 * hidden, and would show nothing meanwhile. */
 	let under = $state.raw<Page>();
+	/** Whether the page that shows is on screen by now, or has had long enough to be. */
+	let painted = $state(false);
 
 	/** The page that's open while History has others in front, which stays as it was left. */
 	let kept = $state.raw<Page>();
@@ -241,18 +245,17 @@
 		older = step.number === newest ? undefined : step.number;
 	});
 
+	/** Whether what's to show is the next step of the page that shows, which came by itself. */
+	const isNext = $derived(!older && loaded?.letter === letter && loaded.step.number <= step.number);
 	/**
-	 * Whether the page that shows stays for now, with its next step there: that came by itself, and
-	 * someone's in the middle of something. One they picked shows at once.
+	 * Whether the page that shows stays for now, with its next step there: someone's in the middle of
+	 * something. One they picked shows at once.
 	 */
-	const stays = $derived(
-		!timeline.isShown &&
-			holds &&
-			!older &&
-			loaded?.letter === letter &&
-			loaded.step.page !== step.page &&
-			loaded.step.number <= step.number,
-	);
+	const stays = $derived(!timeline.isShown && holds && isNext && shown !== step.page);
+	/** Whether another was picked, so the page that shows is only there until that one can be. */
+	const leaving = $derived(!timeline.isShown && Boolean(shown) && !isNext && shown !== step.page);
+	/** Whether the page that shows was passed over before it was ever painted. */
+	const skipped = $derived(leaving && Boolean(under));
 
 	const frames = new Map<string, HTMLIFrameElement>();
 	let links = $state.raw<Record<string, Link>>({});
@@ -314,7 +317,11 @@
 		const late = new Promise((done) => setTimeout(done, 300));
 		if (scrolls.length) await Promise.race([links[page]?.go(scrolls), late]);
 		if (page !== step.page || !ready.has(page) || stays) return;
-		under = timeline.isShown || shown === page ? undefined : loaded;
+		// While there's one, the page that shows isn't painted yet, and would hold nothing.
+		const before = under ?? loaded;
+		const isBack = before?.step.page === page;
+		under = timeline.isShown || isBack ? undefined : before;
+		if (shown !== page) painted = isBack;
 		loaded = { letter, step };
 	}
 	$effect(() => {
@@ -325,21 +332,32 @@
 		});
 	});
 
-	// It goes once the new one is painted, or soon: a page can be too busy to say, or show what's under it.
+	// It goes once the new one is painted, or in a while: a page can have nothing to paint, or be too busy to
+	// say, and one that says so early only shows early. On a slow Mac a first picture can take half a second.
 	$effect(() => {
-		const was = under;
-		if (!was || !shown) return;
+		const page = shown;
+		if (!page || painted || leaving) return;
+		let isOver = false;
 		const go = () => {
-			if (under === was) under = undefined;
+			if (isOver) return;
+			painted = true;
+			under = undefined;
 		};
-		links[shown]?.painted().then(go);
-		const late = setTimeout(go, 200);
-		return () => clearTimeout(late);
+		untrack(() => links[page])
+			?.painted()
+			.then(go);
+		const late = setTimeout(go, 1000);
+		return () => {
+			isOver = true;
+			clearTimeout(late);
+		};
 	});
 
+	/** That page by its address, which stays the same as History opens and closes over it. */
+	const ownPage = $derived(own?.step.page);
 	// Nobody hears where the comments on the one before are now.
 	$effect(() => {
-		const page = own?.step.page;
+		const page = ownPage;
 		return () => {
 			if (page) untrack(() => links[page]?.follow([]));
 		};
@@ -443,14 +461,16 @@
 			>
 				{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
 					{const waits = $derived(page !== shown)}
-					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
+					{const isHidden = $derived(waits ? page !== under?.step.page : skipped)}
+					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. Nor is one that's
+					     about to go pressed or read. -->
 					<iframe
 						src={page}
 						title="{prototype.title}, version {of}, {stepName(number)}"
 						sandbox="allow-scripts allow-forms"
 						referrerpolicy="no-referrer"
-						class={{ waiting: waits && page !== under?.step.page, under: waits }}
-						inert={waits}
+						class={{ waiting: isHidden, under: waits }}
+						inert={waits || leaving}
 						style:width="{screen.width}px"
 						style:height="{screen.height}px"
 						style:scale
@@ -480,7 +500,8 @@
 		</div>
 		{#if own}
 			{@render over({
-				link: links[own.step.page],
+				// Nothing is said on one that's about to go.
+				link: leaving ? undefined : links[own.step.page],
 				version: own.letter,
 				step: own.step.number,
 				older,
@@ -502,7 +523,7 @@
 		/>
 	</div>
 	{#if own}
-		{@render around({ room: space, screen, shown, opened: own.step })}
+		{@render around({ room: space, screen, shown, painted, opened: own.step })}
 	{/if}
 </div>
 

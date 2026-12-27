@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ArrowUp } from '@lucide/svelte';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ChatComposer, ChatThread, TextareaInput } from 'tglow-ui';
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
@@ -8,15 +9,20 @@
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
 	import { firstLetter } from '#lib/core/letters.ts';
 	import { atName, cutShort, stepName } from '#lib/core/step.ts';
-	import type { Comment, Version } from '#lib/core/types.ts';
+	import type { Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
 	import Menu from '#lib/kit/Menu.svelte';
 	import Notice from '#lib/Notice.svelte';
+	import type { Comments } from '#lib/view/comments.svelte.ts';
 	import type { Goings } from '#lib/view/going.svelte.ts';
+	import { byVersion, type How, type Line, type Message } from '#lib/view/lines.ts';
 	import { nameOf, type Opened } from '#lib/view/opened.ts';
 	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import type { Unsent } from '#lib/view/unsent.svelte.ts';
+	import { isStuck, nextOf } from '#lib/view/waits.ts';
+	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
+	import SaidComments from './SaidComments.svelte';
 	import Turn from './Turn.svelte';
 	import Working from './Working.svelte';
 
@@ -25,6 +31,8 @@
 		id?: string;
 		/** Whether what's asked for makes a new prototype. */
 		fresh: boolean;
+		/** The comments on it, which are said here as the messages are. */
+		comments?: Comments;
 		/** Its versions, once there's one. */
 		versions: Version[];
 		/** The one that's open, which a change goes to, and its step when that's an older one. */
@@ -40,12 +48,13 @@
 		onasked: (id: string) => void;
 		/** Called with what to show. */
 		onversion: (to: Opened) => void;
-		/** Called with a comment to show where it was. */
-		onshow: (comment: Comment) => void;
+		/** Called with a comment to open on the prototype. */
+		onopen: (line: Line, how: How) => void;
 	};
 	const {
 		id,
 		fresh,
+		comments,
 		versions,
 		opened,
 		unsent,
@@ -54,7 +63,7 @@
 		onpick,
 		onasked,
 		onversion,
-		onshow,
+		onopen,
 	}: Props = $props();
 
 	const chat = new Chat(() => id);
@@ -74,6 +83,57 @@
 				return Boolean(making) || isOther;
 			}) === true,
 	);
+	/** What each message has of comments. It's the same one until that changes, and not with each word an agent says. */
+	let kin: Message[] = [];
+	const messages = $derived.by(() => {
+		const now = (chat.turns ?? []).map(({ id, comments, began, state }) => {
+			return { id, comments, began, isOver: state !== 'waiting' && state !== 'working' };
+		});
+		const isSame = ({ id, comments: its, began, isOver }: Message, at: number) => {
+			const was = kin[at];
+			if (was?.id !== id || was.began !== began || was.isOver !== isOver) return false;
+			return its === was.comments || JSON.stringify(its) === JSON.stringify(was.comments);
+		};
+		if (now.length !== kin.length || !now.every(isSame)) kin = now;
+		return kin;
+	});
+	/** The comments as the chat has them: in the messages they went with, in none, and still to go. */
+	const said = $derived(chat.turns && comments?.inChat(messages));
+	/** A message, or comments on one version that are in none: `waits`, when they're still to go. */
+	type Row = { key: string; turn: TurnOf } | { key: string; lines: Line[]; waits: boolean };
+	/**
+	 * Each message, after the comments in none that were made before it began. What waits is always at the
+	 * end, whatever is said meanwhile. In one list, so that none is drawn anew as another comes before it.
+	 */
+	const rows = $derived.by(() => {
+		const others = [...(said?.others ?? [])];
+		const rows: Row[] = [];
+		const put = (all: Line[], waits = false) => {
+			for (const lines of byVersion(all)) {
+				const [first] = lines;
+				const key = waits ? `waits on ${first?.about.version}` : (first?.key ?? '');
+				rows.push({ key, lines, waits });
+			}
+		};
+		for (const turn of chat.turns ?? []) {
+			const { id, began } = turn;
+			if (began) {
+				const after = others.findIndex(({ at }) => at >= began);
+				put(others.splice(0, after < 0 ? others.length : after));
+			}
+			rows.push({ key: id, turn });
+		}
+		put(others);
+		put(said?.waits ?? [], true);
+		return rows;
+	});
+	/** Why those that are still to go didn't, when they didn't. */
+	const kept = $derived(
+		said?.waits.map(({ comment }) => comments?.goingOf(comment?.id)).find((one) => one?.why),
+	);
+	const isEmpty = $derived(chat.turns?.length === 0 && !said?.waits.length && !said?.others.length);
+	const inWords = (count: number) => (count === 1 ? '1 comment' : `${count} comments`);
+
 	/** What a message is for, as far as that has to be told. */
 	const target = $derived(opened && nameOf(opened, several));
 	/** For a screen reader, once a turn ends: what it says as it goes would be read over itself. */
@@ -174,6 +234,36 @@
 		void about;
 		return true;
 	});
+	// A comment or a reply added here is at the chat's end, as a message is. One from another window, or an
+	// answer, leaves who reads further up where they are.
+	let last: { of?: Comments; added: number } = { added: 0 };
+	$effect(() => {
+		const now = { of: comments, added: comments?.added ?? 0 };
+		if (now.of === last.of && now.added !== last.added) following = true;
+		last = now;
+	});
+
+	let thread = $state<HTMLDivElement>();
+	// Whose note is open on the prototype has its line in sight here.
+	$effect(() => {
+		const id = comments?.open;
+		if (id) untrack(() => bring(id));
+	});
+	async function bring(id: string) {
+		await tick();
+		const lines = thread?.querySelectorAll<HTMLElement>(`[data-comment="${id}"]`) ?? [];
+		const line = [...lines].findLast((one) => one.querySelector('[aria-current]'));
+		if (!thread || !line) return;
+		const all = thread.getBoundingClientRect();
+		const its = line.getBoundingClientRect();
+		if (its.top >= all.top && its.bottom <= all.bottom) return;
+		following = false;
+		thread.scrollTo({
+			top: thread.scrollTop + its.top - all.top - Math.max(0, (all.height - its.height) / 2),
+			behavior: prefersReducedMotion.current ? 'auto' : 'smooth',
+		});
+	}
+
 	/** The prototypes whose last message wasn't sent. */
 	const failed = new SvelteSet<string>();
 	/** Why nothing can be sent now. */
@@ -219,6 +309,25 @@
 	}}
 />
 
+<!-- Comments that are in no message. -->
+{#snippet those(lines: Line[], waits: boolean)}
+	{const letter = $derived(lines[0]?.about.version ?? '')}
+	{const on = $derived(named ? letter : undefined)}
+	{#if comments}
+		<SaidComments
+			{lines}
+			{comments}
+			title="{inWords(lines.length)}{on ? ` on ${on}` : ''}{waits ? ', not sent yet' : ''}"
+			{on}
+			{waits}
+			{onopen}
+		/>
+		{#if waits && versions.length && !versions.some((one) => one.letter === letter)}
+			<Aside end>Set aside, as {letter} was removed.</Aside>
+		{/if}
+	{/if}
+{/snippet}
+
 <section
 	class="chat h-full bg-background-100"
 	aria-label="Chat with your agent"
@@ -230,7 +339,7 @@
 				An app, a site, a presentation: say what it's for, and {names[agent]} makes it on the right.
 			</Notice>
 		</div>
-	{:else if chat.turns && !chat.turns.length}
+	{:else if isEmpty}
 		<div class="grid overflow-auto p-6">
 			<Notice title="Ask for a change">
 				{names[agent]} makes its next step, or more versions to compare. What you have stays.
@@ -238,19 +347,38 @@
 		</div>
 	{:else}
 		{#key about}
-			<ChatThread bind:isFollowing={following} contentClass="flex flex-col gap-5">
-				{#each chat.turns as turn (turn.id)}
-					<Turn
-						{turn}
-						{versions}
-						{named}
-						{onversion}
-						{onshow}
-						which={forWhich(turn)}
-						onagain={() => change((id) => again(id, turn.id, { agent, ...opened }))}
-						ontakeback={() => change((id) => takeBack(id, turn.id))}
-					/>
+			<ChatThread
+				bind:isFollowing={following}
+				bind:element={thread}
+				contentClass="flex flex-col gap-5"
+			>
+				{#each rows as row (row.key)}
+					{#if 'turn' in row}
+						{const { turn } = $derived(row)}
+						<Turn
+							{turn}
+							lines={said?.sent.get(turn.id) ?? []}
+							{comments}
+							{versions}
+							{named}
+							{onversion}
+							{onopen}
+							which={forWhich(turn)}
+							onagain={() => change((id) => again(id, turn.id, { agent, ...opened }))}
+							ontakeback={() => change((id) => takeBack(id, turn.id))}
+						/>
+					{:else}
+						{@render those(row.lines, row.waits)}
+					{/if}
 				{/each}
+				{#if kept?.why && comments}
+					<Aside end does={isStuck(kept) ? { 'Try again': comments.tryAgain } : {}}>
+						{#if !kept.why.inChat}
+							<Problem problem={kept.why} />
+						{/if}
+						{nextOf(kept.why)}
+					</Aside>
+				{/if}
 			</ChatThread>
 		{/key}
 	{/if}

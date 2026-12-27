@@ -19,6 +19,8 @@
 		look?: Look;
 		/** Still being written, and not open here. */
 		unsent?: boolean;
+		/** Where it was, for one that's gone from the page and open. */
+		past?: boolean;
 	};
 </script>
 
@@ -54,10 +56,10 @@
 </script>
 
 <div class="marks">
-	{#each marks as { id, box, rect, paths, name, onundo, live, unsent, look } (id)}
+	{#each marks as { id, box, rect, paths, name, onundo, live, unsent, past, look } (id)}
 		{const at = $derived(box ?? rect)}
 		{#if paths.length}
-			<svg aria-hidden="true" class={[look, { unsent }]}>
+			<svg aria-hidden="true" class={[look, { unsent, past }]}>
 				{#each paths as path, index (index)}
 					<path d={path} />
 				{/each}
@@ -66,7 +68,7 @@
 		{#if box}
 			{const its = $derived(boxOf(box))}
 			<span
-				class={['box', look, { live, unsent }]}
+				class={['box', look, { live, unsent, past }]}
 				style:left="{its.across.from}px"
 				style:top="{its.down.from}px"
 				style:width="{its.across.length}px"
@@ -152,12 +154,16 @@
 		--color: var(--color-mark-undone);
 	}
 
-	.box.unsent {
+	.box:is(.unsent, .past) {
 		border-style: dashed;
 	}
 
-	.unsent path {
+	:is(.unsent, .past) path {
 		stroke-dasharray: 7 7;
+	}
+
+	.past {
+		opacity: 0.75;
 	}
 
 	/* It starts where its part does, or as far before that as it takes to fit. */

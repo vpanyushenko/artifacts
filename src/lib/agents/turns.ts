@@ -1,7 +1,8 @@
 // A conversation's turns: how they're kept, their order, and what the history says of each step.
+import { asSent, lastOf } from '../core/comment.ts';
 import { firstLetter, readAt } from '../core/letters.ts';
 import { atName } from '../core/step.ts';
-import type { At, Comment, Story, Unchanged } from '../core/types.ts';
+import type { At, Story, Unchanged } from '../core/types.ts';
 import type { AgentId, Made, Problem, Turn } from './types.ts';
 
 /** A turn from before there could be several versions, whose steps were numbers alone. */
@@ -45,7 +46,7 @@ export function anewOf(turn: Turn, id: string, agent: AgentId, on?: At): Turn {
 	const all = [...(turn.had ?? []), ...(turn.made ?? []), ...(turn.same ?? [])];
 	const had = all.map(({ version, step }) => ({ version, step }));
 	// As they were sent. What came of them so far is told with the turn before.
-	const its = comments.map(({ was, again, answer, ...one }) => one);
+	const its = comments.map(({ was, ...one }) => asSent(one));
 	return {
 		id: hasCome(turn) ? id : turn.id,
 		ask,
@@ -92,23 +93,6 @@ export function addMade(turns: Turn[], turn: Turn, made: Made) {
 }
 
 /**
- * The older step a comment is for, or nothing for its version's newest. One made on an older step is for
- * that, and one made as an agent was changing that step for what came of it. So it never takes away
- * what a newer step has, unless the person went back for that.
- */
-export function olderOf(turns: Turn[], comment: Pick<Comment, 'version' | 'step' | 'newest'>) {
-	const { version, step, newest } = comment;
-	if (!newest) return;
-	const hasNext = turns.some(({ on, made = [] }) =>
-		made.some((one) => {
-			const from = one.from ?? (on?.version === version ? on.step : undefined);
-			return one.version === version && one.step > newest && from === step;
-		}),
-	);
-	return hasNext ? undefined : step;
-}
-
-/**
  * Which versions a turn was to change and didn't, for where there's no chat to say it. Those it did
  * change show it in the switch between versions.
  */
@@ -128,27 +112,38 @@ function inALine(text: string) {
 /** What a turn asked for. In quotes, as what was done stands under it. */
 function askedOf({ ask, comments = [] }: Turn): string | undefined {
 	const [first] = comments;
-	const words = inALine(ask || first?.words || '');
+	const words = inALine(ask || (first && lastOf(first).words) || '');
 	const said = words ? `“${words}”` : first && 'A drawing';
 	const more = ask ? 0 : comments.length - 1;
 	return said && `${said}${more > 0 ? `, and ${more} more` : ''}`;
 }
 
 /**
- * What the history says of a step `turn` makes once `count` pieces are said: all of them, until it's
- * kept. As in the chat, the last one tells of it, when that was said since the version before was
- * ready. Several that were ready at once are told of together.
+ * What the history says of a step of `version` that `turn` makes, `from` another one than its own as in
+ * `Made`, once `count` pieces are said: all of them, until it's kept. As in the chat, the last one tells
+ * of it, when that was said since the version before was ready. Several that were ready at once are told
+ * of together.
  */
-export function storyOf(turn: Turn, count = turn.said.length): Story {
-	const others = [...(turn.made ?? []), ...(turn.same ?? [])].map(({ said }) => said);
-	const from = Math.max(0, ...others.filter((said) => said < count));
-	return { asked: askedOf(turn), did: inALine(turn.said.slice(from, count).at(-1) ?? '') };
+export function storyOf(
+	turn: Turn,
+	{ version, from }: Pick<Made, 'version' | 'from'>,
+	count = turn.said.length,
+): Story {
+	const { on, made = [], same = [], said } = turn;
+	const others = [...made, ...same].map((one) => one.said);
+	const first = Math.max(0, ...others.filter((one) => one < count));
+	const was = from ?? (on?.version === version ? on.step : undefined);
+	return {
+		asked: askedOf(turn),
+		did: inALine(said.slice(first, count).at(-1) ?? ''),
+		...(was && { from: was }),
+	};
 }
 
 /** The same for every step they made, by the step's name. */
 export const allStories = (turns: Turn[]): Record<string, Story> =>
 	Object.fromEntries(
 		turns.flatMap((turn) =>
-			(turn.made ?? []).map((one) => [atName(one), storyOf(turn, one.said)] as const),
+			(turn.made ?? []).map((one) => [atName(one), storyOf(turn, one, one.said)] as const),
 		),
 	);

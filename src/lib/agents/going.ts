@@ -1,7 +1,7 @@
 // When comments go. They go to an agent by themselves, once the person has left the prototype alone for a
 // while. The wait is here, on the server: one for every window, so it goes on whatever becomes of the
 // one it began in, and a comment goes once.
-import { isNew } from '../core/comment.ts';
+import { isWaiting, lastOf } from '../core/comment.ts';
 import { type Doing, type Going, type GoingNow, goesAfter, leftAfter } from '../core/going.ts';
 import type { Prototypes } from '../core/prototypes.ts';
 import type { Comment } from '../core/types.ts';
@@ -50,7 +50,10 @@ type Wait = {
 /** How it stands: what to tell of it, those that go now, and how long until that can change by itself. */
 type Stand = { going: Going; due: Comment[]; next?: number };
 
-const asIs = ({ id, words }: Comment) => `${id} ${words}`;
+const asIs = (comment: Comment) => {
+	const { id, words } = lastOf(comment);
+	return `${id} ${words}`;
+};
 const idOf = ({ id }: { id: string }) => id;
 
 export type Goings = Awaited<ReturnType<typeof openGoings>>;
@@ -87,7 +90,7 @@ export async function openGoings(
 	function readyIn(id: string): Comment[] {
 		const halves = prototypes.unsent.of(id).map(idOf);
 		return (prototypes.commentsOf(id) ?? []).filter(
-			(one) => isNew(one) && !halves.includes(one.id) && prototypes.newest(id, one.version),
+			(one) => isWaiting(one) && !halves.includes(one.id) && prototypes.newest(id, one.version),
 		);
 	}
 
@@ -204,9 +207,9 @@ export async function openGoings(
 			const due = stand(id, wait)?.due ?? [];
 			const [first] = due;
 			if (!first) return;
-			const step = chats.olderFor(id, first);
+			const step = prototypes.olderFor(id, first);
 			const ids = due
-				.filter((one) => one.version === first.version && chats.olderFor(id, one) === step)
+				.filter((one) => one.version === first.version && prototypes.olderFor(id, one) === step)
 				.map(idOf);
 			for (const one of ids) wait.now.delete(one);
 			await chats.send(id, ids, agent, { version: first.version, step });
@@ -278,7 +281,7 @@ export async function openGoings(
 	}
 	chats.onRest(rest);
 
-	/** Someone added, changed or took back a comment, or one came back. */
+	/** Someone added, changed, replied to or took back a comment, or one came back. */
 	function hear(id: string) {
 		const wait = waitOf(id);
 		const ready = readyIn(id).map(asIs);
@@ -290,7 +293,7 @@ export async function openGoings(
 			// What nobody can tell the end of is tried again with something new, and never by itself. What
 			// has one is looked at only while there are any that wait for it.
 			const isOver = stuck.ends
-				? !prototypes.commentsOf(id)?.some(isNew)
+				? !prototypes.commentsOf(id)?.some(isWaiting)
 				: ready.some((one) => !stuck.of.includes(one));
 			if (isOver) wait.stuck = undefined;
 		}

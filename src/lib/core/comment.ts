@@ -10,7 +10,9 @@ import type {
 	Part,
 	Point,
 	Rect,
+	Said,
 	Shape,
+	Step,
 	Unsent,
 } from './types.ts';
 
@@ -113,7 +115,7 @@ export function readNewComment(value: unknown): NewComment | undefined {
 	return about && saysAny({ words, about }) ? { id: value.id, words, ...about } : undefined;
 }
 
-function readSent(value: unknown): Comment['sent'] {
+function readSent(value: unknown): Said['sent'] {
 	if (!isFields(value)) return;
 	const message = readText(value.in, 100);
 	if (!message) return;
@@ -129,22 +131,96 @@ export function readAnswer(value: unknown): Answer | undefined {
 	return { says, done, ...(Number.isSafeInteger(step) && { step: step as number }) };
 }
 
-export function readComment(value: unknown): Comment | undefined {
-	const comment = readNewComment(value);
-	if (!comment || !isFields(value)) return;
+/** What there is to know of something that was said, besides its words. */
+function readSaid(value: Fields): Omit<Said, 'id' | 'words'> {
 	const edited = readDate(value.edited);
-	const picture = readText(value.picture, 200);
 	const sent = readSent(value.sent);
 	const answer = readAnswer(value.answer);
 	return {
-		...comment,
 		made: readDate(value.made) ?? new Date(0).toISOString(),
 		...(edited && { edited }),
-		...(picture && { picture }),
 		...(sent && { sent }),
 		...(answer && { answer }),
 	};
 }
 
-/** Whether it's still the person's to send. */
-export const isNew = ({ sent, answer }: Pick<Comment, 'sent' | 'answer'>) => !sent && !answer;
+/** What's sent to add a reply. One always has words. */
+export function readNewReply(value: unknown): Pick<Said, 'id' | 'words'> | undefined {
+	if (!isFields(value) || !isId(value.id)) return;
+	const words = readWords(value.words);
+	return words ? { id: value.id, words } : undefined;
+}
+
+export function readReply(value: unknown): Said | undefined {
+	const reply = readNewReply(value);
+	return reply && { ...reply, ...readSaid(value as Fields) };
+}
+
+/** The number the file has for it. */
+export function numberOf(value: unknown): number | undefined {
+	const number = isFields(value) ? value.number : undefined;
+	return Number.isSafeInteger(number) && Number(number) > 0 ? Number(number) : undefined;
+}
+
+/** Nothing for one without its number, which the file's reader gives each. */
+export function readComment(value: unknown): Comment | undefined {
+	const comment = readNewComment(value);
+	const number = numberOf(value);
+	if (!comment || !number || !isFields(value)) return;
+	const { replies: all } = value;
+	const picture = readText(value.picture, 200);
+	const replies = Array.isArray(all) ? all.map(readReply).filter((one) => one !== undefined) : [];
+	// It was called closed before there were replies.
+	const resolved = readDate(value.resolved) ?? readDate(value.closed);
+	return {
+		...comment,
+		...readSaid(value),
+		number,
+		...(picture && { picture }),
+		...(replies.length && { replies }),
+		...(resolved && { resolved }),
+	};
+}
+
+type Talk = Said & { replies?: Said[] };
+
+/** All that was said on a comment, oldest first: what it was made with, and each reply. */
+export const saidOn = (comment: Talk): Said[] => [comment, ...(comment.replies ?? [])];
+
+/** What was said on it last, which is how it stands. */
+export const lastOf = (comment: Talk): Said => comment.replies?.at(-1) ?? comment;
+
+/** Whether what was said last is still to go to the agent. A resolved one stays here. */
+export function isWaiting(comment: Talk & Pick<Comment, 'resolved'>) {
+	const { sent, answer } = lastOf(comment);
+	return !comment.resolved && !sent && !answer;
+}
+
+/** Whether there's something left to do of it: it isn't resolved, nor done by its agent's word. */
+export const isOpen = (comment: Talk & Pick<Comment, 'resolved'>) =>
+	!comment.resolved && !lastOf(comment).answer?.done;
+
+/**
+ * The older step a comment is for, or a new one that's half written, by the `steps` of its version.
+ * Nothing is the newest, whichever that is by then. One made on an older step is for that until it's
+ * answered, and one made as an agent was changing that step for what came of it. So it never takes away
+ * what a newer step has, unless the person went back for that.
+ */
+export function olderOf(
+	{ step, newest, answer }: Pick<Comment, 'step' | 'newest' | 'answer'>,
+	steps: Step[],
+): number | undefined {
+	if (!newest || answer) return;
+	const hasNext = steps.some(({ number, from }) => number > newest && from === step);
+	return hasNext ? undefined : step;
+}
+
+/** It as it goes to the agent: with nothing yet of what comes of what was said last. */
+export function asSent<One extends Talk>(comment: One): One {
+	const bare = <Any extends Said>({ sent, answer, ...said }: Any) => said as Any;
+	const { replies } = comment;
+	const last = replies?.at(-1);
+	return replies && last
+		? { ...comment, replies: [...replies.slice(0, -1), bare(last)] }
+		: bare(comment);
+}

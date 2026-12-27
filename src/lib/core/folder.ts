@@ -5,7 +5,7 @@
 import type { Stats } from 'node:fs';
 import { lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { readComment } from './comment.ts';
+import { numberOf, readComment } from './comment.ts';
 import { byLetter, firstLetter, isLetter } from './letters.ts';
 import { type Note, type Notes, notesFile, parseNotes } from './notes.ts';
 import type { At, Comment } from './types.ts';
@@ -123,12 +123,34 @@ function titleOf(html: string): string | undefined {
 
 export const commentsFile = 'comments.json';
 
+/**
+ * Gives each comment the number it's known by from then on. Those kept before they had one get theirs in
+ * the order they were made.
+ */
+function giveNumbers(comments: unknown[]) {
+	const taken = new Set(comments.map(numberOf));
+	let last = 0;
+	for (const one of comments) {
+		if (typeof one !== 'object' || one === null) continue;
+		const number = numberOf(one);
+		if (number) last = Math.max(last, number);
+		else {
+			do last += 1;
+			while (taken.has(last));
+			Object.assign(one, { number: last });
+		}
+	}
+}
+
 /** Everything comments.json lists, deleted ones and what isn't a comment too. Undefined when it isn't a list. */
 export async function readCommentsFile(root: string, id: string): Promise<unknown[] | undefined> {
 	const text = (await readOwn(root, id, commentsFile)) ?? '[]';
 	try {
 		const comments: unknown = JSON.parse(text);
-		if (Array.isArray(comments)) return comments;
+		if (Array.isArray(comments)) {
+			giveNumbers(comments);
+			return comments;
+		}
 	} catch {}
 	console.warn(`${join(root, id, commentsFile)} isn't a JSON list, so its comments don't show.`);
 }
@@ -137,14 +159,10 @@ export async function readCommentsFile(root: string, id: string): Promise<unknow
 export const isDeleted = (comment: unknown) =>
 	typeof comment === 'object' && comment !== null && 'deleted' in comment;
 
-/** Whether it no longer shows: one that's closed stays in the file too, to reopen. */
-export const isGone = (comment: unknown) =>
-	isDeleted(comment) || (typeof comment === 'object' && comment !== null && 'closed' in comment);
-
 async function readComments(root: string, id: string): Promise<Comment[]> {
 	const comments = (await readCommentsFile(root, id)) ?? [];
 	return comments
-		.filter((comment) => !isGone(comment))
+		.filter((comment) => !isDeleted(comment))
 		.map(readComment)
 		.filter((comment) => comment !== undefined);
 }

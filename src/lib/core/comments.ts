@@ -1,19 +1,17 @@
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Marked, TakenPage } from '../frame/picture.ts';
-import { isNew, readComment, readWords } from './comment.ts';
+import { lastOf, numberOf, readComment, readWords, saidOn } from './comment.ts';
 import { commentsFile, isDeleted, own, readCommentsFile, readOwn, writeOwn } from './folder.ts';
-import { isWithAgent, keepSent, takeOut } from './sending.ts';
+import { askAgain, isWithAgent, type Kept, keepSent, lastKept, takeOut } from './sending.ts';
 import { isDrawn, placeShape } from './shape.ts';
-import type { Comment, NewComment, Rect } from './types.ts';
+import type { Comment, NewComment, Rect, Said } from './types.ts';
 
 type DrawPage = (
 	page: TakenPage,
 	mark: Marked,
 	screen: { width: number; height: number },
 ) => Promise<Uint8Array | undefined>;
-
-type Kept = Record<string, unknown>;
 
 /**
  * How long the file has a deleted comment, in milliseconds: longer than any window can bring it back.
@@ -76,18 +74,30 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 			return Boolean(kept);
 		});
 	const now = () => new Date().toISOString();
+	/** Still waiting to go to the agent, it's in that message no more. */
+	const leaveMessage = (kept: Kept) => {
+		const last = lastKept(kept);
+		if (!Object(last.sent).begun && !last.answer) delete last.sent;
+	};
+	const bringBack = (kept: Kept) => {
+		for (const how of ['deleted', 'resolved', 'closed']) delete kept[how];
+	};
+	/** Has what was said last say `words`, which said `was` when that was begun. */
 	const write = (kept: Kept, words: string, was?: string) => {
 		// Words saved for one another window took off the prototype bring it back.
-		delete kept.deleted;
-		delete kept.closed;
-		const there = readWords(kept.words) ?? '';
+		bringBack(kept);
+		const last = lastKept(kept);
+		const there = readWords(last.words) ?? '';
 		const next = there === was ? words : both(there, words, was);
 		if (next === there) return;
-		const { sent, answer } = readComment(kept) ?? {};
+		const comment = readComment(kept);
+		const { sent, answer } = comment ? lastOf(comment) : {};
 		// The agent has the words it had. One that's still waiting to go to it goes with these.
-		if (sent?.begun || answer) takeOut(kept);
-		kept.words = next;
-		kept.edited = now();
+		if (sent?.begun || answer) takeOut(last);
+		// Whichever step it was made for, once that was answered it's for the newest.
+		if (answer) delete kept.newest;
+		last.words = next;
+		last.edited = now();
 	};
 
 	return {
@@ -95,47 +105,62 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 		add: (id: string, comment: NewComment) =>
 			change(id, (comments) => {
 				const { words, ...rest } = comment;
-				const made: Comment = { ...rest, words, made: now() };
 				const there = comments.find((one) => readComment(one)?.id === comment.id);
-				if (there) write(there as Kept, words);
-				else comments.push(made);
+				const number = 1 + Math.max(0, ...comments.map((one) => numberOf(one) ?? 0));
+				const made: Comment = { ...rest, words, number, made: now() };
+				if (!there) comments.push(made);
+				// Once there's a reply, what it was made with was heard long ago.
+				else if (!readComment(there)?.replies) write(there as Kept, words);
 				return true;
 			}),
 		/**
-		 * `was` is what it said when the change was begun. Words written for a comment deleted or closed
-		 * meanwhile bring it back. Only a drawing can be left with none.
+		 * Changes what was said last on it. `was` is what that said when the change was begun. Words written
+		 * for a comment deleted or resolved meanwhile bring it back. Only a drawing can be left with none.
 		 */
 		edit: (id: string, comment: string, words: string, was?: string) =>
 			changeOne(id, comment, (kept) => {
-				if (words || isDrawn(readComment(kept)?.shape)) write(kept, words, was);
+				const { replies, shape } = readComment(kept) ?? {};
+				if (words || (!replies && isDrawn(shape))) write(kept, words, was);
+			}),
+		/**
+		 * Goes on with it, which opens it again when it was resolved. Sent again, or from two windows, a
+		 * reply is still added once. Where what was said before is still to go, it's more of that. Whichever
+		 * step the comment was made for, from then on it's for the newest, where a reply is written.
+		 */
+		reply: (id: string, comment: string, { id: reply, words }: Pick<Said, 'id' | 'words'>) =>
+			changeOne(id, comment, (kept) => {
+				const its = readComment(kept);
+				if (!its) return;
+				const { id: last, words: before, sent, answer } = lastOf(its);
+				if (last === reply) return write(kept, words);
+				if (saidOn(its).some((one) => one.id === reply)) return;
+				bringBack(kept);
+				delete kept.newest;
+				if (!sent?.begun && !answer) {
+					const isThere = `\n${before}`.endsWith(`\n${words}`);
+					if (!isThere) write(kept, [before, words].filter(Boolean).join('\n'), before);
+					return;
+				}
+				const said: Said = { id: reply, words, made: now() };
+				kept.replies = [...(Array.isArray(kept.replies) ? kept.replies : []), said];
 			}),
 		remove: (id: string, comment: string) =>
 			changeOne(id, comment, (kept) => {
 				if (!isDeleted(kept)) kept.deleted = now();
-				// Still waiting to go to the agent, it's in that message no more.
-				if (!readComment(kept)?.sent?.begun) delete kept.sent;
+				leaveMessage(kept);
 			}),
-		/**
-		 * It leaves the prototype, and there's nothing to tell the agent. One that another window just
-		 * changed is to send again, so it stays.
-		 */
-		close: (id: string, comment: string) =>
+		/** The person is done with it, whatever was said of it: it leaves the prototype. */
+		resolve: (id: string, comment: string) =>
 			changeOne(id, comment, (kept) => {
-				const one = readComment(kept);
-				if (one && !isNew(one)) kept.closed ??= now();
+				if (!readComment(kept)?.resolved) kept.resolved = now();
+				leaveMessage(kept);
 			}),
-		/** Brings back one that was deleted or closed, as it was. */
-		restore: (id: string, comment: string) =>
+		/** Brings back one that was `deleted`, still resolved if it was that before, or one that was `resolved`. */
+		restore: (id: string, comment: string, was: 'deleted' | 'resolved') =>
 			changeOne(id, comment, (kept) => {
-				delete kept.deleted;
-				delete kept.closed;
-			}),
-		/** It's the person's to send again, whatever was said of it. */
-		reopen: (id: string, comment: string) =>
-			changeOne(id, comment, (kept) => {
-				delete kept.deleted;
-				delete kept.closed;
-				takeOut(kept);
+				if (was === 'deleted') delete kept.deleted;
+				else bringBack(kept);
+				if (!readComment(kept)?.resolved) askAgain(kept);
 			}),
 		/** Takes out what was deleted long ago, with its picture, as each change does too. */
 		async tidy(id: string) {

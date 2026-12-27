@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
 	import { Marker } from 'tglow-ui';
+	import { lastOf } from '../core/comment.ts';
 	import { firstLetter } from '../core/letters.ts';
 	import type { Comment, Prototype, Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
 	import { narrow, touched } from '../narrow.ts';
 	import AllComments from './AllComments.svelte';
 	import CommentButton from './CommentButton.svelte';
-	import { Comments } from './comments.svelte.ts';
 	import FirstTime from './FirstTime.svelte';
 	import type { Feed } from './feed.svelte.ts';
 	import History from './History.svelte';
-	import Markup from './Markup.svelte';
+	import type { How, Line } from './lines.ts';
+	import Markup, { type Pointed } from './Markup.svelte';
 	import { leaves } from './Over.svelte';
 	import { nameOf, type Opened } from './opened.ts';
 	import { ready } from './ready.ts';
@@ -21,7 +22,7 @@
 	import { say } from './say.ts';
 	import { Seen } from './seen.svelte.ts';
 	import { shownOf } from './shown.ts';
-	import type { ViewSize } from './sizes.ts';
+	import { isViewSize, type ViewSize } from './sizes.ts';
 	import Tools from './Tools.svelte';
 	import Trouble from './Trouble.svelte';
 	import { Timeline } from './timeline.svelte.ts';
@@ -37,10 +38,11 @@
 		feed: Feed;
 		size: ViewSize;
 		onversion: (to: Opened) => void;
-		/** Whether there's no chat beside it, so what came of a message is said here. */
+		/**
+		 * Whether there's no chat beside it. What came of a message is said here then, and its comments have
+		 * a list of their own. A chat has them itself: see `inChat` in comments.svelte.ts, and `open` here.
+		 */
 		alone?: boolean;
-		/** A comment to show where it was, on the step it was made on. */
-		pointed?: { comment: Comment };
 		/** What's at the end of its tools. */
 		end?: Snippet;
 	};
@@ -52,7 +54,6 @@
 		size: picked = $bindable(),
 		onversion,
 		alone = false,
-		pointed,
 		end,
 	}: Props = $props();
 
@@ -67,31 +68,10 @@
 	const several = $derived(versions.length > 1);
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 
-	// The comments on each version have their own Undo, which holds while another one is open. Their
-	// list starts closed.
-	const kept = new Map<string, Comments>();
-	function commentsOn(version: string) {
-		const key = `${id} ${version}`;
-		const its =
-			kept.get(key) ??
-			new Comments(id, version, () => prototype.comments, {
-				unsent: feed.unsent,
-				now: () => feed.now,
-				isWorking: () => prototype.working,
-				goings: feed.going,
-			});
-		kept.set(key, its);
-		return its;
-	}
-	const comments = $derived(commentsOn(letter));
-	const later = $derived(closed ? `You can do this ${comments.sign.once}` : undefined);
+	const comments = $derived(feed.commentsOn(id));
+	const later = $derived(comments.off);
 	/** How those that aren't sent yet stand, on all of its versions: they go by themselves. */
 	const going = $derived(feed.going.of(id));
-	/** That in words, said once: not again each time the wait starts over. */
-	let wait = $state('');
-	$effect(() => {
-		wait = going ? (toldOf(going) ?? untrack(() => wait)) : '';
-	});
 	async function change(done: Promise<boolean>) {
 		if (!(await done)) say('That wasn’t done. Check that artifacts is open, then try again.');
 	}
@@ -113,7 +93,36 @@
 	});
 	const newest = $derived(versions.find((one) => one.letter === letter)?.steps.at(-1)?.number);
 	const older = $derived(step.number === newest ? undefined : step.number);
-	const count = $derived(comments.of(older).length + comments.newOnes(older).length);
+	const on = $derived({ version: letter, step: step.number, older: Boolean(older) });
+	/** Its comments as their list has them, where there's one. */
+	const lines = $derived(comments.listed(on));
+	$effect(() => {
+		if (!alone) listed = false;
+	});
+
+	/** One picked in a list or a chat, until its step shows and it's opened there. */
+	let pointed = $state.raw<Pointed>();
+	/**
+	 * Opens a comment where it is, or was, from its line in a list or a chat: on its version, its step and
+	 * at the size it was made at, unless it's in sight already. `how` has it open to be written in.
+	 */
+	export function open(line: Line, how: How = 'read') {
+		const { version, size } = line.about;
+		if (!versions.some((one) => one.letter === version)) return say(`${version} was removed.`);
+		const to = comments.opensOn(line, on, how);
+		pointed = { line, how, older: to };
+		const isHere = version === letter && to === older;
+		const place = isHere && comments.shows?.places[line.comment?.id ?? line.key];
+		if (typeof place !== 'object' && isViewSize(size.name)) picked = size.name;
+		if (!isHere) onversion({ version, step: to });
+	}
+	// Something else was opened since.
+	$effect(() => {
+		void [id, letter, older];
+		untrack(() => {
+			if (pointed?.line.about.version !== letter || pointed.older !== older) pointed = undefined;
+		});
+	});
 	let commenting = $state(true);
 	/** Whether the next comment is drawn with no key held. It's for the version that's open. */
 	let drawing = $derived.by(() => {
@@ -183,9 +192,13 @@
 	 * work, `says`.
 	 */
 	const room = $derived.by(() => {
+		// Beside a chat, which has the comments, there's no number of them.
+		const none = alone ? 0 : 54;
 		// In pixels: a button that's its icon alone, a number of comments with “On it”, the row but for the
 		// versions, and in two rows the second but for them. Then what a name adds to its button.
-		const [button, state, row, under] = touched.current ? [44, 130, 316, 128] : [36, 126, 318, 136];
+		const [button, state, row, under] = touched.current
+			? [44, 130 - none, 316 - none, 128]
+			: [36, 126 - none, 318 - none, 136];
 		const names = { comment: 78, size: 65, past: 66 };
 		// The least a version takes, and what it has with the kit's 10 px on either side of the widest.
 		const least = touched.current ? 44 : 32;
@@ -210,10 +223,13 @@
 	});
 
 	const noList = $derived(closed && !markup ? `You can see them ${comments.sign.once}` : undefined);
-	/** All its comments, and their list. */
+	/** Its comments and their list, where there's no chat. */
 	const all = {
 		get count() {
-			return count;
+			return lines.here.filter((line) => !comments.offered(line)).length;
+		},
+		get any() {
+			return alone && lines.here.length + lines.past.length > 0;
 		},
 		get listed() {
 			return listed;
@@ -226,23 +242,32 @@
 		},
 	};
 
-	// The agent's answers open by themselves as they come, but not those that were there already. Those
-	// that came to another version meanwhile open with it. One sent again is answered again, in another
-	// message. While more wait to go the person is still at it, and the list would be in their way.
+	// Where there's no chat to say them, the agent's answers open by themselves as they come, but not those
+	// that were there already. Those that came to another version meanwhile open with it. A reply is
+	// answered in another message. While more wait to go the person is still at it, and the list would be in
+	// their way.
 	const answersIn = (all: Comment[]) =>
-		all.filter(({ answer }) => answer).map((one) => `${one.id} ${one.sent?.in}`);
-	const answers = $derived(answersIn(comments.of(older)));
+		all.map(lastOf).flatMap(({ id, sent, answer }) => (answer ? [`${id} ${sent?.in}`] : []));
+	const answers = $derived(answersIn(comments.standing(on)));
+	/** Whether the list is to open by itself, once nobody scrolls or presses what's under it. */
+	let toList = $state(false);
+	/** Under the history or a phone's panel it would be in the way, so it waits for those. */
+	const isUnder = $derived(timeline.isShown || toolsTop !== undefined);
 	let known: { of: string; answers: Set<string> } | undefined;
 	$effect(() => {
 		// Those there as it opens are seen on every version, not only on the one that's open.
 		const seen =
 			known?.of === id ? known.answers : new Set(untrack(() => answersIn(prototype.comments)));
 		known = { of: id, answers: seen };
-		// Under the history or a phone's panel it would be in the way, so it waits for those.
-		if (markup?.of() !== letter || timeline.isShown || toolsTop !== undefined) return;
+		if (markup?.of() !== letter || isUnder) return;
 		const isNews = answers.some((one) => !seen.has(one));
 		for (const one of answers) seen.add(one);
-		if (isNews) untrack(() => !going && markup?.showList());
+		if (isNews && alone) toList = true;
+	});
+	$effect(() => {
+		if (!toList || isUnder || isPressed || markup?.isDown()) return;
+		toList = false;
+		untrack(() => !going && markup?.showList());
 	});
 
 	// On to what came first of a message, from the step it was asked on, wherever that was done: what
@@ -292,14 +317,25 @@
 		const { trouble, unchanged } = prototype;
 		return trouble || unchanged ? `${id} ${JSON.stringify([trouble, unchanged])}` : '';
 	});
-	// Why comments couldn't go, where no message says it: with nobody signed in, none was sent.
+	// Why comments couldn't go, where no message says it: with nobody signed in, none was sent. A chat says
+	// it where they are.
 	const unsent = $derived.by(() => {
 		const { why } = going ?? {};
-		return closed || !why || why.inChat || why.byPerson ? '' : `${id} ${why.says}`;
+		if (!alone || closed || !why || why.inChat || why.byPerson) return '';
+		return `${id} ${why.says}`;
 	});
 	let shut = $state('');
 	$effect(() => {
 		if (!told && !unsent) shut = '';
+	});
+
+	/** How they stand in words, said once: not again each time the wait starts over. */
+	let wait = $state('');
+	$effect(() => {
+		// What a notice here or a message in the chat says isn't said twice.
+		const isSaid = going?.why && (unsent || (going.why.inChat && !going.why.byPerson));
+		if (!going || isSaid) wait = '';
+		else wait = toldOf(going) ?? untrack(() => wait);
 	});
 
 	/** What a phone's tools stay clear of at the top. A notice gives way to their panel, as far as it can. */
@@ -426,11 +462,18 @@
 				{#key shown.version}
 					<Markup
 						{...shown}
-						comments={commentsOn(shown.version)}
+						{comments}
 						newest={versions.find((one) => one.letter === shown.version)?.steps.at(-1)?.number}
 						{size}
 						{drafting}
-						{pointed}
+						onopen={open}
+						bind:pointed={
+							// Its note takes the keyboard, which it can't until the history has gone.
+							() => (timeline.isShown ? undefined : pointed),
+							(to) => {
+								pointed = to;
+							}
+						}
 						bind:commenting
 						bind:drawing
 						bind:listed

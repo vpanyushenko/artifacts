@@ -219,8 +219,25 @@ export function runFrame(
 			zooms = now;
 		},
 		take: takePage,
-		painted: () =>
-			new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+		async painted() {
+			const frame = () => new Promise(requestAnimationFrame);
+			await frame();
+			await frame();
+			// Its first picture can be on screen later than that. The browser says when it is, or never does, of
+			// a page with nothing in it: nobody waits for it by then. Safari says it of no sealed page.
+			if (!PerformanceObserver.supportedEntryTypes.includes('paint')) return;
+			if (performance.getEntriesByType('paint').length) return;
+			await new Promise<void>((done) => {
+				const over = () => {
+					seen.disconnect();
+					clearTimeout(late);
+					done();
+				};
+				const seen = new PerformanceObserver(over);
+				const late = setTimeout(over, 1000);
+				seen.observe({ type: 'paint', buffered: true });
+			});
+		},
 	};
 	port.onmessage = async ({ data: { id, ask, about } }) => {
 		let answer: unknown;

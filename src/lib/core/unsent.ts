@@ -2,11 +2,11 @@
 // closed window nor a stopped app loses it. Every window hears of it as it's typed.
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { isId, readAbout, saysAny } from './comment.ts';
+import { isId, readAbout, saidOn, saysAny } from './comment.ts';
 import { readOwn, writeOwn } from './folder.ts';
 import type { Middleware } from './http.ts';
 import { answer, readFields } from './json.ts';
-import type { Unsent, UnsentNow } from './types.ts';
+import type { Comment, Unsent, UnsentNow } from './types.ts';
 
 export const unsentFile = 'unsent.json';
 
@@ -19,7 +19,7 @@ const longest = 100_000;
 const goneKept = 100;
 
 export function readUnsent(value: unknown): Unsent | undefined {
-	const { id, words, at, was, about } = Object(value);
+	const { id, words, at, was, about, to } = Object(value);
 	if (!isId(id) && id !== 'chat') return;
 	if (typeof words !== 'string' || typeof at !== 'number') return;
 	const read = about === undefined ? undefined : readAbout(about);
@@ -30,6 +30,7 @@ export function readUnsent(value: unknown): Unsent | undefined {
 		at,
 		...(typeof was === 'string' && { was: was.slice(0, longest) }),
 		...(read && { about: read }),
+		...(isId(to) && { to }),
 	};
 }
 
@@ -129,7 +130,7 @@ export const serveUnsent =
 			commentsOf,
 		}: {
 			unsent: KeptUnsent;
-			commentsOf: (id: string) => { id: string }[] | undefined;
+			commentsOf: (id: string) => Comment[] | undefined;
 		},
 		{ chat }: { chat: boolean },
 	): Middleware =>
@@ -141,7 +142,8 @@ export const serveUnsent =
 			if (!one || typeof body.of !== 'string' || (one.id === 'chat' && !chat))
 				return answer(response, 400, "That isn't a comment.");
 			// Sent meanwhile, from here or another window: what's left of it is old.
-			const sent = one.about && commentsOf(body.of)?.some(({ id }) => id === one.id);
+			const all = one.about || one.to ? (commentsOf(body.of) ?? []) : [];
+			const sent = all.flatMap(saidOn).some(({ id }) => id === one.id);
 			answer(response, 200, { kept: !sent && (await unsent.set(body.of, one)) });
 		} catch (error) {
 			console.error('Could not keep what is being written:', error);

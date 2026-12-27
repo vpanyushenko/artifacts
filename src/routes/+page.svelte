@@ -1,15 +1,13 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { SplitView } from 'tglow-ui';
-	import type { Comment } from '#lib/core/types.ts';
 	import Notice from '#lib/Notice.svelte';
 	import { narrow } from '#lib/narrow.ts';
 	import { Feed } from '#lib/view/feed.svelte.ts';
 	import OpenElsewhere from '#lib/view/OpenElsewhere.svelte';
 	import type { Opened } from '#lib/view/opened.ts';
 	import PrototypeView from '#lib/view/PrototypeView.svelte';
-	import { say } from '#lib/view/say.ts';
-	import { isViewSize } from '#lib/view/sizes.ts';
 	import type { PageProps } from './$types';
 	import Chat from './Chat.svelte';
 	import { keepFocus } from './focus.ts';
@@ -67,26 +65,18 @@
 	onMount(() => keepFocus(() => chat?.focus()));
 	function show(id: string | null) {
 		open = id;
-		pointed = undefined;
 		const last = id && left.get(id);
 		picked = last ? { version: last } : undefined;
 		if (id === null) chat?.focus();
 	}
 
-	/** A comment picked in the chat, to show where it was: on the step and at the size it was made at. */
-	let pointed = $state.raw<{ of?: string; comment: Comment }>();
-	function point(comment: Comment) {
-		const { version: letter, step } = comment;
-		if (!shown?.versions.some((one) => one.letter === letter)) return say(`${letter} was removed.`);
-		picked = version.follow({ version: letter, step });
-		if (isViewSize(comment.size.name)) size = comment.size.name;
-		pointed = { of: shown?.id, comment };
-	}
-	/** Another version or step was opened since, so a comment that was picked is over. */
-	function pickVersion(to: Opened) {
-		pointed = undefined;
+	const pickVersion = (to: Opened) => {
 		picked = version.follow(to);
-	}
+	};
+
+	/** The narrowest window that has room for the chat beside the prototype, in pixels. */
+	const both = 640;
+	const hasChat = new MediaQuery(`(min-width: ${both}px)`, true);
 
 	/** Where a browser shows what's open here. */
 	const elsewhere = $derived(
@@ -94,6 +84,7 @@
 	);
 
 	const phones = new Phones();
+	let view = $state<ReturnType<typeof PrototypeView>>();
 </script>
 
 <svelte:head>
@@ -136,7 +127,7 @@
 			startShare={0.4}
 			minFirst={280}
 			minSecond={340}
-			oneBelow={640}
+			oneBelow={both}
 			shown="second"
 		>
 			{#snippet first()}
@@ -144,6 +135,7 @@
 					bind:this={chat}
 					id={shown?.id ?? (awaited ? made : undefined)}
 					fresh={Boolean(feed.prototypes) && !shown && !awaited}
+					comments={shown && feed.commentsOn(shown.id)}
 					versions={shown?.versions ?? []}
 					opened={version.opened}
 					unsent={feed.unsent}
@@ -158,7 +150,7 @@
 						show(id);
 					}}
 					onversion={pickVersion}
-					onshow={point}
+					onopen={(line, how) => view?.open(line, how)}
 				/>
 			{/snippet}
 			{#snippet second()}
@@ -176,8 +168,9 @@
 							}
 						}
 						onversion={pickVersion}
-						pointed={pointed?.of === shown.id ? pointed : undefined}
+						alone={!hasChat.current}
 						end={narrow.current ? undefined : ways}
+						bind:this={view}
 					/>
 				{:else if feed.prototypes}
 					<div class="none">

@@ -1,8 +1,23 @@
-import { isNew } from '../core/comment.ts';
-import type { About, Comment, NewComment, Unsent as One, Rect } from '../core/types.ts';
+import { SvelteMap } from 'svelte/reactivity';
+import { isOpen, lastOf, olderOf, saidOn } from '../core/comment.ts';
+import type {
+	About,
+	At,
+	Comment,
+	NewComment,
+	Unsent as One,
+	Rect,
+	Said,
+	Version,
+} from '../core/types.ts';
+import type { Place } from '../frame/messages.ts';
 import type { Standing } from '../live.svelte.ts';
+import { whereOf } from './about.ts';
 import type { Goings } from './going.svelte.ts';
+import { draftOf, type How, type Line, lineOf, linesInChat, type Message } from './lines.ts';
+import { say } from './say.ts';
 import { signs } from './standing.ts';
+import { type On, standsOn } from './stands.ts';
 import type { Unsent } from './unsent.svelte.ts';
 import type { Waiting } from './waits.ts';
 
@@ -12,20 +27,40 @@ export const newId = () =>
 		.map((byte) => byte.toString(16).padStart(2, '0'))
 		.join('');
 
-/** How long one deleted or closed here can be brought back, in milliseconds. The file has it longer. */
+/** How long one deleted or resolved here can be brought back, in milliseconds. The file has it longer. */
 const undoable = 60 * 60 * 1000;
 
-/** The comments on one version: the feed's, and changes to them, which come back through the feed. */
+/** How a comment leaves the prototype. */
+export type Leaves = 'deleted' | 'resolved';
+
+/** What shows of the prototype in this window, and where each comment is on it. */
+type Shows = On & { places: Record<string, Place> };
+
+/** What was taken off from its line a moment ago, as it was, and whether that's done. */
+type Offered = { how: Leaves; comment?: Comment; draft?: One; done: Promise<boolean> };
+
+/** What is taken off with a line, by its id: a comment, or what was half written. */
+const takenOf = ({ key, draft, comment }: Line) => (draft ? key : (comment?.id ?? key));
+
+/** The comments on a prototype: the feed's, and changes to them, which come back through the feed. */
 export class Comments {
 	readonly #prototype: string;
-	readonly #version: string;
 	readonly #fed: () => Comment[];
+	readonly #versions: () => Version[];
 	readonly #unsent: Unsent;
 	readonly #now: () => Standing;
 	readonly #isWorking: () => boolean;
 	readonly #goings: Goings;
-	/** The one that is being written here. */
-	#open = $state<string>();
+	/** The one whose note is open in this window, by its id, for a chat to show which that is. */
+	open = $state<string>();
+	/** How many were added or replied to in this window, for a chat to go to its end. */
+	added = $state(0);
+	/** What the window shows of the prototype, as the view says. */
+	shows = $state.raw<Shows>();
+	/** What is being written here, by its id. */
+	#writes = $state<string>();
+	/** Those taken off from their line, which offers them back for a while. By the comment's or the draft's id. */
+	readonly #offered = new SvelteMap<string, Offered>();
 	/**
 	 * What the last change answered with. The feed comes on a connection of its own, so for a moment
 	 * it can still say what was before: this holds `fresh` that long, and then until the feed says
@@ -35,24 +70,30 @@ export class Comments {
 	/** How many changes were sent, and the last one that answered: an earlier one's comes too late. */
 	#sent = 0;
 	#heard = 0;
-	/** Deleted or closed here, those of one press together, the last ones last, for Undo. */
-	#gone: { ids: string[]; at: number }[] = [];
+	/** Deleted or resolved here, the last one last, for Undo. */
+	#gone: { id: string; version: string; how: Leaves; at: number }[] = [];
 
-	/** Those on the version `version` of the prototype of that id, all of whose comments the feed gives with `fed`. */
+	/** Those on the prototype of that id, which the feed gives with `fed`, as it gives its `versions`. */
 	constructor(
 		prototype: string,
-		version: string,
 		fed: () => Comment[],
 		{
+			versions,
 			unsent,
 			now,
 			isWorking,
 			goings,
-		}: { unsent: Unsent; now: () => Standing; isWorking: () => boolean; goings: Goings },
+		}: {
+			versions: () => Version[];
+			unsent: Unsent;
+			now: () => Standing;
+			isWorking: () => boolean;
+			goings: Goings;
+		},
 	) {
 		this.#prototype = prototype;
-		this.#version = version;
 		this.#fed = fed;
+		this.#versions = versions;
 		this.#unsent = unsent;
 		this.#now = now;
 		this.#isWorking = isWorking;
@@ -69,45 +110,181 @@ export class Comments {
 		return signs[this.#now()];
 	}
 
+	/** Why none can be sent, deleted or resolved now. */
+	get off() {
+		return this.closed ? `You can do this ${this.sign.once}` : undefined;
+	}
+
 	/** Whether an agent is at work on the prototype. */
 	get working() {
 		return this.#isWorking();
 	}
 
-	/** What someone is still writing, here or in another window: new comments, and changes to one. */
+	/** Every one of them, on all of its versions, resolved ones too. */
+	get all(): Comment[] {
+		const comments = this.#fed();
+		const answered = this.#answered;
+		const isNewer = answered && (answered.fresh || answered.over === comments);
+		return isNewer ? answered.list : comments;
+	}
+
+	find(id: string | undefined): Comment | undefined {
+		return this.all.find((one) => one.id === id);
+	}
+
+	#stepsOf = (version: string) =>
+		this.#versions().find(({ letter }) => letter === version)?.steps ?? [];
+
+	/** Whether a comment, or a new one that's half written, shows there: `standsOn` has when. */
+	stands = (one: Comment | About, on: On) => standsOn(one, on, this.#stepsOf(one.version));
+
+	/** The older step it's for, or nothing for its version's newest: `olderOf` has when. */
+	olderFor = (one: Comment | About) => olderOf(one, this.#stepsOf(one.version));
+
+	/** Those that show there. */
+	standing = (on: On): Comment[] => this.all.filter((one) => this.stands(one, on));
+
+	/** The same, with those just taken off from their line as they were: each stays in its place there. */
+	get #lined(): Comment[] {
+		const offered = [...this.#offered.values()].flatMap(({ comment }) => comment ?? []);
+		const isOffered = ({ id }: Comment) => offered.some((one) => one.id === id);
+		return [...this.all.filter((one) => !isOffered(one)), ...offered].sort(
+			(a, b) => a.number - b.number,
+		);
+	}
+
+	/** What someone is still writing, here or in another window: new comments, replies, and changes. */
 	get unsent(): One[] {
-		return this.#unsent.of(this.#prototype).filter(({ id, about }) => {
-			if (about) return about.version === this.#version;
-			return id !== 'chat' && this.list.some((one) => one.id === id);
+		return this.#unsent.of(this.#prototype).filter(({ id, about, to }) => {
+			if (!about && !to) return this.find(id);
+			return (about || this.find(to)) && !this.#isSaid(id);
 		});
 	}
 
-	/** The new ones among them that aren't open here, on the steps `of` gives. */
-	newOnes(older: number | undefined): (One & { about: About })[] {
-		return this.unsent.flatMap(({ about, ...one }) => {
-			if (!about || one.id === this.#open || (older && about.step !== older)) return [];
-			// For a moment after it's sent, it's both.
-			return this.list.some(({ id }) => id === one.id) ? [] : [{ ...one, about }];
+	/** Whether that was sent, from any window. For a moment after, the feed still has it half written too. */
+	#isSaid = (id: string) => this.all.some((one) => saidOn(one).some((said) => said.id === id));
+
+	/** The new ones among them that show there, and aren't open here. */
+	newOnes = (on: On): (One & { about: About })[] =>
+		this.unsent.flatMap(({ about, ...one }) => {
+			if (!about || one.id === this.#writes) return [];
+			return this.stands(about, on) ? [{ ...one, about }] : [];
 		});
+
+	/** A reply to it that was begun and not sent, here or in another window. */
+	halfReply = ({ id }: Comment) => this.unsent.find(({ to }) => to === id);
+	/** A change to it, the same. */
+	halfEdit = ({ id }: Comment) => this.unsent.find((one) => one.id === id && one.was !== undefined);
+
+	/** The line of what's half written: a new comment, a reply or a change. None once its comment is gone. */
+	draftLine(one: One): Line | undefined {
+		const comment = one.about ? undefined : this.find(one.to ?? one.id);
+		const about = one.about ?? comment;
+		return about && draftOf(one, about, comment);
+	}
+
+	/** A line for each new comment and each reply that's half written, but the one open here. */
+	get #drafts(): Line[] {
+		const offered = [...this.#offered.values()].flatMap(({ draft }) => draft ?? []);
+		// Another window can have gone on with one that was deleted here, or sent it.
+		const others = this.unsent.filter(({ id }) => !offered.some((one) => one.id === id));
+		return [...others, ...offered].flatMap((one) => {
+			if (one.id === this.#writes || this.#isSaid(one.id)) return [];
+			return this.draftLine(one) ?? [];
+		});
+	}
+
+	/** Whether what a line is of shows there. */
+	#isOn({ comment, draft }: Line, on: On) {
+		const one = comment ?? draft?.about;
+		return one !== undefined && this.stands(one, on);
+	}
+
+	/**
+	 * The older step a line opens on, with `on` what shows now, or nothing for its version's newest. It's the
+	 * one that shows, where what the line is of is on that. One that's over is read where it was made. A
+	 * reply is for the newest step, whatever it's to.
+	 */
+	opensOn({ comment, draft, about }: Line, on: On, how: How): number | undefined {
+		const one = comment ?? draft?.about;
+		if (!one || this.stands(one, on)) return on.older ? on.step : undefined;
+		const isRead = comment && !isOpen(comment) && !draft && how === 'read';
+		const isReply = draft?.to !== undefined || how === 'reply';
+		const to = isRead ? about.step : isReply ? undefined : this.olderFor(one);
+		const older = this.#stepsOf(about.version).slice(0, -1);
+		return older.some(({ number }) => number === to) ? to : undefined;
+	}
+
+	/**
+	 * The step a line is for, where that isn't the one that shows: nothing on the page says so. One that's
+	 * over is for none, and what has been answered since is said by the line of what came after.
+	 */
+	elsewhere(line: Line): (At & { isNewest: boolean }) | undefined {
+		const { comment, draft, does, about } = line;
+		const { version } = about;
+		const on = this.shows;
+		const newest = this.#stepsOf(version).at(-1)?.number;
+		const isFor = draft || (comment && does.length && isOpen(comment));
+		if (!on || !newest || !isFor) return;
+		const step = this.opensOn(line, on, 'read') ?? newest;
+		if (version === on.version && step === on.step) return;
+		return { version, step, isNewest: step === newest };
+	}
+
+	/** Whether a step has to be told with its version. */
+	get several() {
+		return this.#versions().length > 1;
+	}
+
+	/**
+	 * The lines of a list of those on a version, one each: `here`, those that show on this step of it, with
+	 * what's half written, and `past`, those it's done with, the last first. The newest step's list has what's
+	 * open on an older one too, which a press on its line opens.
+	 */
+	listed(on: On): { here: Line[]; past: Line[] } {
+		const here: Line[] = [];
+		const past: Line[] = [];
+		for (const one of this.#lined) {
+			if (one.version !== on.version) continue;
+			const line = lineOf(one, lastOf(one), this.working);
+			const isOver = line.state === 'done' || line.state === 'resolved';
+			if (this.stands(one, on) || !(on.older || isOver)) here.push(line);
+			else if (isOver) past.unshift(line);
+		}
+		const drafts = this.#drafts.filter((line) =>
+			on.older ? this.#isOn(line, on) : line.about.version === on.version,
+		);
+		return { here: [...here, ...drafts], past };
+	}
+
+	/** The lines of a chat that has these messages: see `linesInChat`. */
+	inChat = (messages: Message[]) =>
+		linesInChat(messages, {
+			comments: this.#lined,
+			drafts: this.#drafts,
+			working: this.working,
+		});
+
+	/** What a line is on, and why the page that shows can't show that, when it can't. */
+	whereOf(line: Line): string {
+		const { about, key, comment } = line;
+		const on = this.shows;
+		const place = on && this.#isOn(line, on) ? on.places[comment?.id ?? key] : undefined;
+		return whereOf(about, place, on?.step ?? about.step);
 	}
 
 	/** Keeps what's being written as it is now, and that this window has it open. */
 	keep(one: Omit<One, 'at'>) {
-		this.#open = one.id;
+		this.#writes = one.id;
 		this.#unsent.write(this.#prototype, one);
 		this.#unsent.open = { of: this.#prototype, id: one.id };
 	}
 
 	/** This window has it open no more. It's kept for later, or gone. Another can be open by now. */
 	leave(id: string, isKept: boolean) {
-		if (this.#open === id) this.#open = undefined;
+		if (this.#writes === id) this.#writes = undefined;
 		if (this.#unsent.open?.id === id) this.#unsent.open = undefined;
 		if (!isKept) this.#unsent.write(this.#prototype, { id, words: '' });
-	}
-
-	/** Has one that was taken back as it was. */
-	putBack({ id, words, about }: One) {
-		this.#unsent.write(this.#prototype, { id, words, about });
 	}
 
 	/** The one this window had open when it was closed or loaded again. */
@@ -116,22 +293,16 @@ export class Comments {
 		return of === this.#prototype ? this.unsent.find((one) => one.id === id) : undefined;
 	}
 
-	get list(): Comment[] {
-		const comments = this.#fed();
-		const answered = this.#answered;
-		const isNewer = answered && (answered.fresh || answered.over === comments);
-		const all = isNewer ? answered.list : comments;
-		return all.filter(({ version }) => version === this.#version);
-	}
+	/** Whether there's one that was deleted or resolved here and can still be brought back. */
+	canRestore = () => Boolean(this.#lastGone());
 
-	/** Those made on step `older`, or with none given, as while the newest is open, all of them. */
-	of(older: number | undefined): Comment[] {
-		return older ? this.list.filter(({ step }) => step === older) : this.list;
-	}
-
-	get canRestore() {
-		return this.#gone.some(({ at }) => at > Date.now() - undoable);
-	}
+	/** The one `id`, or the last on any version that is still there to show it on. */
+	#lastGone = (id?: string) =>
+		this.#gone.findLast(
+			(one) =>
+				one.at > Date.now() - undoable &&
+				(id ? one.id === id : this.#versions().some(({ letter }) => letter === one.version)),
+		);
 
 	/**
 	 * Says whether someone's in the middle of something on it in this window, and is called again as they
@@ -141,23 +312,20 @@ export class Comments {
 		this.#goings.doing(this.#prototype, 'page', is);
 	}
 
-	/**
-	 * How those stand that wait to go, on the steps `of` gives. Nothing with none, or while the app isn't
-	 * heard.
-	 */
-	going(older: number | undefined): Waiting | undefined {
-		const going = this.closed ? undefined : this.#goings.of(this.#prototype);
-		if (!going) return;
-		const here = this.of(older).filter(isNew);
-		const those = (ids: string[] = []) => ids.filter((id) => here.some((one) => one.id === id));
-		const ids = those(going.ids);
-		if (ids.length) return { ...going, ids };
-		const held = those(going.held);
-		return held.length ? { ...going, ids: held, is: 'busy', until: undefined } : undefined;
+	/** How the comment `id` stands while it waits to go. Nothing when it doesn't, or while the app isn't heard. */
+	goingOf(id: string | undefined): Waiting | undefined {
+		const going = this.closed || !id ? undefined : this.#goings.of(this.#prototype);
+		if (!going || !id) return;
+		if (going.ids.includes(id)) return going;
+		if (!going.held?.includes(id)) return;
+		return { ...going, ids: going.held, is: 'busy', until: undefined };
 	}
 
-	/** Tries those again that didn't go. Whether that was heard. */
-	tryAgain = () => this.#goings.tryAgain(this.#prototype);
+	/** Tries those again that didn't go. */
+	tryAgain = async () => {
+		const isHeard = await this.#goings.tryAgain(this.#prototype);
+		if (!isHeard) say('Not sent. Check that artifacts is open, then try again.');
+	};
 
 	/** The server's answer, read to its end: one left unread holds on to its connection. */
 	async #ask(method: string, path: string, body: unknown) {
@@ -171,81 +339,113 @@ export class Comments {
 		return { status: response.status, says: await response.text() };
 	}
 
-	/** Whether it was kept, or what it changes is gone. The comment `leaving` can stay even so. */
-	async #send(
-		method: string,
-		path: string,
-		body: unknown,
-		leaving?: string,
-	): Promise<'kept' | 'stayed' | 'gone' | 'failed'> {
+	/** Whether it was kept, or what it changes is gone. */
+	async #send(method: string, path: string, body: unknown): Promise<'kept' | 'gone' | 'failed'> {
 		this.#sent += 1;
 		const turn = this.#sent;
 		try {
 			const { status, says } = await this.#ask(method, path, body);
 			if (status !== 200) return status === 404 ? 'gone' : 'failed';
 			const list: Comment[] = JSON.parse(says);
-			const came = list.some(({ id }) => id === leaving) ? 'stayed' : 'kept';
-			if (turn < this.#heard) return came;
+			if (turn < this.#heard) return 'kept';
 			this.#heard = turn;
 			const answered = { over: this.#fed(), list, fresh: true };
 			this.#answered = answered;
 			setTimeout(() => {
 				if (this.#answered === answered) this.#answered = { ...answered, fresh: false };
 			}, 500);
-			return came;
+			return 'kept';
 		} catch {
 			return 'failed';
 		}
 	}
 
-	async add(comment: NewComment) {
-		return (await this.#send('POST', '', comment)) === 'kept';
+	async #say(method: string, path: string, body: unknown) {
+		const isKept = (await this.#send(method, path, body)) === 'kept';
+		if (isKept) this.added += 1;
+		return isKept;
 	}
 
-	/** `was` is what it said when the change was begun: another window can have changed it since. */
+	add = (comment: NewComment) => this.#say('POST', '', comment);
+
+	/** Goes on with one, which opens it again when it was resolved. */
+	reply = (id: string, reply: Pick<Said, 'id' | 'words'>) =>
+		this.#say('PATCH', `/${id}`, { reply });
+
+	/** `was` is what was said last when the change was begun: another window can have changed it since. */
 	async edit(id: string, words: string, was: string) {
 		return (await this.#send('PATCH', `/${id}`, { words, was })) === 'kept';
 	}
 
-	async remove(id: string) {
-		return this.#leave([id], { deleted: true });
-	}
-
-	/** Takes them off the prototype, whatever the agent said of them. */
-	close(ids: string[]) {
-		return this.#leave(ids, { closed: true });
-	}
-
-	/** Gives those that left, or nothing when one failed. One another window just changed can stay. */
-	async #leave(ids: string[], how: { deleted: true } | { closed: true }) {
-		const all = await Promise.all(ids.map((id) => this.#send('PATCH', `/${id}`, how, id)));
-		const left = ids.filter((_, index) => all[index] === 'kept');
-		if (left.length) this.#gone.push({ ids: left, at: Date.now() });
-		return all.every((came) => came === 'kept' || came === 'stayed') ? left : undefined;
-	}
-
-	/** Makes one the person's to send again. One the file no longer has is added again. */
-	async reopen({ id, words, version, step, size, on, shape, place }: Comment) {
-		const done = await this.#send('PATCH', `/${id}`, { reopened: true });
-		if (done !== 'gone') return done === 'kept';
-		return this.add({ id, words, version, step, size, on, ...(shape && { shape }), place });
+	/** Takes one off the prototype. Whether it's off: one that's gone from the file is too. */
+	async takeOff({ id, version }: Comment, how: Leaves) {
+		const done = await this.#send('PATCH', `/${id}`, { [how]: true });
+		if (done === 'kept') this.#gone.push({ id, version, how, at: Date.now() });
+		return done !== 'failed';
 	}
 
 	/**
-	 * Brings back what holds `id`, or what was deleted or closed last and is still kept. Gives the first
-	 * it brought back.
+	 * Brings back the comment `id`, or what was deleted or resolved last, on whichever version, as it
+	 * was before that. Gives the one it brought back.
 	 */
 	async restore(id?: string): Promise<string | undefined> {
-		const one = this.#gone.findLast(({ ids }) => !id || ids.includes(id));
-		if (!one || one.at < Date.now() - undoable) return;
+		const one = this.#lastGone(id);
+		if (!one) return;
 		this.#gone = this.#gone.filter((other) => other !== one);
-		const back = { deleted: false };
-		const all = await Promise.all(one.ids.map((id) => this.#send('PATCH', `/${id}`, back)));
-		const first = one.ids[all.indexOf('kept')];
-		if (first) return first;
-		const isFailed = all.includes('failed');
-		if (isFailed) this.#gone.push(one);
-		return id || isFailed ? undefined : this.restore();
+		const done = await this.#send('PATCH', `/${one.id}`, { [one.how]: false });
+		if (done === 'kept') {
+			this.#forget(one.id);
+			return one.id;
+		}
+		if (done === 'failed') this.#gone.push(one);
+		return id || done === 'failed' ? undefined : this.restore();
+	}
+
+	/** What was just taken off from that line, which offers it back. */
+	offered = (line: Line): { how: Leaves } | undefined => this.#offered.get(takenOf(line));
+
+	/** Nothing goes while there's one that can still be brought back with a press. */
+	#hold() {
+		this.#goings.doing(this.#prototype, 'undo', this.#offered.size > 0);
+	}
+
+	/** Takes what a line is of away from it. The line stays a while, to offer it back. */
+	async takeFrom({ comment, draft }: Line, how: Leaves) {
+		if (draft) {
+			this.leave(draft.id, false);
+			this.#offered.set(draft.id, { how, draft, done: Promise.resolve(true) });
+			return this.#hold();
+		}
+		if (!comment) return;
+		const done = this.takeOff(comment, how);
+		this.#offered.set(comment.id, { how, comment, done });
+		this.#hold();
+		if (await done) return;
+		this.#forget(comment.id);
+		say(`Not ${how}. Check that artifacts is open, then try again.`);
+	}
+
+	/** Brings back what a line offers. Whether it's back. */
+	async putBack(line: Line): Promise<boolean> {
+		const { comment } = line;
+		const id = takenOf(line);
+		const { draft, done } = this.#offered.get(id) ?? {};
+		if (draft) {
+			const { at: _, ...one } = draft;
+			this.#unsent.write(this.#prototype, one);
+			this.#forget(id);
+			return true;
+		}
+		await done;
+		if (comment && (await this.restore(id))) return true;
+		say('Not brought back. Check that artifacts is open, then try again.');
+		return false;
+	}
+
+	/** That line offers it no more. */
+	forget = (line: Line) => this.#forget(takenOf(line));
+	#forget(id: string) {
+		if (this.#offered.delete(id)) this.#hold();
 	}
 
 	/** Sends the page a comment was made on, for its picture. The comment holds without one. */

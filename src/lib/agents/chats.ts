@@ -4,11 +4,12 @@
 import { randomUUID } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
+import { lastOf } from '../core/comment.ts';
 import { writeWhole } from '../core/draft.ts';
 import { readOwn } from '../core/folder.ts';
 import { firstLetter } from '../core/letters.ts';
 import { mostPictures, type Prototypes } from '../core/prototypes.ts';
-import type { At, Comment } from '../core/types.ts';
+import type { At } from '../core/types.ts';
 import type { Look } from '../guide/check.ts';
 import { guide } from '../guide/guide.ts';
 import type { AgentEvent, Session } from './agent.ts';
@@ -25,7 +26,6 @@ import {
 	canAskAgain,
 	hasCome,
 	hold,
-	olderOf,
 	place,
 	readTurn,
 	storyOf,
@@ -116,8 +116,12 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	function settle(id: string, turn: Turn, written?: string) {
 		const { comments = [], on, made = [], rest = turn.id } = turn;
 		const own = made.find(({ version }) => version === (on?.version ?? firstLetter));
-		const answers = readAnswers(written, comments, own?.step);
-		for (const one of comments) one.answer = answers.get(one.id) ?? one.answer;
+		// With nothing changed on the page, it's answered on the step there was.
+		const answers = readAnswers(written, comments, own?.step ?? on?.step);
+		for (const one of comments) {
+			const answer = answers.get(one.id);
+			if (answer) lastOf(one).answer = answer;
+		}
 		return sent.settle(id, rest, answers);
 	}
 
@@ -143,7 +147,8 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 	async function finish(id: string, kept: Kept, turn: Turn, ready: Ready) {
 		const { page, answers, version = firstLetter, is, from } = ready;
 		try {
-			const at = await prototypes.save(id, version, page, { is, ...storyOf(turn) });
+			const story = storyOf(turn, { version, from });
+			const at = await prototypes.save(id, version, page, { is, ...story });
 			const unchecked = { says: 'The app closed.' };
 			const said = turn.said.length;
 			addMade(kept.turns, turn, { ...at, said, ...(from && { from }), unchecked });
@@ -371,7 +376,9 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		let isChanged = false;
 		for (const turn of [...chat.turns]) {
 			if (turn.state !== 'waiting' || !turn.comments || turn.rest) continue;
-			const now = (prototypes.commentsOf(chat.id) ?? []).filter((one) => one.sent?.in === turn.id);
+			const now = (prototypes.commentsOf(chat.id) ?? []).filter(
+				(one) => lastOf(one).sent?.in === turn.id,
+			);
 			if (JSON.stringify(now) === JSON.stringify(turn.comments)) continue;
 			isChanged = true;
 			turn.comments = now;
@@ -478,8 +485,6 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 			const chat = await find(id);
 			return picked ?? (chat ? usual(chat) : 'claude');
 		},
-		/** The older step a comment is for, or nothing for its version's newest. */
-		olderFor: (id: string, comment: Comment) => olderOf(there.get(id)?.turns ?? [], comment),
 		/**
 		 * Asks `agent` for what was held, stopped or failed. What was held starts from the step it was
 		 * asked on; the others are asked anew, as `add` has it, and comments alone on their own version,

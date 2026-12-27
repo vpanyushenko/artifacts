@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { ChevronDown, ChevronLeft, ChevronRight } from '@lucide/svelte';
-	import { tick, untrack } from 'svelte';
+	import { type ComponentProps, tick, untrack } from 'svelte';
 	import { Chip, Marker } from 'tglow-ui';
 	import { isPullClosing } from 'tglow-ui/ui/drawer/pull-to-close.js';
 	import { stepName } from '../core/step.ts';
@@ -37,7 +37,7 @@
 		/** Whether it's still a draft, which takes no comments. */
 		drafting: boolean;
 		/** Its comments, and what opens their list. */
-		comments: { count: number; listed: boolean; off?: string; ontoggle: () => void };
+		comments: ComponentProps<typeof AllComments>;
 		/** Whether the app is heard. */
 		standing: Standing;
 		/** Whether a key was pressed last. */

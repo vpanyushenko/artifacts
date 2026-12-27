@@ -3,16 +3,21 @@
 	import { canAskAgain } from '#lib/agents/turns.ts';
 	import type { Made, Turn } from '#lib/agents/types.ts';
 	import { atName, cutShort, listOf, stepName } from '#lib/core/step.ts';
-	import type { Comment, Version } from '#lib/core/types.ts';
+	import type { Version } from '#lib/core/types.ts';
 	import Button from '#lib/kit/Button.svelte';
+	import type { Comments } from '#lib/view/comments.svelte.ts';
+	import type { How, Line } from '#lib/view/lines.ts';
 	import type { Opened } from '#lib/view/opened.ts';
 	import { goneBefore, notChanged, ready, still } from '#lib/view/ready.ts';
 	import Aside from './Aside.svelte';
 	import Problem from './Problem.svelte';
-	import SentComments from './SentComments.svelte';
+	import SaidComments from './SaidComments.svelte';
 
 	type Props = {
 		turn: Turn;
+		/** What was sent with it of the prototype's comments, as it stands now. */
+		lines: Line[];
+		comments?: Comments;
 		/** The prototype's versions as they are now. */
 		versions: Version[];
 		/** Whether a step is told with its version. */
@@ -22,13 +27,23 @@
 		onagain: () => void;
 		ontakeback: () => void;
 		onversion: (to: Opened) => void;
-		onshow: (comment: Comment) => void;
+		onopen: (line: Line, how: How) => void;
 	};
-	const { turn, versions, named, which, onagain, ontakeback, onversion, onshow }: Props = $props();
+	const {
+		turn,
+		lines,
+		comments,
+		versions,
+		named,
+		which,
+		onagain,
+		ontakeback,
+		onversion,
+		onopen,
+	}: Props = $props();
 
 	const isFor = $derived(which ? `, for ${which}` : '');
-	const count = $derived(turn.comments?.length ?? 0);
-	const many = $derived(count === 1 ? '1 comment' : `${count} comments`);
+	const many = $derived(lines.length === 1 ? '1 comment' : `${lines.length} comments`);
 	const where = $derived(turn.on && (named ? atName(turn.on) : stepName(turn.on.step)));
 	// With words of its own, a message takes along those that were changed since the agent got them.
 	const title = $derived(
@@ -44,7 +59,7 @@
 		turn.state === 'done' &&
 			![turn.said, turn.made, turn.same, turn.removed].some((some) => some?.length),
 	);
-	/** Comments alone that nothing came of go again from the prototype instead. */
+	/** Comments alone that nothing came of wait again instead, at the chat's end. */
 	const retry = $derived(canAskAgain(turn) ? { 'Ask again': onagain } : undefined);
 	/** What stays of one that was cut short, which versions it never came to, and where its comments are. */
 	const stays = $derived.by(() => {
@@ -53,7 +68,7 @@
 		return [
 			all.length && `${listOf(all)} ${all.length > 1 ? 'stay' : 'stays'}.`,
 			left.length && notChanged(left),
-			!retry && 'Your comments are back on the prototype.',
+			!retry && 'Your comments wait again, at the end.',
 		]
 			.filter(Boolean)
 			.join(' ');
@@ -102,14 +117,24 @@
 			<p class="wrap-anywhere whitespace-pre-wrap" dir="auto">{turn.ask}</p>
 		</ChatMessage>
 	{/if}
-	{#if turn.comments}
-		<SentComments comments={turn.comments} {title} {unsent} {onshow} />
+	{#if lines.length && comments}
+		<SaidComments
+			{lines}
+			{comments}
+			{title}
+			on={named && !turn.ask ? where : undefined}
+			waits={unsent}
+			{onopen}
+		/>
 	{/if}
 	{#if turn.pictured}
 		<Aside end>Pictures went with {turn.pictured} of them, the most one message takes.</Aside>
 	{/if}
 	{#each told as one (one.id)}
-		<Aside end>Told that you deleted {one.words ? `“${one.words}”` : 'a drawing'}</Aside>
+		<Aside end>
+			Told that you {one.resolved ? 'resolved' : 'deleted'}
+			{one.words ? `“${one.words}”` : 'a drawing'}
+		</Aside>
 	{/each}
 	{#each parts as { made, earlier, last }, part (part)}
 		{#each earlier as text, at (at)}
