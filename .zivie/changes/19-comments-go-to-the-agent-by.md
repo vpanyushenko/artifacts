@@ -1,1 +1,1 @@
-feat: Comments go to the agent by themselves, 10 seconds after your last
+feat: Comments go to the agent by themselves after 10 quiet seconds

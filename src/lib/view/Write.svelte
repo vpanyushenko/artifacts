@@ -65,12 +65,15 @@
 
 	/** Whether there are more lines than show at once. Those scroll, and the arrow is under them. */
 	let isLong = $state(false);
+	/** Whether the words go from right to left, and end at the left. */
+	let isRtl = $state(false);
 	function measure() {
 		if (!said) return;
 		// A keyboard on the screen leaves room for fewer.
 		const most = touched.current ? 4 : 5;
-		const line = Number.parseFloat(getComputedStyle(said).lineHeight);
-		isLong = said.getBoundingClientRect().height > most * line;
+		const { lineHeight, direction } = getComputedStyle(said);
+		isLong = said.getBoundingClientRect().height > most * Number.parseFloat(lineHeight);
+		isRtl = direction === 'rtl';
 	}
 	$effect(() => {
 		void words;
@@ -129,7 +132,10 @@
 		<Button icon={X} ariaLabel="Cancel" onclick={oncancel} />
 	</header>
 {/if}
-<div class={['field text-sm pointer-coarse:text-base', { long: isLong }]} bind:this={whole}>
+<div
+	class={['field text-sm pointer-coarse:text-base', { long: isLong, rtl: isRtl }]}
+	bind:this={whole}
+>
 	<div class="lines pr-2" bind:this={lined}>
 		<!-- The same words unseen behind the field give it its height, in every browser, with room after the
 		     last of them for the arrow. -->
@@ -231,7 +237,7 @@
 		bottom: var(--under);
 	}
 
-	.field:has(:global(textarea:dir(rtl))) .save {
+	.rtl .save {
 		right: auto;
 		left: 0;
 	}
@@ -252,7 +258,7 @@
 		content: "";
 	}
 
-	.field:has(:global(textarea:dir(rtl))) .save :global(button::after) {
+	.rtl .save :global(button::after) {
 		inset-inline: -8px -6px;
 	}
 

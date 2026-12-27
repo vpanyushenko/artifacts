@@ -141,11 +141,19 @@ export class Comments {
 		this.#goings.doing(this.#prototype, 'page', is);
 	}
 
-	/** How those on this version stand that wait to go. Nothing with none, or while the app isn't heard. */
-	get going(): Waiting | undefined {
+	/**
+	 * How those stand that wait to go, on the steps `of` gives. Nothing with none, or while the app isn't
+	 * heard.
+	 */
+	going(older: number | undefined): Waiting | undefined {
 		const going = this.closed ? undefined : this.#goings.of(this.#prototype);
-		const ids = going?.ids.filter((id) => this.list.some((one) => one.id === id && isNew(one)));
-		return going && ids?.length ? { ...going, ids } : undefined;
+		if (!going) return;
+		const here = this.of(older).filter(isNew);
+		const those = (ids: string[] = []) => ids.filter((id) => here.some((one) => one.id === id));
+		const ids = those(going.ids);
+		if (ids.length) return { ...going, ids };
+		const held = those(going.held);
+		return held.length ? { ...going, ids: held, is: 'busy', until: undefined } : undefined;
 	}
 
 	/** Tries those again that didn't go. Whether that was heard. */

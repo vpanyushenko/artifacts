@@ -2,7 +2,7 @@
 // while. The wait is here, on the server: one for every window, so it goes on whatever becomes of the
 // one it began in, and a comment goes once.
 import { isNew } from '../core/comment.ts';
-import { type Doing, type Going, type GoingNow, goesAfter } from '../core/going.ts';
+import { type Doing, type Going, type GoingNow, goesAfter, leftAfter } from '../core/going.ts';
 import type { Prototypes } from '../core/prototypes.ts';
 import type { Comment } from '../core/types.ts';
 import type { Chats, Ended } from './chats.ts';
@@ -10,8 +10,6 @@ import { keeps, offline } from './keeps.ts';
 import { names } from './names.ts';
 import type { AgentId, Problem } from './types.ts';
 
-/** How long what's begun and then left alone, as a half-written box, holds the others back, in milliseconds. */
-const leftAfter = 60_000;
 /** How often it's looked whether what kept them is over. */
 const looksEvery = 10_000;
 /** Nothing ran for this long: the Mac slept. */
@@ -123,19 +121,18 @@ export async function openGoings(
 		if (!remembers.told) return { going: as('new'), due: [] };
 
 		const time = performance.now();
-		const all = [...wait.doing.values()];
-		const holding = all.filter((one) => one.is && time - one.at < leftAfter);
-		const talksOf = (some: typeof all, version: string) =>
-			some.filter((one) => one.version === version);
-		const free = holding.some((one) => !one.version)
-			? []
-			: ready.filter(({ version }) => !talksOf(holding, version).length);
+		const holding = [...wait.doing.values()].filter((one) => one.is && time - one.at < leftAfter);
+		const isHeld = (comment: Comment) =>
+			holding.some(({ version }) => !version || version === comment.version);
+		const free = ready.filter((one) => !isHeld(one));
 		if (!free.length) return { going: as('busy'), due: [] };
-		const left = ({ version }: Comment) =>
-			Math.max(wait.at, ...talksOf(all, version).map(({ at }) => at)) + goesAfter - time;
-		const soonest = Math.max(0, Math.min(...free.map(left)));
-		const due = free.filter((one) => left(one) <= 0);
-		return { going: { ...as('soon', free), in: soonest }, due, next: soonest };
+		const held = ready.filter(isHeld).map(idOf);
+		const left = Math.max(0, wait.at + goesAfter - time);
+		return {
+			going: { ...as('soon', free), in: left, ...(held.length && { held }) },
+			due: left ? [] : free,
+			next: left,
+		};
 	}
 
 	/** What a window is told, now. */
@@ -223,12 +220,26 @@ export async function openGoings(
 		}
 	}
 
+	/** Nothing keeps them any more. The time starts over, so none goes that nobody could see was about to. */
+	function letGo(wait: Wait) {
+		wait.stuck = undefined;
+		wait.at = performance.now();
+	}
+
+	/**
+	 * Whether what kept them is no matter now, as another agent than that one gets them. What the person
+	 * stopped or took back still waits for their word.
+	 */
+	const isPast = ({ agent, byPerson }: Pick<Stuck, 'agent' | 'byPerson'>) =>
+		Boolean(picked && picked !== agent && !byPerson);
+
 	/** They stay, and that's why. */
 	function stick(id: string, why: Omit<Stuck, 'of' | 'looked'>) {
 		const wait = waitOf(id);
 		wait.now.clear();
 		const of = readyIn(id).map(asIs);
-		wait.stuck = of.length ? { ...why, of, looked: performance.now() } : undefined;
+		if (isPast(why)) letGo(wait);
+		else wait.stuck = of.length ? { ...why, of, looked: performance.now() } : undefined;
 		return wait.stuck;
 	}
 
@@ -242,10 +253,7 @@ export async function openGoings(
 		const problem = await keeps(stuck.agent, stuck.problem);
 		if (wait.stuck !== stuck) return;
 		if (problem) wait.stuck = { ...stuck, problem };
-		else {
-			wait.stuck = undefined;
-			wait.at = performance.now();
-		}
+		else letGo(wait);
 		look(id);
 	}
 
@@ -256,7 +264,7 @@ export async function openGoings(
 		const wait = waitOf(id);
 		if (!agent || !problem) {
 			// It's back, but what the person stopped still waits for their word.
-			if (agent && !wait.stuck?.byPerson) wait.stuck = undefined;
+			if (agent && wait.stuck && !wait.stuck.byPerson) letGo(wait);
 			return look(id);
 		}
 		const stuck = stick(id, { agent, problem, byPerson, inChat: true, ends: false });
@@ -278,10 +286,13 @@ export async function openGoings(
 			wait.ready = ready;
 			wait.at = performance.now();
 			const { stuck } = wait;
-			// What nobody can tell the end of is tried again with something new, and never by itself.
-			if (stuck && !stuck.ends && ready.some((one) => !stuck.of.includes(one))) {
-				wait.stuck = undefined;
-			}
+			if (!stuck) return;
+			// What nobody can tell the end of is tried again with something new, and never by itself. What
+			// has one is looked at only while there are any that wait for it.
+			const isOver = stuck.ends
+				? !prototypes.commentsOf(id)?.some(isNew)
+				: ready.some((one) => !stuck.of.includes(one));
+			if (isOver) wait.stuck = undefined;
 		}
 	}
 	const hearAll = () => {
@@ -302,12 +313,16 @@ export async function openGoings(
 		doing(id: string, { window, what, is, version, turn }: Doing) {
 			const wait = waitOf(id);
 			const key = `${window} ${what}`;
-			if (Number(wait.doing.get(key)?.turn) >= turn) return;
+			const was = wait.doing.get(key);
+			if (was && was.turn >= turn) return;
 			const at = performance.now();
-			for (const [one, was] of wait.doing) if (at - was.at > leftAfter) wait.doing.delete(one);
+			for (const [one, { at: last }] of wait.doing) {
+				if (at - last > leftAfter) wait.doing.delete(one);
+			}
 			wait.doing.set(key, { is, version, turn, at });
-			// Words about one version hold back what's on that alone.
-			if (!version) wait.at = at;
+			// Words about one version hold back what's on that alone. Once there are none, or they're about
+			// another, the time starts over.
+			if (!version || !is || (was?.is && was.version !== version)) wait.at = at;
 			look(id);
 		},
 		/** Those that didn't go are tried again, now or once the agent is done. */
@@ -320,13 +335,10 @@ export async function openGoings(
 		tell,
 		/** The agent picked in the chat, which gets them from now on. */
 		pick(agent: AgentId) {
+			if (agent === picked) return;
 			picked = agent;
-			for (const wait of waits.values()) {
-				if (wait.stuck?.ends && wait.stuck.agent !== agent) {
-					wait.stuck = undefined;
-					wait.at = performance.now();
-				}
-			}
+			for (const wait of waits.values()) if (wait.stuck && isPast(wait.stuck)) letGo(wait);
+			look(...waits.keys());
 		},
 		/** Calls `follower` with how they all stand, as JSON, now and after each change, until the function it gives back is called. */
 		follow(follower: (now: string) => void) {

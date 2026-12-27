@@ -29,7 +29,7 @@ export function shortOf(id: string, going?: Going): string {
 	const { is } = going;
 	if (is === 'soon' || is === 'busy') return 'Sends by itself';
 	if (is === 'working') return `Sends ${doneOf(going)}`;
-	return is === 'stuck' ? 'Not sent' : 'Not sent yet';
+	return is === 'stuck' ? 'Not sent' : 'Waits for your OK';
 }
 
 /** The same, with why. */
