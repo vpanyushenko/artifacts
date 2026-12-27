@@ -66,9 +66,8 @@ export const serveComments =
 				} else if (reply) done = await comments.reply(id, comment, reply);
 				else if (body.deleted === true) done = await comments.remove(id, comment);
 				else if (body.resolved === true) done = await comments.resolve(id, comment);
-				else if (body.deleted === false || body.resolved === false) {
-					done = await comments.restore(id, comment);
-				}
+				else if (body.deleted === false) done = await comments.restore(id, comment, 'deleted');
+				else if (body.resolved === false) done = await comments.restore(id, comment, 'resolved');
 			} else if (change === 'PUT page' && isId(comment)) {
 				const taken = readTakenPage(body.page);
 				const over = readRect(body.over);

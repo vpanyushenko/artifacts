@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
 	import { Marker } from 'tglow-ui';
-	import { isOpen, lastOf } from '../core/comment.ts';
+	import { isOpen, isWaiting, lastOf } from '../core/comment.ts';
 	import { firstLetter } from '../core/letters.ts';
 	import type { Comment, Prototype, Step } from '../core/types.ts';
 	import Button from '../kit/Button.svelte';
@@ -104,8 +104,9 @@
 		if (about.version === letter && comment && standsOn(comment, step.number, Boolean(older))) {
 			return older;
 		}
-		// What's written goes to the newest step, but for a new one that was begun on an older.
-		const isNow = draft ? !about.newest : how !== 'read' || (comment && isOpen(comment));
+		// What's written goes to the newest step, but for a comment on an older one that's still to go.
+		const isForIts = about.newest && (draft ? !draft.to : comment && isWaiting(comment));
+		const isNow = !isForIts && (draft || how !== 'read' || (comment && isOpen(comment)));
 		const steps = versions.find((one) => one.letter === about.version)?.steps ?? [];
 		const isOlder = steps.slice(0, -1).some(({ number }) => number === about.step);
 		return isNow || !isOlder ? undefined : about.step;
@@ -222,7 +223,7 @@
 	/** Its comments and their list, where there's no chat. On a phone the row above has them: its tools have no room. */
 	export const all = {
 		get count() {
-			return lines.here.length;
+			return lines.here.filter((line) => !comments.offered(line)).length;
 		},
 		get any() {
 			return alone && lines.here.length + lines.past.length > 0;

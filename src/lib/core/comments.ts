@@ -122,14 +122,18 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 			}),
 		/**
 		 * Goes on with it, which opens it again when it was resolved. Sent again, or from two windows, a
-		 * reply is still added once. Where what was said before is still to go, it's more of that.
+		 * reply is still added once. Where what was said before is still to go, it's more of that. Whichever
+		 * step the comment was made for, from then on it's for the newest, where a reply is written.
 		 */
 		reply: (id: string, comment: string, { id: reply, words }: Pick<Said, 'id' | 'words'>) =>
 			changeOne(id, comment, (kept) => {
 				const its = readComment(kept);
-				if (!its || saidOn(its).some((one) => one.id === reply)) return;
-				const { words: before, sent, answer } = lastOf(its);
+				if (!its) return;
+				const { id: last, words: before, sent, answer } = lastOf(its);
+				if (last === reply) return write(kept, words);
+				if (saidOn(its).some((one) => one.id === reply)) return;
 				bringBack(kept);
+				delete kept.newest;
 				if (!sent?.begun && !answer) {
 					const isThere = `\n${before}`.endsWith(`\n${words}`);
 					if (!isThere) write(kept, [before, words].filter(Boolean).join('\n'), before);
@@ -149,11 +153,12 @@ export function keepComments(root: string, refresh: () => Promise<void>, draw: D
 				if (!readComment(kept)?.resolved) kept.resolved = now();
 				leaveMessage(kept);
 			}),
-		/** Brings back one that was deleted or resolved, as it was. */
-		restore: (id: string, comment: string) =>
+		/** Brings back one that was `deleted`, still resolved if it was that before, or one that was `resolved`. */
+		restore: (id: string, comment: string, was: 'deleted' | 'resolved') =>
 			changeOne(id, comment, (kept) => {
-				bringBack(kept);
-				askAgain(kept);
+				if (was === 'deleted') delete kept.deleted;
+				else bringBack(kept);
+				if (!readComment(kept)?.resolved) askAgain(kept);
 			}),
 		/** Takes out what was deleted long ago, with its picture, as each change does too. */
 		async tidy(id: string) {
