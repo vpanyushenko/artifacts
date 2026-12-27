@@ -110,11 +110,13 @@ function leaveOut(lib: string) {
 	for (const path of filesIn(lib).filter((one) => /\.(js|ts|svelte)$/.test(one))) {
 		const was = readFileSync(join(lib, path), 'utf8');
 		const text = path === leftFunction.file ? withoutFunction(was, leftFunction.name) : was;
-		const kept = text.split('\n').filter(
-			(line) =>
-				!/^\s*(import|export)\b/.test(line) ||
-				!importsIn(line).some((name) => isLeft(fileOf(lib, path, name))),
-		);
+		const kept = text
+			.split('\n')
+			.filter(
+				(line) =>
+					!/^\s*(import|export)\b/.test(line) ||
+					!importsIn(line).some((name) => isLeft(fileOf(lib, path, name))),
+			);
 		const now = kept.join('\n');
 		if (now !== was) writeChanged(join(lib, path), now);
 	}
@@ -156,7 +158,8 @@ function packageOf(kit: KitPackage, lock: Lock, used: Set<string>) {
 		version: kit.version,
 		license: kit.license,
 		private: true,
-		description: "Tailglow's UI kit but for what only Tailglow can use, copied by `bun run kit:update`.",
+		description:
+			"Tailglow's UI kit but for what only Tailglow can use, copied by `bun run kit:update`.",
 		type: 'module',
 		imports: { '#lib': './src/lib/index.js', '#lib/*': './src/lib/*' },
 		exports: Object.fromEntries(

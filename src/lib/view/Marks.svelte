@@ -24,7 +24,7 @@
 
 <script lang="ts">
 	import { Undo2 } from '@lucide/svelte';
-	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { TitleTooltip } from 'tglow-ui';
 	import { undoKey } from './holding.ts';
 
 	type Props = {

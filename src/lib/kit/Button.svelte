@@ -28,13 +28,7 @@
 <!-- The kit's button, with a tooltip of its own. -->
 <TooltipWrapper class="contents" warmUp {placement} describedBy={isMore ? `${id}-says` : undefined}>
 	<!-- First in here, as that's what the kit puts the tooltip beside. -->
-	<Button
-		{theme}
-		{size}
-		isDisabled={Boolean(off)}
-		class="shrink-0 {classes}"
-		{...rest}
-	/>
+	<Button {theme} {size} isDisabled={Boolean(off)} class="shrink-0 {classes}" {...rest} />
 	{#if says}
 		<span id="{id}-says" hidden data-tooltip-description>{says}</span>
 		<TooltipPopover><p class="whitespace-pre-line">{says}</p></TooltipPopover>

@@ -1,8 +1,7 @@
 <script lang="ts">
 	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
-	import { app } from 'tglow-ui';
-	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { TitleTooltip } from 'tglow-ui';
 	import { isNew, most, saysAny } from '../core/comment.ts';
 	import { leftAfter } from '../core/going.ts';
 	import {
@@ -114,7 +113,9 @@
 		| { kind: 'read' | 'edit'; comment: Comment }
 		/** One shown from elsewhere that's on the prototype no more. */
 		| { kind: 'past'; comment: Comment }
-		| { kind: 'deleted'; comment: Comment; at: number; says: string };
+		| { kind: 'deleted'; comment: Comment; at: number; says: string }
+		/** One that was half written, taken away from the list. */
+		| { kind: 'dropped'; one: One; at: number };
 	/** One thing at a time is open, on the prototype or in the list. */
 	let open = $state.raw<Open>();
 	let words = $state('');
@@ -315,12 +316,27 @@
 	});
 	const unit = { x: 0, y: 0, width: 1, height: 1 };
 
-	/** Where what's open belongs. A part that's scrolled away leaves it where it was. */
+	/** Where what's open belongs. A part that's not to be seen now leaves it where it was. */
 	let near = $state.raw<Rect>();
 	$effect(() => {
 		const one = subject;
 		const placed = one && placeOf(one.id, one.shape, drafted?.over);
 		if (placed) near = placed.rect;
+	});
+
+	/** Whether the page was scrolled since what's open is about was last in sight. */
+	let isScrolled = $state(false);
+	const isOut = $derived(
+		Boolean(near && (near.y + near.height <= view.y || near.y >= view.y + view.height)),
+	);
+	// Scrolled away, it's closed, and what was written stays half written. Where the divider or a zoom took
+	// it out of sight it stays open, at the edge it's behind.
+	$effect(() => {
+		if (!isOut) isScrolled = false;
+		else if (isScrolled && open && !listed && !narrow.current) {
+			const gone = setTimeout(leave, 150);
+			return () => clearTimeout(gone);
+		}
 	});
 
 	/** The same, with the name shown over or under a part that's being commented on. */
@@ -549,10 +565,19 @@
 		open = { kind: 'new', draft: { id, about, drawn: isDrawing(about.shape), over, page: taken } };
 	}
 
-	/** Takes one that's half written away, from the list. */
-	function removeHalf(one: One) {
+	/** Takes one that's half written away, from the list, where Undo takes its place. */
+	async function removeHalf(one: One) {
+		if (!(await settle())) return;
+		const its = unsent.findIndex(({ id }) => id === one.id);
+		if (its < 0) return;
 		comments.leave(one.id, false);
-		say('Comment deleted', { label: 'Undo', onclick: () => comments.putBack(one) });
+		trouble = '';
+		open = { kind: 'dropped', one, at: list.length + its };
+	}
+	function putHalfBack() {
+		if (open?.kind !== 'dropped') return;
+		comments.putBack(open.one);
+		close();
 	}
 
 	/** Being taken off here. Its note stays until Undo takes its place, whichever says first that it is gone. */
@@ -601,10 +626,13 @@
 		}
 	}
 
+	/** How many times bringing one back failed. */
+	let failures = $state(0);
 	async function restore(id?: string) {
 		const back = await comments.restore(id);
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
+			failures += 1;
 			return;
 		}
 		if (!(await settle())) return;
@@ -898,6 +926,8 @@
 	});
 
 	function down(event: PointerEvent) {
+		// A right-click closes it, as it does what the kit opens.
+		if (event.button === 2 && (open || listed)) leave();
 		if (event.button !== 0) return;
 		const from = spotOf(event);
 		const touch = event.pointerType === 'touch';
@@ -1016,12 +1046,11 @@
 	function shortcut(key: string, undo: boolean) {
 		const letter = key.toLowerCase();
 		if (undo) {
-			if (canUndo) undoLine();
+			if (open?.kind === 'dropped') putHalfBack();
+			else if (canUndo) undoLine();
 			else if (comments.canRestore) restore();
 			else return false;
 		} else if (key === 'Escape') {
-			// A menu that's open takes it, and hears it after this.
-			if (app.dropdownId) return false;
 			if (press) press = undefined;
 			else if (open) close();
 			else if (listed) {
@@ -1044,7 +1073,10 @@
 	/** What the page says unasked. */
 	export function heard({ key, pressed, held: isHeldThere, scrolls }: Told) {
 		if (isHeldThere !== undefined) held = isHeldThere;
-		if (scrolls && pointer) look();
+		if (scrolls) {
+			isScrolled = true;
+			if (pointer) look();
+		}
 		if (pressed) keyed = false;
 		if (pressed && (open || listed)) leave();
 		if (key) shortcut(key, key === 'z');
@@ -1107,9 +1139,11 @@
 	onkeydown={(event) => {
 		const { target, metaKey, ctrlKey, altKey, shiftKey } = event;
 		if (event.defaultPrevented || event.repeat || altKey || shiftKey) return;
-		if (target instanceof Element && target.closest('input, textarea, select, [contenteditable]')) {
-			return;
-		}
+		if (!(target instanceof Element)) return;
+		// What's open over the rest has keys of its own, as a menu does.
+		const over = target.closest('[data-tg-popover-surface]');
+		if (over && over !== popover) return;
+		if (target.closest('input, textarea, select, [contenteditable]')) return;
 		const undo = event.key === 'z' && (metaKey || ctrlKey);
 		if ((metaKey || ctrlKey) && !undo) return;
 		if (shortcut(event.key, undo)) event.preventDefault();
@@ -1117,8 +1151,8 @@
 	onpointerdown={({ target }) => {
 		if (!open && !listed) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
-		// The list's own button does it when it's clicked. The divider and the way back from zooming leave it be.
-		if (!target.closest(`${listButton}, [data-keeps-open]`)) leave();
+		// The list's own button does it when it's clicked. A divider and the way back from zooming leave it be.
+		if (!target.closest(`${listButton}, [role="separator"], [data-keeps-open]`)) leave();
 	}}
 />
 
@@ -1145,11 +1179,15 @@
 {/snippet}
 
 {#snippet undoing()}
-	<Undo
-		says={open?.kind === 'deleted' ? open.says : ''}
-		onundo={() => restore(commented?.id)}
-		onleave={close}
-	/>
+	<!-- The kit's Undo is pressed once: when that didn't bring it back, there's another. -->
+	{#key failures}
+		<Undo
+			says={open?.kind === 'deleted' ? open.says : 'Comment deleted'}
+			focus={focusOn}
+			onundo={() => (open?.kind === 'dropped' ? putHalfBack() : restore(commented?.id))}
+			onleave={close}
+		/>
+	{/key}
 {/snippet}
 
 {#snippet about(comment: Comment)}
@@ -1176,7 +1214,7 @@
 		bounds={narrow.current ? undefined : { ...bounds, y: within.y, height: within.height }}
 		editing={open?.kind === 'edit' ? open.comment.id : undefined}
 		editor={writing}
-		deleted={open?.kind === 'deleted' ? open.at : undefined}
+		deleted={open?.kind === 'deleted' || open?.kind === 'dropped' ? open.at : undefined}
 		undo={undoing}
 		{unsent}
 		ongoon={goOn}
@@ -1212,7 +1250,7 @@
 			{#snippet children(tooltip)}
 				<button
 					type="button"
-					class="words focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
+					class="words tg-touch-text text-sm focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
 					dir="auto"
 					onclick={() => edit(now)}
 					{@attach tooltip}
@@ -1224,7 +1262,13 @@
 		{#if isNew(now) && !begunOn(now)}
 			<p class="mb-1 text-xs text-gray-900">{wholeOf(now.id, going)}</p>
 			{#if isStuck && going?.ids.includes(now.id)}
-				<Button label="Try again" theme="outline" off={later} class="mb-1" onclick={tryAgain} />
+				<Button
+					label="Try again"
+					theme="outline"
+					off={later}
+					class="mb-1 w-auto"
+					onclick={tryAgain}
+				/>
 			{/if}
 		{/if}
 		{#if now.answer || (now.sent && !comments.working)}
@@ -1240,7 +1284,7 @@
 		{#if begunOn(now)}
 			<Button
 				label="Go on with your unsent change"
-				class="mb-0.5 -ml-1.5 px-1.5 text-blue-900"
+				class="mb-0.5 -ml-1.5 w-auto px-1.5 text-blue-900"
 				onclick={() => edit(now)}
 			/>
 		{/if}
@@ -1248,7 +1292,7 @@
 	{:else if open?.kind === 'past'}
 		{const { comment } = $derived(open)}
 		<header class="flex items-center gap-2">{@render about(comment)}</header>
-		<p class="words past" dir="auto">{wordsOf(comment)}</p>
+		<p class="words past tg-touch-text text-sm" dir="auto">{wordsOf(comment)}</p>
 		<div class={['answer', lookOf(comment)]}>
 			<Answer {comment} off={later} onreopen={() => reopen(comment)} />
 		</div>
@@ -1321,7 +1365,8 @@
 			label={commented ? 'Comment' : 'New comment'}
 			near={nearby}
 			bounds={{ ...within, y: within.y - shift }}
-			{shift}
+			{ground}
+			onescape={() => shortcut('Escape', false)}
 			writing={writes}
 			isPlaced={open.kind !== 'begun'}
 			bind:element={popover}
@@ -1401,7 +1446,6 @@
 		.words {
 			margin-block: -0.375rem 0;
 			padding-block: 0.75rem;
-			font-size: 1rem;
 		}
 	}
 </style>

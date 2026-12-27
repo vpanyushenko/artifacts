@@ -121,8 +121,7 @@
 				{items}
 				class={[
 					tight && '[&_[data-button-menu-chevron]]:hidden',
-					isFresh &&
-						'font-medium text-blue-900 hover:text-blue-900 aria-expanded:text-blue-900',
+					isFresh && 'font-medium text-blue-900 hover:text-blue-900 aria-expanded:text-blue-900',
 				]
 					.filter(Boolean)
 					.join(' ')}

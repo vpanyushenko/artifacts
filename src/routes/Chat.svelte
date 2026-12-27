@@ -279,6 +279,7 @@
 				<TextareaInput
 					rows={1}
 					aria-label="Message to {names[agent]}"
+					placeholder={hint}
 					bind:value={
 						() => text,
 						(now) => {
@@ -290,26 +291,20 @@
 					class={[
 						'field-sizing-content max-h-50 resize-none bg-transparent px-2 py-1 shadow-none',
 						'ring-0 focus:ring-0 focus-visible:ring-0',
-						'pointer-coarse:py-2.5 pointer-coarse:text-base',
 					].join(' ')}
 					{@attach (node: HTMLTextAreaElement) => {
 						box = node;
-					}}
-					{@attach (node: HTMLTextAreaElement) => {
-						// The kit's field would keep the first one it's given.
-						node.placeholder = hint;
 					}}
 				/>
 				<Button
 					type="submit"
 					theme="solid"
+					icon={ArrowUp}
 					ariaLabel="Send"
 					tip={several && target ? `Change ${target} (Enter)` : 'Send (Enter)'}
 					{off}
-					class="h-8 min-w-8 rounded-full"
-				>
-					<ArrowUp class="size-4" />
-				</Button>
+					class="h-8 min-w-8 rounded-full pointer-coarse:mb-1.5"
+				/>
 			</div>
 		</ChatComposer>
 		<Menu
@@ -317,6 +312,7 @@
 			label={names[agent]}
 			{items}
 			up
+			class="justify-self-start"
 			onopen={agents.look}
 			onpick={(one) => {
 				if (isAgent(one)) onpick(one);

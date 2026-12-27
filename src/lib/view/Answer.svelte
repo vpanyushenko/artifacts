@@ -12,7 +12,8 @@
 	};
 	const { comment, off, onclose, onreopen }: Props = $props();
 
-	const quiet = 'px-1.5 font-medium text-gray-900 hover:text-gray-1000';
+	/** As wide as its word: the kit has a button in a popover as wide as that. */
+	const quiet = 'w-auto px-1.5 font-medium text-gray-900 hover:text-gray-1000';
 </script>
 
 {#if comment.answer}
