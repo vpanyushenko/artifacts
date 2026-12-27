@@ -1,0 +1,61 @@
+ok    Escape on a button of a note closes the note alone
+ok    a right-click on the prototype keeps the words
+ok    a press in the chat’s field keeps the words, and the field has the keyboard
+ok    with commenting off, a press in the prototype puts a note away
+ok    a double click opens one, and it stays
+ok    one more line is drawn with it open, and the label takes a line back
+(node:3461) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    a line let go past the window joins it
+      the button came up on: undefined
+ok    Escape in the middle of one more line, the keyboard in a button of the box
+      the line alone is taken back, at once, with the keyboard on BUTTON Add comment (Enter)
+ok    History opens over it and back, and it is as it was left
+ok    a menu over it closes for a press on the way back from zooming
+      it closed
+ok    the note’s own menu closes for a press on the way back from zooming
+      it closed
+ok    with Size open, a dragged box on the prototype puts it away and begins nothing
+ok    with versions open, a click on the prototype puts it away and begins nothing
+ok    a menu over a note: a right-click on the prototype closes the menu alone, the next one the note
+ok    a menu over the list: a right-click on the prototype closes the menu alone, the next one the list
+ok    a menu over a half-written comment: a right-click on the prototype closes the menu alone, the next one does its own
+ok    slid off: a menu over a half-written comment, the press let go over another number
+      the button came up on: [object SVGAnimatedString]
+ok    slid off: a menu over a half-written comment, the press let go over the chat
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a menu over a half-written comment, the press let go over the toolbar
+      the button came up on: relative flex items-center jus
+ok    slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen
+      the button came up on: stage relative min-h-0 overflo
+ok    slid off: a press on the label’s undo let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Size: Fill
+      the next Escape drops them
+ok    by keyboard over words, the versions: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Version: A, 1 open comment
+      the next Escape drops them
+ok    by keyboard over words, the prototypes: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Prototype: Riverside Coffee
+      the next Escape drops them
+ok    by keyboard over words, the agents: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Agent: Claude Code
+      the next Escape drops them
+ok    layers: a comment’s own menu lies over it, desktop
+ok    by keyboard over words, the phone’s code: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Open on a phone (on)
+      the next Escape drops them
+ok    by keyboard over words, History: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON History: v3
+      the next Escape drops them
+ok    layers: Size by keyboard lies over the comment, tablet
+ok    a phone’s sheet: Cancel drops, a tap on the prototype keeps
+ok    a line’s Undo that fails can be pressed again, in the list
+      the keyboard on BUTTON c23
+ok    the note’s Undo that fails can be pressed again, by press
+      the same button, its ring running, the keyboard on BUTTON c64
+WRONG layers: a comment lies over a number and the way back from zooming, tablet: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+
+1 went wrong
