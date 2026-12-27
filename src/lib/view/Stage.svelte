@@ -390,64 +390,70 @@
 	aria-busy={shown !== step.page && !stays}
 >
 	<div class="size-full" bind:contentRect={room}></div>
-	<!-- In History it's the card in front, or on its way past. -->
+	<!-- What's over the page stays in its place in History, out of sight, so what's being written there is as
+	     it was left. The page alone goes with the cards. -->
 	<div
-		class={['absolute', card && 'card lifted', { moving: card && !timeline.isStill }]}
-		style:transform={card?.transform}
-		style:opacity={card?.shows}
-		style:visibility={card?.shows === 0 ? 'hidden' : undefined}
-		style:z-index={card?.order}
-		style:--zoomed={card && zoom.by}
+		class={['absolute', { away: card }]}
 		inert={Boolean(card)}
 		style:left="{from.x}px"
 		style:top="{from.y}px"
 		style:width="{screen.width * scale}px"
 		style:height="{screen.height * scale}px"
 	>
+		<!-- The card in front, or on its way past. -->
 		<div
-			class={[
-				'screen absolute inset-0 overflow-hidden bg-background-100',
-				{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
-			]}
-			style:translate={shift ? `0 ${shift}px` : undefined}
-			style:border-radius={card && `${card.corner}px`}
-			style:bottom={card && `${card.foot}px`}
+			class={['own absolute inset-0', card && 'card lifted', { moving: card && !timeline.isStill }]}
+			style:transform={card?.transform}
+			style:opacity={card?.shows}
+			style:visibility={card?.shows === 0 ? 'hidden' : undefined}
+			style:z-index={card?.order}
+			style:--zoomed={card && zoom.by}
 		>
-			{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
-				{const waits = $derived(page !== shown)}
-				<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
-				<iframe
-					src={page}
-					title="{prototype.title}, version {of}, {stepName(number)}"
-					sandbox="allow-scripts allow-forms"
-					referrerpolicy="no-referrer"
-					class={{ waiting: waits }}
-					inert={waits}
-					style:width="{screen.width}px"
-					style:height="{screen.height}px"
-					style:scale
-					{@attach (frame: HTMLIFrameElement) => {
-						// It's the same for as long as the frame is there, however often the pages are gone through.
-						const its = untrack(() => page);
-						frames.set(its, frame);
-						return () => {
-							if (frames.get(its) !== frame) return;
-							frames.delete(its);
-							// Opened again later, as an older step can be, it's new.
-							for (const all of [opened, ready, missed]) all.delete(its);
-						};
-					}}
-					onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
-				></iframe>
-			{/each}
-			{#if card?.dim}
-				<div class="haze" style:opacity={card.dim}></div>
-			{/if}
-			{#if closed && !loaded}
-				<div class="absolute inset-0 grid p-6">
-					<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
-				</div>
-			{/if}
+			<div
+				class={[
+					'screen absolute inset-0 overflow-hidden bg-background-100',
+					{ 'rounded-lg shadow-md ring-1 ring-gray-alpha-300': !fills },
+				]}
+				style:translate={shift && !card ? `0 ${shift}px` : undefined}
+				style:border-radius={card && `${card.corner}px`}
+				style:bottom={card && `${card.foot}px`}
+			>
+				{#each pages as { letter: of, step: { page, number } } (`${page} ${turns[page] ?? 0}`)}
+					{const waits = $derived(page !== shown)}
+					<!-- One out of sight can't take the keyboard, whatever its page does as it opens. -->
+					<iframe
+						src={page}
+						title="{prototype.title}, version {of}, {stepName(number)}"
+						sandbox="allow-scripts allow-forms"
+						referrerpolicy="no-referrer"
+						class={{ waiting: waits }}
+						inert={waits}
+						style:width="{screen.width}px"
+						style:height="{screen.height}px"
+						style:scale
+						{@attach (frame: HTMLIFrameElement) => {
+							// It's the same for as long as the frame is there, however often the pages are gone through.
+							const its = untrack(() => page);
+							frames.set(its, frame);
+							return () => {
+								if (frames.get(its) !== frame) return;
+								frames.delete(its);
+								// Opened again later, as an older step can be, it's new.
+								for (const all of [opened, ready, missed]) all.delete(its);
+							};
+						}}
+						onload={({ currentTarget }) => arrive(page, currentTarget as HTMLIFrameElement)}
+					></iframe>
+				{/each}
+				{#if card?.dim}
+					<div class="haze" style:opacity={card.dim}></div>
+				{/if}
+				{#if closed && !loaded}
+					<div class="absolute inset-0 grid p-6">
+						<Notice title={signs[standing].says}>{signs[standing].next}</Notice>
+					</div>
+				{/if}
+			</div>
 		</div>
 		{#if own}
 			{@render over({
@@ -540,7 +546,7 @@
 	}
 
 	/* Its comments, and all else that's over the page: what's being written there stays as it is. */
-	.card > :global(:not(.screen)) {
+	.away > :global(:not(.own)) {
 		visibility: hidden;
 	}
 

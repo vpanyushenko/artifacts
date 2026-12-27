@@ -28,9 +28,12 @@
 	const { step, isNew, stand, room, screen, pictures, draws, scrolls, isLive, ondrawn }: Props =
 		$props();
 
-	const { whole } = $derived(room);
-	/** Those that were here as it came stand at once, and the others fade in. */
+	const size = $derived(room.whole);
+	/** Those that were here as it came stand at once. The others fade in, each over what was there. */
 	const first = untrack(() => new Set(pictures));
+	/** The last that's wholly there, so none under it is drawn any more. */
+	let whole = $state(untrack(() => pictures.at(-1)));
+	const seen = $derived(pictures.slice(Math.max(0, pictures.indexOf(whole ?? ''))));
 
 	let frame = $state<HTMLIFrameElement>();
 	let link: Link | undefined;
@@ -54,21 +57,24 @@
 
 <div
 	class={['card', { live: isLive, lifted: !isLive }]}
-	style:width="{whole.width}px"
-	style:height="{stand.isStrip ? Math.min(strip, whole.height) : whole.height}px"
+	style:width="{size.width}px"
+	style:height="{stand.isStrip ? Math.min(strip, size.height) : size.height}px"
 	style:transform="translate({stand.x}px, {stand.y}px) scale({stand.by})"
 	style:opacity={stand.shows}
 	style:visibility={stand.shows ? undefined : 'hidden'}
 	inert
 >
 	<div class="page">
-		{#each pictures as picture (picture)}
+		{#each seen as picture (picture)}
 			<img
 				src={picture}
 				alt=""
 				decoding="async"
 				class={{ comes: !first.has(picture) }}
-				style:height="{whole.height}px"
+				onanimationend={() => {
+					whole = picture;
+				}}
+				style:height="{size.height}px"
 			>
 		{/each}
 		{#if draws}
@@ -79,7 +85,7 @@
 				referrerpolicy="no-referrer"
 				style:width="{screen.width}px"
 				style:height="{screen.height}px"
-				style:scale={whole.width / screen.width}
+				style:scale={size.width / screen.width}
 				onload={arrive}
 				bind:this={frame}
 			></iframe>
