@@ -16,6 +16,9 @@ import type { At, Prototype } from './types.ts';
 /** How many sizes a step has a picture of, the last ones it was taken at: the app, a browser and a phone each have their own. */
 const mostSizes = 3;
 
+/** How long one that couldn't be drawn is left be, in milliseconds. It can hold up the others for a while. */
+const triesAgain = 60_000;
+
 type Kept = At & { id: string; key: string; saved: number };
 type Job = { picture: Promise<Uint8Array | undefined>; asks: number };
 
@@ -46,8 +49,8 @@ export async function openStepPictures(root: string, prototypes: Prototypes, dra
 
 	/** The pages to draw, each while its picture is taken, at an address of its own. */
 	const drawing = new Map<string, Kept & { scrolls: Scrolls }>();
-	/** Those that couldn't be drawn. They aren't tried again until the app is opened again. */
-	const failed = new Set<string>();
+	/** When each that couldn't be drawn was last tried, by where its page is. */
+	const failed = new Map<string, number>();
 	const jobs = new Map<string, Job>();
 	/** One at a time: a picture opens a window, and what's deleted isn't being written. */
 	let last: Promise<unknown> = Promise.resolve();
@@ -100,7 +103,8 @@ export async function openStepPictures(root: string, prototypes: Prototypes, dra
 		const kept = isTop && (await readFile(join(root, one.id, name)).catch(() => undefined));
 		if (kept || !draw) return kept || undefined;
 		return inTurn(async () => {
-			if (!job.asks || !steps.has(page) || failed.has(page)) return;
+			const isAgain = Date.now() - (failed.get(page) ?? 0) < triesAgain;
+			if (!job.asks || !steps.has(page) || isAgain) return;
 			const once = randomBytes(24).toString('base64url');
 			drawing.set(once, { ...one, scrolls });
 			const { width, height, scale, dark } = shot;
@@ -115,7 +119,7 @@ export async function openStepPictures(root: string, prototypes: Prototypes, dra
 				if (isTop && steps.has(page)) await keep(one, name, picture);
 				return picture;
 			} catch (error) {
-				failed.add(page);
+				failed.set(page, Date.now());
 				console.warn(`${one.id} has no picture of ${one.version}${one.step}:`, error);
 			} finally {
 				drawing.delete(once);

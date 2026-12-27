@@ -85,7 +85,14 @@
 		const scale = Math.max(0.5, Math.min(1.5, Math.ceil(shows * 4) / 4));
 		return { width: screen.width, height: screen.height, scale, dark: isDark.current };
 	};
-	let shot = $state.raw<Shot>();
+	/** The last few there were, the one now last. */
+	let shots = $state.raw<Shot[]>([]);
+	const shot = $derived(shots.at(-1));
+	function setShot(next: Shot) {
+		const isNow = (one: Shot) => JSON.stringify(one) === JSON.stringify(next);
+		if (shot && isNow(shot)) return;
+		shots = [...shots.filter((one) => !isNow(one)), next].slice(-4);
+	}
 	/** How far the page that was open was scrolled: the others are seen as far down. */
 	let scrolls = $state.raw<Scrolls>([]);
 	const isDown = $derived(scrolls.some(({ x, y }) => x || y));
@@ -95,7 +102,7 @@
 		// With it closed, those nearest are gotten ahead, once nobody's at the size any more.
 		const later = setTimeout(
 			() => {
-				shot = next;
+				setShot(next);
 			},
 			timeline.isShown ? 300 : 2000,
 		);
@@ -105,6 +112,13 @@
 	const pictures = new Pictures(() => !off);
 	const topOf = ({ page }: Step) => (shot ? pictureOf(page, shot, []) : '');
 	const downOf = ({ page }: Step) => (shot ? pictureOf(page, shot, scrolls) : '');
+	/** Those of it that are here, each over the one before: of the last size it had, of this one, and as far down. */
+	const picturesOf = (step: Step) => {
+		const tops = shots.map((one) => pictureOf(step.page, one, []));
+		const all = tops.filter((one) => pictures.has(one)).slice(-2);
+		const down = isDown ? downOf(step) : '';
+		return pictures.has(down) ? [...all, down] : all;
+	};
 	/** The places of those that show, and of the one that would come next. */
 	const low = $derived(Math.max(0, Math.ceil(timeline.at - behind - 0.5)));
 	const high = $derived(Math.min(count - 1, Math.floor(timeline.at + 1)));
@@ -160,7 +174,9 @@
 		if (home < 0) return;
 		now = Date.now();
 		scrolls = scrolled();
-		shot = measure();
+		setShot(measure());
+		// One that couldn't be taken may be now.
+		pictures.askAgain();
 		timeline.open(home, count);
 		// Drawn first: it's there to be given the focus then.
 		tick().then(() => list?.focus({ preventScroll: true }));
@@ -241,7 +257,7 @@
 			const isIn = (spot: number, from: number, length: number) =>
 				spot >= from && spot <= from + length * one.by;
 			return (
-				one.shows > 0.5 && isIn(x, one.x, room.whole.width) && isIn(y, one.y, room.whole.height)
+				one.shows > 0.3 && isIn(x, one.x, room.whole.width) && isIn(y, one.y, room.whole.height)
 			);
 		})?.at;
 	}
@@ -334,11 +350,20 @@
 			for (const end of ends) end();
 		};
 	}
-	/** Wherever the keyboard is but in something being written, and once no menu is open. */
-	function goBack(event: KeyboardEvent) {
-		if (event.key !== 'Escape' || !timeline.isOpen || event.isComposing) return;
+	/**
+	 * The view's own keys work on what's under this, so wherever the keyboard is they stop here, but in
+	 * something being written. Escape goes back, once no menu is open.
+	 */
+	function keepKeys(event: KeyboardEvent) {
+		if (!timeline.isShown || event.isComposing || event.altKey) return;
 		const writes = 'input, textarea, select, [contenteditable]';
 		if (event.target instanceof Element && event.target.closest(writes)) return;
+		const isHeld = event.metaKey || event.ctrlKey;
+		if (isHeld ? /^z$/i.test(event.key) : /^[cd+=0-]$/i.test(event.key)) {
+			event.stopImmediatePropagation();
+			return;
+		}
+		if (event.key !== 'Escape') return;
 		// One on the page, as a comment being written, is out of sight with the rest of what's over it.
 		const isMenu = (one: Element) => one.checkVisibility({ visibilityProperty: true });
 		if ([...document.querySelectorAll('[data-tg-popover-surface]')].some(isMenu)) return;
@@ -365,7 +390,7 @@
 	let isHeard = $state(false);
 </script>
 
-<svelte:window onkeydowncapture={goBack} />
+<svelte:window onkeydowncapture={keepKeys} />
 
 {#if timeline.isShown && front}
 	<div class="back" style:opacity={timeline.out}></div>
@@ -379,7 +404,7 @@
 				stand={isPointed ? { ...its, dim: its.dim * 0.4 } : its}
 				{room}
 				{screen}
-				pictures={[...new Set([topOf(step), downOf(step)])].filter((one) => pictures.has(one))}
+				pictures={picturesOf(step)}
 				draws={begun.has(step.page)}
 				{scrolls}
 				isLive={step.page === shown}
