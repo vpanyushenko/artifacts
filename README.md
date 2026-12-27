@@ -10,13 +10,24 @@ With **Comment** on, over the prototype, click the part you mean, or drag a box 
 
 **Comments send themselves**, to the agent in the chat, or from a browser to the one last asked. A ring around a comment's number runs down for 10 seconds from the last thing you did. Go on, and it starts over, so those you make together go as one message. Only **↑** or Enter in its box sends one: left without that, it stays a draft you can go on with. Nothing goes while a comment is open, a line is being drawn, an Undo is up, or you're writing in the chat about the same version. Left alone for a minute, that holds back only itself. The first time, a note says so before any goes: **each message is a turn on your own plan**. The time is `goesAfter`, in [src/lib/core/going.ts](src/lib/core/going.ts).
 
-While the agent is at it they turn gray, and what you add goes next, on what it made. The page doesn't change while you're writing on it. Once it's done, each says what came of it: a green tick for done, an orange mark for one it didn't do, with why. Your list of comments opens then, unless more are waiting. Done is the agent's word, so each stays until you **Close** it, or **Reopen** it to have it go again.
+While the agent is at it they turn gray, and what you add goes next, on what it made. The page doesn't change while you're writing on it.
+
+**A comment is a small conversation about one place.** Its number stays on that part, through every step, until the agent answers it:
+
+- **Done:** its mark goes, as what it was on has changed, and a green check stays in its place on the step that did it. Press it to read the answer, with the mark dashed where it was. From the next step on it's gone by itself.
+- **Not done:** it stays, in orange, with why.
+
+Done is the agent's word. **Reply** in the note when it isn't right, and the agent gets all that was said there. **Resolve** takes a comment off the prototype at any time, answered or not, with Undo.
+
+**The chat has every comment,** beside what you ask of the whole prototype. One is there as you press its arrow, at the end, and turns as it's sent and answered. One you left half written is there too. Press any to see it where it was. Its menu replies, changes, resolves or deletes it, and a reply opens a resolved one again. With several versions the chat says which each is on.
+
+In a browser, on a phone, or in a window with no room for the chat, a list has the open version's comments instead, with those that are done and resolved at its foot. It opens by itself once the agent is done, unless more are waiting.
 
 The wait is the app's, one for all your windows: it goes on with the browser closed or the phone locked. When the app was closed or the Mac slept, it starts over. When comments can't go, they stay and say why. With nobody signed in, no internet, or a limit that says when it ends, they go by themselves once that's over. After anything else, or your Stop, they go with your next one, or when you press **Try again**.
 
-A comment on an older step you opened is for that step. One on the newest is for whichever is the newest once it goes.
+A comment on an older step you opened is for that step. One on the newest is for whichever is the newest once it goes, and so is a reply to what came of either.
 
-Change or delete one it already has, and it's told in its next message.
+Change, resolve or delete one it already has, and it's told in its next message.
 
 ## Versions and history
 
@@ -24,7 +35,7 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 "Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
 
-The letters over the prototype switch between them in place: the same size, as far in and down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own. On a phone, "+2" holds those that don't fit. With the app closed, a browser still switches between those it has loaded.
+The letters over the prototype switch between them in place: the same size, as far in and down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has open comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own. On a phone, "+2" holds those that don't fit. With the app closed, a browser still switches between those it has loaded.
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
@@ -137,13 +148,13 @@ order/
 
 `versions.json` has each version's few words, as "Big tiles", and when one was removed. Take its `removed` out to have it back.
 
-Each comment in `comments.json` has its words, the version, step and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
+Each comment in `comments.json` has its number, its words, the version, step and size it was made at, what it's on (a name, a CSS selector and its text), where that was, and a picture of it. The app takes the picture, so a comment made with no app running, as in `bun run dev`, has none.
 
-Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture (20 in one message at most), and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent.
+Once it's sent, a comment has the message it went in (`sent`) and what the agent said of it (`answer`). The agent gets each comment as JSON, with its picture (20 in one message at most), and writes its answers in `answers.json` in the `draft` folder (`src/lib/agents/sent.ts`). One it doesn't answer stays as sent. Each reply is in its comment's `replies`, with a message and an answer of its own.
 
-A closed comment stays in the file, marked `closed`, to reopen from the chat. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
+A resolved comment stays in the file, marked `resolved`. One marked `closed`, as they were before there were replies, is the same. A deleted one, marked `deleted`, can come back for an hour. It's taken out with its picture once two hours have passed and an agent that had it has been told.
 
-A version's newest step shows every comment on it, and says so when what one was on is gone. An older one shows those made on it.
+A version's newest step shows every comment on it that's still open, with the checks of those it did, and says so when what one was on is gone. An older one shows those made on it, and those it did.
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
@@ -177,7 +188,7 @@ GitHub Actions runs both, and the screenshots, on every push. The tests are swit
 | `server`     | the server, and what keeps others out of it                                                                                                                                                                                                                                  |
 | `app`        | the window, the comments' pictures, and the look the check has at a page                                                                                                                                                                                                     |
 
-`src/lib` never imports from the other three.
+`src/lib` never imports from the other three. An app with a chat of its own shows the comments in it from the same library: `feed.commentsOn(id)` has them, `inChat` gives a line for each thing said, with how it stands and what can be done with it, `CommentLine` draws one, and the view's `open` shows it on the prototype.
 
 ## The UI kit
 
