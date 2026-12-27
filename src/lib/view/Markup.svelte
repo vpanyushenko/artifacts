@@ -966,6 +966,8 @@
 			if (!isTwice()) leave();
 			return;
 		}
+		// Another page is on its way in place of this one.
+		if (!link) return;
 		if (!joins) focusOn(glass);
 		glass?.setPointerCapture(event.pointerId);
 		const line: Point[] | undefined = byLine ? [[from.x, from.y]] : undefined;
@@ -1051,7 +1053,7 @@
 			pointer = undefined;
 			hover = await link?.step(by === 1 ? 1 : -1);
 			stepped = hover?.name ?? '';
-		} else if (event.key === 'Enter' && hover && !open) {
+		} else if (event.key === 'Enter' && hover && !open && link) {
 			event.preventDefault();
 			begin({ stepped: true });
 		}
