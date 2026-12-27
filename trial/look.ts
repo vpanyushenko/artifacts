@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Locator, type Page } from '@playwright/test';
 import { all, button, inside, type Kind, kept, middle, open, openB, out, quit, type Running, run, settled, widths } from './app.ts';
+import { older, toList } from './hands.ts';
 const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
 const isTouch = (page: Page) => page.evaluate(() => matchMedia('(pointer: coarse)').matches);
 const press = async (page: Page, what: Locator) => { await what.waitFor(); await page.waitForTimeout(250); if (await isTouch(page)) await what.tap(); else await what.click(); };
@@ -22,6 +23,13 @@ const scenes: Record<string, Scene> = {
 	'browser-list': { path: '/open/order', sizes: ['desktop', 'phone'], ready: async (page, app) => { await three(page); await answered(app, 4); await rested(page); await page.locator('#comments').waitFor(); } },
 	'browser-note': { path: '/open/order', sizes: ['desktop', 'phone'], ready: async (page, app) => { await three(page); await answered(app, 4); await rested(page); await page.locator('#comments').waitFor(); await page.keyboard.press('Escape'); await press(page, pin(page, /not done/)); await page.waitForTimeout(400); } },
 };
+const held = async (page: Page, app: Running) => { const other = await open(app, '/', { ...widths.desktop }); await other.getByRole('textbox', { name: /^Message to/ }).fill('Hold on'); await page.bringToFront(); };
+const back = async (page: Page) => { await press(page, button(page, /^Back to/)); await page.waitForTimeout(600); };
+Object.assign(scenes, {
+	'older-chat': { sizes: ['desktop'], ready: async (page) => { await older(page, 2); await add(page, '#change', 'Say when it’s ready, not only “Change”'); await page.getByRole('textbox', { name: /^Message to/ }).fill('Hold on'); await back(page); } },
+	'older-versions': { kind: 'three', sizes: ['wide'], ready: async (page) => { await openB(page); await older(page, 2); await add(page, '#change', 'Say when it’s ready, not only “Change”'); await page.getByRole('tab', { name: /^Version A/ }).click(); await page.waitForTimeout(600); } },
+	'older-list': { path: '/open/order', sizes: ['desktop', 'phone'], ready: async (page, app) => { await held(page, app); await older(page, 2); await add(page, '#change', 'Say when it’s ready, not only “Change”'); await back(page); await toList(page); await page.waitForTimeout(400); } },
+} satisfies Record<string, Scene>);
 const only = new RegExp(process.env.ONLY || '.'); const looks = ['light', 'dark'] as const;
 const jobs = Object.entries(scenes).filter(([name]) => only.test(name)).flatMap(([name, { kind = 'one', path = '/', sizes, ready }]) => sizes.flatMap((size) => looks.flatMap((colorScheme) => (['before', 'after'] as const).map((side) => async () => {
 	const app = await run(kind, { code: side === 'before' ? '../before' : '.' }); const page = await open(app, path, { ...widths[size], deviceScaleFactor: 2, colorScheme }); await settled(page); await inside(page).locator('h1').first().waitFor(); await page.waitForTimeout(300);
