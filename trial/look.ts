@@ -23,6 +23,7 @@ const row = ['desktop', 'narrow']; const scenes: Record<string, Scene> = {
 	'by-finger': { kinds: ['three'], at: ['tablet', 'phone', 'small'], path: '/open/order', does: async (page) => { await finger(page, await middle(page, '#change')); } },
 	'many-lines': { kinds: ['three'], at: row, does: (page) => write(page, many) },
 	'many-by-touch': { kinds: ['three'], at: ['phone'], path: '/open/order', does: async (page) => { const { x, y } = await middle(page, '#change'); await page.touchscreen.tap(x, y); await field(page).fill(many); } },
+	'two-by-touch': { kinds: ['three'], at: ['phone', 'tablet'], path: '/open/order', does: async (page) => { const { x, y } = await middle(page, '#change'); await page.touchscreen.tap(x, y); await field(page).fill('Is this the correct stepper component? Ours has a border and round ends on every page'); } },
 	size: { kinds: ['one'], at: ['desktop'], needs: 'after', does: (page) => button(page, /^Size: /).click() },
 	tip: { kinds: ['one'], at: ['desktop'], needs: 'after', does: async (page) => { await page.locator('[data-commenting]').hover(); await page.waitForTimeout(900); } },
 	off: { kinds: ['one'], at: ['desktop'], does: (page) => (isBefore ? choice(page, 'Use').click() : page.locator('[data-commenting]').click()) },
