@@ -16,9 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "What the review found", keeps: again, group: again, one: "deleted isn" }
-          - { name: "What the review found, Safari", keeps: again-webkit, group: again, browser: webkit, one: "deleted isn" }
-          - { name: "Pictures", keeps: look, script: look, only: "reading" }
+          - { name: "First time, keys, touch, Safari", keeps: first-webkit, group: first, browser: webkit }
     defaults:
       run:
         shell: bash
