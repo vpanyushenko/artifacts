@@ -288,7 +288,7 @@
 		finger = { x: event.clientX, y: event.clientY, at: event.timeStamp, speed: 0 };
 	}
 	function drag(event: PointerEvent) {
-		if (event.pointerType === 'mouse') pointed = placeAt(event);
+		if (event.pointerType === 'mouse') pointed = timeline.isStill ? placeAt(event) : undefined;
 		if (!finger || !event.isPrimary) return;
 		const { clientX: x, clientY: y, timeStamp: at } = event;
 		const [dx, dy] = [x - finger.x, y - finger.y];
