@@ -26,6 +26,6 @@ export async function older(page: Page, to: number) {
 	await until(page, `v${to} shows`, async () => (await at(page)) === to); await page.waitForTimeout(400);
 }
 export async function toList(page: Page) {
-	if (await round(page).count()) await enter(page);
+	await round(page).or(button(page, /^All comments/)).first().waitFor(); if (await round(page).count()) await enter(page);
 	await press(page, button(page, /^All comments/)); await page.locator('#comments').waitFor();
 }
