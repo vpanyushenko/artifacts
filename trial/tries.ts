@@ -330,7 +330,7 @@ attempt('another number opens that one, and its own keeps it', async (page) => {
 	await page.waitForTimeout(500);
 	check((await popover(page).count()) === 1, 'its own number closed it');
 });
-for (const what of ['the prototype', 'the way back from zooming', 'History']) attempt(`a menu over it closes for a press on ${what}`, async (page, _, tell) => {
+for (const what of ['the way back from zooming', 'History']) attempt(`a menu over it closes for a press on ${what}`, async (page, _, tell) => {
 	const at = await middle(page, '#change');
 	if (what === 'the way back from zooming') {
 		await page.mouse.move(at.x - 200, at.y + 300);
@@ -343,13 +343,48 @@ for (const what of ['the prototype', 'the way back from zooming', 'History']) at
 	await button(page, /^Size: /).click();
 	await items.first().waitFor();
 	if (what === 'History') await page.locator('[data-history]').first().click();
-	else if (what === 'the prototype') await page.mouse.click(at.x, at.y + 400);
+
 	else await button(page, /^Zoomed to/).click();
 	await page.waitForTimeout(700);
 	tell((await items.count()) ? 'it stays open' : 'it closed');
-	if (what !== 'the prototype') check(!(await items.count()), 'the menu stays open');
+	check(!(await items.count()), 'the menu stays open');
 });
 
+const overs = { Size: { name: /^Size: /, inside: 'menuitemradio' }, versions: { name: /^Version: /, inside: 'menuitemradio' }, 'the phone’s code': { name: /^Open on a phone/, inside: 'dialog' } } as const;
+type Over = keyof typeof overs;
+type By = (page: Page, at: { x: number; y: number }) => Promise<unknown>;
+const presses: Record<string, { by: By; size?: string; only?: RegExp }> = {
+	'a click': { by: (page, { x, y }) => page.mouse.click(x, y) },
+	'a dragged box': { by: async (page, { x, y }) => { await page.mouse.move(x, y); await page.mouse.down(); for (let n = 1; n <= 8; n++) await page.mouse.move(x + n * 15, y + n * 8); await page.mouse.up(); } },
+	'a drawn line': { by: (page, { x, y }) => draw(page, wave(x, y)) },
+	'a pencil': { only: /^chromium/, by: async (page, { x, y }) => { const pen = await page.context().newCDPSession(page); const put = (type: 'mousePressed' | 'mouseMoved' | 'mouseReleased', by: number) => pen.send('Input.dispatchMouseEvent', { type, x: x + by, y: y + by / 3, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1, pointerType: 'pen' }); await put('mousePressed', 0); for (let n = 1; n <= 8; n++) await put('mouseMoved', n * 12); await put('mouseReleased', 96); } },
+	'a finger': { size: 'tablet', by: (page, { x, y }) => page.touchscreen.tap(x, y) },
+	'a finger’s line': { size: 'tablet', only: /^chromium/, by: async (page, { x, y }) => { const cdp = await page.context().newCDPSession(page); const put = (type: 'touchStart' | 'touchMove' | 'touchEnd', by = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + by, y: y + by / 3 }] }); await put('touchStart'); for (let n = 1; n <= 8; n++) await put('touchMove', n * 12); await put('touchEnd'); } },
+};
+const cases: [Over, string][] = [...Object.keys(presses).map((how): [Over, string] => ['Size', how]), ['versions', 'a click'], ['the phone’s code', 'a click']];
+for (const [over, how] of cases) {
+	const { by, size, only } = presses[how] ?? {};
+	if (by) attempt(`with ${over} open, ${how} on the prototype puts it away and begins nothing`, async (page, app) => {
+		const { name, inside: role } = overs[over];
+		const opens = button(page, name);
+		if (size) await opens.tap(); else await opens.click();
+		const items = page.getByRole(role);
+		await items.first().waitFor();
+		await page.waitForTimeout(300);
+		const part = await middle(page, 'li:nth-child(6) h2');
+		const at = { x: part.x + 60, y: part.y };
+		if (how === 'a click') { await page.mouse.move(at.x, at.y); await page.mouse.down(); await until(page, 'it closes as the press goes down', async () => !(await items.count())); await page.mouse.up(); } else await by(page, at);
+		await until(page, 'it closed', async () => !(await items.count()));
+		await page.waitForTimeout(700);
+		check(!(await field(page).count()), 'a comment was begun');
+		check(!(await lines(page)), 'a line was drawn');
+		await shot(page, `menu-put-away-${over.replace(/\W+/g, '-')}-${how.replace(/\W+/g, '-')}`);
+		await by(page, at);
+		await field(page).waitFor();
+		check(!(await items.count()), 'the menu is open again');
+		void app;
+	}, { ...(size && { size }), ...(only && { only }), ...(over === 'versions' && { kind: 'nine' as const }) });
+}
 // --- What wasn't kept.
 attempt('put away as it is being sent and that fails, it is there again with its words', async (page, app) => {
 	await begin(page, 'h1', 'Bigger');
@@ -536,7 +571,7 @@ attempt('a long notice scrolls by a finger, and the page under it stays', async 
 	for (let n = 0; n < 6; n++) await session.send('Input.synthesizeScrollGesture', { x: at.x + 60, y: at.y + at.height - 20, yDistance: -200, gestureSourceType: 'touch', speed: 1200 });
 	check((await pageTop()) === was, 'the page under it scrolled');
 	check(!(await field(page).count()), 'it began a comment');
-}, { kind: 'three', path: '/open/order', size: 'phone', only: /^chromium/, after: true });
+}, { kind: 'three', path: '/open/order', size: 'small', only: /^chromium/, after: true });
 for (const size of ['phone', 'small']) attempt(`a notice over a phone’s tools keeps a line, and its button: ${size}`, async (page, _, tell) => {
 	await fail(page, saying.longer);
 	// Its list came up by itself, over the round button.
