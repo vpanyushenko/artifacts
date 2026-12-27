@@ -173,10 +173,10 @@
 	 * beside them.
 	 */
 	const room = $derived.by(() => {
-		// In pixels: a button that's its icon alone, a number of comments with “On it”, the row but for the
-		// versions, and in two rows the second but for them. Then what a name adds to its button.
 		// Beside a chat, which has the comments, there's no number of them.
 		const none = alone ? 0 : 54;
+		// In pixels: a button that's its icon alone, a number of comments with “On it”, the row but for the
+		// versions, and in two rows the second but for them. Then what a name adds to its button.
 		const [button, state, row, under] = touched.current
 			? [44, 130 - none, 316 - none, 128]
 			: [36, 126 - none, 318 - none, 136];
@@ -469,11 +469,7 @@
 						/>
 					</div>
 				{/if}
-				{const place = $derived({
-					bounds: narrow.current ? undefined : shown.bounds,
-					sheetTop,
-					hasList: alone,
-				})}
+				{const place = $derived({ bounds: narrow.current ? undefined : shown.bounds, sheetTop })}
 				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}
