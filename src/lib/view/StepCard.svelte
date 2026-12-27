@@ -65,11 +65,12 @@
 	inert
 >
 	<div class="page">
+		<!-- Read beside all else while it's far behind. As it comes to the front it's never a frame late. -->
 		{#each seen as picture (picture)}
 			<img
 				src={picture}
 				alt=""
-				decoding="async"
+				decoding={stand.isStrip ? 'async' : 'sync'}
 				class={{ comes: !first.has(picture) }}
 				onanimationend={() => {
 					whole = picture;
