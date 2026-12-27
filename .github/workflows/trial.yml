@@ -16,11 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "Pictures 1", keeps: look-1, fonts: true, sha: main, only: "history,browser,single,forty", run: node trial/look.ts }
-          - { name: "Pictures 2", keeps: look-2, fonts: true, sha: main, only: "phone,sideways,tablet,one,size,moving", run: node trial/look.ts }
+          - { name: "Parts, Safari", keeps: parts-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/parts.ts }
           - { name: "Clip", keeps: clip, on: macos-latest, sha: main, run: node trial/clip.ts }
-          - { name: "Using, Chrome", keeps: using, run: node trial/using.ts }
-          - { name: "Frames, Safari", keeps: fps-webkit, on: macos-latest, kind: webkit, browser: webkit, run: node trial/fps.ts }
+          - { name: "Parts, the app", keeps: parts-electron, on: macos-latest, kind: electron, run: node trial/parts.ts }
     defaults:
       run:
         shell: bash

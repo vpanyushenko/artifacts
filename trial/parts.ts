@@ -34,8 +34,8 @@ const list = page.getByRole('listbox'); const all: object[] = [];
 const run = async (name: string, does: () => Promise<unknown>) => all.push(await measure(name, does));
 const hold = (dy: number, times: number) => page.evaluate(async ({ dy, times }) => { const over = document.querySelector('[role=listbox]') as HTMLElement; const box = over.getBoundingClientRect(); for (let n = 0; n < times; n++) { over.dispatchEvent(new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true, clientX: box.x + 200, clientY: box.y + 300 })); await new Promise((done) => requestAnimationFrame(done)); } }, { dy, times });
 const variants: Record<string, string> = {
-	'as it is': '', 'no shadow': '.lifted::before { display: none !important }', 'square': '.card, .card .screen, .card .page, .card .haze { border-radius: 0 !important }', 'no back': '.stage > .back { display: none !important }',
-	'no pages behind': '.lifted:not(:has(> .screen)) { display: none !important }', 'no live page': '.card iframe { visibility: hidden !important }',
+	'as it is': '', 'no pictures': '.card .page img { display: none !important }', 'no chips': '.card > .group { display: none !important }', 'square': '.card, .card .screen, .card .page, .card .haze { border-radius: 0 !important }', 'no shadow': '.lifted::before { display: none !important }', 'no haze': '.haze { display: none !important }',
+	'no pages behind': '.lifted:not(:has(> .screen)) { display: none !important }', 'no live page': '.card iframe { visibility: hidden !important }', 'no bar': 'fieldset > div:not([role]) { display: none !important }',
 };
 for (let turn = 1; turn <= 3; turn++) for (const [name, css] of Object.entries(variants)) {
 	await page.evaluate((css) => { let style = document.getElementById('variant'); if (!style) { style = document.createElement('style'); style.id = 'variant'; document.head.append(style); } style.textContent = css; }, css);
@@ -43,7 +43,7 @@ for (let turn = 1; turn <= 3; turn++) for (const [name, css] of Object.entries(v
 	await run(`${name}: opening`, async () => { await page.locator('[data-history]').click(); await page.waitForTimeout(600); });
 	await run(`${name}: following`, () => hold(-8, 100));
 	await page.waitForTimeout(700);
-	await run(`${name}: a flick`, () => hold(-60, 50));
+	await run(`${name}: a flick`, () => hold(-60, 80));
 	await page.waitForTimeout(900);
 	await run(`${name}: closing`, async () => { await page.keyboard.press('Escape'); await page.waitForTimeout(500); });
 	await page.waitForTimeout(600);
