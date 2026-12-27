@@ -17,6 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { name: "Notice, Chrome", keeps: notice, quick: true, only: "notice", run: "node trial/tries.ts" }
+          - { name: "Notice by finger, before", keeps: finger-before, quick: true, code: ../before, sha: 2e77a255, only: "by a finger", run: "node trial/tries.ts" }
     defaults:
       run:
         shell: bash
