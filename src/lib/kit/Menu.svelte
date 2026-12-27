@@ -31,18 +31,7 @@
 <script lang="ts">
 	import { Trash2 } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
-	import {
-		app,
-		Divider,
-		DropdownPopover,
-		DropdownWrapper,
-		hideDropdown,
-		IconChevronDown,
-		IconPlus,
-		Menu,
-		MenuItem,
-		toggleDropdown,
-	} from 'tglow-ui';
+	import { Divider, DropdownPopover, IconChevronDown, IconPlus, Menu, MenuItem } from 'tglow-ui';
 	import Button from './Button.svelte';
 
 	type Props = {
@@ -66,6 +55,7 @@
 		tip?: string;
 		/** Why nothing can be picked now. */
 		off?: string;
+		/** Its button's. */
 		class?: string;
 	};
 	const {
@@ -83,21 +73,23 @@
 		class: classes = '',
 	}: Props = $props();
 
-	const id = $props.id();
-	export const focus = () => document.getElementById(`${id}-opens`)?.focus();
-	export const close = () => hideDropdown(id);
-	const open = $derived(app.dropdownId === id);
+	let button = $state<HTMLElement>();
+	let open = $state(false);
+	export const focus = () => button?.focus();
+	export const close = () => {
+		open = false;
+	};
 	const lists = $derived(
 		((Array.isArray(items[0]) ? items : [items]) as Item[][]).filter((list) => list.length),
 	);
 
 	$effect(() => {
-		if (off && open) hideDropdown(id);
+		if (off) close();
 	});
 
 	function toggle() {
 		if (!open) onopen?.();
-		toggleDropdown(id);
+		open = !open;
 	}
 
 	/** Whether its words are cut off, so its tooltip says them. */
@@ -108,94 +100,94 @@
 	}
 </script>
 
-<!-- A press in a prototype's frame is out of this page's sight, but takes the focus from it. -->
-<svelte:window onblur={() => hideDropdown(id)} />
-
-<DropdownWrapper {id} class={classes}>
-	<Button
-		id="{id}-opens"
-		theme={outlined ? 'outline' : 'ghost'}
-		icon={face ? undefined : icon}
-		label={face ? undefined : label}
-		ariaLabel={[name, icon && !face ? undefined : label].filter(Boolean).join(': ')}
-		hasMenu
-		tip={tip ?? (isCut ? label : undefined)}
-		{off}
-		placement={up ? 'top' : 'bottom'}
-		class={[
-			'max-w-full aria-expanded:bg-hover',
-			outlined
-				? `font-medium ${label ? 'px-3' : 'px-2'}`
-				: 'px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:text-gray-1000',
-			// What it says still holds while it is off, so its arrow alone is dimmed.
-			'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
-		].join(' ')}
-		onpointerenter={measure}
-		onfocus={measure}
-		onclick={toggle}
-		onkeydown={(event) => {
-			// As a list to pick from has it, besides Enter and Space.
-			const isPlain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-			if (open || !isPlain || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
-			event.preventDefault();
-			toggle();
-		}}
-	>
-		{#if face}
-			<!-- Ahead of its arrow, as the kit draws it. -->
-			{@render face()}
-			<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
-				<IconChevronDown class="h-3 w-3 text-gray-900" />
-			</span>
+<Button
+	theme={outlined ? 'outline' : 'ghost'}
+	icon={face ? undefined : icon}
+	label={face ? undefined : label}
+	ariaLabel={[name, icon && !face ? undefined : label].filter(Boolean).join(': ')}
+	hasMenu
+	aria-expanded={open}
+	tip={tip ?? (isCut ? label : undefined)}
+	{off}
+	placement={up ? 'top' : 'bottom'}
+	class={[
+		'max-w-full aria-expanded:bg-hover',
+		outlined
+			? `font-medium ${label ? 'px-3' : 'px-2'}`
+			: 'px-2 font-normal text-gray-900 hover:text-gray-1000 aria-expanded:text-gray-1000',
+		// What it says still holds while it is off, so its arrow alone is dimmed.
+		'aria-disabled:opacity-100 aria-disabled:[&_[data-button-menu-chevron]]:opacity-35',
+		classes,
+	].join(' ')}
+	onpointerenter={measure}
+	onfocus={measure}
+	onclick={toggle}
+	onkeydown={(event) => {
+		// As a list to pick from has it, besides Enter and Space.
+		const isPlain = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+		if (open || !isPlain || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+		event.preventDefault();
+		toggle();
+	}}
+	{@attach (node: HTMLElement) => {
+		button = node;
+	}}
+>
+	{#if face}
+		<!-- Ahead of its arrow, as the kit draws it. -->
+		{@render face()}
+		<span class="ml-1.5 flex shrink-0 items-center" data-button-menu-chevron>
+			<IconChevronDown class="h-3 w-3 text-gray-900" />
+		</span>
+	{/if}
+</Button>
+<DropdownPopover
+	anchor={button ?? null}
+	bind:isOpen={open}
+	role="presentation"
+	verticalAlign={up ? 'top' : 'bottom'}
+	horizontalAlign={up ? 'left' : 'auto'}
+>
+	{#each lists as list, index (index)}
+		{#if index}
+			<Divider class="my-2 shrink-0" />
 		{/if}
-	</Button>
-	<DropdownPopover
-		role="presentation"
-		verticalAlign={up ? 'top' : 'bottom'}
-		horizontalAlign={up ? 'left' : 'auto'}
-	>
-		{#each lists as list, index (index)}
-			{#if index}
-				<Divider class="my-2 shrink-0" />
-			{/if}
-			<!-- With captions its labels are short, so a caption keeps to one line. On a phone it's as wide as
-			     there's room for beside its button, which can be less than on a desktop. -->
-			<Menu
-				class={[
-					'max-w-80 gap-0.5 [&_[data-menu-item-description]]:whitespace-pre-line [&_[data-menu-item-description]]:[unicode-bidi:plaintext]',
-					list.some((one) => one.caption) &&
-						'sm:min-w-60 [&_[data-menu-item-caption]]:max-w-none [&_[data-menu-item-caption]]:whitespace-nowrap',
-				]
-					.filter(Boolean)
-					.join(' ')}
-				aria-label={name}
-			>
-				{#each list as item (item.id)}
-					<MenuItem
-						label={item.label ?? ''}
-						chip={item.chip}
-						chipColor={item.fresh ? 'blue' : 'gray'}
-						caption={item.caption}
-						description={item.off ?? item.detail}
-						icon={item.icon ?? (item.adds ? IconPlus : item.removes ? Trash2 : undefined)}
-						badge={item.working || item.dot || undefined}
-						badgeColor="blue"
-						isPicked={item.checked}
-						isDisabled={Boolean(item.off)}
-						class={[
-							'pointer-coarse:py-3',
-							item.removes && 'text-red-900 [&_svg]:text-red-900',
-							// The captions line up, with a dot after them or not.
-							!item.dot && list.some((one) => one.dot) && 'pr-9.5',
-							// With no label ahead of it, it starts where the line under it does.
-							item.chip && !item.label && '[&_[data-menu-item-chip]]:ml-0',
-						]
-							.filter(Boolean)
-							.join(' ')}
-						onclick={() => onpick(item.id)}
-					/>
-				{/each}
-			</Menu>
-		{/each}
-	</DropdownPopover>
-</DropdownWrapper>
+		<!-- With captions its labels are short, so a caption keeps to one line. On a phone it's as wide as
+		     there's room for beside its button, which can be less than on a desktop. -->
+		<Menu
+			class={[
+				'max-w-80 gap-0.5 [&_[data-menu-item-description]]:whitespace-pre-line [&_[data-menu-item-description]]:[unicode-bidi:plaintext]',
+				list.some((one) => one.caption) &&
+					'sm:min-w-60 [&_[data-menu-item-caption]]:max-w-none [&_[data-menu-item-caption]]:whitespace-nowrap',
+			]
+				.filter(Boolean)
+				.join(' ')}
+			aria-label={name}
+		>
+			{#each list as item (item.id)}
+				<MenuItem
+					label={item.label ?? ''}
+					chip={item.chip}
+					chipColor={item.fresh ? 'blue' : 'gray'}
+					caption={item.caption}
+					description={item.off ?? item.detail}
+					icon={item.icon ?? (item.adds ? IconPlus : item.removes ? Trash2 : undefined)}
+					badge={item.working || item.dot || undefined}
+					badgeColor="blue"
+					isPicked={item.checked}
+					isDisabled={Boolean(item.off)}
+					class={[
+						item.removes && 'text-red-900 [&_svg]:text-red-900',
+						// The captions line up, with a dot after them or not.
+						!item.dot && list.some((one) => one.dot) && 'pr-9.5',
+						// With no label ahead of it, it starts where the line under it does.
+						item.chip && !item.label && '[&_[data-menu-item-chip]]:ml-0',
+					]
+						.filter(Boolean)
+						.join(' ')}
+					onclick={() => onpick(item.id)}
+				/>
+			{/each}
+		</Menu>
+	{/each}
+</DropdownPopover>

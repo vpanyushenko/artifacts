@@ -166,7 +166,12 @@
   {#if showScale}
     <div class="space-y-2 mt-5" role="group" aria-label="Scale">
       <span class="text-xs text-gray-900">Scale</span>
-      <TabsWrapper activeId={`scale-${appearance.scale}`} size="medium" class="w-fit">
+      <TabsWrapper
+        activeId={`scale-${appearance.scale}`}
+        size="medium"
+        class="w-fit"
+        ariaLabel="Scale"
+      >
         {#each scale_options as option (option.id)}
           <TabsButton
             id={`scale-${option.id}`}
@@ -186,7 +191,12 @@
     <div class="space-y-5 mt-5 border-t border-gray-300 pt-5">
       <div class="space-y-2">
         <span class="text-xs text-gray-900">Palette</span>
-        <TabsWrapper activeId={`palette-${appearance.palette}`} size="medium" class="w-fit">
+        <TabsWrapper
+          activeId={`palette-${appearance.palette}`}
+          size="medium"
+          class="w-fit"
+          ariaLabel="Palette"
+        >
           {#each palette_options as option (option.id)}
             <TabsButton
               id={`palette-${option.id}`}
@@ -203,7 +213,12 @@
 
       <div class="space-y-2">
         <span class="text-xs text-gray-900">Type</span>
-        <TabsWrapper activeId={`typeset-${appearance.typeSet}`} size="medium" class="w-fit">
+        <TabsWrapper
+          activeId={`typeset-${appearance.typeSet}`}
+          size="medium"
+          class="w-fit"
+          ariaLabel="Type"
+        >
           {#each type_set_options as option (option.id)}
             <TabsButton
               id={`typeset-${option.id}`}

@@ -275,24 +275,29 @@ export const BANNER_COLORS = {
   purple: "bg-purple-100 text-purple-900 ring-purple-400"
 };
 
-/** @type {Record<import("./types.d.ts").BannerColor, string>} */
+/**
+ * A banner's close button. Its edge is the lightest that reaches 3:1 against every banner in every
+ * theme (amber in the light ones is the closest, at 3.2); its icon, below, reaches 4.5:1.
+ *
+ * @type {Record<import("./types.d.ts").BannerColor, string>}
+ */
 export const BANNER_BUTTON_COLORS = {
-  gray: "bg-gray-100 text-gray-900 ring-gray-400 hover:bg-gray-500",
-  green: "bg-green-100 text-green-900 ring-green-400 hover:bg-green-500",
-  red: "bg-red-100 text-red-900 ring-red-400 hover:bg-red-500",
-  amber: "bg-amber-100 text-amber-900 ring-amber-400 hover:bg-amber-500",
-  blue: "bg-blue-100 text-blue-900 ring-blue-400 hover:bg-blue-500",
-  purple: "bg-purple-100 text-purple-900 ring-purple-400 hover:bg-purple-500"
+  gray: "bg-gray-100 text-gray-900 ring-gray-900/80 hover:bg-gray-500",
+  green: "bg-green-100 text-green-900 ring-green-900/80 hover:bg-green-500",
+  red: "bg-red-100 text-red-900 ring-red-900/80 hover:bg-red-500",
+  amber: "bg-amber-100 text-amber-900 ring-amber-900/80 hover:bg-amber-500",
+  blue: "bg-blue-100 text-blue-900 ring-blue-900/80 hover:bg-blue-500",
+  purple: "bg-purple-100 text-purple-900 ring-purple-900/80 hover:bg-purple-500"
 };
 
 /** @type {Record<import("./types.d.ts").BannerColor, string>} */
 export const BANNER_ICON_COLORS = {
-  gray: "stroke-gray-800",
-  green: "stroke-green-800",
-  red: "stroke-red-800",
-  amber: "stroke-amber-800",
-  blue: "stroke-blue-800",
-  purple: "stroke-purple-800"
+  gray: "stroke-gray-900",
+  green: "stroke-green-900",
+  red: "stroke-red-900",
+  amber: "stroke-amber-900",
+  blue: "stroke-blue-900",
+  purple: "stroke-purple-900"
 };
 
 /** @type {Record<import("./types.d.ts").SeriesColor, string>} */

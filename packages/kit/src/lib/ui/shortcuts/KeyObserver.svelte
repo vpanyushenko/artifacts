@@ -9,6 +9,7 @@
   } from "../../index.js";
   import { listenToPageCopy } from "../../utils/selection-copy.js";
   import { isFocusMovingKey } from "./focus-keys.js";
+  import { hasShortcutTarget } from "./shortcut-targets.js";
   import { SHORTCUT_KEYS_STORAGE_KEY, shortcutRegistry } from "./shortcuts.svelte.js";
   import type { ShortcutConfig } from "./shortcuts.svelte.js";
 
@@ -90,10 +91,25 @@
   }[] = [
     {
       id: "command_palette",
-      defaultConfig: { key: "k", meta: true, isGlobal: true },
+      defaultConfig: {
+        keys: "meta+k",
+        isGlobal: true,
+        allowInInput: true,
+        repeatable: true,
+        enabled: () => hasShortcutTarget("command_palette")
+      },
       handler: toggleCommandPalette
     },
-    { id: "toggle_sidebar", defaultConfig: { key: "b", meta: true }, handler: toggleSidebar },
+    {
+      id: "toggle_sidebar",
+      defaultConfig: {
+        keys: "meta+b",
+        allowInInput: true,
+        repeatable: true,
+        enabled: () => hasShortcutTarget("sidebar")
+      },
+      handler: toggleSidebar
+    },
     {
       id: "toggle_dark_mode",
       defaultConfig: { key: "d", meta: true, shift: true },

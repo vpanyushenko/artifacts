@@ -24,7 +24,11 @@
     <span class="flex h-5 w-4 shrink-0 items-center justify-center">
       <Spinner class="h-3.5 w-3.5" />
     </span>
-    <span>{label}</span>
+    <TitleTooltip text={label} showWhenTruncated>
+      {#snippet children(tooltip)}
+        <span class="min-w-0 truncate" {@attach tooltip}>{label}</span>
+      {/snippet}
+    </TitleTooltip>
   </div>
   {#if hasHeading}
     <!-- The row keeps its height before the first heading and between headings, so nothing below

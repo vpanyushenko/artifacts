@@ -10,6 +10,7 @@
     size?: "xsmall" | "small" | "medium";
     class?: string;
     hideOnTouch?: boolean;
+    /** Makes a `label` hint a button of its own; without it the hint is plain text, no stop for Tab. */
     onclick?: (event: MouseEvent) => void;
     children?: Snippet;
   };
@@ -21,7 +22,7 @@
     class: classes = "",
     hideOnTouch = true,
     children,
-    onclick = () => {},
+    onclick = undefined,
     ...props
   }: Props = $props();
 
@@ -81,8 +82,8 @@
 {:else}
   <kbd
     {onclick}
-    role="button"
-    tabindex="0"
+    role={onclick ? "button" : undefined}
+    tabindex={onclick ? 0 : undefined}
     class="{keyChipClass(label)} {hideOnTouch
       ? '[@media(hover:none)]:hidden [@media(pointer:coarse)]:hidden'
       : ''} {classes}"

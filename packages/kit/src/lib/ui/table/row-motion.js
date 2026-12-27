@@ -11,6 +11,16 @@ export const ROW_LOAD_STAGGER_LIMIT = 10;
 // An update that adds or removes more rows than this (a page turn, a new search) swaps them in place.
 export const ROW_CHANGE_LIMIT = 3;
 
+// What a table's wrapper wears while its edge glides, taken off. A background color of its own stays.
+const EDGE_AT_REST = {
+  overflowY: "",
+  backgroundImage: "",
+  backgroundPosition: "",
+  backgroundSize: "",
+  backgroundRepeat: "",
+  backgroundAttachment: ""
+};
+
 /** @param {number} index */
 export function resolveRowLoadDelay(index) {
   return Math.min(index, ROW_LOAD_STAGGER_LIMIT) * ROW_LOAD_STAGGER_MS;
@@ -66,6 +76,11 @@ export function createTableBodyMotion(options) {
   /** @type {Map<Element, number>} */
   let tops_before_removal = new Map();
   let tracking_frame = 0;
+  /** @type {HTMLTableElement | null} */
+  let table = null;
+  // The table's edge's running glide, with that of what follows the body in the table.
+  /** @type {Animation[]} */
+  let edge_glides = [];
   // Each row's running glide, which a new glide takes over from where the row is drawn.
   /** @type {WeakMap<Element, Animation>} */
   const glides = new WeakMap();
@@ -78,7 +93,16 @@ export function createTableBodyMotion(options) {
     return row.offsetTop + offset;
   }
 
-  /** @returns {Map<Element, number>} */
+  /** Where the table's bottom edge is drawn: its height plus what is left of a glide's margin. */
+  function readDrawnEdge(/** @type {HTMLTableElement} */ element) {
+    return element.offsetHeight + (Number.parseFloat(getComputedStyle(element).marginBottom) || 0);
+  }
+
+  /**
+   * Where each row is drawn, and under the table itself, where its bottom edge is.
+   *
+   * @returns {Map<Element, number>}
+   */
   function readRowTops() {
     /** @type {Map<Element, number>} */
     const tops = new Map();
@@ -86,6 +110,8 @@ export function createTableBodyMotion(options) {
     for (const row of Array.from(tbody?.children ?? [])) {
       if (row instanceof HTMLTableRowElement) tops.set(row, readDrawnTop(row));
     }
+
+    if (table) tops.set(table, readDrawnEdge(table));
 
     return tops;
   }
@@ -108,8 +134,96 @@ export function createTableBodyMotion(options) {
     tracking_frame = requestAnimationFrame(track);
   }
 
+  function readWrapper() {
+    const wrapper = table?.closest("[data-tg-table-wrapper]");
+
+    return wrapper instanceof HTMLElement ? wrapper : null;
+  }
+
+  function stopEdge() {
+    const wrapper = readWrapper();
+
+    edge_glides.forEach((glide) => glide.cancel());
+    edge_glides = [];
+
+    if (wrapper) Object.assign(wrapper.style, EDGE_AT_REST);
+  }
+
+  /**
+   * Glides the table's bottom edge, and so all that stands under the table, from where it was drawn
+   * on the rows' own spring. The table takes its new height at once, so the rest of the way is a
+   * margin under it, less than nothing for rows on their way in.
+   *
+   * @param {number} edge_before
+   */
+  function glideEdge(edge_before) {
+    if (!table || !tbody) return;
+
+    stopEdge();
+
+    const offset = edge_before - readDrawnEdge(table);
+
+    if (Math.abs(offset) < 1) return;
+
+    const { duration, css: easing } = readMotionTiming(table, { spring: "smooth" });
+    const wrapper = readWrapper();
+
+    if (wrapper) {
+      // Rows on their way in stand past the edge until it reaches them, and those on their way up
+      // can round a pixel past it, which would give the wrapper a scroll bar. One with a height of
+      // its own that already scrolls (a SeriesTable's) goes on scrolling.
+      const is_scrolling = table.offsetHeight > wrapper.clientHeight + 1;
+
+      if (!is_scrolling) wrapper.style.overflowY = "hidden";
+    }
+
+    if (wrapper && offset > 0) {
+      // The rows gliding up are drawn past the body's end, so its color goes on under them, in the
+      // content's own place where the wrapper is scrolled.
+      const color = getComputedStyle(tbody).backgroundColor;
+
+      Object.assign(wrapper.style, {
+        backgroundImage: `linear-gradient(${color}, ${color})`,
+        backgroundPosition: `0 ${tbody.offsetTop + tbody.offsetHeight}px`,
+        backgroundSize: "100% 0",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "local"
+      });
+
+      edge_glides.push(
+        wrapper.animate([{ backgroundSize: `100% ${offset}px` }, { backgroundSize: "100% 0px" }], {
+          duration,
+          easing
+        })
+      );
+    }
+
+    // A footer in the table goes with its edge.
+    for (let next = tbody.nextElementSibling; next; next = next.nextElementSibling) {
+      edge_glides.push(
+        next.animate([{ transform: `translateY(${offset}px)` }, { transform: "none" }], {
+          duration,
+          easing
+        })
+      );
+    }
+
+    const edge_glide = table.animate([{ marginBottom: `${offset}px` }, { marginBottom: "0px" }], {
+      duration,
+      easing,
+      composite: "add"
+    });
+
+    edge_glides.push(edge_glide);
+    edge_glide.onfinish = stopEdge;
+  }
+
   /** @param {Map<Element, number>} tops_before @param {Set<Element>} skipped */
   function glideRows(tops_before, skipped) {
+    const edge_before = table ? tops_before.get(table) : undefined;
+
+    if (edge_before !== undefined) glideEdge(edge_before);
+
     for (const row of Array.from(tbody?.children ?? [])) {
       if (!(row instanceof HTMLTableRowElement) || skipped.has(row)) continue;
 
@@ -254,6 +368,7 @@ export function createTableBodyMotion(options) {
 
     observe(element) {
       tbody = element;
+      table = element.closest("table");
 
       const observer = new MutationObserver((records) => {
         const removed = records.flatMap((record) =>
@@ -275,7 +390,9 @@ export function createTableBodyMotion(options) {
         observer.disconnect();
         cancelAnimationFrame(tracking_frame);
         tracking_frame = 0;
+        stopEdge();
         tbody = null;
+        table = null;
       };
     }
   };

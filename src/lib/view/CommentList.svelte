@@ -7,6 +7,7 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { RowButton } from 'tglow-ui';
 	import { isNew } from '../core/comment.ts';
 	import type { About, Comment, Rect, Unsent } from '../core/types.ts';
 	import type { Place } from '../frame/messages.ts';
@@ -96,6 +97,10 @@
 		return { left: bounds.x + bounds.width - edge - width, width };
 	});
 
+	/** A row is one button, whole, with its menu over its end, beside its first line. */
+	const row = 'flex items-start gap-2 py-1.5 pr-9 pl-2 text-start';
+	const menu = 'absolute top-1 right-1 pointer-coarse:top-2.5';
+
 	let list: HTMLElement;
 	$effect(() => {
 		if (focuses) list.focus({ preventScroll: true });
@@ -108,14 +113,16 @@
 
 <!-- What a row says, and where that is. -->
 {#snippet said(words: string, where: string | undefined, answered = false)}
-	<span
-		class={['line-clamp-4 wrap-anywhere whitespace-pre-wrap', { 'text-gray-900': answered }]}
-		dir="auto"
-		>{words}</span
-	>
-	{#if where}
-		<small class="block text-xs wrap-anywhere">{where}</small>
-	{/if}
+	<span class="min-w-0 flex-1">
+		<span
+			class={['line-clamp-4 wrap-anywhere whitespace-pre-wrap', { 'text-gray-900': answered }]}
+			dir="auto"
+			>{words}</span
+		>
+		{#if where}
+			<small class="block text-xs wrap-anywhere">{where}</small>
+		{/if}
+	</span>
 {/snippet}
 
 <section
@@ -161,123 +168,90 @@
 			{const place = $derived(places[comment.id])}
 			{const look = $derived(lookOf(comment))}
 			{const isGone = $derived(place === 'gone')}
+			{const answers = $derived(Boolean(comment.answer || (look && !working)))}
 			{#if index === deleted}
 				{@render undoing()}
 			{/if}
-			<li class="row">
+			{#snippet bubble()}
 				<Bubble
 					number={index + 1}
 					{look}
 					gone={isGone}
 					going={going?.ids.includes(comment.id) ? going : undefined}
 				/>
-				{#if comment.id === editing}
+			{/snippet}
+			{#if comment.id === editing}
+				<li class="flex items-start gap-2 py-1.5 pr-1 pl-2 pointer-coarse:py-3">
+					<!-- Beside the first line of what edits it, by touch as well. -->
+					<span class="pointer-coarse:mt-2.5">{@render bubble()}</span>
 					<div
 						class="-my-1 min-w-0 flex-1 rounded-md py-0.5 pr-0.5 pl-2 ring-1 ring-primary ring-inset"
 					>
 						{@render editor()}
 					</div>
-				{:else}
-					<div class="min-w-0 flex-1">
-						<!-- Its own words say why it can't be shown. -->
-						<button
-							type="button"
-							class={[
-								'show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
-								{ tight: comment.answer },
-							]}
-							aria-disabled={isGone ? 'true' : undefined}
-							onclick={() => !isGone && onshow(comment)}
-						>
-							{@render said(
-								wordsOf(comment),
-								comment.answer
-									? undefined
-									: `${isNew(comment) ? shortOf(comment.id, going) : 'Sent'} · ${whereOf(comment, place, step)}`,
-								Boolean(comment.answer),
-							)}
-						</button>
-						{#if comment.answer || (look && !working)}
+				</li>
+			{:else}
+				<li class="relative">
+					<!-- One whose part is gone can't be shown, as its own words say, and still reads as the rest do. -->
+					<RowButton
+						theme="ghost"
+						class={[
+							row,
+							answers && 'pb-1',
+							isGone && 'cursor-default opacity-100 hover:bg-transparent',
+						]
+							.filter(Boolean)
+							.join(' ')}
+						isDisabled={isGone}
+						onclick={() => onshow(comment)}
+					>
+						{@render bubble()}
+						{@render said(
+							wordsOf(comment),
+							comment.answer
+								? undefined
+								: `${isNew(comment) ? shortOf(comment.id, going) : 'Sent'} · ${whereOf(comment, place, step)}`,
+							Boolean(comment.answer),
+						)}
+					</RowButton>
+					{#if answers}
+						<div class="pr-9 pb-1.5 pl-9 pointer-coarse:-mt-2 pointer-coarse:pb-2.5">
 							<Answer
 								{comment}
 								off={later}
 								onclose={() => onclose([comment])}
 								onreopen={() => onreopen(comment)}
 							/>
-						{/if}
+						</div>
+					{/if}
+					<div class={menu}>
+						<CommentMenu {off} onedit={() => onedit(comment)} ondelete={() => ondelete(comment)} />
 					</div>
-					<CommentMenu {off} onedit={() => onedit(comment)} ondelete={() => ondelete(comment)} />
-				{/if}
-			</li>
+				</li>
+			{/if}
 		{/each}
-		{#if deleted !== undefined && deleted >= comments.length}
-			{@render undoing()}
-		{/if}
-		{#each unsent as one (one.id)}
-			<li class="row">
-				<Bubble />
-				<button
-					type="button"
-					class="show focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
-					onclick={() => ongoon(one)}
-				>
+		{#each unsent as one, index (one.id)}
+			{#if comments.length + index === deleted}
+				{@render undoing()}
+			{/if}
+			<li class="relative">
+				<RowButton theme="ghost" class={row} onclick={() => ongoon(one)}>
+					<Bubble />
 					{@render said(
 						wordsOf(one),
 						`Not added yet · ${whereOf(one.about, places[one.id], step)}`,
 					)}
-				</button>
-				<CommentMenu onedit={() => ongoon(one)} ondelete={() => onremove(one)} />
+				</RowButton>
+				<div class={menu}>
+					<CommentMenu onedit={() => ongoon(one)} ondelete={() => onremove(one)} />
+				</div>
 			</li>
 		{/each}
+		{#if deleted !== undefined && deleted >= comments.length + unsent.length}
+			{@render undoing()}
+		{/if}
 	</ol>
 	{#if trouble}
 		<p class="mx-2 mt-1 mb-1.5 text-xs text-red-900" role="alert">{trouble}</p>
 	{/if}
 </section>
-
-<style>
-	.row {
-		display: flex;
-		align-items: start;
-		gap: 0.5rem;
-		padding: 0.375rem 0.25rem 0.375rem 0.5rem;
-		border-radius: var(--radius-md);
-		transition: background-color var(--motion-duration-quick) var(--motion-ease-out);
-	}
-
-	.row:has(.show:hover:not([aria-disabled])) {
-		background: var(--hover);
-	}
-
-	/* The kit's button holds one line. This one holds a comment. */
-	.show {
-		width: 100%;
-		min-width: 0;
-		border-radius: var(--radius-sm);
-		text-align: start;
-	}
-
-	.show[aria-disabled] {
-		cursor: default;
-	}
-
-	/* The first line stands in the middle of what a finger can hit, its number and its menu beside it. */
-	@media (pointer: coarse) {
-		.row {
-			padding-block: 0;
-		}
-
-		.row > :global(span:first-child) {
-			margin-top: 0.75rem;
-		}
-
-		.show {
-			min-height: 2.75rem;
-			padding-block: 0.75rem;
-		}
-
-		.tight {
-			margin-bottom: -0.625rem;
-		}
-	}
-</style>

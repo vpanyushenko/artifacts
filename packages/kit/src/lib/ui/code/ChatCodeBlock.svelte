@@ -152,7 +152,7 @@
   {#if is_cut}
     <button
       type="button"
-      class="js-tg-nohide-dropdown flex w-full items-center justify-center gap-1 border-t border-gray-alpha-200 py-1.5 text-xs font-medium text-gray-900 hover:bg-hover hover:text-gray-1000 focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
+      class="js-tg-nohide-dropdown tg-touch-code-more flex w-full items-center justify-center gap-1 border-t border-gray-alpha-200 py-1.5 text-xs font-medium text-gray-900 hover:bg-hover hover:text-gray-1000 focus-visible:ring-focus focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-inset"
       aria-expanded={open}
       onclick={() => motionHeightChange(element, () => (open = !open))}
     >

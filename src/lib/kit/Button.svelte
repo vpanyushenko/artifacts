@@ -25,16 +25,10 @@
 	const isMore = $derived(Boolean(says && !rest.ariaLabel?.includes(says)));
 </script>
 
-<!-- The kit's button, with a tooltip of its own and room for a finger. -->
+<!-- The kit's button, with a tooltip of its own. -->
 <TooltipWrapper class="contents" warmUp {placement} describedBy={isMore ? `${id}-says` : undefined}>
 	<!-- First in here, as that's what the kit puts the tooltip beside. -->
-	<Button
-		{theme}
-		{size}
-		isDisabled={Boolean(off)}
-		class="shrink-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 {classes}"
-		{...rest}
-	/>
+	<Button {theme} {size} isDisabled={Boolean(off)} class="shrink-0 {classes}" {...rest} />
 	{#if says}
 		<span id="{id}-says" hidden data-tooltip-description>{says}</span>
 		<TooltipPopover><p class="whitespace-pre-line">{says}</p></TooltipPopover>

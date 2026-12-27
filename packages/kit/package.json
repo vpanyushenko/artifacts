@@ -1,8 +1,9 @@
 {
 	"name": "tglow-ui",
 	"version": "1.7.0",
+	"license": "Apache-2.0",
 	"private": true,
-	"description": "Tailglow's UI kit, copied by `bun run kit:update`. Never edited by hand.",
+	"description": "Tailglow's UI kit but for what only Tailglow can use, copied by `bun run kit:update`.",
 	"type": "module",
 	"imports": {
 		"#lib": "./src/lib/index.js",

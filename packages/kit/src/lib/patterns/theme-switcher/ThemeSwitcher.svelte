@@ -54,7 +54,12 @@
 </script>
 
 {#if variant === "segmented"}
-  <TabsWrapper activeId={`${componentId}-${choice}`} size="medium" class={classes}>
+  <TabsWrapper
+    activeId={`${componentId}-${choice}`}
+    size="medium"
+    class={classes}
+    ariaLabel="Theme"
+  >
     {#each CHOICES as option (option.id)}
       <TabsButton
         id={`${componentId}-${option.id}`}

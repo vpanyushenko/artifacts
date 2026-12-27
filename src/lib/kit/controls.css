@@ -1,8 +1,9 @@
 /* A row of controls with one height, whatever each one is and whatever size it was given: a button, a
    menu, a switch, or words that stand among them. The heights are the kit's own. Its `medium` is one
-   its buttons and its switches share, and `small` is for a row that's lower. A finger has 44 px in both.
-   What a menu holds isn't of the row. In no layer, so it's over the kit's classes. */
-[data-controls] {
+   its buttons and its switches share, and `small` is for a row that's lower. By touch a `medium` row is
+   as tall as a finger needs, and in a `small` one the kit's controls take a finger around them. None is
+   narrower than it's tall. What a menu holds isn't of the row. In no layer, so it's over the kit's classes. */
+[data-controls="medium"] {
 	--control-height: 2.25rem;
 }
 
@@ -11,13 +12,14 @@
 }
 
 @media (pointer: coarse) {
-	[data-controls] {
+	[data-controls="medium"] {
 		--control-height: 2.75rem;
 	}
 }
 
 [data-controls]
 	:is(button, a, [role="tablist"], [role="status"]):not([role="tab"], [data-tg-popover-surface] *) {
+	min-width: var(--control-height);
 	height: var(--control-height);
 	min-height: 0;
 }

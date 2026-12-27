@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check, Pencil } from '@lucide/svelte';
-	import TitleTooltip from 'tglow-ui/ui/tooltip/TitleTooltip.svelte';
+	import { TitleTooltip } from 'tglow-ui';
 	import type { Rect } from '../core/types.ts';
 	import { narrow, touched } from '../narrow.ts';
 	import type { Look } from './look.ts';
@@ -71,7 +71,7 @@
 				class={[
 					look,
 					{ unsent: !number },
-					'text-xs leading-none font-semibold pointer-coarse:text-sm pointer-coarse:leading-none',
+					'tg-touch-target text-xs leading-none font-semibold pointer-coarse:text-sm pointer-coarse:leading-none',
 					'focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
 				]}
 				aria-label={says}
@@ -146,12 +146,6 @@
 	@media (pointer: coarse) {
 		button {
 			--size: 28px;
-		}
-
-		button::before {
-			position: absolute;
-			inset: -8px;
-			content: "";
 		}
 	}
 </style>

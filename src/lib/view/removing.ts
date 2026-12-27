@@ -24,13 +24,10 @@ export async function removeVersion(prototype: string, version: string, onback: 
 		say(`${version} wasn’t removed. ${why}`);
 		return false;
 	}
-	say(`${version} is removed`, {
-		label: 'Undo',
-		async onclick() {
-			const why = await setRemoved(prototype, version, false);
-			if (why) say(`${version} isn’t back. ${why}`);
-			else onback();
-		},
+	say(`${version} is removed`, async () => {
+		const why = await setRemoved(prototype, version, false);
+		if (why) say(`${version} isn’t back. ${why}`);
+		else onback();
 	});
 	return true;
 }

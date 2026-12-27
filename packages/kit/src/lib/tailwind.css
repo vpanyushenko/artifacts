@@ -6,6 +6,7 @@
 @layer theme, base, components, utilities;
 @import "./states.css" layer(utilities);
 @import "tailwindcss";
+@import "./touch.css";
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
@@ -14,7 +15,8 @@
 /* Kit's components, scanned wherever this file sits: src/lib in the catalog, .build in an app. */
 @source "./";
 
-/* Chart and badge colors picked by name at runtime (`bg-${color}-500`), which no scan can see. */
+/* For an app that picks a color by name at runtime (`bg-${color}-500`), which no scan can see: Kit's
+   README promises them. Kit's own components, charts and badges included, name theirs in full. */
 @source inline("{bg,text}-{gray,blue,red,amber,green,teal,purple,pink,orange,lime,indigo,fuchsia}-{100..1000..100}");
 
 @custom-variant dark (&:where(.dark, .dark *));
