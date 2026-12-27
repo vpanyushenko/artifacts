@@ -27,6 +27,7 @@ jobs:
           - { name: "Tries 2, Firefox", keeps: tries-2-firefox, browser: firefox, part: "1/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
           - { name: "Tries 3, Firefox", keeps: tries-3-firefox, browser: firefox, part: "2/3", only: "^(?!.*notice)", run: "node trial/tries.ts" }
           - { name: "Main, Chrome", keeps: main, code: ../before, sha: 2e77a255, only: "by keyboard over words|layers|slid off|for the label’s undo", run: "node trial/tries.ts" }
+          - { name: "Pictures of the chat", keeps: look-chat, fonts: true, sha: 2e77a255, only: "^working", run: "node trial/look.ts" }
           - { name: "On a Mac, Safari", keeps: tries-mac, on: macos-latest, browser: webkit, only: "right-click|divider|middle of one more line|a menu over|slid off|by keyboard|layers", run: "node trial/tries.ts" }
     defaults:
       run:
