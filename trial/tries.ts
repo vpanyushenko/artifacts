@@ -725,6 +725,7 @@ for (const size of ['desktop', 'tablet']) {
 			}
 			throw new Error(`It never met ${name}`);
 		};
+		await page.waitForTimeout(900);
 		await meets(pin(page, /^Comment 1/), /^Comment 1/);
 		// To its right, so the buttons there stay in sight, with room under one.
 		const its = await box(glass(page)); const from = { x: its.x + its.width - 30, y: its.y + 215 };
