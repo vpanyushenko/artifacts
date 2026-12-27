@@ -24,7 +24,7 @@ A **version** is A, B or C: one of several takes on the same thing. A **history*
 
 "Show me three versions" makes A, B and C. "Another version with a map" adds the next letter, and so does a mix, as "B with A's header". Each shows as it's ready, and Stop keeps those that are.
 
-The letters over the prototype switch between them in place: the same size, as far in and down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own. On a phone, "+2" holds those that don't fit. With the app closed, a browser still switches between those it has loaded.
+The letters over the prototype switch between them in place: the same size, as far in and down the page, and each as you left it. Past its first step a version has that beside its letter, as "B v2". It's blue while it's new, until you open that version, in each browser and on each phone by itself. A dot says that one has comments. With more than three, or where three don't fit, one button has the open one and lists them all, and says how many are new. In a narrow window they have a row of their own, and [on a phone](#on-your-phone) they are in its panel. With the app closed, a browser still switches between those it has loaded.
 
 What you ask for goes to the version that's open, and so do its comments. The others stay as they are, unless you name them: "make the header bigger in all three", or "in A and C". Each of those then gets the change in its own style, as the next step of its own history, one after another. The chat says what each is now, as "A is now v3", and why when one was left as it was. Stop keeps those that are done, and **Ask again** goes on with the rest. A comment can name others too. In a browser or on a phone the letters say which changed, and a notice over the prototype says which didn't, with why.
 
@@ -105,7 +105,9 @@ What you're still writing is kept too, a comment as much as a message to the age
 
 ## On your phone
 
-Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with the Comment button under your thumb. Tap a part, or draw on it, and write in the sheet that comes up. What you do there shows in the app at once.
+Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with one round button over it. Tap a part, or draw on it, and write in the sheet that comes up. What you do there shows in the app at once.
+
+The button has the open version's letter, and is blue while **Comment** is on. Tap it for the versions, the steps of the one that's open, Comment and the list of comments. The arrows go a step back or forward, and the line between them opens **History**. Drag the button out of your way, to either side, or past the edge to tuck it away: a tap on what's left brings it back. Hold it for places to put it. It stays there the next time. A blue dot says that another version has a new step, and an amber one that the Mac can't be reached. A narrow window has the same button.
 
 - With **Comment** off, scroll and pinch as in any page. With it on, two fingers scroll. Zoom in with it off first, and what you mark then is on the part you see.
 - An iPad has the browser's layout, and an Apple Pencil draws as a finger does.
