@@ -187,6 +187,16 @@ attempt('the picked version is drawn whole, and its tooltip is clear of the step
 	check((await panel(page).getByRole('tablist').evaluate((one) => getComputedStyle(one).overflowX)) === 'visible', 'the outline is cut off'); const at = await box(tabs.nth(2)); await page.mouse.move(at.x + 30, at.y + 18); await tip.waitFor(); await still(page); const its = await box(tip); check(its.y + its.height <= at.y, JSON.stringify([at, its])); await page.screenshot({ path: join(out, 'segments-tip.png') });
 }, { size: 'slim' });
 
+attempt('a mouse, quick and slow', async (page) => {
+	const press = async () => { const at = await box(round(page)); await page.mouse.move(at.x + 22, at.y + 22); await still(page, 200); await page.mouse.down(); return at; };
+	for (const steps of [1, 2, 6, 30]) { const at = await press(); const to = at.x > 200 ? 90 : 420; await page.mouse.move(to, 300 + steps * 5, { steps }); await still(page, 700); check(!(await places(page).count()), `${steps} moves: held for the menu of places`); await page.mouse.up(); await still(page); const now = await box(round(page)); check(Math.abs(now.x - (to < 200 ? 8 : 448)) < 1 && Math.abs(now.y + 22 - (300 + steps * 5)) < 2, `${steps} moves: ${JSON.stringify([at, now])}`); check(!(await panel(page).count()), `${steps} moves: that opened it`); }
+	await press(); await page.mouse.up(); await panel(page).waitFor(); await still(page); const comment = panel(page).getByRole('button', { name: 'Comment', exact: true }); const on = await box(comment);
+	await page.mouse.move(on.x + 40, on.y + 18); await page.mouse.down(); await page.mouse.move(on.x + 60, on.y - 120, { steps: 4 }); await page.mouse.up(); await still(page); check(await panel(page).count(), 'slid off Comment, it was pressed'); check((await comment.getAttribute('aria-pressed')) === 'true', 'slid off Comment, it is off');
+	const grab = await box(panel(page).locator('.grab')); await page.mouse.move(grab.x + grab.width / 2, grab.y + 8); await page.mouse.down(); await page.mouse.move(grab.x + grab.width / 2, 795, { steps: 2 }); await page.mouse.up(); await shut(page);
+	await press(); await still(page, 700); await places(page).waitFor(); await page.mouse.up(); await still(page); check(await places(page).count(), 'the menu closed as the mouse was let go'); check(!(await panel(page).count()), 'a held press opened it'); await page.keyboard.press('Escape'); await gone(page, 'closed by Escape'); await still(page); await press(); await page.mouse.up(); await panel(page).waitFor(); await still(page); await comment.click(); await shut(page); check(!(await round(page).getAttribute('aria-label'))?.includes('Commenting is on'), 'Comment does nothing');
+	await press(); await page.mouse.move(90, 250, { steps: 1 }); await page.mouse.up(); await still(page); check((await box(round(page))).x === 8, 'lost over the prototype itself, with commenting off');
+}, { size: 'slim' });
+
 const [part = 0, of = 1] = (process.env.PART ?? '0/1').split('/').map(Number); process.setMaxListeners(0);
 const failed: string[] = [];
 await all(tries.filter(({ name }, at) => at % of === part && (!process.env.ONLY || new RegExp(process.env.ONLY).test(name))).map(({ name, does, size, more, path, ...made }) => async () => {
