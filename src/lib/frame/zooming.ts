@@ -41,7 +41,7 @@ export function watchZooming({ over, first = false, takes, hear }: Watched) {
 		// After every one of the page's own, which may have dealt with it: those come later than this.
 		const goLast = () => {
 			on.removeEventListener(name, heard);
-			on.addEventListener(name, heard, { passive: false });
+			on.addEventListener(name, heard, { passive: false, signal });
 		};
 		on.addEventListener(name, goLast, { capture: true, passive: false, signal });
 	};

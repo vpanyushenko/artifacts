@@ -79,6 +79,14 @@
 				: '',
 	);
 
+	/** At the stage's right, wherever the screen is on it. */
+	const across = $derived.by(() => {
+		if (!bounds) return;
+		const { width: widest, edge } = listPlace();
+		const width = Math.min(widest, bounds.width - 2 * edge);
+		return { left: bounds.x + bounds.width - edge - width, width };
+	});
+
 	let list: HTMLElement;
 	$effect(() => {
 		if (focuses) list.focus({ preventScroll: true });
@@ -113,10 +121,9 @@
 	tabindex="-1"
 	data-scrolls={bounds && ''}
 	bind:this={list}
-	style:width={bounds && `${listPlace().width}px`}
-	style:right={bounds && `${bounds.x + listPlace().edge}px`}
+	style:width={across && `${across.width}px`}
+	style:left={across && `${across.left}px`}
 	style:top={bounds && `${bounds.y + 6}px`}
-	style:max-width={bounds && `${bounds.width - 16}px`}
 	style:max-height={bounds && `${bounds.height - 14}px`}
 >
 	{#if says}

@@ -71,12 +71,11 @@
 	/** How big it's shown with all of it in sight. */
 	const fit = $derived(fills ? 1 : Math.min(1, width / screen.width, height / screen.height));
 	const all = $derived({ width: width + 2 * pad, height: height + 2 * pad });
-	const zoom = new Zoom(() => all);
+	const whole = $derived({ width: screen.width * fit, height: screen.height * fit });
+	const zoom = new Zoom(() => ({ stage: all, whole }));
 	const scale = $derived(fit * zoom.by);
 	/** The screen's top left, on the stage: it's in the middle of that, until it's zoomed in on. */
-	const from = $derived(
-		zoom.place((all.width - screen.width * fit) / 2, (all.height - screen.height * fit) / 2),
-	);
+	const from = $derived(zoom.from);
 	/** The whole stage, from the screen's top left. */
 	const bounds = $derived({ x: -from.x, y: -from.y, ...all });
 	const view = $derived.by(() => {
@@ -98,8 +97,9 @@
 	let stage: HTMLElement | undefined;
 	/** Zooms by what was asked on the stage. What's left of a move at its edge scrolls the prototype. */
 	function zoomBy(asked: Zooming) {
+		if (!shown) return;
 		const rest = zoom.hear(asked);
-		if (!shown || !rest || !('x' in asked) || !(rest.dx || rest.dy)) return;
+		if (!rest || !('x' in asked) || !(rest.dx || rest.dy)) return;
 		links[shown]?.scroll({
 			x: (asked.x - from.x) / scale,
 			y: (asked.y - from.y) / scale,
