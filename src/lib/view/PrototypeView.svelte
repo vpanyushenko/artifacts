@@ -140,7 +140,7 @@
 		return () => clearTimeout(over);
 	});
 	/** Whether someone's in the middle of something on the page that shows, so it doesn't change now. */
-	const holds = $derived(isPressed || (markup?.isDoing() ?? false));
+	const holds = $derived(isPressed || (markup?.isHeld() ?? false));
 
 	/** How wide the widest label in the switch between versions is, as it's drawn. */
 	let widest = $state(0);
@@ -226,7 +226,7 @@
 
 	// On to what came first of a message, from the step it was asked on, wherever that was done: what
 	// came of an older step, or a new version. Not while something's being written about this one: then
-	// it goes on from an older step once that's done, and stays on a version.
+	// it goes on from an older step once that's done, and stays on a version. Nor under a finger.
 	let met: { of: string; came?: string } | undefined;
 	let next = $state.raw<{ from: string; version: string }>();
 	$effect(() => {
@@ -240,8 +240,7 @@
 			const isNew = to.version !== letter;
 			const isWriting =
 				markup?.isBusy() || feed.unsent.of(id).some((one) => one.id === 'chat' && one.words);
-			if (isNew && !isWriting) onversion({ version: to.version });
-			else if (!isNew && older) next = { from: `${at} ${older}`, version: to.version };
+			if (isNew ? !isWriting : older) next = { from: `${at} ${older}`, version: to.version };
 		});
 	});
 	$effect(() => {
@@ -424,7 +423,7 @@
 					</div>
 				{/if}
 				{const place = $derived({ bounds: narrow.current ? undefined : shown.bounds, sheetTop })}
-				{#if going?.is === 'new' && !closed && !holds}
+				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}
 					<Trouble
