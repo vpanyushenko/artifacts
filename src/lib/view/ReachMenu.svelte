@@ -31,6 +31,8 @@
 	let surface = $state<HTMLElement>();
 	const owner = Symbol('reach-menu');
 	$effect(() => registerOverlay(owner, { getElement: () => surface }));
+	/** Whether Tab was pressed last. A finger that held what opened this gives that the focus as it lifts. */
+	let isTabbed = false;
 	initPopoverContext({
 		isActive: () => true,
 		getOpenSource: () => (keyed ? 'keyboard' : 'pointer'),
@@ -38,7 +40,12 @@
 	});
 </script>
 
-<svelte:window onkeydowncapture={(event) => claimOverlayEscape(event, owner) && onclose()} />
+<svelte:window
+	onkeydowncapture={(event) => {
+		isTabbed = event.key === 'Tab';
+		if (claimOverlayEscape(event, owner)) onclose();
+	}}
+/>
 
 <!-- A menu in Reach.svelte. The kit's popover finds its place by the whole window, which is another one
      than what's in sight while a phone is zoomed in on. This one stands where it's written. -->
@@ -56,7 +63,8 @@
 	out:motionFade={{ duration: 'quick' }}
 	onfocusout={({ relatedTarget }) => {
 		// Tab leads on from it, as from any menu.
-		if (relatedTarget instanceof Node && !surface?.contains(relatedTarget)) onclose();
+		if (!isTabbed || !(relatedTarget instanceof Node)) return;
+		if (!surface?.contains(relatedTarget)) onclose();
 	}}
 >
 	<Items {name} {items} {onpick} />
