@@ -261,9 +261,7 @@
 		{/if}
 	</div>
 	<span id="{id}-moves" hidden data-tooltip-description>{moves}</span>
-	{#if !places && !drag}
-		<TooltipPopover><p class="whitespace-pre-line">{moves}</p></TooltipPopover>
-	{/if}
+	<TooltipPopover><p class="whitespace-pre-line">{moves}</p></TooltipPopover>
 </TooltipWrapper>
 
 <style>
