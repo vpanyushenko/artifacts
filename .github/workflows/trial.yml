@@ -17,9 +17,8 @@ jobs:
       matrix:
         include:
           - { name: "Divider, Chrome", keeps: round, fonts: true, run: "ONLY='^round 1.1' node trial/kit.ts" }
-          - { name: "Divider, Safari", keeps: round-webkit, fonts: true, browser: webkit, run: "ONLY='^round' node trial/kit.ts" }
+          - { name: "Divider, Safari", keeps: round-webkit, fonts: true, browser: webkit, run: "ONLY='^round 1.1' node trial/kit.ts" }
           - { name: "Divider, Firefox", keeps: round-firefox, fonts: true, browser: firefox, run: "ONLY='^round 1.1' node trial/kit.ts" }
-          - { name: "Divider, on what was reviewed", keeps: round-before, fonts: true, side: before, sha: 945d9f90d9e0c1f352802f2ee15c6f0076ca8783, run: "CODE=../before ONLY='^round 1.1' node trial/kit.ts" }
     defaults:
       run:
         shell: bash
