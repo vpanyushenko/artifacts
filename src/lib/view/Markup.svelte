@@ -665,10 +665,9 @@
 			return;
 		}
 		if (listed) return;
-		// By its shortcut, it can be one that's for another step than this.
-		const its = id ? older : comments.olderFor(back);
-		if (its && its !== older) onopen(asLine(back, lastOf(back), comments.working), 'read');
-		else openOn(back);
+		// Its note's own Undo has it where it was. By the shortcut, it can be one that isn't on this step.
+		if (id || comments.stands(back, on)) openOn(back);
+		else onopen(asLine(back, lastOf(back), comments.working), 'read');
 	}
 
 	// One picked in a list or a chat. Its step can take a moment to be the one that shows.

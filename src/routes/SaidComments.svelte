@@ -36,7 +36,7 @@
 		{/if}
 		<ol class="flex flex-col gap-0.5">
 			{#each lines as line (line.key)}
-				<CommentLine {line} {comments} {onopen} />
+				<CommentLine {line} {comments} heading={on} {onopen} />
 			{/each}
 		</ol>
 	</section>

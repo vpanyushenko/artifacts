@@ -1,21 +1,26 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { RowButton, UndoButton } from 'tglow-ui';
+	import { Chip, RowButton, UndoButton } from 'tglow-ui';
+	import { atName } from '../core/step.ts';
+	import { chipClass } from '../kit/chip.ts';
 	import { wordsOf } from './about.ts';
 	import Bubble from './Bubble.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import type { Comments } from './comments.svelte.ts';
 	import type { How, Line } from './lines.ts';
 	import { says } from './look.ts';
+	import { nameOf } from './opened.ts';
 	import { isRunning, shortOf } from './waits.ts';
 
 	type Props = {
 		line: Line;
 		comments: Comments;
+		/** Where the heading over it says it is, as `B` or `B v2`: that isn't said again. */
+		heading?: string;
 		/** Shows its comment where it is on the prototype, to read it or to write in it. */
 		onopen: (line: Line, how: How) => void;
 	};
-	const { line, comments, onopen }: Props = $props();
+	const { line, comments, heading, onopen }: Props = $props();
 
 	const { state: now, number, does, answer } = $derived(line);
 	const going = $derived(now === 'waits' ? comments.goingOf(line.comment?.id) : undefined);
@@ -41,6 +46,12 @@
 		if (now === 'waits') return isRunning(going) ? on : `${shortOf(going)} · ${on}`;
 		if (answer) return line.to === undefined ? undefined : on;
 		return line.changed ? `Changed · ${on}` : on;
+	});
+	/** The step it's for, as `v3` or `B v3`, while another one shows. */
+	const place = $derived.by(() => {
+		const at = comments.elsewhere(line);
+		if (!at || heading === atName(at) || (at.isNewest && heading === at.version)) return;
+		return nameOf(at, comments.several);
 	});
 
 	// It's offered back for as long as its line is there: not once the list is closed, or another chat opens.
@@ -90,10 +101,21 @@
 				>{answer.says}</span
 			>
 		{/if}
-		{#if under}
-			<small class={['text-xs wrap-anywhere', line.to === undefined ? 'block' : 'line-clamp-1']}
-				>{under}</small
-			>
+		{#if under || place}
+			<!-- What it's a reply to is cut short, and never the step. -->
+			<small class={['text-xs', line.to === undefined ? 'block wrap-anywhere' : 'flex gap-1']}>
+				{#if under}
+					<span class={{ 'min-w-0 truncate': line.to !== undefined }}>{under}</span>
+				{/if}
+				{#if place}
+					<!-- One of its own for each step: the kit's pops as its words change. -->
+					{#key place}
+						<span class="inline-block shrink-0 whitespace-nowrap">
+							on <Chip label={place} class={chipClass} />
+						</span>
+					{/key}
+				{/if}
+			</small>
 		{/if}
 	</span>
 {/snippet}
