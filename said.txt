@@ -1,0 +1,20 @@
+(node:3211) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, tablet, new on change, open: before 428,200.2,384,117, after 428,200.2,384,117; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, new on change, zoomed past it: before 428,121,384,117, after 428,121,384,117; part 1096.4,-2931.2,381.6,176, stage 329,105,491,1075
+ABOVE above, tablet, new on change, keyboard up: before gone, after 428,221.8,384,117; part 1096.4,11.8,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard up: gone before
+ABOVE above, tablet, new on change, keyboard down: before gone, after 428,121,384,117; part 1096.4,-2931.2,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard down: gone before
+ABOVE above, tablet, new on change, keyboard up: before gone, after 428,221.8,384,117; part 1096.4,11.8,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard up: gone before
+ABOVE above, tablet, reply on second, open: before 349,328.8,384,307, after 349,328.8,384,307; part 349,296.4,112.9,22.4, stage 329,105,491,1075
+ABOVE above, tablet, reply on second, zoomed past it: before 337,121,384,307, after 337,121,384,307; part -326,-2234.4,451.4,89.6, stage 329,105,491,1075
+ABOVE above, tablet, reply on second, keyboard up: before gone, after 337,121,384,307; part -326,11.6,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard up: gone before
+ABOVE above, tablet, reply on second, keyboard down: before gone, after 337,121,384,307; part -326,-2234.4,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard down: gone before
+ABOVE above, tablet, reply on second, keyboard up: before gone, after 337,121,384,307; part -326,11.6,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard up: gone before
+
+32 scenes in chromium: 200 places as before, 0 moved, 0 out, 0 went wrong
