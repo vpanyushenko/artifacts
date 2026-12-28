@@ -81,7 +81,7 @@ function due(now: Now, isNew: boolean) {
 }
 
 type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string) => Promise<void>; check: (is: unknown, what: string) => void };
-type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean };
+type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean; dark?: boolean };
 const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
 const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
 
@@ -737,13 +737,146 @@ for (const [size, y] of [['lower', 150], ['desktop', 250]] as const) attempt('op
 	await shot();
 });
 
+// --- What's written stays in sight as its room changes, from the first frame.
+const feet = (page: Page) => page.evaluate(() => {
+	const its = window as never as { feet: string[]; stopFeet: () => void };
+	its.feet = [];
+	let frame = 0;
+	const look = () => {
+		const box = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+		const [own, lines] = [box?.querySelector('.field'), box?.querySelector('.lines')];
+		if (box && own && lines && getComputedStyle(box).visibility !== 'hidden') {
+			const [a, b] = [box.getBoundingClientRect(), own.getBoundingClientRect()];
+			// How far the field's foot is under its box's, and its lines' end under what shows of them.
+			const now = `${Math.max(0, Math.round(b.bottom - a.bottom))}/${Math.round(lines.scrollHeight - lines.scrollTop - lines.clientHeight)}`;
+			if (its.feet.at(-1) !== now) its.feet.push(now);
+		}
+		frame = requestAnimationFrame(look);
+	};
+	look();
+	its.stopFeet = () => cancelAnimationFrame(frame);
+});
+const footsteps = (page: Page) => page.evaluate(() => { const its = window as never as { feet: string[]; stopFeet: () => void }; its.stopFeet(); return its.feet; });
+const putAway = async (page: Page) => { await page.getByRole('textbox', { name: /^Message to/ }).click(); await field(page).waitFor({ state: 'detached' }); await still(page); };
+for (const [size, y, n] of [['desktop', 250, 3], ['desktop', 250, 4], ['desktop', 250, 6], ['desktop', 560, 4], ['low', 300, 6], ['lower', 150, 4], ['lower', 150, 6]] as const) attempt('follow', `one paragraph of ${n * 66} letters gone on with, ${size}, its part at ${y}`, { size, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await begin(page, 'fourth', wide(n));
+	const first = await read(page, 'fourth');
+	tell(`written: ${says(first)}`);
+	shows(kit, first, 'written');
+	await putAway(page);
+	await feet(page);
+	await page.getByRole('button', { name: /^Go on writing/ }).first().evaluate((node) => (node as HTMLElement).click());
+	await field(page).waitFor();
+	await still(page, 500);
+	const went = await footsteps(page);
+	const now = await read(page, 'fourth');
+	tell(`gone on with: ${says(now)}; its foot and its last line out of sight by ${went.join(' → ')}`);
+	shows(kit, now, 'gone on with');
+	check(went.every((one) => one.split('/').every((by) => Number(by) <= 2)), `its end was out of sight on the way: ${went.join(' → ')}`);
+	await shot();
+});
+for (const [what, up] of [['at its end', 0], ['four lines up', 4]] as const) for (const kind of ['reply', 'new'] as const) attempt('follow', `the window made lower as someone writes ${what}, ${kind}`, { size: 'desktop', replies: 3, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', kind === 'new' ? 120 : 250);
+	if (kind === 'new') await begin(page, 'fourth'); else { await note(page, 'fourth'); await reply(page); }
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5');
+	for (let n = 0; n < up; n++) await page.keyboard.press('ArrowUp');
+	await still(page);
+	tell(`at first: ${says(await read(page, 'fourth'))}`);
+	let last = 800;
+	for (const to of [600, 500, 440, 400, 300, 440, 800]) {
+		for (let n = 1; n <= 5; n++) { await page.setViewportSize({ width: 1280, height: Math.round(last + ((to - last) * n) / 5) }); await page.waitForTimeout(30); }
+		last = to;
+		await still(page, 400);
+		const now = await read(page, 'fourth');
+		tell(`${to} high: scrolled ${round(now.by)}, the caret's line ${Math.round((now.caret ?? 0) * 100)}%; ${says(now)}`);
+		if (up) check((now.caret ?? 0) > 0.95, `${to} high: the line being changed is ${Math.round((now.caret ?? 0) * 100)}% in sight`);
+		else shows(kit, now, `${to} high`);
+		if (to === 400) await shot();
+	}
+});
+attempt('follow', 'the window made lower as someone reads, a reply half written', { size: 'lower', replies: 3 }, async (kit) => {
+	const { page, tell, check } = kit;
+	await putAt(page, 'fourth', 150);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill('Mine, half written');
+	await still(page);
+	await popover(page).evaluate((node) => { node.scrollTop = 10; });
+	await still(page);
+	for (const height of [400, 380, 420]) {
+		await page.setViewportSize({ width: 1280, height });
+		await still(page, 400);
+		const now = await read(page, 'fourth');
+		tell(`${height} high: scrolled ${round(now.by)}; ${says(now)}`);
+		check(Math.abs(now.by - 10) < 1.5, `${height} high: what was read moved, from 10 to ${round(now.by)}`);
+	}
+});
+attempt('follow', 'a sheet made narrower, so its words take more lines', { size: 'slim', path: '/open/order', replies: 3, long: true }, async (kit) => {
+	const { page, tell, shot } = kit;
+	await putAt(page, 'fourth', 150);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill(wide(4));
+	await still(page);
+	for (const width of [500, 440, 400, 340]) {
+		await page.setViewportSize({ width, height: 800 });
+		await still(page, 400);
+		const now = await read(page, 'fourth');
+		tell(`${width} wide: ${says(now)}`);
+		shows(kit, now, `${width} wide`);
+	}
+	await shot();
+});
+for (const scale of [1, 2, 3]) for (const keys of [336, 560]) attempt('follow', `a phone’s sheet pinched in ${scale}×, the keyboard ${keys} high`, { size: 'phone', path: '/open/order', keys: true, long: true, replies: 3 }, async (kit) => {
+	const { page, tell, shot } = kit;
+	await putAt(page, 'second', 200);
+	await page.evaluate((scale) => { Object.assign(window, { scale }); visualViewport?.dispatchEvent(new Event('resize')); }, scale);
+	await still(page, 400);
+	await note(page, 'second');
+	await reply(page);
+	await keyboard(page, keys);
+	const now = await read(page, 'second');
+	tell(`the keyboard up: scrolled ${round(now.by)}; ${says(now)}`);
+	shows(kit, now, 'the keyboard up');
+	await field(page).fill(wide(5));
+	await still(page);
+	const then = await read(page, 'second');
+	tell(`a long paragraph: scrolled ${round(then.by)}; ${says(then)}`);
+	shows(kit, then, 'a long paragraph');
+	await shot();
+});
+for (const panned of [0, 130, 180]) for (const part of ['name', 'second'] as const) attempt('follow', `a tablet’s keyboard up, the browser ${panned} down the page, new on ${part}`, { size: isSafari || engine === 'firefox' ? 'upright' : 'tablet', replies: 3, keys: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await begin(page, part, 'Half of it');
+	const { stage } = await read(page, part);
+	await zoomPast(page, { x: stage.x + 40, y: stage.y + stage.height - 12 }, async () => { const { box } = await middle(page, parts[part]); return box.y + box.height < stage.y - 60; });
+	await page.evaluate((panned) => Object.assign(window, { panned }), panned);
+	await keyboard(page, 420);
+	const top = Math.max(stage.y, panned);
+	const now = await shiftTo(kit, part, 'the keyboard up', top - stage.y + 12);
+	const name = await page.locator('.marks em').first().boundingBox();
+	tell(`in sight from ${top}; its name ${show(name ?? undefined)}; its box ${show(now.box)}`);
+	check(name && name.y >= top, `its name is over what is in sight: ${round(name?.y ?? 0)}, not under ${top}`);
+	check(name && now.box && (name.y + name.height <= now.box.y || name.y >= now.box.y + now.box.height), 'its name is behind the box');
+	await shot();
+});
+for (const what of ['read', 'written'] as const) attempt('follow', `in the dark, ${what}`, { size: 'desktop', replies: 3, long: true, dark: true }, async ({ page, tell, shot }) => {
+	await putAt(page, 'fourth', what === 'read' ? 330 : 250);
+	if (what === 'read') await note(page, 'fourth'); else { await begin(page, 'fourth', wide(6)); await putAway(page); await page.getByRole('button', { name: /^Go on writing/ }).first().evaluate((node) => (node as HTMLElement).click()); await field(page).waitFor(); await still(page, 500); }
+	tell(says(await read(page, 'fourth')));
+	await shot();
+});
+
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
 const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
 let wrong = 0;
 const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((side) => async () => {
-	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long } = one;
+	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long, dark } = one;
 	const heard: string[] = [];
 	const no: string[] = [];
 	const data = join(out, `data-${side}-${part}-${at}`);
@@ -753,7 +886,7 @@ const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((sid
 	if (long && kind === 'one') { const file = join(data, 'prototypes/order/versions/3.html'); writeFileSync(file, readFileSync(file, 'utf8').replace('</style>', '.wrap ul{padding-block:700px!important}</style>')); }
 	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
 	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
-	const page = await open(app, path, { ...widths[size] });
+	const page = await open(app, path, { ...widths[size], colorScheme: dark ? 'dark' : 'light' });
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	const slug = `${group}-${name}`.replace(/[^\w]+/g, '-');
