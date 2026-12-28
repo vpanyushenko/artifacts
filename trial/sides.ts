@@ -1,0 +1,500 @@
+// What #28 asks to be tried: where a comment's box stands, on the code before and after, in one browser.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
+import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pickSize, quit, run, type Running, widths } from './app.ts';
+
+const engine = process.env.BROWSER || 'chromium';
+mkdirSync(join(out, 'pics'), { recursive: true });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, upright: { viewport: { width: 820, height: 1180 } } });
+const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
+type Part = keyof typeof parts;
+const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
+const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+/** A talk on each part, with so many replies. */
+function talk(data: string, replies: number) {
+	const answer = (says: string) => ({ says, done: true, step: 3 });
+	const list = Object.entries(parts).map(([id, selector], at) => ({
+		id: `comment-${id}`, words: `${id}: ${replies ? wide(2) : 'Say how many are left'}`, made: ago(50 - at), version: 'A', step: 3,
+		size: { name: 'phone', width: 390, height: 844 }, place: { x: 20, y: 60, width: 130, height: 48 },
+		on: [{ name: id, selector, tag: selector.startsWith('#') ? 'button' : selector === 'h1' ? 'h1' : 'h2', text: '' }],
+		sent: { in: 'turn-two', begun: true }, answer: answer(replies ? wide(2) : 'It says so now.'),
+		replies: Array.from({ length: replies }, (_, n) => ({ id: `reply-${id}-${n}`, words: `${n + 1}. ${id}: ${wide(1)}`, made: ago(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
+	}));
+	writeFileSync(join(data, 'prototypes/order/comments.json'), JSON.stringify(list));
+}
+
+type Box = { x: number; y: number; width: number; height: number };
+type Now = { box?: Box; stage: Box; part?: Box; all: number; keys: number; high: number; words?: string; line?: number; arrow?: boolean; focused: boolean };
+const round = (n: number) => Math.round(n * 10) / 10;
+const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
+const popover = (page: Page) => page.getByRole('dialog', { name: /^(New comment|Comment)$/ });
+const still = (page: Page, ms = 300) => page.waitForTimeout(ms);
+async function read(page: Page, part?: Part): Promise<Now> {
+	const now = await page.evaluate(() => {
+		const of = (one?: Element | null) => { if (!one) return; const { x, y, width, height } = one.getBoundingClientRect(); return { x, y, width, height }; };
+		const its = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+		const keys = (window as never as { keys?: number }).keys ?? 0;
+		const area = its?.querySelector('textarea');
+		const said = its?.querySelector('.same span');
+		const lines = its?.querySelector('.lines');
+		let line: number | undefined;
+		if (its && said && lines) {
+			// How much of the last line written is in sight, of 1.
+			const last = [...said.getClientRects()].at(-1);
+			const [a, b] = [its.getBoundingClientRect(), lines.getBoundingClientRect()];
+			if (last) line = Math.max(0, Math.min(last.bottom, a.bottom, b.bottom, innerHeight - keys) - Math.max(last.top, a.top, b.top)) / last.height;
+		}
+		const save = its?.querySelector('.save button');
+		let arrow: boolean | undefined;
+		if (save) { const { left, top, width, height } = save.getBoundingClientRect(); const at = document.elementFromPoint(left + width / 2, top + height / 2); arrow = Boolean(at && save.contains(at)) && top + height <= innerHeight - keys; }
+		return { box: of(its), stage: of(document.querySelector('.stage'))!, all: its?.scrollHeight ?? 0, keys, high: innerHeight, words: area?.value, line, arrow, focused: Boolean(area) && document.activeElement === area };
+	});
+	const at = part && (await middle(page, parts[part]).catch(() => undefined));
+	return { ...now, ...(at && { part: at.box }) };
+}
+const show = (box?: Box) => (box ? `${round(box.width)}×${round(box.height)} at ${round(box.x)},${round(box.y)}` : 'none');
+const footOf = ({ stage, high, keys }: Now) => Math.min(stage.y + stage.height, high - keys);
+/** Beside its part or on it, as it's drawn. */
+function sideOf({ box, part }: Now) {
+	if (!box) return 'gone';
+	if (!part) return 'its part is gone';
+	if (box.y >= part.y + part.height) return 'under';
+	return box.y + box.height <= part.y ? 'over' : 'on';
+}
+const isWhole = ({ box, all }: Now) => Boolean(box && all <= Math.ceil(box.height) + 1);
+const says = (now: Now) => `${sideOf(now)}, ${isWhole(now) ? 'whole' : `scrolls ${now.all}`}, ${show(now.box)}; part ${show(now.part)}; area ${show(now.stage)}${now.keys ? ` less ${now.keys}` : ''}${now.line === undefined ? '' : `; the line ${Math.round(now.line * 100)}%, the arrow ${now.arrow ? 'in sight' : 'OUT OF SIGHT'}`}`;
+/** Where the kit is to have it, as it opens. */
+function due(now: Now, isNew: boolean) {
+	if (!now.part) return 'nowhere';
+	const [top, bottom] = [now.stage.y, footOf(now)];
+	let [first, last] = [now.part.y, now.part.y + now.part.height];
+	if (isNew) { if (first - top >= 26) first -= 24; else last += 24; }
+	const below = bottom - Math.max(last + 2, top) - 16;
+	const above = Math.min(first - 2, bottom) - top - 16;
+	const side = now.all <= below || below >= above ? 'under' : 'over';
+	const room = side === 'under' ? below : above;
+	return room < Math.min(now.all, 192) / 2 ? 'on' : side;
+}
+
+type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string) => Promise<void>; check: (is: unknown, what: string) => void };
+type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean };
+const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
+const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
+
+/** Whether it's inside the area, as far from its edges as the kit keeps. */
+function inArea({ check }: Kit, now: Now, when: string) {
+	if (!now.box) return check(false, `${when}: it is gone`);
+	const { box, stage } = now;
+	const far = [box.x - stage.x, box.y - stage.y, stage.x + stage.width - box.x - box.width, footOf(now) - box.y - box.height].map(round);
+	check(Math.min(...far) >= 7.4, `${when}: it is ${far.join(', ')} from the area's edges`);
+}
+/** Scrolls the prototype till the part's top is this far under the area's, as near as it goes. */
+async function putAt(page: Page, part: Part, y: number) {
+	const [at, { stage }] = [await middle(page, parts[part]), await read(page)];
+	await inside(page).locator('html').evaluate((_, by) => { scrollBy({ top: by, behavior: 'instant' }); }, at.box.y - stage.y - y);
+	await still(page, 250);
+}
+const isTouch = (page: Page) => page.evaluate(() => matchMedia('(pointer: coarse)').matches);
+async function begin(page: Page, part: Part, words?: string) {
+	const { x, y } = await middle(page, parts[part]);
+	if (await isTouch(page)) await page.touchscreen.tap(x, y);
+	else { await page.mouse.move(x - 3, y); await page.mouse.click(x, y); }
+	await field(page).waitFor();
+	if (words) await field(page).fill(words);
+	await still(page, 450);
+}
+const pinOf = (page: Page, part: Part) => page.locator('.ground').getByRole('button', { name: new RegExp(`^Comment.*${part}: `) }).first();
+async function note(page: Page, part: Part) {
+	await pinOf(page, part).evaluate((node) => (node as HTMLElement).click());
+	await popover(page).or(page.locator('.sheet[aria-label="Comment"]')).first().waitFor();
+	await still(page, 450);
+}
+async function reply(page: Page) {
+	await page.getByRole('button', { name: 'Reply', exact: true }).first().evaluate((node) => (node as HTMLElement).click());
+	await field(page).waitFor();
+	await still(page, 350);
+}
+/** As a tablet's keyboard comes up: the window stays, and what's in sight of it gets shorter. */
+async function keyboard(page: Page, keys: number) {
+	await page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
+	await still(page, 500);
+}
+/** Notes each new place the box is drawn at, frame by frame. */
+const watch = (page: Page) => page.evaluate(() => {
+	const its = window as never as { places: string[]; stopWatching: () => void };
+	its.places = [];
+	let frame = 0;
+	const look = () => {
+		const one = [...document.querySelectorAll('[role="dialog"][data-tg-popover-surface]')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+		const { opacity, visibility } = one ? getComputedStyle(one) : { opacity: '0', visibility: 'hidden' };
+		const { x, y, height } = one?.getBoundingClientRect() ?? { x: 0, y: 0, height: 0 };
+		const now = !one ? 'none' : opacity === '0' || visibility === 'hidden' ? 'unseen' : `${Math.round(x)},${Math.round(y)}+${Math.round(height)}`;
+		if (its.places.at(-1) !== now) its.places.push(now);
+		frame = requestAnimationFrame(look);
+	};
+	look();
+	its.stopWatching = () => cancelAnimationFrame(frame);
+});
+const watched = (page: Page) => page.evaluate(() => { const its = window as never as { places: string[]; stopWatching: () => void }; its.stopWatching(); return its.places; });
+const some = (places: string[]) => (places.length > 14 ? [...places.slice(0, 7), `… ${places.length - 14} more …`, ...places.slice(-7)] : places).join(' → ');
+async function zoomPast(page: Page, at: { x: number; y: number }, isPast: () => Promise<boolean>) {
+	await page.mouse.move(at.x, at.y);
+	await page.keyboard.down('Control');
+	for (let n = 0; n < 40 && !(await isPast()); n++) { await page.mouse.wheel(0, -30); await page.waitForTimeout(25); }
+	await page.keyboard.up('Control');
+	await still(page, 450);
+}
+async function hold(page: Page) {
+	const at = await page.getByRole('separator', { name: 'Resize the chat' }).boundingBox();
+	if (!at) throw new Error('No divider');
+	const [x, y] = [at.x + at.width / 2, at.y + at.height * 0.8];
+	await page.mouse.move(x, y);
+	await page.mouse.down();
+	let last = 0;
+	return async (to: number) => { for (let n = 1; n <= 5; n++) await page.mouse.move(x + last + ((to - last) * n) / 5, y); last = to; await still(page); };
+}
+
+// --- The side it opens on.
+for (const [size, places] of Object.entries({ wide: [60, 300, 430, 700], desktop: [60, 250, 330, 560], low: [60, 180, 300], lower: [60, 150, 240] })) {
+	for (const y of places) attempt('sides', `a note with replies, ${size}, its part at ${y}`, { size, replies: 3 }, async (kit) => {
+		const { page, tell, check, shot } = kit;
+		await putAt(page, 'fourth', y);
+		await note(page, 'fourth');
+		const now = await read(page, 'fourth');
+		tell(says(now));
+		inArea(kit, now, 'open');
+		check(sideOf(now) === due(now, false), `it is ${sideOf(now)}, not ${due(now, false)}`);
+		await shot();
+		await reply(page);
+		const then = await read(page, 'fourth');
+		tell(`replying: ${says(then)}`);
+		inArea(kit, then, 'replying');
+		check((then.line ?? 0) > 0.95 && then.arrow, 'replying: the field is not in sight');
+		check(then.focused, 'replying: the field has not the keyboard');
+		await shot('reply');
+	});
+}
+for (const y of [120, 420, 640, 900]) for (const what of ['reply', 'new'] as const) attempt('keyboard', `a tablet’s keyboard up, ${what}, its part at ${y}`, { size: 'tablet', replies: 3, keys: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'sixth', y);
+	if (what === 'reply') { await note(page, 'sixth'); tell(`the note: ${says(await read(page, 'sixth'))}`); await reply(page); } else await begin(page, 'sixth');
+	tell(`the keyboard down: ${says(await read(page, 'sixth'))}`);
+	await watch(page);
+	await keyboard(page, 420);
+	const now = await read(page, 'sixth');
+	tell(`up: ${says(now)}; by way of ${some(await watched(page))}`);
+	inArea(kit, now, 'the keyboard up');
+	check((now.line ?? 0) > 0.95 && now.arrow, 'the keyboard up: the field is not in sight');
+	check(sideOf(now) !== 'on' || due(now, what === 'new') === 'on', 'the keyboard up: it lies on its part');
+	await field(page).fill([1, 2, 3].map((n) => `Line ${n}`).join('\n'));
+	await still(page);
+	const then = await read(page, 'sixth');
+	tell(`three lines: ${says(then)}`);
+	inArea(kit, then, 'three lines');
+	check((then.line ?? 0) > 0.95 && then.arrow, 'three lines: the field is not in sight');
+	await shot();
+	await keyboard(page, 0);
+	const last = await read(page, 'sixth');
+	tell(`down again: ${says(last)}`);
+	inArea(kit, last, 'down again');
+	check(last.words === 'Line 1\nLine 2\nLine 3', 'its words are gone');
+});
+
+// --- Out of sight behind each edge, and the divider over it.
+const edges = { left: { part: 'name', x: 1, y: 0.5 }, right: { part: 'change', x: 0, y: 0.5 }, top: { part: 'name', x: 0.5, y: 1 }, bottom: { part: 'pay', x: 0.5, y: 0 } } as const;
+for (const [edge, { part, x, y }] of Object.entries(edges)) for (const what of ['new', 'note'] as const) attempt('edges', `zoomed past the ${edge} edge, ${what}`, { size: 'desktop', replies: 0 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	if (what === 'new') await begin(page, part, 'Half of it'); else await note(page, part);
+	const first = await read(page, part);
+	const { stage } = first;
+	const at = first.part ?? stage;
+	tell(`at first: ${says(first)}`);
+	const spot = { x: x === 0.5 ? at.x + at.width / 2 : stage.x + (x ? stage.width - 12 : 12), y: y === 0.5 ? at.y + at.height / 2 : stage.y + (y ? stage.height - 12 : 12) };
+	const isPast = async () => { const { box } = await middle(page, parts[part]); return { left: box.x + box.width < stage.x, right: box.x > stage.x + stage.width, top: box.y + box.height < stage.y, bottom: box.y > stage.y + stage.height }[edge] ?? false; };
+	await zoomPast(page, spot, isPast);
+	check(await isPast(), 'the part is still in sight');
+	const waits = async (when: string) => {
+		const now = await read(page, part);
+		tell(`${when}: ${says(now)}`);
+		inArea(kit, now, when);
+		if (what === 'new') check(now.words === 'Half of it', `${when}: its words are gone`);
+		return now;
+	};
+	const past = await waits('zoomed past');
+	if (past.box) {
+		const far = { left: past.box.x - stage.x, right: stage.x + stage.width - past.box.x - past.box.width, top: past.box.y - stage.y, bottom: stage.y + stage.height - past.box.y - past.box.height }[edge] ?? 0;
+		tell(`${round(far)} from that edge`);
+		check(far < 9, `it is ${round(far)} from the edge its part is behind`);
+	}
+	await shot();
+	await watch(page);
+	const drag = await hold(page);
+	for (const to of [-300, 0, 300, 700, 0]) { await drag(to); await waits(`the divider ${to}`); }
+	await page.mouse.up();
+	check(!(await watched(page)).includes('none'), 'it went for a moment');
+	await button(page, /^Zoomed to/).click();
+	await still(page, 700);
+	const back = await waits('all of it shows');
+	check(back.box && first.box && Math.abs(back.box.x - first.box.x) < 2 && Math.abs(back.box.y - first.box.y) < 2, `it is not back: ${show(back.box)}, first ${show(first.box)}`);
+});
+for (const part of ['name', 'change', 'fourth', 'pay'] as const) attempt('edges', `the divider to both its ends, a half comment on ${part}`, { size: 'desktop' }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await begin(page, part, 'Half of it');
+	const first = await read(page, part);
+	tell(`at first: ${says(first)}`);
+	await watch(page);
+	const drag = await hold(page);
+	for (const to of [-400, 0, 300, 700]) { await drag(to); const now = await read(page, part); tell(`${to}: ${says(now)}`); inArea(kit, now, `the divider ${to}`); check(now.words === 'Half of it', `${to}: its words are gone`); }
+	await shot();
+	await drag(0);
+	await page.mouse.up();
+	await still(page, 500);
+	const back = await read(page, part);
+	check(back.box && first.box && Math.abs(back.box.x - first.box.x) < 2 && Math.abs(back.box.y - first.box.y) < 2, `it is not back: ${show(back.box)}, first ${show(first.box)}`);
+	check(!(await watched(page)).includes('none'), 'it went for a moment');
+});
+
+// --- The window made smaller.
+for (const part of ['change', 'pay', 'fourth'] as const) for (const what of ['new', 'note'] as const) attempt('window', `the window made smaller, ${what} on ${part}`, { size: 'desktop', replies: what === 'note' ? 3 : 0 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	if (what === 'new') await begin(page, part, 'Half of it'); else await note(page, part);
+	tell(`at first: ${says(await read(page, part))}`);
+	await watch(page);
+	for (const [width, height] of [[1000, 800], [800, 800], [1280, 800], [1280, 520], [1280, 400], [900, 480], [1280, 800]] as const) {
+		await page.setViewportSize({ width, height });
+		await still(page, 350);
+		const now = await read(page, part);
+		tell(`${width}×${height}: ${says(now)}`);
+		// Scrolled out of sight by the browser as the page is laid out anew, or by nobody: it stays all the same.
+		inArea(kit, now, `${width}×${height}`);
+		if (what === 'new') check(now.words === 'Half of it', `${width}×${height}: its words are gone`);
+		if (height === 400) await shot();
+	}
+	check(!(await watched(page)).includes('none'), 'it went for a moment');
+});
+
+// --- Six lines, close to the foot.
+for (const size of ['desktop', 'low', 'tablet'] as const) for (const from of [84, 112, 150, 190, 0]) attempt('typing', `six lines, ${size}, ${from ? `its part ends ${from} over the foot` : 'on the foot itself'}`, { size, keys: size === 'tablet' }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const keys = size === 'tablet' ? 420 : 0;
+	const part: Part = from ? 'fourth' : 'pay';
+	const { stage } = await read(page);
+	if (from) { const { box } = await middle(page, parts.fourth); await putAt(page, 'fourth', stage.height - keys - from - box.height); }
+	await begin(page, part);
+	if (keys) await keyboard(page, keys);
+	const first = await read(page, part);
+	tell(`no words: ${says(first)}`);
+	const side = sideOf(first);
+	for (let n = 1; n <= 6; n++) {
+		if (n > 1) await page.keyboard.press('Shift+Enter');
+		await page.keyboard.insertText(`Line ${n} of six`);
+		await still(page, 200);
+		const now = await read(page, part);
+		tell(`${n}: ${says(now)}`);
+		check(sideOf(now) === side, `${n} lines: it went from ${side} to ${sideOf(now)}`);
+		inArea(kit, now, `${n} lines`);
+		check((now.line ?? 0) > 0.95, `${n} lines: ${Math.round((now.line ?? 0) * 100)}% of the line is in sight`);
+		check(now.arrow, `${n} lines: the arrow is out of sight`);
+	}
+	await shot();
+});
+
+// --- From one to another, and from begun to found.
+const tag = (page: Page) => popover(page).evaluate((node) => { const was = node.dataset.seen; node.dataset.seen = 'yes'; return Boolean(was); });
+for (const [a, b] of [[500, 180], [180, 500]] as const) attempt('switch', `a note at ${a}, then straight to one at ${b}`, { size: 'desktop', replies: 3 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const [low, high] = a > b ? ['sixth', 'second'] as const : ['second', 'sixth'] as const;
+	await putAt(page, low, a);
+	await note(page, low);
+	const first = await read(page, low);
+	tell(`the first: ${says(first)}`);
+	check(sideOf(first) === due(first, false), `the first is ${sideOf(first)}, not ${due(first, false)}`);
+	await tag(page);
+	await watch(page);
+	await note(page, high);
+	const now = await read(page, high);
+	tell(`the second, ${(await tag(page)) ? 'in the same box' : 'in a box of its own'}: ${says(now)}; by way of ${some(await watched(page))}`);
+	check(sideOf(now) === due(now, false), `the second is ${sideOf(now)}, not ${due(now, false)}`);
+	await shot();
+});
+for (const size of ['desktop', 'tablet'] as const) attempt('switch', `begun low, and found late as something else, ${size}`, { size, late: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const { stage } = await read(page);
+	const at = { x: stage.x + stage.width / 2, y: stage.y + stage.height - 130 };
+	// Nothing was pointed at there yet, so it's begun at the spot alone.
+	if (size === 'tablet') await page.touchscreen.tap(at.x, at.y); else { await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.up(); }
+	await field(page).waitFor();
+	await tag(page);
+	const unseen = await read(page);
+	await page.keyboard.insertText('Begun');
+	await still(page, 100);
+	check(await popover(page).evaluate((node) => getComputedStyle(node).opacity === '0').catch(() => true), 'it shows before its part is found');
+	await page.locator('.marks em').first().waitFor();
+	await still(page, 500);
+	const now = await read(page);
+	const over = await page.locator('.marks .live').first().boundingBox();
+	const its = { ...now, ...(over && { part: { x: over.x + 2, y: over.y + 2, width: over.width - 4, height: over.height - 4 } }) };
+	tell(`unseen at ${show(unseen.box)}; found, ${(await tag(page)) ? 'in the same box' : 'in a box of its own'}: ${says(its)}`);
+	check(now.words === 'Begun', `it says “${now.words}”`);
+	check(now.focused, 'the field has not the keyboard');
+	check(sideOf(its) === due({ ...its, all: Math.min(its.all, 60) }, true), `it is ${sideOf(its)}, not ${due(its, true)}`);
+	inArea(kit, now, 'found');
+	await shot();
+});
+
+// --- Replies that come in.
+for (const y of [330, 430, 500]) for (const isWriting of [false, true]) attempt('replies', `replies come in from another window, its part at ${y}${isWriting ? ', as one is written' : ''}`, { size: 'desktop', replies: 0 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	if (isWriting) { await reply(page); await field(page).fill('Mine, half written'); await still(page); }
+	const first = await read(page, 'fourth');
+	tell(`at first: ${says(first)}`);
+	await watch(page);
+	for (let n = 1; n <= 3; n++) {
+		await page.evaluate(async ({ n, words }) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: { id: crypto.randomUUID?.() ?? `other-${n}`, words } }) }); }, { n, words: `${n}. ${wide(2)}` });
+		await still(page, 600);
+		const now = await read(page, 'fourth');
+		tell(`${n} more: ${says(now)}`);
+		inArea(kit, now, `${n} more`);
+		check(sideOf(now) !== 'on', `${n} more: it lies on its part`);
+		if (!isWhole(now)) check(sideOf(now) === due(now, false), `${n} more: it is ${sideOf(now)}, not ${due(now, false)}`);
+		if (isWriting) { check(now.words === 'Mine, half written', `${n} more: its words are gone`); check((now.line ?? 0) > 0.95 && now.arrow, `${n} more: the field is not in sight`); }
+	}
+	tell(`by way of ${some(await watched(page))}`);
+	await shot();
+});
+
+// --- The part above the area, then the keyboard up.
+const shiftTo = async (kit: Kit, part: Part, when: string, top: number) => {
+	const now = await read(kit.page, part);
+	kit.tell(`${when}: ${says(now)}; the part starts ${now.part ? round(now.part.y - now.stage.y) : '?'} under the area's top`);
+	if (now.part) kit.check(Math.abs(now.part.y - now.stage.y - top) < 1.6, `${when}: the part starts ${round(now.part.y - now.stage.y)} under the area's top, not ${top}`);
+	return now;
+};
+for (const part of ['name', 'second'] as const) for (const what of ['new', 'reply'] as const) attempt('above', `zoomed in with the part above, the keyboard up, ${what} on ${part}`, { size: isSafari || engine === 'firefox' ? 'upright' : 'tablet', replies: 3, keys: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	if (what === 'new') await begin(page, part, 'Half of it'); else { await note(page, part); await reply(page); await field(page).fill('Half of it'); }
+	const { stage } = await read(page, part);
+	await zoomPast(page, { x: stage.x + 40, y: stage.y + stage.height - 12 }, async () => { const { box } = await middle(page, parts[part]); return box.y + box.height < stage.y - 60; });
+	const past = await read(page, part);
+	tell(`zoomed past: ${says(past)}`);
+	inArea(kit, past, 'zoomed past');
+	await shot('down');
+	await watch(page);
+	await keyboard(page, 420);
+	const places = await watched(page);
+	const now = await shiftTo(kit, part, 'the keyboard up', 12);
+	tell(`by way of ${some(places)}`);
+	inArea(kit, now, 'the keyboard up');
+	check((now.line ?? 0) > 0.95 && now.arrow, 'the keyboard up: the field is not in sight');
+	check(now.words === 'Half of it', 'its words are gone');
+	const name = await page.locator('.marks em').first().boundingBox().catch(() => null);
+	if (what === 'new') tell(`its name is at ${show(name ?? undefined)}`);
+	await shot('up');
+	await keyboard(page, 0);
+	const down = await read(page, part);
+	tell(`down again: ${says(down)}`);
+	inArea(kit, down, 'down again');
+	check(down.words === 'Half of it', 'its words are gone after');
+});
+for (const scale of [1, 2]) attempt('above', `a phone’s sheet, its part scrolled above, the keyboard up${scale > 1 ? ', pinched in' : ''}`, { size: 'phone', path: '/open/order', keys: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await begin(page, 'second', 'Half of it');
+	await inside(page).locator('html').evaluate(() => { scrollBy({ top: 260, behavior: 'instant' }); });
+	await still(page, 500);
+	tell(`scrolled: ${says(await read(page, 'second'))}`);
+	const top = scale > 1 ? 90 : 0;
+	await page.evaluate(({ scale, top }) => Object.assign(window, { scale, panned: top }), { scale, top });
+	await keyboard(page, 336);
+	const now = await shiftTo(kit, 'second', 'the keyboard up', top + 12);
+	check(now.words === 'Half of it', 'its words are gone');
+	await shot();
+});
+
+// --- The kit's other popovers.
+const others = {
+	Size: { name: /^Size: /, shows: 'Size' }, versions: { name: /^Version: /, shows: 'Version', kind: 'nine' }, agents: { name: /^Agent: /, shows: 'Agent' },
+	prototypes: { name: /^Prototype: /, shows: 'Prototype' }, code: { name: /^Open on a phone/, shows: '' }, 'a comment’s own': { name: /^More actions/, shows: 'More actions' },
+} as const;
+for (const [what, { name, shows, ...its }] of Object.entries(others)) for (const size of ['desktop', 'low', 'lower', 'tablet'] as const) attempt('others', `${what}, ${size}`, { size, replies: 3, ...its }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	if (what === 'a comment’s own') await note(page, 'fourth');
+	const opens = (what === 'a comment’s own' ? popover(page) : page).getByRole('button', { name }).first();
+	await opens.evaluate((node) => (node as HTMLElement).click());
+	const menu = shows ? page.getByRole('menu', { name: shows, exact: true }) : page.getByRole('dialog', { name: 'Open on a phone' });
+	await menu.waitFor();
+	await still(page, 700);
+	const now = await menu.evaluate((node) => { const one = node.closest('[data-tg-popover-surface]') ?? node; const { x, y, width, height } = one.getBoundingClientRect(); return { box: { x, y, width, height }, all: one.scrollHeight, wide: innerWidth, high: innerHeight }; });
+	const by = await opens.boundingBox();
+	if (!by) throw new Error('Its button has no place');
+	const side = now.box.y >= by.y + by.height ? 'under' : now.box.y + now.box.height <= by.y ? 'over' : 'on';
+	tell(`${side}, ${now.all <= Math.ceil(now.box.height) + 1 ? 'whole' : `scrolls ${now.all}`}, ${show(now.box)}; button ${show(by)}; window ${now.wide}×${now.high}`);
+	check(now.box.x >= 7.4 && now.box.y >= 7.4 && now.box.x + now.box.width <= now.wide - 7.4 && now.box.y + now.box.height <= now.high - 7.4, 'it leaves the window');
+	check(side !== 'on', 'it lies on its button');
+	await shot();
+});
+
+const only = new RegExp(process.env.ONLY || '.');
+const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
+const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
+const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
+let wrong = 0;
+const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((side) => async () => {
+	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late } = one;
+	const heard: string[] = [];
+	const no: string[] = [];
+	const data = join(out, `data-${side}-${part}-${at}`);
+	mkdirSync(data, { recursive: true });
+	fill(data, kind);
+	if (kind === 'one') talk(data, replies);
+	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
+	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
+	const page = await open(app, path, { ...widths[size] });
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	const slug = `${group}-${name}`.replace(/[^\w]+/g, '-');
+	const shot = async (more = '') => { await page.screenshot({ path: join(out, 'pics', `${slug}${more && `-${more}`}-${engine}-${side}.jpg`), type: 'jpeg', quality: 72 }); };
+	try {
+		if (keys || late) {
+			await page.addInitScript(({ keys, late }) => {
+				if (late && window !== top) {
+					// The page is slow to say what's there.
+					const { postMessage } = MessagePort.prototype;
+					MessagePort.prototype.postMessage = function (this: MessagePort, ...all: [never, never]) { setTimeout(() => postMessage.apply(this, all), 700); };
+				}
+				if (!keys || window !== top) return;
+				const its = window as never as { keys?: number; scale?: number; panned?: number };
+				const fake = new EventTarget();
+				const by = () => its.scale ?? 1;
+				const all = { offsetLeft: () => 0, offsetTop: () => its.panned ?? 0, scale: by, width: () => innerWidth / by(), height: () => (innerHeight - (its.keys ?? 0)) / by() };
+				for (const [name, get] of Object.entries(all)) Object.defineProperty(fake, name, { get });
+				Object.defineProperty(window, 'visualViewport', { value: fake });
+			}, { keys, late });
+			await page.reload();
+		}
+		await inside(page).locator('h1').first().waitFor();
+		await still(page, 500);
+		await does({ page, app, side, tell: (what) => heard.push(what), shot, check: (is, what) => { if (!is) no.push(what); } });
+	} catch (error) {
+		no.push(`it stopped: ${(error as Error).message.split('\n').slice(0, 2).join(' ')}`);
+		await shot('stopped').catch(() => undefined);
+	}
+	if (errors.length) no.push(`the page: ${errors.join(' · ')}`);
+	const key = `${group}: ${name}`;
+	(said[key] ??= { group, before: [], after: [] })[side] = [...no.map((what) => `  NO  ${what}`), ...heard.map((what) => `      ${what}`)];
+	if (no.length && side === 'after') wrong++;
+	await page.context().close().catch(() => undefined);
+	await app.stop();
+}));
+await all(jobs, 5);
+for (const [name, { before, after }] of Object.entries(said)) {
+	const isWrong = after.some((line) => line.startsWith('  NO'));
+	console.log(`${isWrong ? 'WRONG' : 'ok   '} ${name}`);
+	console.log(['    after', ...after, '    before', ...before].join('\n'));
+}
+console.log(`\n${picked.length} tried in ${engine}, ${wrong} went wrong`);
+if (wrong) process.exitCode = 1;
+void pickSize;
+await quit();
