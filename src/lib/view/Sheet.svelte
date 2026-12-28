@@ -38,7 +38,7 @@
 		class={[
 			'sheet text-sm text-gray-1000 outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
 			writing ? 'writing pt-1 pb-1.5 pl-3.5' : 'px-3 py-2.5',
-			{ typing: now.isTyping, ends: label },
+			{ typing: now.isTyping },
 		]}
 		data-scrolls
 		aria-label={label}
@@ -46,15 +46,13 @@
 		bind:this={element}
 		bind:offsetHeight={height}
 	>
-		<div class={writing ? 'flex min-h-0 flex-col' : 'shrink-0'}>{@render children()}</div>
+		{@render children()}
 	</section>
 </Reach>
 
 <style>
 	.sheet {
-		display: flex;
 		flex: none;
-		flex-direction: column;
 		/* Some of the prototype stays in sight over it, with the row above. */
 		max-height: min(70%, calc(100% - 7rem));
 		overflow: auto;
@@ -65,12 +63,6 @@
 		overscroll-behavior: contain;
 		pointer-events: auto;
 		animation: comes var(--motion-duration-base) var(--motion-ease-out);
-	}
-
-	/* A comment is laid out from its end, so a long talk opens at what was said last. */
-	.ends {
-		flex-direction: column-reverse;
-		overflow-anchor: none;
 	}
 
 	.writing {

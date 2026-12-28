@@ -20,7 +20,10 @@
 	// reads further up stays there: what comes in under that is scrolled past.
 	let talk: HTMLElement | undefined;
 	const around = () => talk?.closest('[data-scrolls]');
-	$effect(() => around()?.scrollTo({ top: 0 }));
+	$effect(() => {
+		void short;
+		around()?.scrollTo({ top: 1e6 });
+	});
 	let were: { one: Element; height: number }[] = [];
 	$effect.pre(() => {
 		void [all.length, last?.answer];
