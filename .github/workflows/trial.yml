@@ -10,7 +10,7 @@ permissions:
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -whole3
+  OUT: -whole4
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -46,9 +46,10 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: low-1, only: "^low: .* desktop$" }
-          - { keeps: low-2, only: "^low: .* tablet$" }
-          - { keeps: low-3, only: "^low: six" }
+          - { keeps: press, only: "^press:" }
+          - { keeps: lower, only: "^lower:" }
+          - { keeps: flat, only: "^flat:" }
+          - { keeps: low, only: "^low:" }
           - { keeps: back, only: "^back:" }
           - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
           - { keeps: typing, only: "^typing:" }
