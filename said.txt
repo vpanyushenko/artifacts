@@ -1,0 +1,76 @@
+(node:3633) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, tablet, new on change, open: before 428,200.2,384,117, after 428,200.2,384,117; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, new on change, zoomed past it: before 428,121,384,117, after 428,121,384,117; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, new on change, keyboard up: before gone, after 428,221.8,384,117; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard up: gone before
+ABOVE above, tablet, new on change, keyboard down: before gone, after 428,121,384,117; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard down: gone before
+ABOVE above, tablet, new on change, keyboard up: before gone, after 428,221.8,384,117; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, new on change, keyboard up: gone before
+ABOVE above, tablet, new on name, open: before 349,179,384,117, after 349,179,384,117; part 349,121,184.1,24, stage 329,105,491,1075
+ABOVE above, tablet, new on name, zoomed past it: before 337,121,384,117, after 337,121,384,117; part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, new on name, keyboard up: before gone, after 337,142,384,117; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, new on name, keyboard up: gone before
+ABOVE above, tablet, new on name, keyboard down: before gone, after 337,121,384,117; part -326,-2936,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, new on name, keyboard down: gone before
+ABOVE above, tablet, new on name, keyboard up: before gone, after 337,142,384,117; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, new on name, keyboard up: gone before
+ABOVE above, tablet, new on second, open: before 349,328.8,384,117, after 349,328.8,384,117; part 349,296.4,112.8,22.4, stage 329,105,491,1075
+ABOVE above, tablet, new on second, zoomed past it: before 337,121,384,117, after 337,121,384,117; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, new on second, keyboard up: before gone, after 337,135.2,384,117; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, new on second, keyboard up: gone before
+ABOVE above, tablet, new on second, keyboard down: before gone, after 337,121,384,117; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, new on second, keyboard down: gone before
+ABOVE above, tablet, new on second, keyboard up: before gone, after 337,135.2,384,117; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, new on second, keyboard up: gone before
+ABOVE above, tablet, note on change, open: before 428,176.2,384,372, after 428,176.2,384,372; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, note on change, zoomed past it: before 428,121,384,372, after 428,121,384,372; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, note on change, keyboard up: before gone, after 428,197.8,384,372; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard up: gone before
+ABOVE above, tablet, note on change, keyboard down: before gone, after 428,121,384,372; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard down: gone before
+ABOVE above, tablet, note on change, keyboard up: before gone, after 428,197.8,384,372; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard up: gone before
+ABOVE above, tablet, note on name, open: before 349,155,384,372, after 349,155,384,372; part 349,121,184.1,24, stage 329,105,491,1075
+ABOVE above, tablet, note on name, zoomed past it: before 337,121,384,372, after 337,121,384,372; part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, note on name, keyboard up: before gone, after 337,121,384,372; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, note on name, keyboard up: gone before
+ABOVE above, tablet, note on name, keyboard down: before gone, after 337,121,384,372; part -326,-2936,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, note on name, keyboard down: gone before
+ABOVE above, tablet, note on name, keyboard up: before gone, after 337,121,384,372; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, note on name, keyboard up: gone before
+ABOVE above, tablet, note on second, open: before 349,328.8,384,372, after 349,328.8,384,372; part 349,296.4,112.8,22.4, stage 329,105,491,1075
+ABOVE above, tablet, note on second, zoomed past it: before 337,121,384,372, after 337,121,384,372; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, note on second, keyboard up: before gone, after 337,121,384,372; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard up: gone before
+ABOVE above, tablet, note on second, keyboard down: before gone, after 337,121,384,372; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard down: gone before
+ABOVE above, tablet, note on second, keyboard up: before gone, after 337,121,384,372; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard up: gone before
+ABOVE above, tablet, reply on change, open: before 428,176.2,384,307, after 428,176.2,384,307; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, zoomed past it: before 428,121,384,307, after 428,121,384,307; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, keyboard up: before gone, after 428,197.8,384,307; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, reply on change, keyboard up: gone before
+ABOVE above, tablet, reply on change, keyboard down: before gone, after 428,121,384,307; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, reply on change, keyboard down: gone before
+ABOVE above, tablet, reply on change, keyboard up: before gone, after 428,197.8,384,307; part 1096.5,11.8,381.5,176, stage 329,105,491,1075
+STAYS above, tablet, reply on change, keyboard up: gone before
+ABOVE above, tablet, reply on name, open: before 349,155,384,307, after 349,155,384,307; part 349,121,184.1,24, stage 329,105,491,1075
+ABOVE above, tablet, reply on name, zoomed past it: before 337,121,384,307, after 337,121,384,307; part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, reply on name, keyboard up: before gone, after 337,121,384,307; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard up: gone before
+ABOVE above, tablet, reply on name, keyboard down: before gone, after 337,121,384,307; part -326,-2936,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard down: gone before
+ABOVE above, tablet, reply on name, keyboard up: before gone, after 337,121,384,307; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard up: gone before
+ABOVE above, tablet, reply on second, open: before 349,328.8,384,307, after 349,328.8,384,307; part 349,296.4,112.8,22.4, stage 329,105,491,1075
+ABOVE above, tablet, reply on second, zoomed past it: before 337,121,384,307, after 337,121,384,307; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, reply on second, keyboard up: before gone, after 337,121,384,307; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard up: gone before
+ABOVE above, tablet, reply on second, keyboard down: before gone, after 337,121,384,307; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard down: gone before
+ABOVE above, tablet, reply on second, keyboard up: before gone, after 337,121,384,307; part -326,11.6,451.3,89.6, stage 329,105,491,1075
+STAYS above, tablet, reply on second, keyboard up: gone before
+
+9 scenes in firefox: 18 places as before, 0 moved, 0 out, 0 went wrong
