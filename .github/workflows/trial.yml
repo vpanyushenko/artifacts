@@ -3,14 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-own2
+  group: trial-28-others
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -own2
+  OUT: -others
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -45,8 +45,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { browser: webkit, part: { keeps: own-2, script: tries, part: 1/5 } }
-          - { browser: webkit, part: { keeps: own-2-again, script: tries, part: 1/5 } }
+          - { browser: chromium, part: { keeps: others, only: "^others:"} }
+          - { browser: firefox, part: { keeps: others, only: "^others:"} }
+          - { browser: webkit, part: { keeps: others, only: "^others:"} }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
