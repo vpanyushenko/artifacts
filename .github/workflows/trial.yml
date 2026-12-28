@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-late
+  group: trial-28
   cancel-in-progress: true
 permissions:
   contents: write
@@ -41,10 +41,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [chromium, firefox, webkit]
         part:
-          - { keeps: late-1, only: "^late:", most: 1 }
-          - { keeps: late-2, only: "^late:", most: 5 }
+          - { keeps: sides, only: "^sides:" }
+          - { keeps: keyboard, only: "^(keyboard|above):" }
+          - { keeps: edges, only: "^edges:" }
+          - { keeps: window, only: "^window:", most: 2 }
+          - { keeps: switch, only: "^switch:" }
+          - { keeps: typing, only: "^typing:" }
+          - { keeps: field, only: "^field:" }
+          - { keeps: others, only: "^others:" }
+          - { keeps: reading-1, only: "^reading: (the|both)" }
+          - { keeps: reading-2, only: "^(reading: at|replies:)" }
+          - { keeps: opens, only: "^opens:" }
+          - { keeps: follow-1, only: "^follow: (one|in the dark)" }
+          - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
+          - { keeps: follow-3, only: "^follow: a (phone|tablet)" }
+          - { keeps: late, only: "^late:", most: 2 }
+          - { keeps: places-1, script: places, part: 0/2 }
+          - { keeps: places-2, script: places, part: 1/2 }
+          - { keeps: own-1, script: tries, part: 0/5 }
+          - { keeps: own-2, script: tries, part: 1/5 }
+          - { keeps: own-3a, script: tries, part: 2/10 }
+          - { keeps: own-3b, script: tries, part: 7/10 }
+          - { keeps: own-4, script: tries, part: 3/5 }
+          - { keeps: own-5, script: tries, part: 4/5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,11 +79,11 @@ jobs:
       - run: |
           gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -n built -D built & built=$!
           bun install --frozen-lockfile > /dev/null
-          node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null
+          timeout -k 5 90 node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null || timeout -k 5 90 node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null
           wait $built
           tar xzf built/after.tgz && tar xzf built/before.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
           mkdir -p trial-out
-        timeout-minutes: 3
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
       - run: node trial/${{ matrix.part.script || 'sides' }}.ts 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}

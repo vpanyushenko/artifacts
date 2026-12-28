@@ -30,6 +30,8 @@ const round = (n: number) => Math.round(n * 10) / 10;
 const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
 const popover = (page: Page) => page.getByRole('dialog', { name: /^(New comment|Comment)$/ });
 const still = (page: Page, ms = 300) => page.waitForTimeout(ms);
+/** Once what changed has been drawn, however slow the machine is at that. */
+const drawn = async (page: Page) => { await page.evaluate(() => new Promise<void>((done) => { let left = 4; const next = () => (left-- ? requestAnimationFrame(next) : done()); next(); })); await still(page, 300); };
 async function read(page: Page, part?: Part): Promise<Now> {
 	const now = await page.evaluate(() => {
 		const of = (one?: Element | null) => { if (!one) return; const { x, y, width, height } = one.getBoundingClientRect(); return { x, y, width, height }; };
@@ -789,7 +791,7 @@ for (const [what, up] of [['at its end', 0], ['four lines up', 4]] as const) for
 	for (const to of [600, 500, 440, 400, 300, 440, 800]) {
 		for (let n = 1; n <= 5; n++) { await page.setViewportSize({ width: 1280, height: Math.round(last + ((to - last) * n) / 5) }); await page.waitForTimeout(30); }
 		last = to;
-		await still(page, 400);
+		await drawn(page);
 		const now = await read(page, 'fourth');
 		tell(`${to} high: scrolled ${round(now.by)}, the caret's line ${Math.round((now.caret ?? 0) * 100)}%; ${says(now)}`);
 		if (up) check((now.caret ?? 0) > 0.95, `${to} high: the line being changed is ${Math.round((now.caret ?? 0) * 100)}% in sight`);
@@ -808,7 +810,7 @@ attempt('follow', 'the window made lower as someone reads, a reply half written'
 	await still(page);
 	for (const height of [400, 380, 420]) {
 		await page.setViewportSize({ width: 1280, height });
-		await still(page, 400);
+		await drawn(page);
 		const now = await read(page, 'fourth');
 		tell(`${height} high: scrolled ${round(now.by)}; ${says(now)}`);
 		check(Math.abs(now.by - 10) < 1.5, `${height} high: what was read moved, from 10 to ${round(now.by)}`);
@@ -823,7 +825,7 @@ attempt('follow', 'a sheet made narrower, so its words take more lines', { size:
 	await still(page);
 	for (const width of [500, 440, 400, 340]) {
 		await page.setViewportSize({ width, height: 800 });
-		await still(page, 400);
+		await drawn(page);
 		const now = await read(page, 'fourth');
 		tell(`${width} wide: ${says(now)}`);
 		shows(kit, now, `${width} wide`);
@@ -880,16 +882,16 @@ for (const burst of [1, 5, 15]) for (const size of ['desktop', 'wide'] as const)
 	await still(page);
 	const { width, height } = page.viewportSize() ?? { width: 1280, height: 800 };
 	const own = () => page.evaluate(() => {
-		const its = window as never as { frames: number; seen: number };
-		if (its.frames === undefined) {
-			its.frames = 0;
-			const count = () => { its.frames++; requestAnimationFrame(count); };
+		const its = window as never as { drawn: number; seen: number };
+		if (its.drawn === undefined) {
+			its.drawn = 0;
+			const count = () => { its.drawn++; requestAnimationFrame(count); };
 			requestAnimationFrame(count);
 			const stage = document.querySelector('.stage');
 			if (stage) new ResizeObserver(([one]) => { its.seen = Math.round(one?.contentRect.height ?? 0); }).observe(stage);
 		}
 		const box = [...document.querySelectorAll('[role="dialog"][data-tg-popover-surface]')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''))?.getBoundingClientRect();
-		return { frames: its.frames, seen: its.seen, stage: Math.round(document.querySelector('.stage')?.getBoundingClientRect().height ?? 0), foot: Math.round(box?.bottom ?? 0), top: Math.round(box?.top ?? 0), high: innerHeight, shown: document.visibilityState };
+		return { frames: its.drawn, seen: its.seen, stage: Math.round(document.querySelector('.stage')?.getBoundingClientRect().height ?? 0), foot: Math.round(box?.bottom ?? 0), top: Math.round(box?.top ?? 0), high: innerHeight, shown: document.visibilityState };
 	});
 	await own();
 	await still(page);
