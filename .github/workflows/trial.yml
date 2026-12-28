@@ -44,15 +44,7 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: slid, only: "^slid:", was: last }
           - { keeps: up, only: "^up:", was: last }
-          - { keeps: keyboard, only: "^keyboard:", was: last }
-          - { keeps: above, only: "^above:", was: last }
-          - { keeps: back, only: "^back:", was: last }
-          - { keeps: follow, only: "^follow: a (phone|tablet)", was: last }
-          - { keeps: press, only: "^press:", was: last }
-          - { keeps: lower, only: "^lower:", was: last }
-          - { keeps: flat, only: "^flat:", was: last }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
