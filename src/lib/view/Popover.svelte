@@ -70,6 +70,11 @@
 		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more }, ground);
 	});
 
+	// Scrolled up to read, it goes to its end as writing starts, where the field and its arrow are.
+	$effect(() => {
+		if (writing) element?.scrollTo({ top: 1e6 });
+	});
+
 	let isOpen = $state(true);
 	async function close(reason: PopoverCloseReason) {
 		// What was being sent and wasn't kept is there again, to try once more.
