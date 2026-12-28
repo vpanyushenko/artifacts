@@ -1,0 +1,84 @@
+(node:4709) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    replies: replies come in from another window, its part at 430
+    after
+      at first: under, whole, 330×134 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,208.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,138.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      by way of 533,549+134 → 533,549+218 → 533,208+298 → 533,138+368
+    before
+  NO  2 more: it is under, not over
+      at first: under, whole, 330×134 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      2 more: under, scrolls 298, 330×243.2 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,138.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      by way of 533,549+134 → 533,549+218 → 533,549+243 → 533,138+368
+ok    replies: replies come in from another window, its part at 330
+    after
+      at first: under, whole, 330×134 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      2 more: under, whole, 330×298 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      3 more: under, scrolls 368, 330×343.2 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      by way of 533,449+134 → 533,449+218 → 533,449+298 → 533,449+343
+    before
+  NO  3 more: it lies on its part
+      at first: under, whole, 330×134 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      2 more: under, whole, 330×298 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      3 more: on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      by way of 533,449+134 → 533,449+218 → 533,449+298 → 533,449+343 → 533,424+368
+ok    replies: replies come in from another window, its part at 330, as one is written
+    after
+      at first: under, whole, 330×136 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,449+136 → 533,449+220 → 533,449+226
+    before
+      at first: under, whole, 330×136 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,449+136 → 533,449+220 → 533,449+226
+ok    replies: replies come in from another window, its part at 500
+    after
+      at first: under, whole, 330×134 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      1 more: over, whole, 330×218 at 533,358.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,278.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,208.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      by way of 533,619+134 → 533,358+218 → 533,278+298 → 533,208+368
+    before
+      at first: under, whole, 330×134 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      1 more: over, whole, 330×218 at 533,358.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,278.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,208.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      by way of 533,619+134 → 533,619+173 → 533,358+218 → 533,278+298 → 533,208+368
+ok    replies: replies come in from another window, its part at 430, as one is written
+    after
+      at first: under, whole, 330×136 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,549+136 → 533,549+220 → 533,549+226
+    before
+      at first: under, whole, 330×136 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,549+136 → 533,549+220 → 533,549+226
+ok    replies: replies come in from another window, its part at 500, as one is written
+    after
+      at first: under, whole, 330×136 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: over, whole, 330×220 at 533,356.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,619+136 → 533,356+220 → 533,350+226
+    before
+      at first: under, whole, 330×136 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: over, whole, 330×220 at 533,356.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,619+136 → 533,619+173 → 533,356+220 → 533,350+226
+
+6 tried in webkit, 0 went wrong

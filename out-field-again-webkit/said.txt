@@ -1,0 +1,47 @@
+ok    field: reading, then Edit, low, its part at 180
+    after
+      reading: under, scrolls 368, 330×233.2 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      by way of 533,299+233 → 533,299+58 → 533,299+146
+    before
+      reading: on, whole, 330×368 at 533,164; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      by way of 533,164+368 → 533,474+58 → 533,299+58 → 533,299+146
+ok    field: reading, then Edit, lower, its part at 150
+    after
+      reading: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 3, that line 100%; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      by way of 533,269+143 → 533,269+58 → 533,269+143
+    before
+      reading: on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      by way of 533,94+318 → 533,354+58 → 533,269+58 → 533,269+143 → 533,266+146
+ok    field: reading, then Edit, desktop, its part at 250
+    after
+      reading: under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,369+368 → 533,369+58 → 533,369+146
+    before
+      reading: under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      Edit: scrolled 0; under, whole, 330×58 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      eight lines: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,369+368 → 533,369+58 → 533,369+146
+
+3 tried in webkit, 0 went wrong
