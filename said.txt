@@ -1,0 +1,3 @@
+MOVED divider, low, note on second, divider -140: by 80, 0, 0, 0; box 473,164,330,368, part 393,277.4,112.8,22.4, stage 373,86,907,454
+
+2 scenes in webkit: 14 places as before, 1 moved, 0 out, 0 went wrong
