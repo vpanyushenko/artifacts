@@ -1,3 +1,5 @@
+import { isComposingKey } from "./composing.js";
+
 export const OVERLAY_PRIORITY = {
   background: 0,
   default: 1
@@ -25,7 +27,38 @@ const ACTIVE_OVERLAYS = [];
 const CLAIMED_ESCAPE_EVENTS = new WeakSet();
 /** @type {WeakSet<object>} */
 const CLAIMED_POINTER_DISMISS_EVENTS = new WeakSet();
+/**
+ * The owner on top as the press each event belongs to began, undefined with nothing open.
+ *
+ * @type {WeakMap<object, { owner: symbol | undefined }>}
+ */
+const PRESS_STARTS = new WeakMap();
+/** @type {{ owner: symbol | undefined } | undefined} */
+let press_start;
 let registration_order = 0;
+
+/** @param {PointerEvent} event */
+function readPressStart(event) {
+  // No mouseup ends any finger's press but the first one's.
+  if (!event.isPrimary) return;
+
+  press_start = { owner: getTopOverlay()?.owner };
+  PRESS_STARTS.set(event, press_start);
+}
+
+/** @param {MouseEvent} event */
+function endPress(event) {
+  if (press_start) PRESS_STARTS.set(event, press_start);
+
+  press_start = undefined;
+}
+
+// Ahead of every handler on the page, since one of them may open a layer as the press goes down or
+// lifts, and that layer is on top by the time any other listener asks.
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", readPressStart, true);
+  window.addEventListener("mouseup", endPress, true);
+}
 
 /**
  * @param {CSSStyleDeclaration} style
@@ -50,7 +83,6 @@ function createsStackingContext(style, parent_style) {
   const mask_image = style.maskImage || "none";
   const mask_border_source = style.getPropertyValue("mask-border-source") || "none";
   const webkit_mask_image = style.webkitMaskImage || "none";
-  const container_type = style.containerType || "normal";
   const isolation = style.isolation || "auto";
   const mix_blend_mode = style.mixBlendMode || "normal";
   const contain = style.contain || "";
@@ -63,7 +95,6 @@ function createsStackingContext(style, parent_style) {
     position === "fixed" ||
     position === "sticky" ||
     ((positioned || flex_or_grid_item) && z_index !== "auto") ||
-    ["size", "inline-size"].includes(container_type) ||
     Number.parseFloat(opacity) < 1 ||
     transform !== "none" ||
     scale !== "none" ||
@@ -265,11 +296,13 @@ export function registerOverlay(owner, { placement = "top", priority, getElement
  *
  * The WeakSet matters when several components listen on `window`: closing the top overlay can make
  * the next owner topmost before the same event reaches its listener. A claimed event must never
- * close a second layer.
+ * close a second layer, and one that drops letters being composed closes none.
  *
  * @param {KeyboardEvent
  *   | {
  *       key: string;
+ *       isComposing?: boolean;
+ *       keyCode?: number;
  *       preventDefault: () => void;
  *       stopImmediatePropagation?: () => void;
  *       stopPropagation?: () => void;
@@ -279,6 +312,7 @@ export function registerOverlay(owner, { placement = "top", priority, getElement
  */
 export function claimOverlayEscape(event, owner) {
   if (event.key !== "Escape" || CLAIMED_ESCAPE_EVENTS.has(event)) return false;
+  if (isComposingKey(event)) return false;
   if (getTopOverlay()?.owner !== owner) return false;
 
   CLAIMED_ESCAPE_EVENTS.add(event);
@@ -293,10 +327,20 @@ export function claimOverlayEscape(event, owner) {
   return true;
 }
 
-/** @param {object} event @param {symbol} owner */
+/**
+ * Claims one press for the layer that was on top as it began. It closes that one alone: not one the
+ * page opened during it, nor the next one down where the page has closed that one itself. An event
+ * no press leads to, such as the blur of one in an iframe, asks what is on top now.
+ *
+ * @param {object} event
+ * @param {symbol} owner
+ */
 export function claimOverlayPointerDismiss(event, owner) {
   if (CLAIMED_POINTER_DISMISS_EVENTS.has(event)) return false;
-  if (getTopOverlay()?.owner !== owner) return false;
+
+  const top = PRESS_STARTS.get(event) ?? getTopOverlay();
+
+  if (top?.owner !== owner) return false;
 
   CLAIMED_POINTER_DISMISS_EVENTS.add(event);
   return true;

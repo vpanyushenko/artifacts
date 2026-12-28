@@ -13,3 +13,38 @@ export function isLetOff(element, popover) {
 
   return !popover?.contains(element) || popover.contains(let_off_by);
 }
+
+/**
+ * What a press lands on: the element itself and, on a label, the control it activates. A control
+ * that opens and closes a popover itself is let off through its label too: otherwise the press on
+ * the label would close the popover, and the click the browser sends on to the control would open it
+ * again, so clicking a date field's label never shut its calendar.
+ *
+ * @param {EventTarget | null} target
+ * @returns {Element[]}
+ */
+function readPressed(target) {
+  if (!(target instanceof Element)) return [];
+
+  const control = target.closest("label")?.control;
+
+  return control ? [target, control] : [target];
+}
+
+/**
+ * Whether a press on `target` leaves `popover` open: one let off by `js-tg-nohide-dropdown`, or one
+ * outside it that its own `keepOpenOn` says yes to.
+ *
+ * @param {EventTarget | null} target
+ * @param {{
+ *   popover: Element | null | undefined;
+ *   keepOpenOn?: (pressed: Element) => boolean;
+ * }} asking
+ */
+export function isPressLetOff(target, { popover, keepOpenOn }) {
+  return readPressed(target).some(
+    (pressed) =>
+      isLetOff(pressed, popover) ||
+      Boolean(keepOpenOn && !popover?.contains(pressed) && keepOpenOn(pressed))
+  );
+}

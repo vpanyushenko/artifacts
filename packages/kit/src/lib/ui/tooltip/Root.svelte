@@ -3,6 +3,7 @@
   import type { Snippet } from "svelte";
   import { on } from "svelte/events";
   import { app } from "../../index.js";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { isFocusMovingKeyDown, watchFocusMovingKeys } from "../shortcuts/focus-keys.js";
   import { createShortcutHint } from "../shortcuts/shortcut-hint.svelte.js";
@@ -110,7 +111,7 @@
       window,
       "keydown",
       (event) => {
-        if (event.key !== "Escape") return;
+        if (event.key !== "Escape" || isComposingKey(event)) return;
 
         is_dismissed = true;
         syncVisible();

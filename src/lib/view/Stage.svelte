@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { type Snippet, untrack } from 'svelte';
-	import type { ClassValue } from 'svelte/elements';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { byLetter } from '../core/letters.ts';
 	import { stepName } from '../core/step.ts';
@@ -65,8 +64,6 @@
 		/** The steps it's among in History. The page that shows is then a card, and what's over it is away. */
 		timeline: Timeline;
 		around: Snippet<[Around]>;
-		/** Classes for what's around the way back from zooming. */
-		keeps?: ClassValue;
 		/** Hears what the page that shows says unasked. */
 		onheard: (told: Told) => void;
 	};
@@ -82,7 +79,6 @@
 		over,
 		timeline,
 		around,
-		keeps,
 		onheard,
 	}: Props = $props();
 	const closed = $derived(standing === 'closed' || standing === 'refused');
@@ -517,7 +513,7 @@
 			})}
 		{/if}
 	</div>
-	<div class={['contents', keeps, { invisible: timeline.isShown }]}>
+	<div class={['keeps-open contents', { invisible: timeline.isShown }]}>
 		<Zoomed
 			{zoom}
 			onleave={() => {

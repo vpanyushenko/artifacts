@@ -9,8 +9,10 @@ const KEYBOARD_LEAST_PX = 40;
  * The room a floating list has around what it hangs from, in the window's pixels.
  *
  * @typedef {object} RoomAround
- * @property {number} top The first pixel that shows.
- * @property {number} bottom The first one that doesn't.
+ * @property {number} left The first pixel across that shows.
+ * @property {number} right The first one past it that doesn't.
+ * @property {number} top The first pixel down that shows.
+ * @property {number} bottom The first one past it that doesn't.
  * @property {number} hang_above The edge a list above hangs from.
  * @property {number} hang_below The edge a list below hangs from.
  */
@@ -20,12 +22,49 @@ const KEYBOARD_LEAST_PX = 40;
  * smaller, on iOS and in Android's Chrome: only visualViewport says what still shows. While one is
  * up, a box it covers gives the nearest edge that shows, so what hangs from it stays in view.
  *
+ * With `within`, an area to stay in, the room is the part of it that shows, and a box past its edge
+ * gives that edge. An area out of view altogether leaves the window's room.
+ *
+ * @param {{ top: number; bottom: number }} box
+ * @param {{ left: number; top: number; right: number; bottom: number } | null} [within]
+ * @returns {RoomAround}
+ */
+export function readRoomAround(box, within) {
+  const room = readWindowRoom(box);
+
+  if (!within) return room;
+
+  const left = Math.max(room.left, within.left);
+  const right = Math.min(room.right, within.right);
+  const top = Math.max(room.top, within.top);
+  const bottom = Math.min(room.bottom, within.bottom);
+
+  if (right <= left || bottom <= top) return room;
+
+  return {
+    left,
+    right,
+    top,
+    bottom,
+    hang_above: Math.min(room.hang_above, bottom),
+    hang_below: Math.max(room.hang_below, top)
+  };
+}
+
+/**
  * @param {{ top: number; bottom: number }} box
  * @returns {RoomAround}
  */
-export function readRoomAround(box) {
+function readWindowRoom(box) {
   const viewport = window.visualViewport;
-  const room = { top: 0, bottom: window.innerHeight, hang_above: box.top, hang_below: box.bottom };
+  const room = {
+    left: 0,
+    right: window.innerWidth,
+    top: 0,
+    bottom: window.innerHeight,
+    hang_above: box.top,
+    hang_below: box.bottom
+  };
 
   if (!viewport || viewport.scale >= ZOOMED_FROM) return room;
   if (window.innerHeight - viewport.height < KEYBOARD_LEAST_PX) return room;
@@ -34,6 +73,7 @@ export function readRoomAround(box) {
   const bottom = Math.min(window.innerHeight, viewport.offsetTop + viewport.height);
 
   return {
+    ...room,
     top,
     bottom,
     hang_above: Math.min(box.top, bottom),

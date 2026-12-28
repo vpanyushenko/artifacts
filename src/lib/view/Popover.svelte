@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { DropdownPopover, DropdownWrapper } from 'tglow-ui';
+	import { DropdownPopover } from 'tglow-ui';
 	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
 	import type { Rect } from '../core/types.ts';
 	import { touched } from '../narrow.ts';
 
 	type Props = {
 		label: string;
-		/** What it's about, and where there's room for it, on the same ground, which can move. */
+		/** What it's about, and the area it stays in, on the same ground, which can move. */
 		near: Rect;
 		bounds: Rect;
 		ground: HTMLElement | undefined;
@@ -16,6 +16,8 @@
 		isPlaced?: boolean;
 		/** Itself on the page, to give it the keyboard. */
 		element?: HTMLElement;
+		/** Whether a press there leaves it open. */
+		keepOpenOn: (pressed: Element) => boolean;
 		/** Escape, or a press outside it, is closing it. Gives whether what it holds is over with. */
 		onclose: (reason: PopoverCloseReason) => Promise<boolean>;
 		children: Snippet;
@@ -28,46 +30,59 @@
 		writing = false,
 		isPlaced = true,
 		element = $bindable(),
+		keepOpenOn,
 		onclose,
 		children,
 	}: Props = $props();
 
-	const edge = 8;
-	/** The kit's own, between it and what it hangs from. */
-	const gap = 8;
+	/** The kit's own, between it and the area's edges, and between it and what it hangs from. */
+	const [edge, gap] = [8, 8];
 	/** Besides that, for the number on the corner of what it's about. */
 	const more = 2;
 	let height = $state(0);
-	/** What it takes, with the room around it. */
-	const tall = $derived(more + gap + height + edge);
-	/**
-	 * Where the stage has room for it: under what it's about, over that, or on it. The kit goes by the
-	 * whole window, so it would lie on what's above the stage. Once it can be told what to stay within,
-	 * this, the width and what `place` keeps to go.
-	 */
-	const side = $derived.by(() => {
-		if (near.y + near.height + tall <= bounds.y + bounds.height) return 'under';
-		return near.y - tall >= bounds.y ? 'over' : 'on';
-	});
-	const width = $derived(
-		`min(${touched.current ? '24rem' : '20.625rem'}, ${bounds.width - 2 * edge}px)`,
-	);
 	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
 
 	/**
-	 * What it hangs from, in the window's pixels: what of that is on the stage, or the edge it's all
-	 * behind, so it's never over the chat.
+	 * What it's about, or the edge of the area that's behind. The kit closes what hangs from something out
+	 * of sight, and the divider or a zoom that takes a part there leaves this open.
+	 */
+	const part = $derived.by(() => {
+		const [left, top] = [bounds.x + edge, bounds.y + edge];
+		const [right, bottom] = [bounds.x + bounds.width - edge, bounds.y + bounds.height - edge];
+		const y = within(near.y - more, top, bottom);
+		const end = within(near.y + near.height + more, y, bottom);
+		return { x: within(near.x, left, right), y, width: near.width, height: end - y };
+	});
+	/**
+	 * Where there's room for all of it: under that, over it, or on it. The kit goes under with room for a
+	 * few lines, and scrolls the rest.
+	 */
+	const side = $derived.by(() => {
+		const takes = gap + height + edge;
+		if (part.y + part.height + takes <= bounds.y + bounds.height) return 'under';
+		return part.y - takes >= bounds.y ? 'over' : 'on';
+	});
+
+	/** One of them in the window's pixels. */
+	function inWindow({ x, y, width, height }: Rect) {
+		const from = ground?.getBoundingClientRect();
+		return from ? { x: from.left + x, y: from.top + y, width, height } : null;
+	}
+	const area = () => inWindow(bounds);
+	/**
+	 * Hung from all the height there is, the kit has it on that, along the area's foot. The area's new size
+	 * is heard a moment after the divider or the window gives it, and the page takes a moment to slide clear
+	 * of a tablet's keyboard. Until then this can be past the window's edge, which is out of sight too.
 	 */
 	function place() {
-		// The kit looks for room again as what's read here changes, so also as it grows.
-		void height;
-		const from = ground?.getBoundingClientRect();
-		if (!from) return null;
-		const last = bounds.y + bounds.height - edge - (side === 'on' ? tall : 0);
-		const x = within(near.x, bounds.x + edge, bounds.x + bounds.width - edge);
-		const y = within(near.y - more, bounds.y + edge, last);
-		const end = within(near.y + near.height + more, y, last);
-		return { x: from.left + x, y: from.top + y, width: near.width, height: end - y };
+		const at = inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
+		return (
+			at && {
+				...at,
+				x: within(at.x, edge - at.width, innerWidth - edge),
+				y: within(at.y, edge - at.height, innerHeight - edge),
+			}
+		);
 	}
 
 	let isOpen = $state(true);
@@ -75,31 +90,18 @@
 		// What was being sent and wasn't kept is there again, to try once more.
 		if (!(await onclose(reason))) isOpen = true;
 	}
-
-	/**
-	 * Whether the press that's under way began on what leaves this open. The kit asks that only of where a
-	 * press ends, and one can slide off a button, or off the prototype, before it's let go.
-	 */
-	let isLetOff = false;
 </script>
-
-<svelte:window
-	onpointerdowncapture={({ target }) => {
-		isLetOff = target instanceof Element && target.closest('.js-tg-nohide-dropdown') !== null;
-	}}
-	onmouseupcapture={(event) => {
-		if (isLetOff) event.stopPropagation();
-		isLetOff = false;
-	}}
-/>
 
 <DropdownPopover
 	anchor={place}
+	boundary={area}
 	bind:isOpen
+	{keepOpenOn}
+	closeOnPick={false}
 	onclose={close}
 	horizontalAlign="left"
 	verticalAlign={side === 'over' ? 'top' : 'bottom'}
-	{width}
+	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
 	class={[
@@ -115,14 +117,10 @@
 		};
 	}}
 >
-	<!-- It would close for each of its own buttons too, but for those in a wrapper inside it. The kit's class
-	     for that would leave the note's own menu open as well, for a press beside that. -->
-	<DropdownWrapper class="block w-full">
-		<div
-			class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}
-			bind:offsetHeight={height}
-		>
-			{@render children()}
-		</div>
-	</DropdownWrapper>
+	<div
+		class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}
+		bind:offsetHeight={height}
+	>
+		{@render children()}
+	</div>
 </DropdownPopover>

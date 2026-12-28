@@ -36,13 +36,9 @@
     {#if !isShort}<Clock class="h-4 w-4" aria-hidden="true" />{/if}
     <span class="sr-only">Elapsed time:</span>
     {#if isShort}
-      <!-- One piece of text, as a screen reader reads it, over the room its widest takes. -->
-      <span class="inline-grid text-right">
-        <span class="invisible col-start-1 row-start-1" aria-hidden="true">
-          {minutes < 60 ? "00:00" : "0:00:00"}
-        </span>
-        <span class="col-start-1 row-start-1">{short_time}</span>
-      </span>
+      <!-- One piece of text, as a screen reader reads it, and only as wide as it is: it steps once, as
+      the time gets one more digit. -->
+      <span>{short_time}</span>
     {:else}
       <span class="inline-flex items-baseline">
         {#if minutes > 0}

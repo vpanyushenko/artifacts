@@ -2,6 +2,7 @@
 	import { ArrowUp, Check, Undo2, X } from '@lucide/svelte';
 	import { tick, untrack } from 'svelte';
 	import { TextareaInput } from 'tglow-ui';
+	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import Button from '../kit/Button.svelte';
 	import { touched } from '../narrow.ts';
 	import { sight } from './sight.svelte.ts';
@@ -131,15 +132,15 @@
 	});
 
 	function press(event: KeyboardEvent) {
-		// Enter also picks a word where letters are composed, as in Japanese: 229 is Safari's.
-		const composing = event.isComposing || event.keyCode === 229;
-		if (event.key === 'Enter' && !event.shiftKey && !composing) {
+		// Where letters are composed, as in Japanese, Enter picks a word and Escape drops it.
+		if (isComposingKey(event)) return;
+		if (event.key === 'Enter' && !event.shiftKey) {
 			event.preventDefault();
 			if (!missing && !off) onsave();
 		} else if (event.key === 'Escape') {
-			// While letters are composed it's for those. Heard by the kit, it would close what this is in.
+			// Heard by the kit, it would put away what this is in, and keep the words.
 			event.stopPropagation();
-			if (!composing) oncancel();
+			oncancel();
 		} else if (event.key === 'z' && (event.metaKey || event.ctrlKey) && !event.shiftKey) {
 			if (!onundo || words !== then) return;
 			event.preventDefault();

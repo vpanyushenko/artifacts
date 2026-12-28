@@ -4,6 +4,7 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import { TitleTooltip } from 'tglow-ui';
 	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
+	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import { isWaiting, lastOf, most, saysAny } from '../core/comment.ts';
 	import { leftAfter } from '../core/going.ts';
 	import {
@@ -553,9 +554,15 @@
 		if ((await settle()) && listed) closeList();
 	}
 
+	/**
+	 * Whether a press there leaves what's open as it is: on the prototype, where `down` says what it does, and
+	 * on what takes a line back, zooms out or opens the history.
+	 */
+	const keepsOpen = (pressed: Element) => pressed.closest('.keeps-open') !== null;
+
 	/** The kit is closing what's open beside its part. Whether that's over with. */
 	async function closing(reason: PopoverCloseReason) {
-		// In a field elsewhere Escape can be for that, as where letters are composed, so nothing is dropped.
+		// In a field elsewhere Escape can be for that, so nothing is dropped.
 		const isElsewhere = document.activeElement?.matches('input, textarea, [contenteditable]');
 		if (reason === 'escape' && !isElsewhere) close();
 		else await leave();
@@ -1181,8 +1188,8 @@
 		keyed = true;
 		held = drawsWith(event);
 		// A line that's still being drawn is taken back alone: the kit, or the field with its words, would
-		// close what it's for too. While letters are composed it's for those: 229 is Safari's.
-		if (event.key !== 'Escape' || !press || event.isComposing || event.keyCode === 229) return;
+		// close what it's for too. While letters are composed it's for those.
+		if (event.key !== 'Escape' || !press || isComposingKey(event)) return;
 		press = undefined;
 		event.preventDefault();
 		event.stopImmediatePropagation();
@@ -1217,7 +1224,7 @@
 		if (!listed && !(open && narrow.current)) return;
 		if (!(target instanceof Element) || root?.contains(target)) return;
 		// The list's own button does it when it's clicked.
-		if (!target.closest(`${listButton}, .keeps-open`)) leave();
+		if (!target.closest(listButton) && !keepsOpen(target)) leave();
 	}}
 />
 
@@ -1384,11 +1391,11 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 			<div
 				class={[
-					'glass outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
+					'glass keeps-open outline-hidden focus-visible:ring-focus focus-visible:ring-primary',
 					hasRoom
 						? 'rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-background-200'
 						: 'focus-visible:ring-inset',
-					{ pencil: press ? press.line : draws, 'js-tg-nohide-dropdown': open },
+					{ pencil: press ? press.line : draws },
 				]}
 				style:left="{view.x}px"
 				style:top="{view.y}px"
@@ -1438,6 +1445,7 @@
 			near={nearby}
 			bounds={{ ...within, y: within.y - shift }}
 			{ground}
+			keepOpenOn={keepsOpen}
 			onclose={closing}
 			writing={writes}
 			isPlaced={open.kind !== 'begun'}

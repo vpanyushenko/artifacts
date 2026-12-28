@@ -14,6 +14,8 @@ const POPOVER_CONTEXT = Symbol("dropdown-popover");
  * @property {() => boolean} isActive
  * @property {() => "pointer" | "keyboard" | "hover"} getOpenSource
  * @property {(reason: PopoverCloseReason) => void} close
+ * @property {() => import("./anchor.js").PopoverBoundary | null | undefined} getBoundary What it
+ *   stays within, which a sublist of a menu in it stays within too.
  */
 
 /**

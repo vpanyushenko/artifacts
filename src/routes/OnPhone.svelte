@@ -80,6 +80,7 @@
 <DropdownPopover
 	anchor={button ?? null}
 	bind:isOpen={open}
+	closeOnPick={false}
 	role="dialog"
 	aria-label="Open on a phone"
 	horizontalAlign="right"
@@ -155,7 +156,6 @@
 			<Button
 				label={now.is === 'off' && now.why === 'moved' ? 'Turn on' : 'Try again'}
 				theme="outline"
-				class="js-tg-nohide-dropdown"
 				onclick={turnOn}
 			/>
 		{/if}
