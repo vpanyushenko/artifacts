@@ -1,0 +1,13 @@
+(node:3204) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, tablet, note on change, open: before 428,176.2,384,372, after 428,176.2,384,372; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, note on change, zoomed past it: before 428,121,384,372, after 428,121,384,372; part 1096.4,-2931.2,381.6,176, stage 329,105,491,1075
+ABOVE above, tablet, note on change, keyboard up: before gone, after 428,197.8,384,372; part 1096.4,11.8,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard up: gone before
+ABOVE above, tablet, note on change, keyboard down: before gone, after 428,121,384,372; part 1096.4,-2931.2,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard down: gone before
+ABOVE above, tablet, note on change, keyboard up: before gone, after 428,197.8,384,372; part 1096.4,11.8,381.6,176, stage 329,105,491,1075
+STAYS above, tablet, note on change, keyboard up: gone before
+OUT   divider, tablet, new on second, divider 80: it is 20, 223.8, 7, 734.2 from the area's edges; before: it is 20, 223.8, 7, 734.2 from the area's edges
+
+31 scenes in chromium: 198 places as before, 0 moved, 1 out, 0 went wrong
