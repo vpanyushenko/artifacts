@@ -22,7 +22,7 @@ function talk(data: string) {
 		id: `comment-${id}`, words: `${id}: ${wide(2)}`, made: made(50 - at), version: 'A', step: 3, size, place,
 		on: [{ name: id, selector, tag: selector.includes('h') ? 'h2' : 'button', text: '' }],
 		sent: { in: 'turn-two', begun: true }, answer: answer(wide(2)),
-		replies: [1, 2, 3].map((n) => ({ id: `reply-${id}-${n}`, words: `${n}. ${wide(1)}`, made: made(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
+		replies: [1, 2, 3].map((n) => ({ id: `reply-${id}-${n}`, words: `${n}. ${id}: ${wide(1)}`, made: made(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
 	}));
 	writeFileSync(join(data, 'prototypes/order/comments.json'), JSON.stringify(all));
 }
@@ -41,6 +41,8 @@ const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|
 const still = (page: Page, ms = 260) => page.waitForTimeout(ms);
 type What = 'new' | 'note' | 'reply';
 async function begin(page: Page, part: Part, what: What, isTouch: boolean) {
+	await inside(page).locator(parts[part]).first().evaluate((node) => { const { top, bottom } = node.getBoundingClientRect(); if (top < 0 || bottom > innerHeight - 70) node.scrollIntoView({ block: 'center', behavior: 'instant' }); });
+	await page.waitForTimeout(300);
 	if (what === 'new') {
 		const { x, y } = await middle(page, parts[part]);
 		if (isTouch) await page.touchscreen.tap(x, y);
@@ -81,7 +83,7 @@ async function zoom(page: Page, at: { x: number; y: number }, turns = 8) {
 	await page.keyboard.up('Control');
 	await still(page, 500);
 }
-const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard', Does> = {
+const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard' | 'window', Does> = {
 	still: async (page, { what }, note) => {
 		await note('open');
 		if (what === 'note') return;
@@ -102,6 +104,17 @@ const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard', Does> = {
 		await note('zoomed past it');
 		await drag(page, note, [-60, -140, 80, 200, 0]);
 	},
+	// All at once, as a window that's snapped to another size.
+	window: async (page, { what }, note) => {
+		if (what !== 'note') await field(page).fill(wide(1));
+		const was = page.viewportSize() ?? { width: 1280, height: 800 };
+		await note('open');
+		for (const [width, height] of [[was.width - 260, was.height], [was.width - 480, was.height], [was.width, was.height], [was.width, was.height - 300], [was.width - 300, was.height - 200], [was.width, was.height]] as const) {
+			await page.setViewportSize({ width, height });
+			await still(page, 400);
+			await note(`the window ${width}×${height}`);
+		}
+	},
 	keyboard: async (page, { what }, note) => {
 		const up = (keys: number) => page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
 		await note('open');
@@ -121,6 +134,7 @@ const scenes: Scene[] = [
 	...['desktop', 'narrow', 'low', 'tablet'].flatMap((size) => names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size, part, what, does: 'divider' })))),
 	...['desktop', 'low', tablet].flatMap((size) => names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size, part, what, does: 'zoom' })))),
 	...names.flatMap((part) => (['new', 'reply'] as const).map((what): Scene => ({ size: 'tablet', part, what, does: 'keyboard' }))),
+	...names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size: 'desktop', part, what, does: 'window' }))),
 ];
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const only = new RegExp(process.env.ONLY || '.');
@@ -177,7 +191,7 @@ for (const [name, { before, after }] of Object.entries(seen).sort(([a], [b]) => 
 		const off = inArea(now, name.startsWith('keyboard'));
 		if (off) said.push(`OUT   ${name}, ${now.step}: ${off}; before: ${before[at] ? inArea(before[at], name.startsWith('keyboard')) || 'inside' : 'none'}`);
 		const was = before[at];
-		if (!was?.box || !now.box) { if (Boolean(was?.box) !== Boolean(now.box)) said.push(`GONE  ${name}, ${now.step}: before ${was?.box}, after ${now.box}`); continue; }
+		if (!was?.box || !now.box) { if (!was?.box && now.box) said.push(`STAYS ${name}, ${now.step}: gone before`); else if (was?.box && !now.box) said.push(`GONE  ${name}, ${now.step}: before ${was?.box}, after ${now.box}`); continue; }
 		const by = now.box.map((n, i) => Math.round((n - (was.box?.[i] ?? 0)) * 10) / 10);
 		if (by.every((n) => Math.abs(n) <= 1) && was.isCut === now.isCut) same++;
 		else { moved++; said.push(`MOVED ${name}, ${now.step}: by ${by.join(', ')}${was.isCut || now.isCut ? `, scrolls ${was.isCut} → ${now.isCut}` : ''}; box ${now.box}, part ${now.part}, stage ${now.stage}`); }
