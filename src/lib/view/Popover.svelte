@@ -71,13 +71,17 @@
 	const area = () => inWindow(bounds);
 	/**
 	 * Hung from all the height there is, the kit has it on that, along the area's foot. The area's new size
-	 * is heard a moment after the divider or the window gives it, and until then its edge can be past the
-	 * window's, which is out of sight too.
+	 * is heard a moment after the divider or the window gives it, and the page takes a moment to slide clear
+	 * of a tablet's keyboard. Until then this can be past the window's edge, which is out of sight too.
 	 */
 	function place() {
 		const at = inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
 		return (
-			at && { ...at, x: Math.min(at.x, innerWidth - edge), y: Math.min(at.y, innerHeight - edge) }
+			at && {
+				...at,
+				x: within(at.x, edge - at.width, innerWidth - edge),
+				y: within(at.y, edge - at.height, innerHeight - edge),
+			}
 		);
 	}
 
