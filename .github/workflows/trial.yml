@@ -10,7 +10,7 @@ permissions:
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -whole4
+  OUT: -whole5
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -64,6 +64,7 @@ jobs:
           - { keeps: reading-1, only: "^reading: (the|both)" }
           - { keeps: opens, only: "^opens:" }
           - { keeps: edges, only: "^edges:" }
+          - { keeps: left, only: "^edges: zoomed past the left" }
           - { keeps: window, only: "^window:", most: 2 }
           - { keeps: follow-1, only: "^follow: (one|in the dark)" }
           - { keeps: follow-3, only: "^follow: a (phone|tablet)", was: last }

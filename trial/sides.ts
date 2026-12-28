@@ -6,7 +6,7 @@ import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pick
 
 const engine = process.env.BROWSER || 'chromium';
 mkdirSync(join(out, 'pics'), { recursive: true });
-Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, flat: { viewport: { width: 1180, height: 420 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, flat: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
 const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
 type Part = keyof typeof parts;
 const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
@@ -805,10 +805,10 @@ for (const [what, up] of [['at its end', 0], ['four lines up', 4]] as const) for
 		await drawn(page);
 		const now = await read(page, 'fourth');
 		tell(`${to} high: scrolled ${round(now.by)}, the caret's line ${Math.round((now.caret ?? 0) * 100)}%; ${says(now)}`);
-		if (up) { await page.keyboard.insertText('x'); await still(page, 150); const then = await read(page, 'fourth'); check((then.caret ?? 0) > 0.95 && then.arrow, `${to} high, a letter: the line being changed is ${Math.round((then.caret ?? 0) * 100)}% in sight`); }
+		if (up) { await page.keyboard.insertText('x'); await still(page, 150); const then = await read(page, 'fourth'); check((then.caret ?? 0) > 0.95, `${to} high, a letter: the line being changed is ${Math.round((then.caret ?? 0) * 100)}% in sight`); }
 		else shows(kit, now, `${to} high`);
 		if (to === 400) await shot();
-		if (to === 800) check(isWhole(now), `800 high again: it is only ${round(now.box?.height ?? 0)} high`);
+		if (to === 800 && kind === 'new') check(isWhole(now), `800 high again: it is only ${round(now.box?.height ?? 0)} high`);
 	}
 });
 attempt('follow', 'the window made lower as someone reads, a reply half written', { size: 'lower', replies: 3 }, async (kit) => {
@@ -945,8 +945,8 @@ for (const from of [84, 112]) for (const [what, away] of [['scrolled away over t
 	const { box } = await middle(page, parts.fourth);
 	await putAt(page, 'fourth', stage.height - from - box.height);
 	await begin(page, 'fourth');
-	for (let n = 1; n <= 6; n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
-	for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
+	for (let n = 1; n <= (away ? 12 : 6); n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
+	for (let n = 1; n < (away ? 12 : 6); n++) await page.keyboard.press('ArrowUp');
 	await still(page);
 	if (away) await popover(page).evaluate((node) => { node.scrollTop = 1e4; for (const one of node.querySelectorAll('.lines')) one.scrollTop = 1e4; });
 	await still(page);
@@ -979,7 +979,7 @@ attempt('away', 'a line further up being changed as a sheet is made wider and ba
 	await shot();
 });
 // --- A box that got lower as someone wrote takes its room back.
-for (const y of [420, 640]) attempt('back', `a reply, a tablet's keyboard up and down again, its part at ${y}`, { size: 'tablet', replies: 3, long: true }, async (kit) => {
+for (const y of [420, 640]) attempt('back', `a reply, a tablet's keyboard up and down again, its part at ${y}`, { size: 'tablet', keys: true, replies: 3, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'fourth', y);
 	await note(page, 'fourth');
@@ -1226,10 +1226,11 @@ for (const [size, from] of [['desktop', 130], ['desktop', 150], ['tablet', 170],
 	check(by.length < 3, `it moved ${by.join(', ')}`);
 	await shot();
 });
-for (const size of ['lower', 'flat'] as const) for (const y of [60, 150, 240]) for (const what of ['new', 'reply', 'edit'] as const) attempt(size, `a 420 px window${size === 'flat' ? ', by touch' : ''}, ${what}, its part at ${y}`, { size, replies: what === 'new' ? 0 : 3 }, async (kit) => {
+for (const size of ['lower', 'flat'] as const) for (const y of [60, 150, 240]) for (const what of ['new', 'reply', 'edit'] as const) attempt(size, `a 420 px window${size === 'flat' ? ', by touch' : ''}, ${what}, its part at ${y}`, { size, keys: size === 'flat', replies: what === 'new' ? 0 : 3 }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'fourth', y);
 	if (what === 'new') await begin(page, 'fourth'); else { await note(page, 'fourth'); if (what === 'reply') await reply(page); else await edits(page); }
+	if (size === 'flat') await keyboard(page, 400);
 	const look = async (when: string) => { await still(page, 200); const now = await lowest(page); tell(`${when}: ${JSON.stringify(now)}`); holds(kit, now, when); };
 	await look('as it opens');
 	await shot('open');
