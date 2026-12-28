@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-short
+  group: trial-28-own
   cancel-in-progress: true
 permissions:
   contents: write
@@ -43,10 +43,8 @@ jobs:
       matrix:
         browser: [webkit]
         part:
-          - { keeps: edit-1, only: "^field: reading, then Edit" }
-          - { keeps: edit-2, only: "^field: reading, then Edit" }
-          - { keeps: edit-3, only: "^field: reading, then Edit" }
-          - { keeps: edit-4, only: "^field: reading, then Edit" }
+          - { keeps: own-3a, script: tries, part: 2/10 }
+          - { keeps: own-3b, script: tries, part: 7/10 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,6 +62,7 @@ jobs:
           wait $built
           tar xzf built/after.tgz && tar xzf built/before.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
           mkdir -p trial-out
+        timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
       - run: node trial/${{ matrix.part.script || 'sides' }}.ts 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
