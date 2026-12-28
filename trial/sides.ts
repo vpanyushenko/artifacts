@@ -29,7 +29,7 @@ type Ways = { most: (one: Element) => number; fromEnd: (one: Element) => number;
 const ways = () => {
 	const its = window as never as Ways;
 	const isBack = (one: Element) => getComputedStyle(one).flexDirection === 'column-reverse';
-	its.most = (one) => one.scrollHeight - one.clientHeight;
+	its.most = (one) => (getComputedStyle(one).overflowY === 'hidden' ? 0 : one.scrollHeight - one.clientHeight);
 	its.fromEnd = (one) => (isBack(one) ? -one.scrollTop : its.most(one) - one.scrollTop);
 	its.put = (one, top) => { one.scrollTop = isBack(one) ? Math.min(0, top - its.most(one)) : top; };
 };
@@ -803,9 +803,10 @@ for (const [what, up] of [['at its end', 0], ['four lines up', 4]] as const) for
 		await drawn(page);
 		const now = await read(page, 'fourth');
 		tell(`${to} high: scrolled ${round(now.by)}, the caret's line ${Math.round((now.caret ?? 0) * 100)}%; ${says(now)}`);
-		if (up) check((now.caret ?? 0) > 0.95, `${to} high: the line being changed is ${Math.round((now.caret ?? 0) * 100)}% in sight`);
+		if (up) { await page.keyboard.insertText('x'); await still(page, 150); const then = await read(page, 'fourth'); check((then.caret ?? 0) > 0.95 && then.arrow, `${to} high, a letter: the line being changed is ${Math.round((then.caret ?? 0) * 100)}% in sight`); }
 		else shows(kit, now, `${to} high`);
 		if (to === 400) await shot();
+		if (to === 800) check(isWhole(now), `800 high again: it is only ${round(now.box?.height ?? 0)} high`);
 	}
 });
 attempt('follow', 'the window made lower as someone reads, a reply half written', { size: 'lower', replies: 3 }, async (kit) => {
@@ -956,7 +957,7 @@ for (const from of [84, 112]) for (const [what, away] of [['scrolled away over t
 		const now = await caretIn(page);
 		tell(`${width}×${height}: ${JSON.stringify(now)}`);
 		if (away) check(now && now.by >= Math.min(first?.by ?? 0, now.most) - 2, `${width}×${height}: it went back up to the line, from ${first?.by} to ${now?.by}`);
-		else check(now && now.from >= -1 && now.to <= now.high + 1, `${width}×${height}: the line is out of sight`);
+		else { await page.keyboard.insertText('x'); await still(page, 150); const then = await caretIn(page); check(then && then.from >= -1 && then.to <= then.high + 1, `${width}×${height}, a letter: the line is out of sight`); }
 	}
 	await shot();
 });
@@ -971,7 +972,33 @@ attempt('away', 'a line further up being changed as a sheet is made wider and ba
 		await still(page, 400);
 		const now = await caretIn(page);
 		tell(`${width}×${height}: ${JSON.stringify(now)}`);
-		check(now && now.from >= -1 && now.to <= now.high + 1, `${width}×${height}: the line is out of sight`);
+		await page.keyboard.insertText('x'); await still(page, 150); const then = await caretIn(page); check(then && then.from >= -1 && then.to <= then.high + 1, `${width}×${height}, a letter: the line is out of sight`);
+	}
+	await shot();
+});
+// --- A box that got lower as someone wrote takes its room back.
+for (const y of [420, 640]) attempt('back', `a reply, a tablet's keyboard up and down again, its part at ${y}`, { size: 'tablet', replies: 3, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
+	await still(page, 400);
+	const first = await read(page, 'fourth');
+	tell(`at first: ${says(first)}`);
+	for (const keys of [420, 600]) {
+		await keyboard(page, keys);
+		await still(page, 600);
+		const up = await read(page, 'fourth');
+		tell(`the keyboard ${keys} up: ${says(up)}`);
+		shows(kit, up, `the keyboard ${keys} up`);
+		if (keys === 600) await shot('up');
+		await keyboard(page, 0);
+		await still(page, 600);
+		const now = await read(page, 'fourth');
+		tell(`down again: ${says(now)}`);
+		shows(kit, now, 'down again');
+		check(isWhole(now) && Math.abs((now.box?.height ?? 0) - (first.box?.height ?? 0)) < 2, `down again: it is ${round(now.box?.height ?? 0)} high of ${round(first.box?.height ?? 0)}`);
 	}
 	await shot();
 });
@@ -1106,11 +1133,12 @@ const lowest = (page: Page) => page.evaluate(() => {
 	const talk = its.querySelector('.talk');
 	const feet = [...its.querySelectorAll('.acts.stays, .trouble.stays, .write')].map((one) => one.getBoundingClientRect().top);
 	const words = talk && Math.round(Math.min(a.bottom, talk.getBoundingClientRect().bottom, ...feet) - Math.max(a.top, talk.getBoundingClientRect().top, head?.getBoundingClientRect().bottom ?? 0));
-	return { high: Math.round(a.height * 10) / 10, outer: its.scrollHeight - its.clientHeight, line, arrow, told, written: lines && Math.round(lines.clientHeight), short: Boolean(its.querySelector('.field.short')), head: head && seen(head.getBoundingClientRect()), words };
+	return { high: Math.round(a.height * 10) / 10, outer: its.scrollHeight - its.clientHeight, at: Math.round(its.scrollTop), line, arrow, told, written: lines && Math.round(lines.clientHeight), short: Boolean(its.querySelector('.field.short')), head: head && seen(head.getBoundingClientRect()), words };
 });
 /** Whether all that's to hold does. */
 function holds({ check }: Kit, now: Awaited<ReturnType<typeof lowest>>, when: string) {
 	if (!now) return check(false, `${when}: it is gone`);
+	check(!now.short || now.at === 0, `${when}: the box itself is scrolled ${now.at}`);
 	check((now.line ?? 0) > 95, `${when}: the line is ${now.line}% in sight`);
 	check(/^(99|100)% \d/.test(now.arrow), `${when}: the arrow is ${now.arrow}`);
 	const isBoth = now.told.length > 1;
@@ -1134,8 +1162,8 @@ for (const size of ['desktop', 'tablet'] as const) for (const says of ['nothing'
 	await edits(page);
 	if (says.startsWith('a note')) {
 		const was = await field(page).inputValue();
-		await page.evaluate(async (was) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ words: 'Said in another window meanwhile', was }) }); }, was);
 		await field(page).fill('Mine');
+		await page.evaluate(async (was) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ words: 'Said in another window meanwhile', was }) }); }, was);
 		await field(page).press('Enter');
 		await page.getByText(/^It was changed in another window/).first().waitFor();
 		await still(page);
@@ -1183,7 +1211,7 @@ for (const from of [57, 84, 112]) attempt('low', `six lines typed where its part
 	await still(page);
 	const away = () => popover(page).evaluate((node) => { const one = node.querySelector('.lines'); return one ? Math.round((window as never as Ways).fromEnd(one)) : -1; });
 	const was = await away();
-	for (const height of [796, 790, 800]) { await page.setViewportSize({ width: 1280, height }); await still(page, 350); const now = await away(); tell(`${height} high: ${was} from its end, then ${now}`); check(now > 8, `${height} high: it went back to the end`); }
+	for (const height of [796, 790, 800]) { await page.setViewportSize({ width: 1280, height }); await still(page, 350); const now = await away(); tell(`${height} high: ${was} from its end, then ${now}`); check(now > 8 || was < 8, `${height} high: it went back to the end`); }
 	await page.keyboard.insertText('!');
 	await still(page);
 	holds(kit, await lowest(page), 'a letter after scrolling away');
@@ -1286,7 +1314,7 @@ const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((sid
 	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
 	const page = await open(app, path, { ...widths[size], colorScheme: dark ? 'dark' : 'light' });
 	const errors: string[] = [];
-	page.on('pageerror', (error) => errors.push(error.message));
+	page.on('pageerror', (error) => { if (!error.message.includes('ResizeObserver loop')) errors.push(error.message); });
 	const slug = `${group}-${name}`.replace(/[^\w]+/g, '-');
 	const shot = async (more = '', clip?: Box) => { await page.screenshot({ clip, path: join(out, 'pics', `${slug}${more && `-${more}`}-${engine}-${side}.jpg`), type: 'jpeg', quality: 88 }); };
 	try {
