@@ -3,13 +3,13 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-own
+  group: trial-28-follow
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
-  BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
+  BEFORE: e831c3d08b9de2beda63ae22bfb141dfff5d3639
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,10 +41,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [webkit]
+        browser: [chromium, firefox, webkit]
         part:
-          - { keeps: own-3a, script: tries, part: 2/10 }
-          - { keeps: own-3b, script: tries, part: 7/10 }
+          - { keeps: sides, only: "^sides:" }
+          - { keeps: keyboard, only: "^(keyboard|above):" }
+          - { keeps: edges, only: "^edges:" }
+          - { keeps: window, only: "^window:", most: 2 }
+          - { keeps: switch, only: "^switch:" }
+          - { keeps: typing, only: "^typing:" }
+          - { keeps: field, only: "^field:" }
+          - { keeps: others, only: "^others:" }
+          - { keeps: reading-1, only: "^reading: (the|both)" }
+          - { keeps: reading-2, only: "^(reading: at|replies:)" }
+          - { keeps: opens, only: "^opens:" }
+          - { keeps: places-1, script: places, part: 0/2 }
+          - { keeps: places-2, script: places, part: 1/2 }
+          - { keeps: own-1, script: tries, part: 0/5 }
+          - { keeps: own-2, script: tries, part: 1/5 }
+          - { keeps: own-3, script: tries, part: 2/5 }
+          - { keeps: own-4, script: tries, part: 3/5 }
+          - { keeps: own-5, script: tries, part: 4/5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,3 +94,15 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: "out-${{ matrix.part.keeps }}-${{ matrix.browser }}", path: trial-out, retention-days: 3 }
+  gather:
+    needs: try
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -p 'out-*' -D gathered && trial/keep.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
