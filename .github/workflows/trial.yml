@@ -3,13 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-said
+  group: trial-28-shots
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
+  OUT: -shots
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -45,12 +46,8 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: away, only: "^away:", was: last }
           - { keeps: said, only: "^said: not" }
-          - { keeps: said-closed, only: "^said: the app" }
         include:
-          - { browser: chromium, part: { keeps: said-last, only: "^said: not", was: last } }
-          - { browser: chromium, part: { keeps: said-closed-last, only: "^said: the app", was: last } }
           - { browser: chromium, part: { keeps: shots, only: "^shots:" } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

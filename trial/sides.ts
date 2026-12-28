@@ -6,7 +6,7 @@ import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pick
 
 const engine = process.env.BROWSER || 'chromium';
 mkdirSync(join(out, 'pics'), { recursive: true });
-Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 2 } });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
 const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
 type Part = keyof typeof parts;
 const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
@@ -921,7 +921,7 @@ const caretIn = (page: Page) => page.evaluate(() => {
 	if (!its || !area || !text) return;
 	const line = document.createRange();
 	line.setStart(text, area.selectionStart);
-	line.setEnd(text, area.selectionStart + 1);
+	line.setEnd(text, Math.min(area.selectionStart + 1, text.textContent?.length ?? 0));
 	const [at, box] = [line.getClientRects()[0], its.getBoundingClientRect()];
 	return at && { from: Math.round(at.top - box.top), to: Math.round(at.bottom - box.top), high: Math.round(box.height), by: Math.round(its.scrollTop), most: its.scrollHeight - its.clientHeight, wide: Math.round(box.width) };
 });
@@ -964,16 +964,16 @@ attempt('away', 'a line further up being changed as a sheet is made wider and ba
 	await shot();
 });
 // --- What's posted of a phone and a tablet, as someone holding it sees it.
-for (const dark of [false, true]) for (const scale of [2, 1]) attempt('shots', `a phone, ${scale > 1 ? 'pinched in' : 'as it is'}, a long reply, ${dark ? 'dark' : 'light'}`, { size: scale > 1 ? 'dense' : 'phone', path: '/open/order', keys: true, long: true, replies: 3, dark }, async (kit) => {
+for (const dark of [false, true]) for (const scale of [3, 1]) attempt('shots', `a phone, ${scale > 1 ? 'pinched in' : 'as it is'}, a long reply, ${dark ? 'dark' : 'light'}`, { size: scale > 1 ? 'dense' : 'phone', path: '/open/order', keys: true, long: true, replies: 3, dark }, async (kit) => {
 	const { page, tell, shot } = kit;
 	await putAt(page, 'second', 200);
 	await page.evaluate((scale) => { Object.assign(window, { scale }); visualViewport?.dispatchEvent(new Event('resize')); }, scale);
 	await still(page, 400);
 	await note(page, 'second');
 	await reply(page);
-	const keys = scale > 1 ? 400 : 336;
+	const keys = 336;
 	await keyboard(page, keys);
-	await field(page).fill(wide(4));
+	await field(page).fill(wide(5));
 	await still(page);
 	const now = await read(page, 'second');
 	tell(`${says(now)}; ${JSON.stringify(await page.locator('.sheet .field').evaluate((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return [x, y, width, height].map(Math.round); }))}`);
@@ -1007,7 +1007,7 @@ const reasonIn = (page: Page) => page.evaluate(() => {
 for (const [size, from] of [['desktop', 84], ['desktop', 112], ['desktop', 150], ['low', 84], ['phone', 0]] as const) for (const [when, up] of [['at the end', 0], ['on the first line', 5]] as const) attempt('said', `not kept, the caret ${when} of six, ${size}${from ? `, its part ends ${from} over the foot` : ''}`, { size, long: true, ...(size === 'phone' && { path: '/open/order', keys: true }) }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	const { stage } = await read(page);
-	if (from) { const { box } = await middle(page, parts.fourth); await putAt(page, 'fourth', stage.height - from - box.height); }
+	{ const { box } = await middle(page, parts.fourth); await putAt(page, 'fourth', from ? stage.height - from - box.height : 200); }
 	await begin(page, 'fourth');
 	if (!from) await keyboard(page, 560);
 	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
