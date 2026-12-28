@@ -3,14 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-whole
+  group: trial-28-first
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -whole5
+  OUT: -first
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -44,40 +44,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        browser: [chromium]
         part:
-          - { keeps: press, only: "^press:" }
-          - { keeps: lower, only: "^lower:" }
-          - { keeps: flat, only: "^flat:" }
-          - { keeps: low, only: "^low:" }
-          - { keeps: back, only: "^back:" }
-          - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
-          - { keeps: typing, only: "^typing:" }
-          - { keeps: reading-2, only: "^(reading: at|replies:)" }
-          - { keeps: keyboard, only: "^(keyboard|above):" }
-          - { keeps: field, only: "^field:" }
-          - { keeps: away, only: "^away:", was: last }
-          - { keeps: top, only: "^top:" }
-          - { keeps: sides, only: "^sides:" }
-          - { keeps: switch, only: "^switch:" }
-          - { keeps: said, only: "^said:" }
-          - { keeps: reading-1, only: "^reading: (the|both)" }
-          - { keeps: opens, only: "^opens:" }
-          - { keeps: edges, only: "^edges:" }
-          - { keeps: left, only: "^edges: zoomed past the left" }
-          - { keeps: window, only: "^window:", most: 2 }
-          - { keeps: follow-1, only: "^follow: (one|in the dark)" }
-          - { keeps: follow-3, only: "^follow: a (phone|tablet)", was: last }
-          - { keeps: shots, only: "^shots:" }
-          - { keeps: others, only: "^others:" }
-          - { keeps: places-1, script: places, part: 0/2 }
-          - { keeps: places-2, script: places, part: 1/2 }
-          - { keeps: own-1, script: tries, part: 0/5 }
-          - { keeps: own-2, script: tries, part: 1/5 }
-          - { keeps: own-3a, script: tries, part: 2/10 }
-          - { keeps: own-3b, script: tries, part: 7/10 }
-          - { keeps: own-4, script: tries, part: 3/5 }
-          - { keeps: own-5, script: tries, part: 4/5 }
+          - { keeps: first, only: "^first:" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

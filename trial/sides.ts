@@ -1260,6 +1260,31 @@ for (const size of ['lower', 'flat'] as const) for (const y of [60, 150, 240]) f
 	check((back?.line ?? 0) > 95, `the last line again is ${back?.line}% in sight`);
 	check(/^(99|100)% \d/.test(back?.arrow ?? ''), `the last again: the arrow is ${back?.arrow}`);
 });
+// --- What's posted of where it opens, and of a short window in the dark.
+for (const [size, dark] of [['desktop', false], ['desktop', true], ['tablet', false]] as const) attempt('first', `the first line of a new comment low down, ${size}${dark ? ', dark' : ''}`, { size, long: true, dark }, async ({ page, tell, shot }) => {
+	const { stage } = await read(page);
+	{ const { box } = await middle(page, parts.fourth); await putAt(page, 'fourth', stage.height - 84 - box.height); }
+	await begin(page, 'fourth', 'Say how many are left');
+	tell(`${says(await read(page, 'fourth'))}`);
+	await shot();
+	await watch(page);
+	for (let n = 2; n <= 6; n++) { await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); await still(page, 80); }
+	tell(`six lines: by way of ${some(await pathOf(page))}`);
+	await shot('six');
+});
+attempt('first', 'a 420 px window, a reply not saved, dark', { size: 'lower', replies: 3, dark: true }, async ({ page, tell, shot }) => {
+	await putAt(page, 'fourth', 150);
+	await note(page, 'fourth');
+	await shot('read');
+	await reply(page);
+	await field(page).fill('Line 1 of six\nLine 2 of six\nLine 3 of six\nLine 4 of six\nLine 5 of six\nLine 6 of six');
+	await refused(page);
+	await page.keyboard.press('Enter');
+	await page.getByText(/^Not saved/).first().waitFor();
+	await still(page, 300);
+	tell(JSON.stringify(await lowest(page)));
+	await shot();
+});
 // Real ones, typed in down there, and what's scrolled away from as the window changes.
 for (const from of [57, 84, 112]) attempt('low', `six lines typed where its part ends ${from} over the foot, then a failure`, { size: 'desktop', long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
