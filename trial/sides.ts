@@ -597,6 +597,49 @@ for (const what of ['new', 'reply'] as const) attempt('field', `a phone’s shee
 	await shot();
 });
 
+// --- What someone reads in a box that scrolls stays where it is.
+for (const [size, y] of [['lower', 150], ['low', 180]] as const) for (const isWriting of [false, true]) attempt('reading', `scrolled partway, ${size}${isWriting ? ', a reply half written' : ''}`, { size, replies: 3 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	if (isWriting) { await reply(page); await field(page).fill(eight('Mine')); await still(page); }
+	const room = await popover(page).evaluate((node) => node.scrollHeight - node.clientHeight);
+	const to = Math.min(60, Math.floor(room / 2));
+	check(room > 10, `it scrolls by ${room} alone`);
+	await popover(page).evaluate((node, to) => { node.scrollTop = to; }, to);
+	await still(page);
+	const at = async () => await popover(page).evaluate((node) => {
+		// The first words that show, and how far under the box's top they are.
+		const box = node.getBoundingClientRect();
+		const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+		for (let one = walk.nextNode(); one; one = walk.nextNode()) {
+			const range = document.createRange();
+			range.selectNodeContents(one);
+			const row = [...range.getClientRects()].find((row) => row.height > 4 && row.top >= box.top);
+			if (row) return { by: node.scrollTop, words: one.textContent?.trim().slice(0, 24) ?? '', top: row.top - box.top, all: node.scrollHeight };
+		}
+		return { by: node.scrollTop, words: '', top: 0, all: node.scrollHeight };
+	});
+	const first = await at();
+	tell(`reading “${first.words}”, ${round(first.top)} under the top, scrolled ${round(first.by)} of ${room}; ${says(await read(page, 'fourth'))}`);
+	const stays = async (when: string) => {
+		const now = await at();
+		tell(`${when}: “${now.words}”, ${round(now.top)} under the top, scrolled ${round(now.by)}, all ${now.all}; ${says(await read(page, 'fourth'))}`);
+		check(now.words === first.words && Math.abs(now.top - first.top) < 1.5, `${when}: what was read moved, from “${first.words}” at ${round(first.top)} to “${now.words}” at ${round(now.top)}`);
+	};
+	for (let n = 1; n <= 2; n++) {
+		await page.evaluate(async ({ n, words }) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: { id: crypto.randomUUID?.() ?? `other-${n}`, words } }) }); }, { n, words: `${n}. ${wide(2)}` });
+		await still(page, 700);
+		await stays(`${n} more from another window`);
+	}
+	const { width, height } = page.viewportSize() ?? { width: 1280, height: 420 };
+	for (const [w, h] of [[width - 160, height], [width, height - 20], [width, height]] as const) { await page.setViewportSize({ width: w, height: h }); await still(page, 700); await stays(`the window ${w}×${h}`); }
+	const drag = await hold(page);
+	for (const by of [-120, 60, 0]) { await drag(by); await stays(`the divider ${by}`); }
+	await page.mouse.up();
+	await shot();
+});
+
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
