@@ -1,0 +1,88 @@
+(node:4876) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 60
+    after
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      a letter: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+    before
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      a letter: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+ok    up: scrolled up to read, then edit, a 420 px window, its part at 60
+    after
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×146 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; under, whole, 330×146 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×146 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; under, whole, 330×146 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+ok    up: scrolled up to read, then edit, a 420 px window, its part at 150
+    after
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by -3; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":-3,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by -3; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":-3,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 150
+    after
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+      a letter: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+    before
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+      a letter: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+ok    up: scrolled up to read, then edit, a 420 px window, its part at 240
+    after
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 240
+    after
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      a letter: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+    before
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      a letter: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+WRONG up: scrolled up to read, then edit, a 420 px window, by touch, its part at 60
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+WRONG up: scrolled up to read, then reply, a 420 px window, by touch, its part at 60
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+WRONG up: scrolled up to read, then edit, a 420 px window, by touch, its part at 150
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+WRONG up: scrolled up to read, then reply, a 420 px window, by touch, its part at 150
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+WRONG up: scrolled up to read, then edit, a 420 px window, by touch, its part at 240
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+WRONG up: scrolled up to read, then reply, a 420 px window, by touch, its part at 240
+    after
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+    before
+  NO  it stopped: locator.evaluate: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }) 
+
+12 tried in webkit, 6 went wrong

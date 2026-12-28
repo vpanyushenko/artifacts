@@ -1,0 +1,108 @@
+(node:3918) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    keyboard: a tablet’s keyboard up, new, its part at 120
+    after
+      the keyboard down: under, whole, 384×93 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: under, whole, 384×93 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,257+93
+      its name is at 136.4×21.2 at 347,200, its part at 151.2×22.4 at 349,225
+      three lines: under, whole, 384×141 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the keyboard down: under, whole, 384×93 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: under, whole, 384×93 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,257+93
+      its name is at 136.4×21.2 at 347,200, its part at 151.2×22.4 at 349,225
+      three lines: under, whole, 384×141 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, reply, its part at 120
+    after
+      the note: under, whole, 384×372 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: under, whole, 384×283 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,257+283
+      three lines: under, whole, 384×331 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the note: under, whole, 384×372 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: under, whole, 384×283 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,257+283
+      three lines: under, whole, 384×331 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,257.4; part 151.2×22.4 at 349,225; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, reply, its part at 420
+    after
+      the note: under, whole, 384×372 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,232; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,557+283 → 349,232+283
+      three lines: over, whole, 384×331 at 349,184; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the note: under, whole, 384×372 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,232; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,557+283 → 349,232+283
+      three lines: over, whole, 384×331 at 349,184; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, new, its part at 420
+    after
+      the keyboard down: under, whole, 384×93 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,398; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,557+93 → 349,398+93
+      its name is at 136.4×21.2 at 347,500, its part at 151.2×22.4 at 349,525
+      three lines: over, whole, 384×141 at 349,350; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the keyboard down: under, whole, 384×93 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,398; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,557+93 → 349,398+93
+      its name is at 136.4×21.2 at 347,500, its part at 151.2×22.4 at 349,525
+      three lines: over, whole, 384×141 at 349,350; part 151.2×22.4 at 349,525; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,557.4; part 151.2×22.4 at 349,525; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, reply, its part at 640
+    after
+      the note: under, whole, 384×372 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,433; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,777+283 → 349,452+283 → 349,446+283 → 349,438+283 → 349,436+283 → 349,434+283 → 349,433+283
+      three lines: over, whole, 384×331 at 349,385; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the note: under, whole, 384×372 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105
+      the keyboard down: under, whole, 384×283 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,433; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,777+283 → 349,452+283 → 349,446+283 → 349,441+283 → 349,437+283 → 349,436+283 → 349,434+283 → 349,433+283
+      three lines: over, whole, 384×331 at 349,385; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×331 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, new, its part at 640
+    after
+      the keyboard down: under, whole, 384×93 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,599; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,777+93 → 349,618+93 → 349,611+93 → 349,606+93 → 349,602+93 → 349,600+93 → 349,599+93
+      its name is at 136.4×21.2 at 347,701, its part at 151.2×22.4 at 349,726
+      three lines: over, whole, 384×141 at 349,551; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the keyboard down: under, whole, 384×93 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,599; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,777+93 → 349,618+93 → 349,612+93 → 349,607+93 → 349,603+93 → 349,601+93 → 349,600+93 → 349,599+93
+      its name is at 136.4×21.2 at 347,701, its part at 151.2×22.4 at 349,726
+      three lines: over, whole, 384×141 at 349,551; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×141 at 349,777.4; part 151.2×22.4 at 349,745; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, reply, its part at 900
+    after
+      the note: over, whole, 384×372 at 349,623; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105
+      the keyboard down: over, whole, 384×283 at 349,712; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,433; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,712+283 → 349,469+283 → 349,453+283 → 349,444+283 → 349,438+283 → 349,435+283 → 349,434+283 → 349,433+283
+      three lines: over, whole, 384×331 at 349,385; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: over, whole, 384×331 at 349,664; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the note: over, whole, 384×372 at 349,623; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105
+      the keyboard down: over, whole, 384×283 at 349,712; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×283 at 349,433; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,712+283 → 349,469+283 → 349,454+283 → 349,444+283 → 349,439+283 → 349,435+283 → 349,434+283 → 349,433+283
+      three lines: over, whole, 384×331 at 349,385; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: over, whole, 384×331 at 349,664; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    keyboard: a tablet’s keyboard up, new, its part at 900
+    after
+      the keyboard down: over, whole, 384×93 at 349,878; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,599; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,878+93 → 349,659+93 → 349,635+93 → 349,619+93 → 349,610+93 → 349,604+93 → 349,601+93 → 349,600+93 → 349,599+93
+      its name is at 136.4×21.2 at 347,701, its part at 151.2×22.4 at 349,726
+      three lines: over, whole, 384×141 at 349,551; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: over, whole, 384×141 at 349,830; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      the keyboard down: over, whole, 384×93 at 349,878; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      up: over, whole, 384×93 at 349,599; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; by way of 349,878+93 → 349,659+93 → 349,636+93 → 349,619+93 → 349,610+93 → 349,604+93 → 349,601+93 → 349,600+93 → 349,599+93
+      its name is at 136.4×21.2 at 347,701, its part at 151.2×22.4 at 349,726
+      three lines: over, whole, 384×141 at 349,551; part 151.2×22.4 at 349,726; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: over, whole, 384×141 at 349,830; part 151.2×22.4 at 349,1005; area 491×1075 at 329,105; the line 100%, the arrow in sight
+
+8 tried in firefox, 0 went wrong

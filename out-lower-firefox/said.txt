@@ -1,0 +1,247 @@
+(node:3236) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    lower: a 420 px window, new, its part at 60
+    after
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, whole, 330×146 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+38 → 533,178+58 → 533,178+78 → 533,178+98 → 533,178+118 → 533,178+138 → 533,178+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, whole, 330×146 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+38 → 533,178+58 → 533,178+78 → 533,178+98 → 533,178+118 → 533,178+138 → 533,178+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    lower: a 420 px window, reply, its part at 60
+    after
+      as it opens: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      line 1: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      line 2: {"high":233.6,"outer":12,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":48,"short":false,"head":100,"words":132}
+      line 3: {"high":233.6,"outer":32,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":68,"short":false,"head":100,"words":112}
+      line 4: {"high":233.6,"outer":52,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":88,"short":false,"head":100,"words":92}
+      line 5: {"high":233.6,"outer":72,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":108,"short":false,"head":100,"words":72}
+      line 6: {"high":233.6,"outer":100,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":112,"short":false,"head":100,"words":44}
+      six lines: under, scrolls 334, 330×233.6 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+226 → 533,178+234
+      not saved: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      a letter after that: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      the first line: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      the last again: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+    before
+      as it opens: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      line 1: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      line 2: {"high":233.6,"outer":12,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":48,"short":false,"head":100,"words":132}
+      line 3: {"high":233.6,"outer":32,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":68,"short":false,"head":100,"words":112}
+      line 4: {"high":233.6,"outer":52,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":88,"short":false,"head":100,"words":92}
+      line 5: {"high":233.6,"outer":72,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":108,"short":false,"head":100,"words":72}
+      line 6: {"high":233.6,"outer":100,"at":0,"line":100,"arrow":"100% 203–227","told":[],"written":112,"short":false,"head":100,"words":44}
+      six lines: under, scrolls 334, 330×233.6 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+226 → 533,178+234
+      not saved: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      a letter after that: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      the first line: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+      the last again: {"high":233.6,"outer":140,"at":0,"line":100,"arrow":"100% 163–187","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":194}],"written":112,"short":false,"head":100,"words":4}
+ok    lower: a 420 px window, edit, its part at 60
+    after
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, whole, 330×146 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+38 → 533,178+58 → 533,178+78 → 533,178+98 → 533,178+118 → 533,178+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, whole, 330×146 at 533,178.4; part 137.8×22.4 at 533,146; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,178+38 → 533,178+58 → 533,178+78 → 533,178+98 → 533,178+118 → 533,178+138 → 533,178+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    lower: a 420 px window, new, its part at 150
+    after
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":143.6,"outer":2,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, scrolls 146, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+38 → 533,268+58 → 533,268+78 → 533,268+98 → 533,268+118 → 533,268+138 → 533,268+144
+      not saved: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":143.6,"outer":2,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, scrolls 146, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+38 → 533,268+58 → 533,268+78 → 533,268+98 → 533,268+118 → 533,268+138 → 533,268+144
+      not saved: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+ok    lower: a 420 px window, reply, its part at 150
+    after
+      as it opens: {"high":143.6,"outer":82,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":28,"short":false,"head":100,"words":62}
+      line 1: {"high":143.6,"outer":82,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":28,"short":false,"head":100,"words":62}
+      line 2: {"high":143.6,"outer":102,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":48,"short":false,"head":100,"words":42}
+      line 3: {"high":143.6,"outer":122,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":68,"short":false,"head":100,"words":22}
+      line 4: {"high":143.6,"outer":142,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":88,"short":false,"head":100,"words":2}
+      line 5: {"high":143.6,"outer":162,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":108,"short":false,"head":54,"words":0}
+      line 6: {"high":143.6,"outer":190,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":0,"words":-6}
+      six lines: under, scrolls 334, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+144
+      not saved: {"high":143.6,"outer":230,"at":0,"line":100,"arrow":"100% 81–105","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":112}],"written":112,"short":false,"head":0,"words":-46}
+      a letter after that: {"high":143.6,"outer":230,"at":0,"line":100,"arrow":"100% 81–105","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":112}],"written":112,"short":false,"head":0,"words":-46}
+      the first line: {"high":143.6,"outer":230,"at":-29,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":0,"words":-17}
+      the last again: {"high":143.6,"outer":230,"at":-29,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":0,"words":-17}
+    before
+      as it opens: {"high":143.6,"outer":82,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":28,"short":false,"head":100,"words":62}
+      line 1: {"high":143.6,"outer":82,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":28,"short":false,"head":100,"words":62}
+      line 2: {"high":143.6,"outer":102,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":48,"short":false,"head":100,"words":42}
+      line 3: {"high":143.6,"outer":122,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":68,"short":false,"head":100,"words":22}
+      line 4: {"high":143.6,"outer":142,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":88,"short":false,"head":100,"words":2}
+      line 5: {"high":143.6,"outer":162,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":108,"short":false,"head":54,"words":0}
+      line 6: {"high":143.6,"outer":190,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":0,"words":-6}
+      six lines: under, scrolls 334, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+144
+      not saved: {"high":143.6,"outer":230,"at":0,"line":100,"arrow":"100% 81–105","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":112}],"written":112,"short":false,"head":0,"words":-46}
+      a letter after that: {"high":143.6,"outer":230,"at":0,"line":100,"arrow":"100% 81–105","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":112}],"written":112,"short":false,"head":0,"words":-46}
+      the first line: {"high":143.6,"outer":230,"at":-29,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":0,"words":-17}
+      the last again: {"high":143.6,"outer":230,"at":-29,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":0,"words":-17}
+ok    lower: a 420 px window, edit, its part at 150
+    after
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":143.6,"outer":2,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, scrolls 146, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+38 → 533,268+58 → 533,268+78 → 533,268+98 → 533,268+118 → 533,268+138 → 533,268+144
+      not saved: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":143.6,"outer":2,"at":0,"line":100,"arrow":"100% 113–137","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: under, scrolls 146, 330×143.6 at 533,268.4; part 137.8×22.4 at 533,236; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,268+38 → 533,268+58 → 533,268+78 → 533,268+98 → 533,268+118 → 533,268+144
+      not saved: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":143.6,"outer":42,"at":0,"line":100,"arrow":"100% 73–97","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":104}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":143.6,"outer":42,"at":-37,"line":100,"arrow":"100% 110–134","told":[{"is":"alert","seen":8,"lines":2,"high":32,"cut":false,"from":141}],"written":112,"short":false,"head":null,"words":null}
+ok    lower: a 420 px window, new, its part at 240
+    after
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: over, whole, 330×146 at 533,146; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,254+38 → 533,234+58 → 533,214+78 → 533,194+98 → 533,174+118 → 533,154+138 → 533,146+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: over, whole, 330×146 at 533,146; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,254+38 → 533,234+58 → 533,214+78 → 533,194+98 → 533,174+118 → 533,154+138 → 533,146+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    lower: a 420 px window, reply, its part at 240
+    after
+      as it opens: {"high":222,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      line 1: {"high":222,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      line 2: {"high":222,"outer":24,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":48,"short":false,"head":100,"words":120}
+      line 3: {"high":222,"outer":44,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":68,"short":false,"head":100,"words":100}
+      line 4: {"high":222,"outer":64,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":88,"short":false,"head":100,"words":80}
+      line 5: {"high":222,"outer":84,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":108,"short":false,"head":100,"words":60}
+      line 6: {"high":222,"outer":112,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":112,"short":false,"head":100,"words":32}
+      six lines: over, scrolls 334, 330×222 at 533,94; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,94+222
+      not saved: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      a letter after that: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      the first line: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      the last again: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+    before
+      as it opens: {"high":222,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      line 1: {"high":222,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      line 2: {"high":222,"outer":24,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":48,"short":false,"head":100,"words":120}
+      line 3: {"high":222,"outer":44,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":68,"short":false,"head":100,"words":100}
+      line 4: {"high":222,"outer":64,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":88,"short":false,"head":100,"words":80}
+      line 5: {"high":222,"outer":84,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":108,"short":false,"head":100,"words":60}
+      line 6: {"high":222,"outer":112,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":112,"short":false,"head":100,"words":32}
+      six lines: over, scrolls 334, 330×222 at 533,94; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,94+222
+      not saved: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      a letter after that: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      the first line: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+      the last again: {"high":222,"outer":152,"at":0,"line":100,"arrow":"100% 151–175","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":182}],"written":112,"short":false,"head":80,"words":0}
+ok    lower: a 420 px window, edit, its part at 240
+    after
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: over, whole, 330×146 at 533,170; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,278+38 → 533,258+58 → 533,238+78 → 533,218+98 → 533,198+118 → 533,178+138 → 533,170+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      as it opens: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 1: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 7–31","told":[],"written":28,"short":false,"head":null,"words":null}
+      line 2: {"high":58,"outer":0,"at":0,"line":100,"arrow":"100% 27–51","told":[],"written":48,"short":false,"head":null,"words":null}
+      line 3: {"high":78,"outer":0,"at":0,"line":100,"arrow":"100% 47–71","told":[],"written":68,"short":false,"head":null,"words":null}
+      line 4: {"high":98,"outer":0,"at":0,"line":100,"arrow":"100% 67–91","told":[],"written":88,"short":false,"head":null,"words":null}
+      line 5: {"high":118,"outer":0,"at":0,"line":100,"arrow":"100% 87–111","told":[],"written":108,"short":false,"head":null,"words":null}
+      line 6: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      six lines: over, whole, 330×146 at 533,170; part 137.8×22.4 at 533,326; area 767×334 at 513,86; the line 100%, the arrow in sight; by way of 533,278+38 → 533,258+58 → 533,238+78 → 533,218+98 → 533,198+118 → 533,178+138 → 533,170+146
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter after that: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the first line: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      the last again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+
+9 tried in firefox, 0 went wrong

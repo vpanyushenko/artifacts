@@ -1,0 +1,28 @@
+ok    back: a reply, a tablet's keyboard up and down again, its part at 420
+    after
+      at first: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: over, whole, 384×388.6 at 349,126.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: over, whole, 384×388.6 at 349,126.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 600; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: over, whole, 384×388.6 at 349,126.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: over, whole, 384×388.6 at 349,126.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 600; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    back: a reply, a tablet's keyboard up and down again, its part at 640
+    after
+      at first: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: over, whole, 384×388.6 at 349,346.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: over, whole, 384×388.6 at 349,146.8; part 137.8×22.4 at 349,545.4; area 491×1075 at 329,105 less 600; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: on, whole, 384×388.6 at 349,346.8; part 137.8×22.4 at 349,725.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,758.1; part 137.8×22.4 at 349,725.7; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: over, whole, 384×388.6 at 349,146.8; part 137.8×22.4 at 349,545.4; area 491×1075 at 329,105 less 600; the line 100%, the arrow in sight
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+
+2 tried in webkit, 0 went wrong

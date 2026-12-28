@@ -1,0 +1,66 @@
+(node:3233) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    above: zoomed in with the part above, the keyboard up, new on name
+    after
+      zoomed past: under, whole, 330×38 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×38 at 342,164.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      by way of 342,94+38 → 342,116+38 → 342,138+38 → 342,150+38 → 342,158+38 → 342,161+38 → 342,163+38 → 342,164+38
+      its name is at 159.3×21.2 at 340,135.5, its part at 248.5×32.4 at 342,98
+      down again: under, whole, 330×38 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+    before
+      zoomed past: under, whole, 330×38 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×38 at 342,164.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      by way of 342,94+38 → 342,114+38 → 342,137+38 → 342,150+38 → 342,157+38 → 342,161+38 → 342,163+38 → 342,164+38
+      its name is at 159.3×21.2 at 340,135.5, its part at 248.5×32.4 at 342,98
+      down again: under, whole, 330×38 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+ok    above: zoomed in with the part above, the keyboard up, new on second
+    after
+      zoomed past: under, whole, 330×38 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×38 at 342,162.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      by way of 342,94+38 → 342,109+38 → 342,131+38 → 342,157+38 → 342,159+38 → 342,162+38
+      its name is at 120×21.2 at 340,133.1, its part at 152.3×30.2 at 342,97.8
+      down again: under, whole, 330×38 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+    before
+      zoomed past: under, whole, 330×38 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×38 at 342,162.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      by way of 342,94+38 → 342,109+38 → 342,131+38 → 342,145+38 → 342,152+38 → 342,157+38 → 342,160+38 → 342,161+38 → 342,162+38
+      its name is at 120×21.2 at 340,133.1, its part at 152.3×30.2 at 342,97.8
+      down again: under, whole, 330×38 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+ok    above: zoomed in with the part above, the keyboard up, reply on name
+    after
+      zoomed past: under, whole, 330×226 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×226 at 342,140.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      by way of 342,94+226 → 342,113+226 → 342,126+226 → 342,133+226 → 342,137+226 → 342,139+226 → 342,140+226
+      down again: under, whole, 330×226 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+    before
+      zoomed past: under, whole, 330×226 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×226 at 342,140.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      by way of 342,94+226 → 342,113+226 → 342,126+226 → 342,134+226 → 342,137+226 → 342,140+226
+      down again: under, whole, 330×226 at 342,94; part 248.5×32.4 at 342,-271; area 491×1094 at 329,86; the line 100%, the arrow in sight
+ok    above: zoomed in with the part above, the keyboard up, reply on second
+    after
+      zoomed past: under, whole, 330×226 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×226 at 342,138.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      by way of 342,94+226 → 342,107+226 → 342,121+226 → 342,128+226 → 342,133+226 → 342,135+226 → 342,137+226 → 342,138+226
+      down again: under, whole, 330×226 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+    before
+      zoomed past: under, whole, 330×226 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 330×226 at 342,138.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      by way of 342,94+226 → 342,107+226 → 342,120+226 → 342,129+226 → 342,133+226 → 342,136+226 → 342,137+226 → 342,138+226
+      down again: under, whole, 330×226 at 342,94; part 152.3×30.2 at 342,-34.2; area 491×1094 at 329,86; the line 100%, the arrow in sight
+ok    above: a phone’s sheet, its part scrolled above, the keyboard up
+    after
+      scrolled: under, whole, 390×99 at 0,745; part 112.8×22.4 at 20,12; area 390×844 at 0,0; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 390×99 at 0,409; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; the part starts 12 under the area's top
+    before
+      scrolled: under, whole, 390×99 at 0,745; part 112.8×22.4 at 20,12; area 390×844 at 0,0; the line 100%, the arrow in sight
+      the keyboard up: under, whole, 390×99 at 0,409; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; the part starts 12 under the area's top
+ok    above: a phone’s sheet, its part scrolled above, the keyboard up, pinched in
+    after
+      scrolled: under, whole, 390×99 at 0,745; part 112.8×22.4 at 20,12; area 390×844 at 0,0; the line 100%, the arrow in sight
+      the keyboard up: under, scrolls 98, 195×49.5 at 0,294.5; part 112.8×22.4 at 20,102; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; the part starts 102 under the area's top
+    before
+      scrolled: under, whole, 390×99 at 0,745; part 112.8×22.4 at 20,12; area 390×844 at 0,0; the line 100%, the arrow in sight
+      the keyboard up: under, scrolls 98, 195×49.5 at 0,294.5; part 112.8×22.4 at 20,102; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; the part starts 102 under the area's top
+
+6 tried in firefox, 0 went wrong
