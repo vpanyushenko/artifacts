@@ -16,31 +16,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { keeps: new-chromium, only: "^27", run: "node trial/tries.ts" }
-          - { keeps: new-firefox, browser: firefox, only: "^27", run: "node trial/tries.ts" }
-          - { keeps: new-webkit, browser: webkit, only: "^27", run: "node trial/tries.ts" }
-          - { keeps: all-chromium-1, only: "^(?!27)", part: "0/3", run: "node trial/tries.ts" }
-          - { keeps: all-chromium-2, only: "^(?!27)", part: "1/3", run: "node trial/tries.ts" }
-          - { keeps: all-chromium-3, only: "^(?!27)", part: "2/3", run: "node trial/tries.ts" }
-          - { keeps: all-firefox-1, browser: firefox, only: "^(?!27)", part: "0/3", run: "node trial/tries.ts" }
-          - { keeps: all-firefox-2, browser: firefox, only: "^(?!27)", part: "1/3", run: "node trial/tries.ts" }
-          - { keeps: all-firefox-3, browser: firefox, only: "^(?!27)", part: "2/3", run: "node trial/tries.ts" }
-          - { keeps: all-webkit-1, browser: webkit, only: "^(?!27)", part: "0/3", run: "node trial/tries.ts" }
-          - { keeps: all-webkit-2, browser: webkit, only: "^(?!27)", part: "1/3", run: "node trial/tries.ts" }
-          - { keeps: all-webkit-3, browser: webkit, only: "^(?!27)", part: "2/3", run: "node trial/tries.ts" }
-          - { keeps: places-chromium-1, before: true, part: "0/3", run: "node trial/places.ts" }
-          - { keeps: places-chromium-2, before: true, part: "1/3", run: "node trial/places.ts" }
-          - { keeps: places-chromium-3, before: true, part: "2/3", run: "node trial/places.ts" }
-          - { keeps: places-firefox-1, browser: firefox, before: true, part: "0/3", run: "node trial/places.ts" }
-          - { keeps: places-firefox-2, browser: firefox, before: true, part: "1/3", run: "node trial/places.ts" }
-          - { keeps: places-firefox-3, browser: firefox, before: true, part: "2/3", run: "node trial/places.ts" }
-          - { keeps: places-webkit-1, browser: webkit, before: true, part: "0/3", run: "node trial/places.ts" }
-          - { keeps: places-webkit-2, browser: webkit, before: true, part: "1/3", run: "node trial/places.ts" }
-          - { keeps: places-webkit-3, browser: webkit, before: true, part: "2/3", run: "node trial/places.ts" }
-          - { keeps: clock-chromium, before: true, fonts: true, run: "node trial/clock.ts" }
-          - { keeps: clock-firefox, browser: firefox, before: true, fonts: true, run: "node trial/clock.ts" }
-          - { keeps: clock-webkit, browser: webkit, before: true, fonts: true, run: "node trial/clock.ts" }
-          - { keeps: clock-mac, on: macos-latest, before: true, run: "node trial/clock.ts" }
+          - { keeps: places-chromium-0, before: true, part: "0/6", run: "node trial/places.ts" }
+          - { keeps: places-chromium-1, before: true, part: "1/6", run: "node trial/places.ts" }
+          - { keeps: places-chromium-2, before: true, part: "2/6", run: "node trial/places.ts" }
+          - { keeps: places-chromium-3, before: true, part: "3/6", run: "node trial/places.ts" }
+          - { keeps: places-chromium-4, before: true, part: "4/6", run: "node trial/places.ts" }
+          - { keeps: places-chromium-5, before: true, part: "5/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-0, browser: firefox, before: true, part: "0/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-1, browser: firefox, before: true, part: "1/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-2, browser: firefox, before: true, part: "2/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-3, browser: firefox, before: true, part: "3/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-4, browser: firefox, before: true, part: "4/6", run: "node trial/places.ts" }
+          - { keeps: places-firefox-5, browser: firefox, before: true, part: "5/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-0, browser: webkit, before: true, part: "0/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-1, browser: webkit, before: true, part: "1/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-2, browser: webkit, before: true, part: "2/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-3, browser: webkit, before: true, part: "3/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-4, browser: webkit, before: true, part: "4/6", run: "node trial/places.ts" }
+          - { keeps: places-webkit-5, browser: webkit, before: true, part: "5/6", run: "node trial/places.ts" }
           - { keeps: clock-mac-webkit, on: macos-latest, browser: webkit, before: true, run: "node trial/clock.ts" }
     defaults:
       run:

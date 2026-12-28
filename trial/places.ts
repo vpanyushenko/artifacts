@@ -20,7 +20,7 @@ function talk(data: string) {
 	const place = { x: 20, y: 60, width: 130, height: 48 };
 	const all = Object.entries(parts).map(([id, selector], at) => ({
 		id: `comment-${id}`, words: `${id}: ${wide(2)}`, made: made(50 - at), version: 'A', step: 3, size, place,
-		on: [{ name: id, selector, tag: selector.includes('h') ? 'h2' : 'button', text: '' }],
+		on: [{ name: id, selector, tag: { name: 'h1', second: 'h2' }[id] ?? 'button', text: '' }],
 		sent: { in: 'turn-two', begun: true }, answer: answer(wide(2)),
 		replies: [1, 2, 3].map((n) => ({ id: `reply-${id}-${n}`, words: `${n}. ${id}: ${wide(1)}`, made: made(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
 	}));
