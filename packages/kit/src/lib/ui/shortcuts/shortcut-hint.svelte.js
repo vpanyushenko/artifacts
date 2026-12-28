@@ -1,4 +1,5 @@
 import { on } from "svelte/events";
+import { isComposingKey } from "../../utils/composing.js";
 import { isFocusMovingKeyDown, watchFocusMovingKeys } from "./focus-keys.js";
 import { createShortcutHintWarmth } from "./hint-warmth.js";
 
@@ -103,7 +104,7 @@ export function createShortcutHint({ canShow } = {}) {
       // it would close. The hint stays closed until the pointer leaves or focus moves on.
       /** @param {KeyboardEvent} event */
       function closeOnEscape(event) {
-        if (event.key === "Escape") hide();
+        if (event.key === "Escape" && !isComposingKey(event)) hide();
       }
 
       const removers = [

@@ -25,8 +25,8 @@
 </script>
 
 <!-- What stays in reach on a phone, above its keyboard, and the same size however far the window is
-     zoomed in on. A menu in it is ReachMenu.svelte: the kit's own find their
-     place by the window. -->
+     zoomed in on. A menu in it is ReachMenu.svelte: the kit's own is placed in the window's pixels, and
+     this has pixels of its own then. -->
 <div
 	class={['reach', { away: isAway }]}
 	style:left={isAll ? undefined : `${now.left}px`}

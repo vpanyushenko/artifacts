@@ -15,8 +15,8 @@
   import { readPaddingSides } from "../../utils/padding.js";
   import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
   import { IS_MAC } from "../shortcuts/shortcuts.svelte.js";
-  import { followAnchor, readAnchor } from "./anchor.js";
-  import type { PopoverAnchor } from "./anchor.js";
+  import { followAnchor, followBoundary, readAnchor, readBoundary } from "./anchor.js";
+  import type { PopoverAnchor, PopoverBoundary } from "./anchor.js";
   import { getContext, initPopoverContext } from "./context.svelte.js";
   import type { DropdownContext, PopoverCloseReason } from "./context.svelte.js";
   import {
@@ -26,7 +26,7 @@
     returnDropdownFocus
   } from "./focus-return.js";
   import type { FocusPlace } from "./focus-return.js";
-  import { isLetOff } from "./let-off.js";
+  import { isPressLetOff } from "./let-off.js";
 
   type Props = {
     /**
@@ -37,6 +37,12 @@
      * DropdownWrapper
      */
     anchor?: PopoverAnchor | null;
+    /**
+     * What it stays within, and follows while it is open: an element, or a function giving a box in
+     * the window's pixels. It takes its sides, width and height from the room in that box rather than
+     * in the window, 8px from its edges. With no box, or one of no size, the window alone counts
+     */
+    boundary?: PopoverBoundary | null;
     horizontalAlign?: "left" | "right" | "auto";
     verticalAlign?: "top" | "bottom" | "auto";
     width?: string;
@@ -59,6 +65,17 @@
      */
     opener?: HTMLElement | null;
     /**
+     * Whether a press outside it leaves it open, given the element pressed: a click that begins or
+     * ends there, a right-click, or a press in an iframe. A menu open above it still closes on that
+     * press. `js-tg-nohide-dropdown` on what is pressed does the same for every popover at once.
+     */
+    keepOpenOn?: (pressed: Element) => boolean;
+    /**
+     * Whether a press on a button in it closes it. False leaves it open until Escape, a press
+     * outside or the app closes it; a pick in a Menu in it still does. Default is `true`
+     */
+    closeOnPick?: boolean;
+    /**
      * Runs once as it closes itself, while what is in it can still be read, with why: `escape`;
      * `outside`, a press outside it; `picked`, a menu's pick or a button in it; `tab-out`, Tab out
      * of a menu; `anchor-gone`, what it hangs from out of the page or of view. A close by the app's
@@ -71,6 +88,7 @@
 
   let {
     anchor,
+    boundary = undefined,
     horizontalAlign = "auto",
     verticalAlign = "auto",
     width = undefined,
@@ -82,6 +100,8 @@
     isOpen = $bindable(null),
     padding = "even",
     opener = null,
+    keepOpenOn = undefined,
+    closeOnPick = true,
     onclose = undefined,
     ...props
   }: Props = $props();
@@ -129,7 +149,8 @@
   initPopoverContext({
     isActive: () => active,
     getOpenSource: () => context.open_source,
-    close: closePopover
+    close: closePopover,
+    getBoundary: () => boundary
   });
 
   let open_below = $state(true);
@@ -403,7 +424,8 @@
     // while it fits.
     const gap = is_point ? 2 : 8;
     const gutter = 8;
-    const around = readRoomAround(rect);
+    const within = readBoundary(boundary);
+    const around = readRoomAround(rect, within);
     const room_below = around.bottom - around.hang_below - gap - gutter;
     const room_above = around.hang_above - around.top - gap - gutter;
     const root_font_size = parseFloat(getComputedStyle(document.documentElement).fontSize);
@@ -421,8 +443,8 @@
     else open_below = room_below >= room_above || (is_point && room_below >= own_height);
 
     const side_room = open_below ? room_below : room_above;
-    // An anchor about as tall as the window (a long selection) leaves room on neither side: it sits
-    // over the anchor, along the window's bottom edge.
+    // An anchor about as tall as the room (a long selection) leaves some on neither side: it sits
+    // over the anchor, along the room's bottom edge.
     const is_over_anchor = is_anchored && side_room < cramped_room / 2;
 
     // When opening below: anchor top to bottom of trigger
@@ -442,11 +464,13 @@
     const floor_width = 14 * root_font_size;
     const min_w = Math.max(is_anchored ? 0 : rect.width, floor_width);
 
-    // An anchor can be partly past the window's edge, dragged or scrolled there; it stays inside.
-    const left = is_anchored ? Math.max(gutter, rect.left) : rect.left;
-    const right = is_anchored ? Math.min(window.innerWidth - gutter, rect.right) : rect.right;
-    const room_rightward = window.innerWidth - left - gutter;
-    const room_leftward = right - gutter;
+    // An anchor can be partly past the room's edge, dragged or scrolled there, and a wrapper past
+    // its boundary's; it stays inside.
+    const is_held = is_anchored || within !== null;
+    const left = is_held ? Math.max(around.left + gutter, rect.left) : rect.left;
+    const right = is_held ? Math.min(around.right - gutter, rect.right) : rect.right;
+    const room_rightward = around.right - left - gutter;
+    const room_leftward = right - around.left - gutter;
     // Drawn, it is never wider than its room, so what it holds counts too: grown past that room, it
     // no longer fits on the side it keeps.
     const own_width = is_anchored ? Math.max(surface_element?.offsetWidth ?? 0, content_width) : 0;
@@ -459,52 +483,54 @@
     else if (kept && (kept.isRight ? room_leftward : room_rightward) >= own_width)
       align_right = kept.isRight;
     else if (is_point) align_right = room_rightward < own_width && room_leftward > room_rightward;
-    else align_right = window.innerWidth - rect.right <= rect.left;
+    else align_right = around.right - rect.right <= rect.left - around.left;
 
     kept_sides = { isBelow: open_below, isRight: align_right };
 
     // Right-align: popover right edge at trigger right edge, growing leftward.
     // Left-align: popover left edge at trigger left edge, growing rightward.
-    // `room` is how much width that direction has before hitting the viewport, less a gutter so the
+    // `room` is how much width that direction has before the edge of its room, less a gutter so the
     // popover never sits flush against the edge.
     let h_style = align_right ? `right: ${window.innerWidth - right}px;` : `left: ${left}px;`;
     let room = align_right ? room_leftward : room_rightward;
 
     anchored_side = align_right ? "right" : "left";
 
-    const window_room = window.innerWidth - gutter * 2;
+    const whole_room = Math.max(0, around.right - around.left - gutter * 2);
+    const at_left_edge = `left: ${around.left + gutter}px;`;
+    const at_right_edge = `right: ${window.innerWidth - around.right + gutter}px;`;
     const is_side_set = horizontalAlign === "left" || horizontalAlign === "right";
     const needed_width = width ? content_width : Math.max(content_width, floor_width);
 
     if (!is_side_set && room_leftward < min_w && room_rightward < min_w) {
       // Neither direction has room for the popover's own minimum width: stop anchoring and clamp
-      // into the viewport between equal gutters, which reads as centered at phone width.
-      h_style = `left: ${gutter}px;`;
-      room = window_room;
+      // into the room between equal gutters, which reads as centered at phone width.
+      h_style = at_left_edge;
+      room = whole_room;
       anchored_side = "center";
     } else if (Math.ceil(room) < needed_width) {
       // It doesn't fit on the side it was given, or on the roomier one: it keeps its full width (its
       // `width`, or what a filter's list needs) and slides inward, up to the gutter.
-      h_style = align_right ? `left: ${gutter}px;` : `right: ${gutter}px;`;
-      room = Math.min(needed_width, window_room);
+      h_style = align_right ? at_left_edge : at_right_edge;
+      room = Math.min(needed_width, whole_room);
       anchored_side = "center";
     }
 
     // Without an explicit `width` the popover is shrink-to-fit: min(max-content, available space).
-    // `max-width` pins that available space to the viewport minus a gutter. Relying on the implicit
+    // `max-width` pins that available space to the room minus a gutter. Relying on the implicit
     // shrink-to-fit cap instead was the bug behind the off-screen menu: it stops the popover at the
     // hard viewport edge with no gutter, and the min-width floor overrides even that, so a trigger
-    // near one edge threw content past the opposite edge. Both bounds are viewport-derived, matching
-    // the assumption the top/left/right/bottom offsets above already make.
+    // near one edge threw content past the opposite edge. Both bounds come from the same room as
+    // the offsets above.
     // min-width is capped by the same room so the floor can never reintroduce an overflow.
     // TODO(anchor-positioning): once Safari 18.7 ages out (~June 2027) the
     // whole computePosition() can be replaced with `position-anchor` + `anchor()`
     // / `anchor-size(width)` in pure CSS.
     let w_style = `min-width: ${Math.min(min_w, room)}px; max-width: ${room}px;`;
 
-    // A set width stands, unless the window is narrower.
-    if (width && content_width > window_room) {
-      w_style = `width: ${window_room}px; min-width: 0;`;
+    // A set width stands, unless the room is narrower.
+    if (width && content_width > whole_room) {
+      w_style = `width: ${whole_room}px; min-width: 0;`;
     } else if (width) {
       w_style = `width: ${width};`;
     }
@@ -546,6 +572,12 @@
     if (!active) return;
 
     return watchWindowRoom(computePosition);
+  });
+
+  $effect(() => {
+    if (!active || !boundary) return;
+
+    return followBoundary(boundary, computePosition);
   });
 
   let resize_observer = null as ResizeObserver | null;
@@ -593,48 +625,36 @@
   function onmouseup(event: MouseEvent) {
     const is_from_inside = is_press_from_inside;
     const is_spent = is_press_spent;
-    const is_from_divider = is_press_on_divider;
+    const is_from_let_off = is_press_let_off;
 
     is_press_from_inside = false;
     is_press_spent = false;
-    is_press_on_divider = false;
+    is_press_let_off = false;
 
     if (!active || is_spent || !claimOverlayPointerDismiss(event, overlay_owner)) return;
 
     const target = event.target as HTMLElement;
+    const is_inside = Boolean(surface_element?.contains(target));
     const wrapper = parent_element?.closest(".tg-dropdown-wrapper");
 
     // A press that began inside (selecting its text, a drag) and ends past its edge is not a press
     // outside it.
-    if (is_from_inside && !surface_element?.contains(target)) return;
+    if (is_from_inside && !is_inside) return;
+    if (is_inside && target.closest(".tg-dropdown-wrapper") !== wrapper) return;
+    if (is_from_let_off || isLeftOpenBy(target)) return;
 
-    if (surface_element?.contains(target) && target.closest(".tg-dropdown-wrapper") !== wrapper)
+    if (is_inside) {
+      if (closeOnPick && target.closest("button") && !target.closest(".tg-menu")) {
+        closePopover("picked");
+      }
+
       return;
-
-    // Activating a label activates its control, so a control that owns its own toggle is exempt
-    // through its label too. Without this the label's mouseup dismissed the popover and the click
-    // the browser forwards to the control reopened it, so clicking a date field's label never shut
-    // its calendar.
-    const label = target.closest("label");
-    const labelled_control = label instanceof HTMLLabelElement ? label.control : null;
-
-    if (is_from_divider) return;
-    if (isLetOff(target, surface_element) || isLetOff(labelled_control, surface_element)) return;
-
-    if (
-      surface_element?.contains(target) &&
-      target.closest("button") &&
-      !target.closest(".tg-menu")
-    ) {
-      closePopover("picked");
     }
 
     if (isPressOnAnchor(target)) return;
 
-    if (active) {
-      click_close = { from: focused_inside, isOnControl: is_press_on_control };
-      closePopover("outside");
-    }
+    click_close = { from: focused_inside, isOnControl: is_press_on_control };
+    closePopover("outside");
   }
 
   // A press inside an iframe reaches no listener here: the page only loses focus to the frame. Read
@@ -647,7 +667,7 @@
       const frame = document.activeElement;
 
       if (!active || !(frame instanceof HTMLIFrameElement)) return;
-      if (surface_element?.contains(frame) || isLetOff(frame, surface_element)) return;
+      if (surface_element?.contains(frame) || isLeftOpenBy(frame)) return;
       if (!claimOverlayPointerDismiss(event, overlay_owner)) return;
 
       click_close = { from: focused_inside, isOnControl: true };
@@ -722,9 +742,18 @@
   // Whether that press closes nothing as it ends: a right-click, which closes as it goes down, or
   // hung from an anchor, a press begun before it opened, or before it moved to the anchor it has now.
   let is_press_spent = false;
-  // Whether it began on a SplitView's divider, which moves what is beside it: a popover hung from an
-  // anchor follows and stays. An ordinary dropdown doesn't follow its button there, so it closes.
-  let is_press_on_divider = false;
+  // Whether it began on something that leaves this one open, wherever it ends: what is let off, what
+  // `keepOpenOn` says yes to, or a SplitView's divider, which moves what is beside it, so one hung
+  // from an anchor follows. An ordinary dropdown doesn't follow its button there, so it closes.
+  let is_press_let_off = false;
+
+  function isLeftOpenBy(target: EventTarget | null) {
+    return isPressLetOff(target, { popover: surface_element, keepOpenOn });
+  }
+
+  function isOnDivider(target: EventTarget | null) {
+    return target instanceof Element && target.closest("[data-tg-resize-handle]") !== null;
+  }
 
   // On its trigger, or on the element it hangs from, whose own click opens and closes it.
   function isPressOnAnchor(target: Element) {
@@ -743,9 +772,8 @@
     // On every open popover, so its release never closes the one under the one it closed.
     is_press_spent = true;
 
-    if (is_press_from_inside || is_press_on_divider) return;
+    if (is_press_from_inside || is_press_let_off) return;
     if (!(event.target instanceof Element) || isPressOnAnchor(event.target)) return;
-    if (isLetOff(event.target, surface_element)) return;
     if (!claimOverlayPointerDismiss(event, overlay_owner)) return;
 
     click_close = {
@@ -768,10 +796,8 @@
     );
 
     is_press_on_control = isPressOnControl(event.target);
-    is_press_on_divider =
-      is_anchored &&
-      event.target instanceof Element &&
-      event.target.closest("[data-tg-resize-handle]") !== null;
+    is_press_let_off =
+      active && ((is_anchored && isOnDivider(event.target)) || isLeftOpenBy(event.target));
 
     if (is_anchored || (event.target instanceof Node && wrapper?.contains(event.target))) {
       context.open_source = "pointer";

@@ -19,6 +19,8 @@
     /** Classes for its card. Past a max height given here, the message alone scrolls. */
     class?: string;
     isDismissible?: boolean;
+    /** The close button's name, for a screen reader. Default is `"Dismiss banner"` */
+    dismissLabel?: string;
     isShowing?: boolean;
     children?: Snippet;
     actions?: Snippet;
@@ -29,6 +31,7 @@
     icon: Icon = undefined,
     class: classes = "",
     isDismissible = true,
+    dismissLabel = "Dismiss banner",
     isShowing = $bindable(true),
     children,
     actions,
@@ -173,7 +176,7 @@
             <Button
               icon="close"
               size="small"
-              ariaLabel="Dismiss banner"
+              ariaLabel={dismissLabel}
               theme="outline"
               class={merge("tg-touch-banner-close", BANNER_BUTTON_COLORS[color])}
               iconClass={BANNER_ICON_COLORS[color]}

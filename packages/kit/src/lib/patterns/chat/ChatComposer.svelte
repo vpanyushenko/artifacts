@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import { setAttachmentLink } from "../../ui/input/attachment-link.js";
   import { isFileDrag, readPastedFiles } from "../../ui/input/files.js";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { isImageAttachment, readFileLook } from "./attachments.js";
   import ChatAttachments from "./ChatAttachments.svelte";
@@ -152,7 +153,7 @@
   // the thread; a press that sends nothing leaves a mark that expires unclaimed. The field is a
   // textarea, an input or a rich textarea's editor.
   function markSendOnEnter(event: KeyboardEvent) {
-    if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+    if (event.key !== "Enter" || event.shiftKey || isComposingKey(event)) return;
     if (!(event.target instanceof HTMLElement)) return;
     if (event.target.matches("textarea, input") || event.target.isContentEditable) markSend();
   }

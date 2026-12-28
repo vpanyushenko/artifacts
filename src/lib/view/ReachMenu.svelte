@@ -46,6 +46,7 @@
 		isActive: () => true,
 		getOpenSource: () => (keyed ? 'keyboard' : 'pointer'),
 		close: () => onclose(),
+		getBoundary: () => undefined,
 	});
 </script>
 
@@ -58,8 +59,8 @@
 	}}
 />
 
-<!-- A menu in Reach.svelte. The kit's popover finds its place by the whole window, which is another one
-     than what's in sight while a phone is zoomed in on. This one stands where it's written. -->
+<!-- A menu in Reach.svelte. The kit's popover is placed in the window's pixels, which Reach has its own of
+     while a phone is zoomed in on. This one stands where it's written. -->
 <div
 	class={[
 		'pointer-events-auto flex min-w-56 flex-col overflow-y-auto overscroll-contain rounded-md bg-background-100 p-2 text-sm text-gray-1000 shadow-lg ring-1 ring-gray-alpha-400',

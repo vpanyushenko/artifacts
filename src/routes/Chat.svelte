@@ -4,6 +4,7 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import { SvelteSet } from 'svelte/reactivity';
 	import { ChatComposer, ChatThread, TextareaInput } from 'tglow-ui';
+	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import { Agents, again, ask, Chat, stop, takeBack } from '#lib/agents/chat.svelte.ts';
 	import { isAgent, names } from '#lib/agents/names.ts';
 	import type { AgentId, Turn as TurnOf } from '#lib/agents/types.ts';
@@ -296,7 +297,7 @@
 	}
 
 	function press(event: KeyboardEvent) {
-		if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+		if (event.key !== 'Enter' || event.shiftKey || isComposingKey(event)) return;
 		event.preventDefault();
 		send();
 	}
@@ -386,7 +387,7 @@
 	<p class="sr-only" role="status">{news}</p>
 
 	<form
-		class="grid grid-cols-[minmax(0,1fr)] gap-2 px-3 pt-2 pb-1.5"
+		class="@container grid grid-cols-[minmax(0,1fr)] gap-2 px-3 pt-2 pb-1.5"
 		onsubmit={(event) => {
 			event.preventDefault();
 			send();

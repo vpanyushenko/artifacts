@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import type { Snippet } from "svelte";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { getFormFieldErrors } from "../form/field-errors.js";
   import { FIELD_ERROR_FOCUS_EVENT } from "../form/focus-field-error.js";
@@ -103,7 +104,7 @@
     ctx.clear_error?.();
   }}
   onkeydown={(event) => {
-    if (event.key === "Escape" && is_open) is_open = false;
+    if (event.key === "Escape" && !isComposingKey(event)) is_open = false;
   }}
   onfocusout={(event) => {
     if (!(event.relatedTarget instanceof Node) || !wrapper?.contains(event.relatedTarget)) {

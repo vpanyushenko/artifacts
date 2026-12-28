@@ -67,6 +67,35 @@ export function readAnchor(anchor) {
 }
 
 /**
+ * What a popover stays within: an element, or a function giving a box in the window's pixels, or null
+ * while there is none.
+ *
+ * @typedef {Element | (() => PopoverAnchorBox | null | undefined)} PopoverBoundary
+ */
+
+/**
+ * The box to stay within; null with no boundary, or one with no box or no size.
+ *
+ * @param {PopoverBoundary | null | undefined} boundary
+ */
+export function readBoundary(boundary) {
+  const box = boundary ? readAnchor(boundary)?.box : null;
+
+  return box && box.width > 0 && box.height > 0 ? box : null;
+}
+
+/**
+ * Calls `onmove` with each new place or size the boundary takes, until stopped. A panel growing
+ * beside it fires no scroll or resize.
+ *
+ * @param {PopoverBoundary} boundary
+ * @param {() => void} onmove
+ */
+export function followBoundary(boundary, onmove) {
+  return followBox(() => readBoundary(boundary) ?? new DOMRect(), onmove);
+}
+
+/**
  * What hides the anchor past its own edges, such as a panel that scrolls, from the inside out.
  *
  * @param {Element | null} inside

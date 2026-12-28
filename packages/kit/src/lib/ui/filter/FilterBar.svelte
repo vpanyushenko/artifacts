@@ -24,6 +24,7 @@
     TextInput,
     Tooltip
   } from "../../index.js";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { copyQueryUrl } from "../../utils/form.svelte.js";
   import { createFilterFields, listChipKeys } from "./filter-fields.svelte.js";
@@ -496,6 +497,8 @@
   }
 
   function onMenuKeydown(event: KeyboardEvent) {
+    if (isComposingKey(event)) return;
+
     if (event.key === "ArrowDown") {
       event.preventDefault();
       is_menu_arrowing = true;
@@ -531,6 +534,8 @@
   let is_asking = $state(false);
 
   async function onSearchKeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    if (isComposingKey(event)) return;
+
     if (event.key === "Escape") {
       if (search_draft) {
         // While the box has text, Esc clears it and goes no further, so nothing open around the

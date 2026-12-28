@@ -3,6 +3,7 @@
 	import { tick, untrack } from 'svelte';
 	import { on } from 'svelte/events';
 	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
+	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import { stepName } from '../core/step.ts';
 	import { pictureOf, type Shot } from '../core/step-picture.ts';
 	import type { Prototype, Step } from '../core/types.ts';
@@ -368,7 +369,7 @@
 	 * something being written. Escape goes back, once no menu is open.
 	 */
 	function keepKeys(event: KeyboardEvent) {
-		if (!timeline.isShown || event.isComposing || event.altKey) return;
+		if (!timeline.isShown || isComposingKey(event) || event.altKey) return;
 		const writes = 'input, textarea, select, [contenteditable]';
 		if (event.target instanceof Element && event.target.closest(writes)) return;
 		const isHeld = event.metaKey || event.ctrlKey;

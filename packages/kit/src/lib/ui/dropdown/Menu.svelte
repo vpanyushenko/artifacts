@@ -8,6 +8,7 @@
   import { onMount, tick } from "svelte";
   import type { Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { hideDropdown } from "../../utils/hooks.js";
   import { countFocusAsKeyMoved } from "../shortcuts/focus-keys.js";
@@ -501,6 +502,9 @@
 
   function handleKeydown(event: KeyboardEvent & { currentTarget: EventTarget & HTMLDivElement }) {
     consumer_onkeydown?.(event);
+
+    // In a field in the menu, before its own keys and shortcuts.
+    if (isComposingKey(event)) return;
 
     if (event.defaultPrevented) {
       // Escape also has a window-level Popover fallback. A child or consumer that cancels

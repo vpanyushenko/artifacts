@@ -49,6 +49,7 @@
   } from "../../index.js";
   import { readPastedFiles } from "../../ui/input/files.js";
   import TitleTooltip from "../../ui/tooltip/TitleTooltip.svelte";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { motionSlide } from "../../utils/motion.js";
   import { claimOverlayEscape } from "../../utils/overlay-stack.js";
@@ -1116,7 +1117,7 @@
   let is_host_key = false;
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing) return;
+    if (event.defaultPrevented || isComposingKey(event)) return;
     if (handleKey(event)) {
       // Keeps single-key page shortcuts from also acting on a key the prompt used.
       event.preventDefault();
@@ -1131,7 +1132,7 @@
    * key.
    */
   export function pressKey(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing) return false;
+    if (event.defaultPrevented || isComposingKey(event)) return false;
 
     // A copy that was never dispatched has no target, so it reads as pressed on the card, outside
     // any of its fields.

@@ -11,6 +11,7 @@
     TabsWrapper,
     TextInput
   } from "../../index.js";
+  import { isComposingKey } from "../../utils/composing.js";
   import { reserveFloatingThumbRoom } from "../../utils/scrollbar-room.js";
   import { getPopoverContext } from "../dropdown/context.svelte.js";
   import { createShortcutHint } from "../shortcuts/shortcut-hint.svelte.js";
@@ -292,6 +293,8 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
+    if (isComposingKey(event)) return;
+
     if (event.key === "Escape") {
       escapeSearch(event);
       return;
@@ -359,6 +362,8 @@
   }
 
   function onInputKeydown(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    if (isComposingKey(event)) return;
+
     if (event.key === "Enter") {
       event.preventDefault();
       applyInputs();

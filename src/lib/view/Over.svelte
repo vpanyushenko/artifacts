@@ -81,6 +81,7 @@
 		{...banner}
 		class="max-h-(--highest) rounded-lg px-3 py-2.5"
 		isDismissible={Boolean(onclose)}
+		dismissLabel="Close this notice"
 		onclick={onclose}
 	/>
 </div>

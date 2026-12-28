@@ -27,7 +27,6 @@
 <script lang="ts">
 	import { Undo2 } from '@lucide/svelte';
 	import { TitleTooltip } from 'tglow-ui';
-	import { isMenuOpen } from '../kit/menus.ts';
 	import { undoKey } from './holding.ts';
 
 	type Props = {
@@ -91,11 +90,7 @@
 							<!-- The words keep the keyboard as it is pressed. -->
 							<button
 								type="button"
-								class={[
-									'focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid',
-									// A menu that's open over it closes, as for a press anywhere else.
-									{ 'js-tg-nohide-dropdown': !isMenuOpen() },
-								]}
+								class="keeps-open focus-visible:outline-focus focus-visible:outline-primary focus-visible:outline-offset-2 focus-visible:outline-solid"
 								aria-label="Undo the last line"
 								onmousedown={(event) => event.preventDefault()}
 								onclick={onundo}

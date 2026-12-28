@@ -5,9 +5,12 @@
   import { on } from "svelte/events";
   import { MediaQuery } from "svelte/reactivity";
   import { IconChevronLeft, IconChevronRight, KeyboardShortcut } from "../../index.js";
+  import { isComposingKey } from "../../utils/composing.js";
   import { merge } from "../../utils/css.js";
   import { motionFade, motionFly } from "../../utils/motion.js";
   import { readRoomAround, watchWindowRoom } from "../../utils/window-room.js";
+  import type { RoomAround } from "../../utils/window-room.js";
+  import { followBoundary, readBoundary } from "./anchor.js";
   import { getMenuContext, getPopoverContext, initPopoverContext } from "./context.svelte.js";
   import Menu from "./Menu.svelte";
 
@@ -60,7 +63,7 @@
   // menu's place.
   const in_place_query = new MediaQuery("max-width: 639px");
   const PANEL_GAP_PX = 6;
-  const VIEWPORT_GUTTER_PX = 8;
+  const GUTTER_PX = 8;
 
   const parent_popover = getPopoverContext();
   const menu_context = getMenuContext();
@@ -90,7 +93,8 @@
     close: (reason) => {
       if (parent_popover) parent_popover.close(reason);
       else closeSubmenu(false);
-    }
+    },
+    getBoundary: () => parent_popover?.getBoundary()
   });
 
   // The dropdown opens on its own list next time, never still inside the sublist.
@@ -146,10 +150,14 @@
     window.addEventListener("resize", follow);
 
     // Its menu takes its own new place first, so the row is where the sublist should be level with.
-    const stop_watching = watchWindowRoom(() => tick().then(follow));
+    const followMenu = () => tick().then(follow);
+    const stop_watching = watchWindowRoom(followMenu);
+    const boundary = parent_popover?.getBoundary();
+    const stop_following = boundary ? followBoundary(boundary, followMenu) : undefined;
 
     return () => {
       stop_watching();
+      stop_following?.();
       observer.disconnect();
       document.removeEventListener("scroll", follow, true);
       window.removeEventListener("resize", follow);
@@ -172,7 +180,8 @@
 
   // Beside the row's menu surface, not the row, so a menu of several columns never opens a sublist
   // over a neighbouring column; its first item level with the row; on the left when the right has no
-  // room, and up from the bottom when the window is short.
+  // room, and up from the bottom when the room is short. The room is its popover's boundary where it
+  // fits there on either side of the menu, else the window: over the menu, it would hide its rows.
   function placePanel() {
     const surface = findSurface();
 
@@ -182,18 +191,20 @@
     const surface_rect = surface.getBoundingClientRect();
     const panel_rect = panel.getBoundingClientRect();
     const padding_top = Number.parseFloat(getComputedStyle(panel).paddingTop || "0");
-    let left = surface_rect.right + PANEL_GAP_PX;
+    const at_right = surface_rect.right + PANEL_GAP_PX;
+    const at_left = surface_rect.left - PANEL_GAP_PX - panel_rect.width;
 
-    if (left + panel_rect.width > window.innerWidth - VIEWPORT_GUTTER_PX) {
-      left = Math.max(VIEWPORT_GUTTER_PX, surface_rect.left - PANEL_GAP_PX - panel_rect.width);
-    }
+    const fitsRight = (room: RoomAround) => at_right + panel_rect.width <= room.right - GUTTER_PX;
 
-    const room = readRoomAround(row_rect);
-    const highest_top = room.top + VIEWPORT_GUTTER_PX;
-    const max_height = room.bottom - VIEWPORT_GUTTER_PX - highest_top;
+    const fitsLeft = (room: RoomAround) => at_left >= room.left + GUTTER_PX;
+    const area = readRoomAround(row_rect, readBoundary(parent_popover?.getBoundary()));
+    const room = fitsRight(area) || fitsLeft(area) ? area : readRoomAround(row_rect);
+    const left = fitsRight(room) ? at_right : Math.max(room.left + GUTTER_PX, at_left);
+    const highest_top = room.top + GUTTER_PX;
+    const max_height = room.bottom - GUTTER_PX - highest_top;
     // Its own height, not the one a smaller room cut it to last time.
     const height = Math.min(panel.scrollHeight, max_height);
-    const lowest_top = room.bottom - VIEWPORT_GUTTER_PX - height;
+    const lowest_top = room.bottom - GUTTER_PX - height;
     const top = Math.max(highest_top, Math.min(row_rect.top - padding_top, lowest_top));
 
     position = { left, top, max_height };
@@ -363,6 +374,7 @@
   // ← and Escape go back to the row. A key a control in the sublist used (a calendar's day) is its
   // own, and ← in a field moves its caret.
   function onsublistkeydown(event: KeyboardEvent) {
+    if (isComposingKey(event)) return;
     if (event.key !== "ArrowLeft" && event.key !== "Escape") return;
     if (event.defaultPrevented) return;
 
@@ -436,7 +448,7 @@
 
 {#if is_open}
   <!-- Inside the menu's own markup, so the dropdown counts a click in the sublist as inside it.
-       Beside the menu it grows to show every row up to the window less placePanel's gutter on each
+       Beside the menu it grows to show every row up to its room less placePanel's gutter on each
        side, scrolling only past that; in the menu's place it takes the menu's room. -->
   <div
     bind:this={panel}
