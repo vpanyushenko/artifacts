@@ -31,8 +31,10 @@
 	const seconds = $derived((now - (turn.began ?? now)) / 1000);
 </script>
 
-<!-- In the narrowest chat its words are smaller, so they say what it is at. -->
-<div class="flex items-center gap-2 pl-1 text-sm text-gray-900 @max-xs:text-xs">
+<!-- In the narrowest chat its words are smaller, with less around them, so they say what it is at. -->
+<div
+	class="flex items-center gap-2 pl-1 text-sm text-gray-900 @max-xs:gap-1.5 @max-xs:pl-0 @max-xs:text-xs"
+>
 	<ChatThinking
 		label={stopping ? 'Stopping' : `${names[turn.agent]} ${does[turn.doing ?? 'working']}`}
 		hasHeading={false}

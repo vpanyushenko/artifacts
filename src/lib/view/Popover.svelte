@@ -69,9 +69,15 @@
 		return from ? { x: from.left + x, y: from.top + y, width, height } : null;
 	}
 	const area = () => inWindow(bounds);
-	/** Hung from all the height there is, the kit has it on that, along the area's foot. */
-	const place = () =>
-		inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
+	/**
+	 * Hung from all the height there is, the kit has it on that, along the area's foot. The area's new size
+	 * is heard a moment after the divider or the window gives it, and until then its edge can be past the
+	 * window's, which is out of sight too.
+	 */
+	function place() {
+		const at = inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
+		return at && { ...at, x: Math.min(at.x, innerWidth - edge), y: Math.min(at.y, innerHeight - edge) };
+	}
 
 	let isOpen = $state(true);
 	async function close(reason: PopoverCloseReason) {
