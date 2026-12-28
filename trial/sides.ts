@@ -703,11 +703,14 @@ for (const [size, y, more] of [['desktop', 250, {}], ['desktop', 330, {}], ['wid
 	const back = await ends(page);
 	tell(`a reply taken back: ${back.join(' → ')}`);
 	check(isShown(back), `after a reply taken back: ${back.join(' → ')}`);
-	if (size === 'phone') return;
+	// Its part at 150 has the second's out of sight, over the area.
+	if (size === 'phone' || y === 150) return;
 	await popover(page).evaluate((node) => { node.scrollTop = 0; const talk = node.querySelector('.talk'); if (talk) talk.scrollTop = 0; });
 	await still(page, 200);
 	await frames(page);
 	await note(page, 'second');
+	// Its frames can come late where the machine is slow.
+	await page.waitForFunction(() => (window as never as { ends: string[] }).ends.some((one) => one.startsWith('second')), undefined, { timeout: 5000 }).catch(() => undefined);
 	const next = (await ends(page)).filter((one) => one.startsWith('second'));
 	tell(`another in its place: ${next.join(' → ')}; ${says(await read(page, 'second'))}`);
 	check(isShown(next), `another in its place: ${next.join(' → ')}`);

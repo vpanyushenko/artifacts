@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-short
+  group: trial-28
   cancel-in-progress: true
 permissions:
   contents: write
@@ -35,27 +35,32 @@ jobs:
         with: { name: built, path: built, retention-days: 1 }
   try:
     needs: build
-    name: ${{ matrix.part.keeps }} ${{ matrix.part.browser }}
+    name: ${{ matrix.part.keeps }} ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
+        browser: [chromium, firefox, webkit]
         part:
-          - { keeps: opens, only: "^opens:", browser: chromium }
-          - { keeps: opens, only: "^opens:", browser: firefox }
-          - { keeps: opens, only: "^opens:", browser: webkit }
-          - { keeps: reading, only: "^(reading|replies):", browser: chromium }
-          - { keeps: reading, only: "^(reading|replies):", browser: firefox }
-          - { keeps: reading, only: "^(reading|replies):", browser: webkit }
-          - { keeps: field, only: "^field:", browser: chromium }
-          - { keeps: field, only: "^field:", browser: firefox }
-          - { keeps: field, only: "^field:", browser: webkit }
-          - { keeps: sides, only: "^(sides|switch):", browser: chromium }
-          - { keeps: sides, only: "^(sides|switch):", browser: firefox }
-          - { keeps: sides, only: "^(sides|switch):", browser: webkit }
-          - { keeps: keyboard, only: "^(keyboard|above):", browser: chromium }
-          - { keeps: keyboard, only: "^(keyboard|above):", browser: webkit }
+          - { keeps: sides, only: "^sides:" }
+          - { keeps: keyboard, only: "^(keyboard|above):" }
+          - { keeps: edges, only: "^edges:" }
+          - { keeps: window, only: "^window:", most: 2 }
+          - { keeps: switch, only: "^switch:" }
+          - { keeps: typing, only: "^typing:" }
+          - { keeps: field, only: "^field:" }
+          - { keeps: others, only: "^others:" }
+          - { keeps: reading-1, only: "^reading: (the|both)" }
+          - { keeps: reading-2, only: "^(reading: at|replies:)" }
+          - { keeps: opens, only: "^opens:" }
+          - { keeps: places-1, script: places, part: 0/2 }
+          - { keeps: places-2, script: places, part: 1/2 }
+          - { keeps: own-1, script: tries, part: 0/5 }
+          - { keeps: own-2, script: tries, part: 1/5 }
+          - { keeps: own-3, script: tries, part: 2/5 }
+          - { keeps: own-4, script: tries, part: 3/5 }
+          - { keeps: own-5, script: tries, part: 4/5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,7 +74,7 @@ jobs:
       - run: |
           gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -n built -D built & built=$!
           bun install --frozen-lockfile > /dev/null
-          node_modules/.bin/playwright install --with-deps ${{ matrix.part.browser }} > /dev/null
+          node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null
           wait $built
           tar xzf built/after.tgz && tar xzf built/before.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
           mkdir -p trial-out
@@ -80,11 +85,23 @@ jobs:
         timeout-minutes: 5
         env:
           ONLY: ${{ matrix.part.only }}
-          BROWSER: ${{ matrix.part.browser }}
+          BROWSER: ${{ matrix.browser }}
           PART: ${{ matrix.part.part || '0/1' }}
           MOST: ${{ matrix.part.most }}
       - if: always()
         run: rm -rf trial-out/data*
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with: { name: "out-${{ matrix.part.keeps }}-${{ matrix.part.browser }}", path: trial-out, retention-days: 3 }
+        with: { name: "out-${{ matrix.part.keeps }}-${{ matrix.browser }}", path: trial-out, retention-days: 3 }
+  gather:
+    needs: try
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -p 'out-*' -D gathered && trial/keep.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
