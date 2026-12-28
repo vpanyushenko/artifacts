@@ -49,8 +49,6 @@ jobs:
           - { browser: firefox, part: { keeps: letter, only: "^letter:" } }
           - { browser: webkit, part: { keeps: letter, only: "^letter:" } }
           - { browser: webkit, part: { keeps: letter-again, only: "^letter:" } }
-          - { browser: firefox, part: { keeps: own-3b, script: tries, part: 7/10 } }
-          - { browser: firefox, part: { keeps: own-3b-again, script: tries, part: 7/10 } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

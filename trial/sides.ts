@@ -1266,6 +1266,7 @@ for (const [to, from] of [[300, 120], [420, 150]] as const) for (const how of ['
 	await begin(page, 'fourth');
 	for (let n = 1; n <= 6; n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
 	await refused(page);
+	await page.route('**/comments**', (route) => (route.request().method() === 'GET' ? route.continue() : route.abort()));
 	await page.keyboard.press('Enter');
 	await page.getByText(/^Not saved/).first().waitFor();
 	for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
