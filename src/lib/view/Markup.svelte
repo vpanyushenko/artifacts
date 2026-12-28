@@ -1473,25 +1473,25 @@
 </div>
 
 <style>
-	/* Where not all of it fits in the kit's box, its top row and its foot stay as the rest scrolls. Each
-	   keeps the room it has from the box's edge as nothing's scrolled. */
-	:global([data-tg-popover-surface]) :is(.top, .foot) {
+	/* Where not all of it fits in what it's in, its top row and its foot stay as the rest scrolls. A foot
+	   that's taller than that stays by its start, so all of it can be reached. */
+	.top,
+	.foot {
 		position: sticky;
-		bottom: 0;
+		inset-block: 0;
 		background: var(--color-background-100);
 	}
 
-	:global([data-tg-popover-surface]) .top {
-		top: 0;
-		bottom: auto;
+	/* Each with the room the kit's box has around it. */
+	.top {
 		box-sizing: content-box;
-		margin-top: calc(-1 * var(--pad));
-		padding-top: var(--pad);
+		margin-top: calc(-1 * var(--pad, 0px));
+		padding-top: var(--pad, 0px);
 	}
 
-	:global([data-tg-popover-surface]) .last {
-		margin-bottom: calc(-1 * var(--pad));
-		padding-bottom: var(--pad);
+	.last {
+		margin-bottom: calc(-1 * var(--pad, 0px));
+		padding-bottom: var(--pad, 0px);
 	}
 
 	/* Its menu is over the foot. */
