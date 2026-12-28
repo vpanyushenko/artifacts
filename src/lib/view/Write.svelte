@@ -72,21 +72,41 @@
 	let field: HTMLTextAreaElement | undefined;
 	const isAtEnd = () =>
 		document.activeElement === field && field?.selectionStart === field?.value.length;
-	/** Brings all of it into sight, the arrow too, in what scrolls around it. The page itself stays. */
+	const around = () => whole?.closest<HTMLElement>('[data-scrolls]');
+	/** The line the caret is on, from the same words behind the field. At their end there's none. */
+	function lineUp() {
+		const text = said?.firstChild;
+		if (!field || !text || isAtEnd()) return;
+		const line = document.createRange();
+		line.setStart(text, field.selectionStart);
+		line.setEnd(text, field.selectionStart + 1);
+		return line.getClientRects()[0];
+	}
+	/**
+	 * What's to be in sight in what scrolls around it, from that one's top: all of it, the arrow too. With
+	 * room for less that's its foot, or the line further up that's being changed. In the pixels that one
+	 * scrolls by: pinched in, or as the kit has it grow in, it's drawn at another size.
+	 */
+	function due(holds: HTMLElement) {
+		if (!whole) return;
+		const box = holds.getBoundingClientRect();
+		const drawn = box.height / holds.offsetHeight || 1;
+		const all = whole.getBoundingClientRect();
+		const isUp = all.height > box.height && document.activeElement === field && !isAtEnd();
+		const at = isUp ? lineUp() : all;
+		if (!at) return;
+		const end = (at.bottom - box.top) / drawn;
+		return { start: Math.max((at.top - box.top) / drawn, end - holds.offsetHeight), end };
+	}
+	/** Brings that into sight. The page itself stays. */
 	function reach() {
-		const holds = whole?.closest('[data-scrolls]');
-		if (!whole || !holds) return;
-		const { top, bottom } = holds.getBoundingClientRect();
-		const at = whole.getBoundingClientRect();
-		const spare = bottom - top - at.height;
-		// With room for only some of it that's its foot, unless a line further up is being changed: the
-		// browser keeps that one in sight.
-		if (spare < 0 && !isAtEnd()) return;
-		const room = Math.max(0, Math.min(12, spare / 2));
-		const under = at.bottom + room - bottom;
-		const over = top + room - at.top;
-		if (spare < 0 || under > 0) holds.scrollTop += under;
-		else if (over > 0) holds.scrollTop -= over;
+		const holds = around();
+		const at = holds && due(holds);
+		if (!holds || !at) return;
+		const height = holds.offsetHeight;
+		const room = Math.min(12, (height - at.end + at.start) / 2);
+		if (at.end + room > height) holds.scrollTop += at.end + room - height;
+		else if (at.start < room) holds.scrollTop -= room - at.start;
 	}
 	function toEnd() {
 		lined?.scrollTo({ top: lined.scrollHeight });
@@ -106,6 +126,37 @@
 		tick().then(take);
 	});
 
+	/** How tall each of what scrolls was, and all that's in it, when that was last looked at. */
+	const sizes = new Map<HTMLElement, { height: number; all: number }>();
+	/** Whether what ends this far under its top now was in sight in it then. */
+	function wasSeen(one: HTMLElement, end: number) {
+		const was = sizes.get(one);
+		const now = { height: one.offsetHeight, all: one.scrollHeight };
+		sizes.set(one, now);
+		return !was || end - Math.max(0, now.all - was.all) <= was.height + 8;
+	}
+	/**
+	 * What was in sight of it stays so as any of that takes another size: the window, the divider or a
+	 * keyboard gives it less room, or its words take more lines. What was scrolled out of sight stays out.
+	 */
+	function follow() {
+		if (lined && wasSeen(lined, lined.scrollHeight - lined.scrollTop) && isAtEnd()) {
+			lined.scrollTo({ top: lined.scrollHeight });
+		}
+		const holds = around();
+		const at = holds && due(holds);
+		if (holds && at && wasSeen(holds, at.end)) reach();
+	}
+	$effect(() => {
+		const holds = around();
+		if (!holds) return;
+		const sees = new ResizeObserver(follow);
+		for (let one = whole; one && holds.contains(one); one = one.parentElement ?? undefined) {
+			sees.observe(one);
+		}
+		return () => sees.disconnect();
+	});
+
 	/** Whether there are more lines than show at once. Those scroll, and the arrow is under them. */
 	let isLong = $state(false);
 	/** Whether there's a line right over the arrow's own, whose end a finger can mean. */
@@ -117,7 +168,7 @@
 		// A keyboard on the screen leaves room for fewer.
 		const most = touched.current ? 4 : 5;
 		const { lineHeight, direction } = getComputedStyle(said);
-		isLong = said.getBoundingClientRect().height > most * Number.parseFloat(lineHeight);
+		isLong = said.offsetHeight > most * Number.parseFloat(lineHeight);
 		isUnder =
 			!isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * Number.parseFloat(lineHeight);
 		isRtl = direction === 'rtl';
@@ -128,6 +179,11 @@
 		// The browser looks for the last line before there's room for it.
 		if (isAtEnd()) tick().then(toEnd);
 	});
+	// Before it's seen with the arrow under them.
+	$effect(() => {
+		void isLong;
+		follow();
+	});
 
 	/** What it said as its last line was drawn. While it says that, the line is what came last. */
 	let then = '';
@@ -136,10 +192,10 @@
 		then = untrack(() => words);
 	});
 
-	// What scrolls around it has less room once a keyboard is up.
+	// Out of sight or not, it's what a keyboard comes up for.
+	const { isTyping } = $derived(sight.now);
 	$effect(() => {
-		const { isTyping, height } = sight.now;
-		if (isTyping && height) tick().then(reach);
+		if (isTyping) tick().then(reach);
 	});
 
 	function press(event: KeyboardEvent) {
