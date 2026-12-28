@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { type Snippet, tick } from 'svelte';
 	import { DropdownPopover } from 'tglow-ui';
 	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
 	import type { Rect } from '../core/types.ts';
@@ -56,6 +56,18 @@
 		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more }, ground);
 	});
 
+	/**
+	 * Which comment it has its side for. The kit goes by how tall all of it is, so what's written there takes
+	 * no less than that until then.
+	 */
+	let placed = $state<string>();
+	$effect(() => {
+		const now = of;
+		tick().then(() => {
+			placed = now;
+		});
+	});
+
 	let isOpen = $state(true);
 	async function close(reason: PopoverCloseReason) {
 		// What was being sent and wasn't kept is there again, to try once more.
@@ -79,7 +91,9 @@
 	data-scrolls
 	class={[
 		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
-		'pointer-events-auto z-40 cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		'pointer-events-auto z-40 cursor-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		// Laid out from its end, a long talk opens at what was said last.
+		'flex-col-reverse overflow-y-auto overscroll-contain [overflow-anchor:none]',
 		writing ? 'ring-primary' : '',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
@@ -90,7 +104,16 @@
 		};
 	}}
 >
-	<div class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}>
+	<!-- What's read scrolls in it, under what sticks to its edges. What's written is a column that takes the
+	     room there is. -->
+	<div
+		class={[
+			writing
+				? 'flex min-h-0 flex-col pl-3 [--edge:0.3125rem]'
+				: 'px-3 py-(--pad) [--pad:0.5rem] pointer-coarse:[--pad:0.625rem]',
+			{ 'shrink-0': !writing || placed !== of },
+		]}
+	>
 		{@render children()}
 	</div>
 </DropdownPopover>
