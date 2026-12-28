@@ -1,0 +1,27 @@
+(node:5074) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+STAYS divider, desktop, new on fifth, divider -60: gone before
+STAYS divider, desktop, new on fifth, divider 80: gone before
+STAYS divider, desktop, new on fifth, divider 200: gone before
+STAYS divider, desktop, new on fifth, divider 320: gone before
+STAYS divider, desktop, new on fifth, divider 0: gone before
+STAYS divider, desktop, new on fifth, let go: gone before
+STAYS divider, tablet, new on fifth, divider 80: gone before
+STAYS divider, tablet, new on fifth, divider 200: gone before
+STAYS divider, tablet, new on fifth, divider 320: gone before
+STAYS divider, tablet, new on fifth, divider 0: gone before
+STAYS divider, tablet, new on fifth, let go: gone before
+STAYS zoom, desktop, new on change, divider 80: gone before
+STAYS zoom, desktop, new on change, divider 200: gone before
+STAYS zoom, desktop, new on change, divider 0: gone before
+STAYS zoom, desktop, new on change, let go: gone before
+STAYS zoom, desktop, new on pay, divider 80: gone before
+STAYS zoom, desktop, new on pay, divider 200: gone before
+STAYS zoom, desktop, new on pay, divider 0: gone before
+STAYS zoom, desktop, new on pay, let go: gone before
+STAYS zoom, upright, new on fifth, divider 80: gone before
+STAYS zoom, upright, new on fifth, divider 200: gone before
+STAYS zoom, upright, new on fifth, divider 0: gone before
+STAYS zoom, upright, new on fifth, let go: gone before
+
+25 scenes in webkit: 154 places as before, 0 moved, 0 out, 0 went wrong
