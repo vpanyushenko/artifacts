@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { ArrowUp, Check, Undo2, X } from '@lucide/svelte';
-	import { tick, untrack } from 'svelte';
-	import { TextareaInput } from 'tglow-ui';
+	import { type Snippet, tick, untrack } from 'svelte';
+	import { TextareaInput, TitleTooltip } from 'tglow-ui';
 	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import Button from '../kit/Button.svelte';
 	import { touched } from '../narrow.ts';
-	import { atFoot } from './foot.ts';
-	import { sight } from './sight.svelte.ts';
 
 	type What = 'comment' | 'change' | 'reply';
 	type Props = {
@@ -23,6 +21,8 @@
 		note?: string;
 		/** Why it can't be kept now. The words stay. */
 		off?: string;
+		/** What was said before it, over the words. */
+		before?: Snippet;
 		onsave: () => void;
 		oncancel: () => void;
 		/** Takes the last line drawn on it off. None, where that can't be done. */
@@ -36,6 +36,7 @@
 		trouble,
 		note,
 		off,
+		before,
 		onsave,
 		oncancel,
 		onundo,
@@ -68,55 +69,14 @@
 	const { icon: Save, save } = $derived(its);
 	const missing = $derived(words.trim() || lines ? undefined : its.missing);
 	let whole: HTMLElement | undefined;
+	let holds: HTMLElement | undefined;
 	let lined: HTMLElement | undefined;
+	let row: HTMLElement | undefined;
 	let said: HTMLElement | undefined;
 	let field: HTMLTextAreaElement | undefined;
-	const isAtEnd = () =>
-		document.activeElement === field && field?.selectionStart === field?.value.length;
-	const around = () => whole?.closest<HTMLElement>('[data-scrolls]');
-	/** The line the caret is on, from the same words behind the field. At their end there's none. */
-	function lineUp() {
-		const text = said?.firstChild;
-		if (!field || !text || isAtEnd()) return;
-		const line = document.createRange();
-		line.setStart(text, field.selectionStart);
-		line.setEnd(text, field.selectionStart + 1);
-		return line.getClientRects()[0];
-	}
-	/**
-	 * What's to be in sight in what scrolls around it, from that one's top: all of it, the arrow and why it
-	 * can't be kept too. With room for less that's its foot, or the line further up that's being changed. In the
-	 * pixels that one scrolls by: pinched in, or as the kit has it grow in, it's drawn at another size.
-	 */
-	function due(holds: HTMLElement) {
-		if (!whole) return;
-		const box = holds.getBoundingClientRect();
-		const drawn = box.height / holds.offsetHeight || 1;
-		const all = whole.getBoundingClientRect();
-		const isUp = all.height > box.height && document.activeElement === field && !isAtEnd();
-		const at = isUp ? lineUp() : all;
-		if (!at) return;
-		const end = (at.bottom - box.top) / drawn;
-		return { start: Math.max((at.top - box.top) / drawn, end - holds.offsetHeight), end };
-	}
-	/** Brings that into sight. The page itself stays. */
-	function reach() {
-		const holds = around();
-		const at = holds && due(holds);
-		if (!holds || !at) return;
-		const height = holds.offsetHeight;
-		const room = Math.min(12, (height - at.end + at.start) / 2);
-		if (at.end + room > height) holds.scrollTop += at.end + room - height;
-		else if (at.start < room) holds.scrollTop -= room - at.start;
-	}
-	function toEnd() {
-		lined?.scrollTo({ top: lined.scrollHeight });
-		reach();
-	}
 	function take() {
 		field?.focus({ preventScroll: true });
 		field?.setSelectionRange(field.value.length, field.value.length);
-		toEnd();
 	}
 	$effect(() => {
 		// A finger that has begun to draw goes on with that, and a keyboard would be over the page.
@@ -127,65 +87,41 @@
 		tick().then(take);
 	});
 
-	/** How tall each of what scrolls was, and all that's in it, when that was last looked at. */
-	const sizes = new Map<HTMLElement, { height: number; all: number }>();
-	/** Whether what ends this far under its top now was in sight in it then, not scrolled away over it or under. */
-	function wasSeen(one: HTMLElement, end: number) {
-		const was = sizes.get(one);
-		const now = { height: one.offsetHeight, all: one.scrollHeight };
-		sizes.set(one, now);
-		if (!was) return true;
-		const more = now.all - was.all;
-		return end - Math.max(0, more) <= was.height + 8 && end - Math.min(0, more) > 0;
-	}
-	/**
-	 * What was in sight of it stays so as any of that takes another size: the window, the divider or a
-	 * keyboard gives it less room, or its words take more lines. What was scrolled out of sight stays out.
-	 */
-	function follow() {
-		if (lined && wasSeen(lined, lined.scrollHeight - lined.scrollTop) && isAtEnd()) {
-			lined.scrollTo({ top: lined.scrollHeight });
-		}
-		const holds = around();
-		const at = holds && due(holds);
-		if (holds && at && wasSeen(holds, at.end)) reach();
-	}
-	$effect(() => {
-		const holds = around();
-		if (!holds) return;
-		const sees = new ResizeObserver(follow);
-		for (let one = whole; one && holds.contains(one); one = one.parentElement ?? undefined) {
-			sees.observe(one);
-		}
-		return () => sees.disconnect();
-	});
-
 	/** Whether there are more lines than show at once. Those scroll, and the arrow is under them. */
 	let isLong = $state(false);
+	/** Whether what it's in has less room than that. The arrow is beside every line then, and they scroll. */
+	let isShort = $state(false);
 	/** Whether there's a line right over the arrow's own, whose end a finger can mean. */
 	let isUnder = $state(false);
 	/** Whether the words go from right to left, and end at the left. */
 	let isRtl = $state(false);
+	const px = (size: string) => Number.parseFloat(size);
 	function measure() {
-		if (!said) return;
+		if (!whole || !holds || !lined || !row || !said) return;
 		// A keyboard on the screen leaves room for fewer.
 		const most = touched.current ? 4 : 5;
 		const { lineHeight, direction } = getComputedStyle(said);
-		isLong = said.offsetHeight > most * Number.parseFloat(lineHeight);
-		isUnder =
-			!isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * Number.parseFloat(lineHeight);
+		isLong = said.offsetHeight > most * px(lineHeight);
+		isUnder = !isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * px(lineHeight);
 		isRtl = direction === 'rtl';
+		const all = lined.firstElementChild?.clientHeight ?? 0;
+		const shown = Math.min(all, px(getComputedStyle(lined).maxHeight) || all);
+		isShort = holds.clientHeight < shown + px(getComputedStyle(row).flexBasis) - 1;
+		// What's said is whole where that leaves a line of words, or else a line of each.
+		whole.classList.remove('cut');
+		let takes = px(getComputedStyle(holds).minHeight);
+		for (const one of whole.querySelectorAll('.says')) takes += one.scrollHeight;
+		const room = px(getComputedStyle(whole).getPropertyValue('--tg-popover-room'));
+		whole.classList.toggle('cut', takes > room);
 	}
 	$effect(() => {
-		void words;
+		void [words, trouble, note, off];
 		measure();
-		// The browser looks for the last line before there's room for it.
-		if (isAtEnd()) tick().then(toEnd);
 	});
-	// Before it's seen with the arrow under them.
 	$effect(() => {
-		void isLong;
-		follow();
+		const sees = new ResizeObserver(measure);
+		for (const one of [whole, holds, said?.parentElement]) if (one) sees.observe(one);
+		return () => sees.disconnect();
 	});
 
 	/** What it said as its last line was drawn. While it says that, the line is what came last. */
@@ -193,12 +129,6 @@
 	$effect(() => {
 		void lines;
 		then = untrack(() => words);
-	});
-
-	// Out of sight or not, it's what a keyboard comes up for.
-	const { isTyping } = $derived(sight.now);
-	$effect(() => {
-		if (isTyping) tick().then(reach);
 	});
 
 	function press(event: KeyboardEvent) {
@@ -219,52 +149,72 @@
 	}
 </script>
 
-{#if touched.current}
-	<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
-	<header class="flex items-center gap-5 py-2.5 pr-2.5">
-		<small class="flex-1 text-[13px]">{its.title}</small>
-		{#if onundo}
-			<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
-		{/if}
-		<Button icon={X} ariaLabel="Cancel" onclick={oncancel} />
-	</header>
-{/if}
-<div bind:this={whole}>
-	<div class={['field tg-touch-text text-sm', { long: isLong, under: isUnder, rtl: isRtl }]}>
-		<div class="lines pr-2" bind:this={lined}>
-			<!-- The same words unseen behind the field give it its height, in every browser, with room after the
-			     last of them for the arrow. The kit gives a paragraph a size of its own. -->
-			<div
-				class="same"
-				dir="auto"
-				aria-hidden="true"
-				{@attach (node) => {
-					const sees = new ResizeObserver(measure);
-					sees.observe(node);
-					return () => sees.disconnect();
-				}}
+{#snippet tells(says: string, role: 'status' | 'alert', all = says)}
+	<TitleTooltip text={all} showWhenTruncated>
+		{#snippet children(tooltip)}
+			<p
+				class={['says mr-1.5 text-xs', role === 'alert' ? 'text-red-900' : 'text-gray-900']}
+				{role}
+				{@attach tooltip}
 			>
-				<span bind:this={said}>{words || its.hint}</span><i></i>
+				{says}
+			</p>
+		{/snippet}
+	</TitleTooltip>
+	<i class="space"></i>
+{/snippet}
+
+<!-- A column, as tall as there's room for. Only what was said before and the words scroll, so the arrow and
+     what's said under it are always in sight. -->
+<div class="write" bind:this={whole}>
+	{#if before}
+		<div class="before" data-scrolls><div>{@render before()}</div></div>
+	{/if}
+	{#if touched.current}
+		<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
+		<header class="flex items-center gap-5 py-2.5 pr-2.5">
+			<small class="flex-1 text-[13px]">{its.title}</small>
+			{#if onundo}
+				<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
+			{/if}
+			<Button icon={X} ariaLabel="Cancel" onclick={oncancel} />
+		</header>
+	{/if}
+	<div
+		class={[
+			'field tg-touch-text text-sm',
+			{ long: isLong, short: isShort, under: isUnder, rtl: isRtl },
+		]}
+		bind:this={holds}
+	>
+		<div class="lines pr-2" bind:this={lined}>
+			<div class="both">
+				<!-- The same words unseen behind the field give it its height, in every browser, with room after
+				     the last of them for the arrow. The kit gives a paragraph a size of its own. -->
+				<div class="same" dir="auto" aria-hidden="true">
+					<span bind:this={said}>{words || its.hint}</span><i></i>
+				</div>
+				<TextareaInput
+					rows={1}
+					dir="auto"
+					aria-label={what === 'reply' ? 'Your reply' : 'Your comment'}
+					placeholder={its.hint}
+					maxlength={10000}
+					enterkeyhint="done"
+					bind:value={words}
+					onkeydown={press}
+					class={[
+						'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
+						'ring-0 focus:ring-0 focus-visible:ring-0',
+						'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
+					].join(' ')}
+					{@attach (node: HTMLTextAreaElement) => {
+						field = node;
+					}}
+				/>
 			</div>
-			<TextareaInput
-				rows={1}
-				dir="auto"
-				aria-label={what === 'reply' ? 'Your reply' : 'Your comment'}
-				placeholder={its.hint}
-				maxlength={10000}
-				enterkeyhint="done"
-				bind:value={words}
-				onkeydown={press}
-				class={[
-					'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
-					'ring-0 focus:ring-0 focus-visible:ring-0',
-					'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
-				].join(' ')}
-				{@attach (node: HTMLTextAreaElement) => {
-					field = node;
-				}}
-			/>
 		</div>
+		<i class="row" bind:this={row}></i>
 		<!-- Its room is told to the kit, whose layer for a finger goes no further. -->
 		<div class="save flex px-2 py-1.75 pointer-coarse:p-2.5">
 			<Button
@@ -279,22 +229,65 @@
 			/>
 		</div>
 	</div>
+	<i class="space edge"></i>
 	{#if off || note}
-		<p class="mr-1.5 mb-2 text-xs text-gray-900" role="status">{off || note}</p>
+		{@render tells(off || note || '', 'status')}
 	{/if}
 	{#if trouble && !off}
-		<p class="mr-1.5 mb-2 text-xs text-red-900" role="alert" {@attach atFoot}>{trouble}</p>
+		{@render tells(trouble, 'alert', note ? `${note} ${trouble}` : trouble)}
 	{/if}
 </div>
 
 <style>
-	.field {
-		--above: 0.25rem;
-		position: relative;
-		padding-bottom: 5px;
+	/* What gives way first where there's too little room is its edge, then what was said before, the words
+	   down to a line, the space around what's said, and what's over the words on a touch screen. */
+	.write {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
 	}
 
+	.write::before {
+		flex: 0 10000000000 var(--edge, 0px);
+		content: "";
+	}
+
+	/* Laid out from its end, it opens there and stays there as its room or what's in it changes. */
+	.before,
 	.lines {
+		display: flex;
+		flex-direction: column-reverse;
+		min-height: 0;
+		overflow: hidden auto;
+		overflow-anchor: none;
+	}
+
+	.before {
+		flex: 0 100000000 auto;
+	}
+
+	.before > div,
+	.both {
+		flex: none;
+	}
+
+	header {
+		flex: 0 100 auto;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	/* No lower than the arrow. */
+	.field {
+		--above: 0.25rem;
+		display: flex;
+		position: relative;
+		flex: 0 1000000 auto;
+		flex-direction: column;
+		min-height: 1.5rem;
+	}
+
+	.both {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 	}
@@ -302,13 +295,28 @@
 	/* Part of a line says that there are more. */
 	.long .lines {
 		max-height: calc(var(--above) + 5.4lh);
-		margin-bottom: calc(var(--above) + 1lh);
-		overflow: auto;
+	}
+
+	/* The arrow's own, under the lines. */
+	.row {
+		flex: 0 1000000 0px;
+	}
+
+	.long .row {
+		flex-basis: calc(var(--above) + 1lh);
+	}
+
+	.space {
+		flex: 0 10000 0.5rem;
+	}
+
+	.edge {
+		flex-basis: 0.3125rem;
 	}
 
 	/* The kit's field is in a box of its own. */
 	.same,
-	.lines :global(div:has(> textarea)) {
+	.both :global(div:has(> textarea)) {
 		grid-area: 1 / 1;
 	}
 
@@ -326,8 +334,14 @@
 		height: 1px;
 	}
 
-	.long .same i {
+	.long .same i,
+	.short .same i {
 		width: 0;
+	}
+
+	.short .same,
+	.short :global(textarea) {
+		padding-inline-end: 1.875rem;
 	}
 
 	/* At the end of the last line, or under them all where they scroll. What's around the arrow is the field's. */
@@ -335,7 +349,7 @@
 		position: absolute;
 		z-index: 1;
 		right: 0;
-		bottom: 0;
+		bottom: min(-0.3125rem, calc(50% - 1.1875rem));
 		pointer-events: none;
 	}
 
@@ -350,15 +364,40 @@
 		top: 0;
 	}
 
+	.says {
+		flex: none;
+	}
+
+	/* Why it wasn't kept is what stays, where there's room for one line of all that's said. */
+	.says[role="status"] {
+		flex: 0 1 auto;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.write:global(.cut) .says {
+		overflow: hidden;
+		line-height: 0.875rem;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	/* The kit's field is taller then. */
 	@media (pointer: coarse) {
 		.field {
 			--above: 0.625rem;
-			padding-bottom: 0;
 		}
 
 		.long .lines {
 			max-height: calc(var(--above) + 4.4lh);
+		}
+
+		.edge {
+			flex-basis: 0;
+		}
+
+		.save {
+			bottom: min(0px, calc(50% - 1.375rem));
 		}
 	}
 </style>

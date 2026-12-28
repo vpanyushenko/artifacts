@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check } from '@lucide/svelte';
-	import { flushSync, onDestroy, untrack } from 'svelte';
+	import { flushSync, onDestroy, type Snippet, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { TitleTooltip } from 'tglow-ui';
 	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
@@ -26,7 +26,6 @@
 	import CommentList from './CommentList.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { type Comments, type Leaves, newId } from './comments.svelte.ts';
-	import { atFoot } from './foot.ts';
 	import { drawsWith } from './holding.ts';
 	import { lineOf as asLine, type Does, doesOf, type How, type Line } from './lines.ts';
 	import { type Link, scaled } from './link.svelte.ts';
@@ -136,6 +135,10 @@
 	let open = $state.raw<Open>();
 	let words = $state('');
 	let trouble = $state('');
+	/** How tall that is, where it's said under what was read. */
+	let troubles = $state(0);
+	/** Whether what's around the words stays as they scroll, which a sheet has the room to do without. */
+	const stays = $derived(!narrow.current);
 	/** What there is to know of the words, where they aren't only what was written here. */
 	let note = $state('');
 	/** Whether the key that has a mouse draw is held. */
@@ -672,6 +675,8 @@
 	async function takeOff(comment: Comment, how: Leaves) {
 		const was = open;
 		removing = comment.id;
+		// Said once more, it's read out again.
+		trouble = '';
 		const isOff = await comments.takeOff(comment, how);
 		removing = undefined;
 		// Its note is closed by now, so Undo has no place: the shortcut still works.
@@ -684,6 +689,7 @@
 	let offered = $state<ReturnType<typeof Undo>>();
 	/** Rejected when it isn't back: the kit's Undo can be pressed again then. */
 	async function restore(id?: string) {
+		trouble = '';
 		const back = comments.find(await comments.restore(id));
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
@@ -1235,7 +1241,7 @@
 	}}
 />
 
-{#snippet writing()}
+{#snippet writing(before?: Snippet)}
 	<Write
 		bind:words
 		{trouble}
@@ -1254,6 +1260,7 @@
 			open = { kind: 'read', comment: was };
 		}}
 		onundo={canUndo ? undoLine : undefined}
+		{before}
 	/>
 {/snippet}
 
@@ -1269,9 +1276,15 @@
 	</div>
 {/snippet}
 
-{#snippet troubled(above = '')}
+{#snippet troubled(above = 'mb-0.5')}
 	{#if trouble}
-		<p role="alert" class={['my-0.5 text-xs text-red-900', above]} {@attach atFoot}>{trouble}</p>
+		<p
+			role="alert"
+			class={['trouble text-xs text-red-900', above, { stays }]}
+			bind:offsetHeight={troubles}
+		>
+			{trouble}
+		</p>
 	{/if}
 {/snippet}
 
@@ -1340,36 +1353,49 @@
 	</div>
 {/snippet}
 
+<!-- What was said on it. In its box the top row stays over what scrolls. -->
+{#snippet told(comment: Comment, does?: Does[])}
+	<div class={['told', { stays }]}>
+		<header class="flex min-h-8 items-center">
+			{@render about(comment)}
+			{#if does}
+				<CommentMenu
+					does={does.filter((one) => one === 'edit' || one === 'delete')}
+					off={comments.off}
+					onpick={(what) => (what === 'edit' ? edit(comment) : takeOff(comment, 'deleted'))}
+				/>
+			{/if}
+		</header>
+		{#key comment.id}
+			<Talk
+				{comment}
+				short={!does}
+				onedit={does?.includes('edit') ? () => edit(comment) : undefined}
+			/>
+		{/key}
+	</div>
+{/snippet}
+
 {#snippet opened()}
-	{#if open?.kind === 'read' || open?.kind === 'reply'}
+	{#if open?.kind === 'read'}
 		{const { comment } = $derived(open)}
-		{const isReply = $derived(open.kind === 'reply')}
 		{const now = $derived(comments.find(comment.id) ?? comment)}
 		{const does = $derived(doesOf(now, comments.working))}
-		<!-- What's written has less room around it, which this makes up for, so nothing moves as a reply begins. -->
-		<div class={isReply ? 'pt-0.75 pr-3 pointer-coarse:pt-1.25' : undefined}>
-			<header class="flex min-h-8 items-center">
-				{@render about(now)}
-				{#if !isReply}
-					<CommentMenu
-						does={does.filter((one) => one === 'edit' || one === 'delete')}
-						off={comments.off}
-						onpick={(what) => (what === 'edit' ? edit(now) : takeOff(now, 'deleted'))}
-					/>
-				{/if}
-			</header>
-			<Talk
-				comment={now}
-				short={isReply}
-				onedit={!isReply && does.includes('edit') ? () => edit(now) : undefined}
-			/>
-		</div>
-		{#if isReply}
-			<div class="mt-1.5 border-t border-gray-alpha-300 pt-0.5">{@render writing()}</div>
-		{:else}
+		{@render told(now, does)}
+		<div class={['acts', { stays }]} style:--under="{trouble ? troubles : 0}px">
 			{@render foot(now, does)}
-			{@render troubled()}
-		{/if}
+		</div>
+		{@render troubled()}
+	{:else if open?.kind === 'reply'}
+		{const { comment } = $derived(open)}
+		{#snippet before()}
+			<!-- What's written has less room around it, which this makes up for, so nothing moves as a reply begins. -->
+			<div class="pt-0.75 pr-3 pointer-coarse:pt-1.25">
+				{@render told(comments.find(comment.id) ?? comment)}
+			</div>
+			<div class="pt-1.5"><div class="border-t border-gray-alpha-300 pt-0.5"></div></div>
+		{/snippet}
+		{@render writing(before)}
 	{:else if open?.kind === 'off'}
 		{const { how, comment } = $derived(open)}
 		<Undo
@@ -1466,6 +1492,64 @@
 </div>
 
 <style>
+	/* Two lines of what was said are always left under the top row, which gives way to them: it goes no
+	   further down than what it's in, and that ends two lines early. */
+	.told.stays {
+		display: flow-root;
+		margin-bottom: var(--two);
+		--two: 2.5rem;
+	}
+
+	.told.stays :global(.talk) {
+		margin-bottom: calc(-1 * var(--two));
+	}
+
+	.acts {
+		display: flow-root;
+	}
+
+	.told.stays header,
+	.acts.stays,
+	.trouble.stays {
+		position: sticky;
+		z-index: 1;
+		background: var(--color-background-100);
+	}
+
+	/* Over the others, as its menu is in it. */
+	.told.stays header {
+		z-index: 2;
+		top: 0;
+		margin-top: calc(-1 * var(--pad, 0px));
+		padding-top: var(--pad, 0px);
+	}
+
+	/* In the lowest boxes it scrolls with the words, or they'd have no room. */
+	.acts.stays {
+		bottom: min(var(--under), calc((var(--tg-popover-room, 100rem) - 10rem) * 999));
+	}
+
+	.trouble.stays {
+		bottom: 0;
+	}
+
+	/* With the room under them, as they stand at the end. */
+	.acts.stays:last-child,
+	.trouble.stays:last-child {
+		margin-bottom: calc(-1 * var(--pad, 0px));
+		padding-bottom: calc(var(--pad, 0px) + var(--more, 0px));
+	}
+
+	.trouble.stays:last-child {
+		--more: 0.125rem;
+	}
+
+	@media (pointer: coarse) {
+		.told.stays {
+			--two: 3rem;
+		}
+	}
+
 	/* What's pressed is the page under it, but on what takes the press itself. */
 	.markup,
 	.ground {
