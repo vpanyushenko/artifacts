@@ -1,0 +1,127 @@
+(node:5399) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 60
+    after
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      a letter: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+    before
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+      as it opens: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+      a letter: by 0; under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 195–219","told":[],"written":28,"short":false,"head":100,"words":144}
+WRONG up: scrolled up to read, then edit, a 420 px window, its part at 60
+    after
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first()     - locator resolved to <button id="c139" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" class="relative flex items-center justify-center text-center text-sm font-semibold ring-1 ring-inset focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-focus tg-pressable tg-touch-target h-6 min-w-6 bg-transparent text-gray-1000 hover:bg-hover ring-transparent shrink-0 rounded-full aria-expanded:bg-hover">…</button>   - attempting click action     - waiting for element to be visible, enabled and stable 
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+    before
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first()     - locator resolved to <button id="c139" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" class="relative flex items-center justify-center text-center text-sm font-semibold ring-1 ring-inset focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-focus tg-pressable tg-touch-target h-6 min-w-6 bg-transparent text-gray-1000 hover:bg-hover ring-transparent shrink-0 rounded-full aria-expanded:bg-hover">…</button>   - attempting click action     - waiting for element to be visible, enabled and stable 
+      scrolled up: under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86, by -135
+ok    up: scrolled up to read, then edit, a 420 px window, its part at 150
+    after
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; under, scrolls 146, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":3,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first()     - locator resolved to <button id="c138" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" class="relative flex items-center justify-center text-center text-sm font-semibold ring-1 ring-inset focus-visible:ring-primary focus-visible:outline-hidden focus-visible:ring-focus tg-pressable tg-touch-target h-6 min-w-6 bg-transparent text-gray-1000 hover:bg-hover ring-transparent shrink-0 rounded-full aria-expanded:bg-hover">…</button>   - attempting click action     - waiting for element to be visible, enabled and stable 
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 150
+    after
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+      a letter: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+    before
+      scrolled up: under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86, by -225
+      as it opens: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+      a letter: by 0; under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":143.2,"outer":83,"at":0,"line":100,"arrow":"100% 112–136","told":[],"written":28,"short":false,"head":100,"words":61}
+ok    up: scrolled up to read, then edit, a 420 px window, its part at 240
+    after
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      a letter: by 0; over, whole, 330×146 at 533,170.4; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+ok    up: scrolled up to read, then reply, a 420 px window, its part at 240
+    after
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      a letter: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+    before
+      scrolled up: over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86, by -146
+      as it opens: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+      a letter: by 0; over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight; {"high":222.4,"outer":4,"at":0,"line":100,"arrow":"100% 191–215","told":[],"written":28,"short":false,"head":100,"words":140}
+ok    up: scrolled up to read, then edit, a 480 px window, by touch, its part at 60
+    after
+      scrolled up: under, scrolls 372, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105, by -98
+      as it opens: by 0; under, whole, 384×198.6 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by 0; under, whole, 384×198.6 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+    before
+      scrolled up: under, scrolls 372, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105, by -98
+      as it opens: by 0; under, whole, 384×198.6 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by 0; under, whole, 384×198.6 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    up: scrolled up to read, then reply, a 480 px window, by touch, its part at 60
+    after
+      scrolled up: under, scrolls 372, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105, by -98
+      as it opens: by 0; under, scrolls 283, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":274.2,"outer":9,"at":0,"line":100,"arrow":"100% 240–264","told":[],"written":44,"short":false,"head":100,"words":135}
+      a letter: by 0; under, scrolls 283, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":274.2,"outer":9,"at":0,"line":100,"arrow":"100% 240–264","told":[],"written":44,"short":false,"head":100,"words":135}
+    before
+      scrolled up: under, scrolls 372, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105, by -98
+      as it opens: by 0; under, scrolls 283, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":274.2,"outer":9,"at":0,"line":100,"arrow":"100% 240–264","told":[],"written":44,"short":false,"head":100,"words":135}
+      a letter: by 0; under, scrolls 283, 384×274.2 at 493,197.8; part 137.8×22.4 at 493,165.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":274.2,"outer":9,"at":0,"line":100,"arrow":"100% 240–264","told":[],"written":44,"short":false,"head":100,"words":135}
+ok    up: scrolled up to read, then edit, a 480 px window, by touch, its part at 150
+    after
+      scrolled up: under, scrolls 372, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105, by -188
+      as it opens: by 0; under, scrolls 199, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":15,"at":0,"line":100,"arrow":"100% 116–140","told":[],"written":116,"short":false,"head":79,"words":null}
+      a letter: by 0; under, scrolls 199, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":15,"at":0,"line":100,"arrow":"100% 116–140","told":[],"written":116,"short":false,"head":79,"words":null}
+    before
+      scrolled up: under, scrolls 372, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105, by -188
+      as it opens: by -14; under, scrolls 199, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":15,"at":-14,"line":100,"arrow":"100% 130–154","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by -14; under, scrolls 199, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":15,"at":-14,"line":100,"arrow":"100% 130–154","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    up: scrolled up to read, then reply, a 480 px window, by touch, its part at 150
+    after
+      scrolled up: under, scrolls 372, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105, by -188
+      as it opens: by 0; under, scrolls 283, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":99,"at":0,"line":100,"arrow":"100% 150–174","told":[],"written":44,"short":false,"head":100,"words":45}
+      a letter: by 0; under, scrolls 283, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":99,"at":0,"line":100,"arrow":"100% 150–174","told":[],"written":44,"short":false,"head":100,"words":45}
+    before
+      scrolled up: under, scrolls 372, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105, by -188
+      as it opens: by 0; under, scrolls 283, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":99,"at":0,"line":100,"arrow":"100% 150–174","told":[],"written":44,"short":false,"head":100,"words":45}
+      a letter: by 0; under, scrolls 283, 384×184.2 at 493,287.8; part 137.8×22.4 at 493,255.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":184.2,"outer":99,"at":0,"line":100,"arrow":"100% 150–174","told":[],"written":44,"short":false,"head":100,"words":45}
+ok    up: scrolled up to read, then edit, a 480 px window, by touch, its part at 180
+    after
+      scrolled up: over, scrolls 372, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105, by -210
+      as it opens: by 0; over, scrolls 199, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":37,"at":0,"line":100,"arrow":"100% 94–118","told":[],"written":116,"short":false,"head":29,"words":null}
+      a letter: by 0; over, scrolls 199, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":37,"at":0,"line":100,"arrow":"100% 94–118","told":[],"written":116,"short":false,"head":29,"words":null}
+    before
+      scrolled up: over, scrolls 372, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105, by -210
+      as it opens: by -36; over, scrolls 199, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":37,"at":-36,"line":100,"arrow":"100% 130–154","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by -36; over, scrolls 199, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":37,"at":-36,"line":100,"arrow":"100% 130–154","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    up: scrolled up to read, then reply, a 480 px window, by touch, its part at 180
+    after
+      scrolled up: over, scrolls 372, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105, by -210
+      as it opens: by 0; over, scrolls 283, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":121,"at":0,"line":100,"arrow":"100% 128–152","told":[],"written":44,"short":false,"head":100,"words":23}
+      a letter: by 0; over, scrolls 283, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":121,"at":0,"line":100,"arrow":"100% 128–152","told":[],"written":44,"short":false,"head":100,"words":23}
+    before
+      scrolled up: over, scrolls 372, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105, by -210
+      as it opens: by 0; over, scrolls 283, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":121,"at":0,"line":100,"arrow":"100% 128–152","told":[],"written":44,"short":false,"head":100,"words":23}
+      a letter: by 0; over, scrolls 283, 384×162.4 at 493,113; part 137.8×22.4 at 493,285.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":162.4,"outer":121,"at":0,"line":100,"arrow":"100% 128–152","told":[],"written":44,"short":false,"head":100,"words":23}
+ok    up: scrolled up to read, then edit, a 480 px window, by touch, its part at 240
+    after
+      scrolled up: over, scrolls 372, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105, by -150
+      as it opens: by 0; over, whole, 384×198.6 at 493,136.8; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by 0; over, whole, 384×198.6 at 493,136.8; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+    before
+      scrolled up: over, scrolls 372, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105, by -150
+      as it opens: by 0; over, whole, 384×198.6 at 493,136.8; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      a letter: by 0; over, whole, 384×198.6 at 493,136.8; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    up: scrolled up to read, then reply, a 480 px window, by touch, its part at 240
+    after
+      scrolled up: over, scrolls 372, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105, by -150
+      as it opens: by 0; over, scrolls 283, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":222.4,"outer":61,"at":0,"line":100,"arrow":"100% 188–212","told":[],"written":44,"short":false,"head":100,"words":83}
+      a letter: by 0; over, scrolls 283, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":222.4,"outer":61,"at":0,"line":100,"arrow":"100% 188–212","told":[],"written":44,"short":false,"head":100,"words":83}
+    before
+      scrolled up: over, scrolls 372, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105, by -150
+      as it opens: by 0; over, scrolls 283, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":222.4,"outer":61,"at":0,"line":100,"arrow":"100% 188–212","told":[],"written":44,"short":false,"head":100,"words":83}
+      a letter: by 0; over, scrolls 283, 384×222.4 at 493,113; part 137.8×22.4 at 493,345.4; area 707×375 at 473,105; the line 100%, the arrow in sight; {"high":222.4,"outer":61,"at":0,"line":100,"arrow":"100% 188–212","told":[],"written":44,"short":false,"head":100,"words":83}
+
+14 tried in webkit, 1 went wrong
