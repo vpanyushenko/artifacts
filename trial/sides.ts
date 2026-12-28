@@ -25,7 +25,7 @@ function talk(data: string, replies: number) {
 }
 
 type Box = { x: number; y: number; width: number; height: number };
-type Now = { box?: Box; stage: Box; part?: Box; all: number; keys: number; high: number; words?: string; line?: number; arrow?: boolean; focused: boolean };
+type Now = { box?: Box; stage: Box; part?: Box; all: number; keys: number; high: number; words?: string; line?: number; caret?: number; arrow?: boolean; focused: boolean; by: number; page: number };
 const round = (n: number) => Math.round(n * 10) / 10;
 const field = (page: Page) => page.getByRole('textbox', { name: /^Your (comment|reply)$/ });
 const popover = (page: Page) => page.getByRole('dialog', { name: /^(New comment|Comment)$/ });
@@ -38,17 +38,19 @@ async function read(page: Page, part?: Part): Promise<Now> {
 		const area = its?.querySelector('textarea');
 		const said = its?.querySelector('.same span');
 		const lines = its?.querySelector('.lines');
-		let line: number | undefined;
+		let [line, caret]: (number | undefined)[] = [];
 		if (its && said && lines) {
 			// How much of the last line written is in sight, of 1.
-			const last = [...said.getClientRects()].at(-1);
+			const rows = [...said.getClientRects()];
 			const [a, b] = [its.getBoundingClientRect(), lines.getBoundingClientRect()];
-			if (last) line = Math.max(0, Math.min(last.bottom, a.bottom, b.bottom, innerHeight - keys) - Math.max(last.top, a.top, b.top)) / last.height;
+			const inSight = (one?: DOMRect) => one && Math.max(0, Math.min(one.bottom, a.bottom, b.bottom, innerHeight - keys) - Math.max(one.top, a.top, b.top)) / one.height;
+			line = inSight(rows.at(-1));
+			if (area) caret = inSight(rows[area.value.slice(0, area.selectionStart).split("\n").length - 1]);
 		}
 		const save = its?.querySelector('.save button');
 		let arrow: boolean | undefined;
-		if (save) { const { left, top, width, height } = save.getBoundingClientRect(); const at = document.elementFromPoint(left + width / 2, top + height / 2); arrow = Boolean(at && save.contains(at)) && top + height <= innerHeight - keys; }
-		return { box: of(its), stage: of(document.querySelector('.stage'))!, all: its?.scrollHeight ?? 0, keys, high: innerHeight, words: area?.value, line, arrow, focused: Boolean(area) && document.activeElement === area };
+		if (save) { const { left, top, width, height } = save.getBoundingClientRect(); const at = document.elementFromPoint(left + width / 2, top + height / 2); const { top: from = 0, bottom: to = 0 } = its?.getBoundingClientRect() ?? {}; arrow = Boolean(at && save.contains(at)) && top >= from - 1 && top + height <= Math.min(to + 1, innerHeight - keys); }
+		return { box: of(its), stage: of(document.querySelector('.stage'))!, all: its?.scrollHeight ?? 0, keys, high: innerHeight, words: area?.value, line, caret, arrow, focused: Boolean(area) && document.activeElement === area, by: its?.scrollTop ?? 0, page: scrollY };
 	});
 	const at = part && (await middle(page, parts[part]).catch(() => undefined));
 	return { ...now, ...(at && { part: at.box }) };
@@ -155,6 +157,20 @@ async function hold(page: Page) {
 	return async (to: number) => { for (let n = 1; n <= 5; n++) await page.mouse.move(x + last + ((to - last) * n) / 5, y); last = to; await still(page); };
 }
 
+/** Its name beside its part, and the box in the area all the way there. */
+async function goesAlong({ page, tell, check }: Kit, now: Now, places: string[], isNew: boolean) {
+	const tops = places.map((one) => /^-?\d+,(-?\d+)\+(\d+)/.exec(one)).filter((one) => one !== null).map(([, y, h]) => [Number(y), Number(y) + Number(h)] as const);
+	const over = tops.filter(([y]) => y < now.stage.y);
+	const under = tops.slice(1).filter(([, end]) => end > footOf(now));
+	check(!over.length, `it lay over the toolbar on the way, at ${over.map(([y]) => y).join(', ')}`);
+	if (under.length) tell(`behind the keyboard on the way, to ${under.map(([, end]) => end).join(', ')}`);
+	if (!isNew || !now.part || !now.box) return;
+	const name = await page.locator('.marks em').first().boundingBox();
+	const { part, box } = now;
+	tell(`its name is at ${show(name ?? undefined)}, its part at ${show(part)}`);
+	check(name && (Math.abs(name.y + name.height + 4 - part.y) < 3 || Math.abs(part.y + part.height + 5 - name.y) < 3), 'its name is not by its part');
+	check(name && (name.y >= box.y + box.height || name.y + name.height <= box.y), 'its name is behind the box');
+}
 // --- The side it opens on.
 for (const [size, places] of Object.entries({ wide: [60, 300, 430, 700], desktop: [60, 250, 330, 560], low: [60, 180, 300], lower: [60, 150, 240] })) {
 	for (const y of places) attempt('sides', `a note with replies, ${size}, its part at ${y}`, { size, replies: 3 }, async (kit) => {
@@ -186,7 +202,9 @@ for (const y of [120, 420, 640, 900]) for (const what of ['reply', 'new'] as con
 	await watch(page);
 	await keyboard(page, 420);
 	const now = await read(page, 'sixth');
-	tell(`up: ${says(now)}; by way of ${some(await watched(page))}`);
+	const way = await watched(page);
+	tell(`up: ${says(now)}; by way of ${some(way)}`);
+	await goesAlong(kit, now, way, what === 'new');
 	inArea(kit, now, 'the keyboard up');
 	check((now.line ?? 0) > 0.95 && now.arrow, 'the keyboard up: the field is not in sight');
 	check(sideOf(now) !== 'on' || due(now, what === 'new') === 'on', 'the keyboard up: it lies on its part');
@@ -303,6 +321,7 @@ for (const size of ['desktop', 'low', 'tablet'] as const) for (const from of [84
 		check(now.arrow, `${n} lines: the arrow is out of sight`);
 	}
 	await shot();
+	await upAndBack(kit, part, 4);
 });
 
 // --- From one to another, and from begun to found.
@@ -423,8 +442,7 @@ for (const part of ['name', 'second'] as const) for (const what of ['new', 'repl
 	inArea(kit, now, 'the keyboard up');
 	check((now.line ?? 0) > 0.95 && now.arrow, 'the keyboard up: the field is not in sight');
 	check(now.words === 'Half of it', 'its words are gone');
-	const name = await page.locator('.marks em').first().boundingBox().catch(() => null);
-	if (what === 'new') tell(`its name is at ${show(name ?? undefined)}`);
+	await goesAlong(kit, now, places, what === 'new');
 	await shot('up');
 	await keyboard(page, 0);
 	const down = await read(page, part);
@@ -467,6 +485,115 @@ for (const [what, { name, shows, ...its }] of Object.entries(others)) for (const
 	tell(`${side}, ${now.all <= Math.ceil(now.box.height) + 1 ? 'whole' : `scrolls ${now.all}`}, ${show(now.box)}; button ${show(by)}; window ${now.wide}×${now.high}`);
 	check(now.box.x >= 7.4 && now.box.y >= 7.4 && now.box.x + now.box.width <= now.wide - 7.4 && now.box.y + now.box.height <= now.high - 7.4, 'it leaves the window');
 	check(side !== 'on', 'it lies on its button');
+	await shot();
+});
+
+// --- The field in what scrolls around it.
+const pathOf = async (page: Page) => (await watched(page)).filter((one) => !['none', 'unseen'].includes(one));
+const inside2 = (page: Page) => inside(page).locator('html').evaluate(() => scrollY);
+const eight = (word: string) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${word} ${n} of eight`).join('\n');
+const shows = ({ check }: Kit, now: Now, when: string) => { check((now.line ?? 0) > 0.95 && now.arrow, `${when}: its foot is not in sight: the line ${Math.round((now.line ?? 0) * 100)}%, the arrow ${now.arrow ? 'in' : 'OUT'}`); check(now.focused, `${when}: the field has not the keyboard`); };
+/** Changes a line further up, then goes on at the end. */
+async function upAndBack(kit: Kit, part: Part, up: number) {
+	const { page, tell, check } = kit;
+	for (let n = 0; n < up; n++) await page.keyboard.press('ArrowUp');
+	await still(page, 150);
+	await page.keyboard.insertText(' and');
+	await still(page, 250);
+	const now = await read(page, part);
+	tell(`${up} up and a word: scrolled ${round(now.by)}, that line ${Math.round((now.caret ?? 0) * 100)}%; ${says(now)}`);
+	check((now.caret ?? 0) > 0.95, `${up} up: the line being changed is ${Math.round((now.caret ?? 0) * 100)}% in sight`);
+	await page.keyboard.insertText(' more');
+	await still(page, 250);
+	const again = await read(page, part);
+	check((again.caret ?? 0) > 0.95 && Math.abs(again.by - now.by) < 1, `${up} up, one more word: it scrolled ${round(now.by)} to ${round(again.by)}, the line ${Math.round((again.caret ?? 0) * 100)}%`);
+	await field(page).evaluate((node) => (node as HTMLTextAreaElement).setSelectionRange(1e6, 1e6));
+	await page.keyboard.insertText('.');
+	await still(page, 250);
+	const last = await read(page, part);
+	tell(`at the end again: ${says(last)}`);
+	shows(kit, last, 'at the end again');
+}
+for (const [size, y] of [['lower', 150], ['low', 180], ['desktop', 250]] as const) for (const what of ['Reply', 'Edit'] as const) attempt('field', `reading, then ${what}, ${size}, its part at ${y}`, { size, replies: 3 }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	const glass = await inside2(page);
+	tell(`reading: ${says(await read(page, 'fourth'))}`);
+	await watch(page);
+	if (what === 'Reply') await reply(page);
+	else {
+		await popover(page).getByRole('button', { name: 'More actions' }).first().click();
+		await page.getByRole('menuitem', { name: 'Edit' }).click();
+		await field(page).waitFor();
+		await still(page, 450);
+	}
+	const now = await read(page, 'fourth');
+	tell(`${what}: scrolled ${round(now.by)}; ${says(now)}`);
+	shows(kit, now, what);
+	inArea(kit, now, what);
+	if (isWhole(now)) check(now.by === 0, `all of it fits, and it scrolled ${now.by}`);
+	await shot();
+	await field(page).fill(eight(what));
+	await still(page);
+	const then = await read(page, 'fourth');
+	tell(`eight lines: ${says(then)}`);
+	shows(kit, then, 'eight lines');
+	inArea(kit, then, 'eight lines');
+	await upAndBack(kit, 'fourth', 3);
+	await shot('eight');
+	check((await inside2(page)) === glass && (await read(page)).page === 0, 'the page or the prototype scrolled');
+	tell(`by way of ${some(await watched(page))}`);
+});
+for (const [size, from] of [['desktop', 84], ['desktop', 112], ['low', 84], ['wide', 400], ['tablet', 84]] as const) attempt('field', `half written, put away and gone on with, ${size}, its part ends ${from} over the foot`, { size, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const { stage } = await read(page);
+	const { box } = await middle(page, parts.fourth);
+	await putAt(page, 'fourth', stage.height - from - box.height);
+	const glass = await inside2(page);
+	await watch(page);
+	await begin(page, 'fourth');
+	const opens = await pathOf(page);
+	tell(`it opens by way of ${some(opens)}`);
+	const first = await read(page, 'fourth');
+	check(first.by === 0, `it scrolled ${first.by} as it opened`);
+	await field(page).fill('Six 1\nSix 2\nSix 3\nSix 4\nSix 5\nSix 6');
+	await still(page);
+	const six = await read(page, 'fourth');
+	tell(`six lines: ${says(six)}`);
+	shows(kit, six, 'six lines');
+	await page.getByRole('textbox', { name: /^Message to/ }).click();
+	await field(page).waitFor({ state: 'detached' });
+	await still(page);
+	await watch(page);
+	await page.getByRole('button', { name: /^Go on writing/ }).first().evaluate((node) => (node as HTMLElement).click());
+	await field(page).waitFor();
+	await still(page, 60);
+	const early = await read(page, 'fourth');
+	await still(page, 500);
+	const now = await read(page, 'fourth');
+	tell(`gone on with, scrolled ${round(early.by)} at first, then ${round(now.by)}: ${says(now)}; by way of ${some(await pathOf(page))}`);
+	shows(kit, now, 'gone on with');
+	inArea(kit, now, 'gone on with');
+	if (isWhole(now)) check(now.by === 0, `all of it fits, and it scrolled ${now.by}`);
+	await upAndBack(kit, 'fourth', 4);
+	await shot();
+	check((await inside2(page)) === glass && (await read(page)).page === 0, 'the page or the prototype scrolled');
+});
+for (const what of ['new', 'reply'] as const) attempt('field', `a phone’s sheet with the keyboard up, eight lines, ${what}`, { size: 'phone', path: '/open/order', keys: true, long: true, replies: 3 }, async (kit) => {
+	const { page, tell, shot } = kit;
+	await putAt(page, 'second', 200);
+	if (what === 'new') await begin(page, 'second'); else { await note(page, 'second'); await reply(page); }
+	await keyboard(page, 336);
+	const now = await read(page, 'second');
+	tell(`the keyboard up: ${says(now)}`);
+	shows(kit, now, 'the keyboard up');
+	await field(page).fill(eight('Line'));
+	await still(page);
+	const then = await read(page, 'second');
+	tell(`eight lines: ${says(then)}`);
+	shows(kit, then, 'eight lines');
+	await upAndBack(kit, 'second', 3);
 	await shot();
 });
 

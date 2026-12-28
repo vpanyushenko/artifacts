@@ -45,11 +45,17 @@ jobs:
         part:
           - { keeps: sides, only: "^sides:" }
           - { keeps: keyboard, only: "^(keyboard|above):" }
-          - { keeps: bottom, only: "^edges: zoomed past the bottom" }
+          - { keeps: edges, only: "^edges:" }
           - { keeps: window, only: "^window:", most: 2 }
           - { keeps: switch, only: "^(switch|replies):" }
           - { keeps: typing, only: "^typing:" }
-          - { keeps: own, only: "^others: a comment" }
+          - { keeps: field, only: "^field:" }
+          - { keeps: others, only: "^others:" }
+          - { keeps: places-1, script: places, part: 0/2 }
+          - { keeps: places-2, script: places, part: 1/2 }
+          - { keeps: own-1, script: tries, part: 0/3 }
+          - { keeps: own-2, script: tries, part: 1/3 }
+          - { keeps: own-3, script: tries, part: 2/3 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
