@@ -76,7 +76,9 @@
 	 */
 	function place() {
 		const at = inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
-		return at && { ...at, x: Math.min(at.x, innerWidth - edge), y: Math.min(at.y, innerHeight - edge) };
+		return (
+			at && { ...at, x: Math.min(at.x, innerWidth - edge), y: Math.min(at.y, innerHeight - edge) }
+		);
 	}
 
 	let isOpen = $state(true);
