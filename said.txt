@@ -1,0 +1,34 @@
+(node:3686) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+MOVED divider, low, note on fifth, open: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED divider, low, note on fifth, divider -60: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 453,86,827,454
+MOVED divider, low, note on fifth, divider -140: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 373,86,907,454
+MOVED divider, low, note on fifth, divider -220: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 293,86,987,454
+MOVED divider, low, note on fifth, divider -60: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 453,86,827,454
+MOVED divider, low, note on fifth, divider 80: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 593,86,687,454
+MOVED divider, low, note on fifth, divider 200: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 713,86,567,454
+MOVED divider, low, note on fifth, divider 320: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 833,86,447,454
+MOVED divider, low, note on fifth, divider 0: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED divider, low, note on fifth, let go: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 513,86,767,454
+STAYS window, desktop, note on fifth, the window 1020×800: gone before
+STAYS window, desktop, note on fifth, the window 800×800: gone before
+STAYS window, desktop, note on fifth, the window 1280×800: gone before
+STAYS window, desktop, note on fifth, the window 1280×500: gone before
+STAYS window, desktop, note on fifth, the window 980×600: gone before
+STAYS window, desktop, note on fifth, the window 1280×800: gone before
+MOVED window, desktop, note on name, the window 1280×500: by 0, 10, 0, 0; box 533,124,330,368, part 533,102,184.1,24, stage 513,86,767,414
+MOVED zoom, low, note on fifth, open: by 0, 10, 0, 0; box 942,164,330,368, part 1194.9,291,65.1,44, stage 513,86,767,454
+STAYS zoom, low, note on fifth, divider 80: gone before
+STAYS zoom, low, note on fifth, divider 200: gone before
+STAYS zoom, low, note on fifth, divider 0: gone before
+STAYS zoom, low, note on fifth, let go: gone before
+STAYS zoom, tablet, note on change, divider 80: gone before
+STAYS zoom, tablet, note on change, divider 200: gone before
+STAYS zoom, tablet, note on change, divider 0: gone before
+STAYS zoom, tablet, note on change, let go: gone before
+STAYS zoom, tablet, note on pay, divider 80: gone before
+STAYS zoom, tablet, note on pay, divider 200: gone before
+STAYS zoom, tablet, note on pay, divider 0: gone before
+STAYS zoom, tablet, note on pay, let go: gone before
+
+25 scenes in firefox: 149 places as before, 12 moved, 0 out, 0 went wrong
