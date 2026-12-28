@@ -6,7 +6,7 @@ import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pick
 
 const engine = process.env.BROWSER || 'chromium';
 mkdirSync(join(out, 'pics'), { recursive: true });
-Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, short: { viewport: { width: 1180, height: 420 }, hasTouch: true, isMobile: true }, flat: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, short: { viewport: { width: 1180, height: 480 }, hasTouch: true, isMobile: true }, flat: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
 const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
 type Part = keyof typeof parts;
 const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
@@ -1439,7 +1439,7 @@ for (const less of [-8, 8, 20, 36, 60]) attempt('slid', `a tablet at Phone size,
 	await shot('six');
 });
 // Read further up, then written in: it goes to its end, where the field and its arrow are.
-for (const size of ['lower', 'short'] as const) for (const y of [60, 150, 240]) for (const what of ['edit', 'reply'] as const) attempt('up', `scrolled up to read, then ${what}, a 420 px window${size === 'short' ? ', by touch' : ''}, its part at ${y}`, { size, replies: 3, wordy: true }, async (kit) => {
+for (const size of ['lower', 'short'] as const) for (const y of size === 'lower' ? [60, 150, 240] : [60, 150, 180, 240]) for (const what of ['edit', 'reply'] as const) attempt('up', `scrolled up to read, then ${what}, a ${size === 'short' ? '480 px window, by touch' : '420 px window'}, its part at ${y}`, { size, replies: 3, wordy: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'fourth', y);
 	await note(page, 'fourth');

@@ -3,13 +3,13 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-slid
+  group: trial-28-up
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
-  OUT: -slid
+  OUT: -up
   LAST: de095d96b48067d3c6d73fe7e8f1dc36b2b272ac
 jobs:
   build:
