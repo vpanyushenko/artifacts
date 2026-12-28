@@ -662,6 +662,78 @@ for (const [name, { size, y, isWriting, inner, outer }] of Object.entries(reads)
 	await shot();
 });
 
+// --- A long talk opens at what was said last, from the first frame it's seen in.
+const frames = (page: Page) => page.evaluate(() => {
+	const its = window as never as { ends: string[]; stopEnds: () => void };
+	its.ends = [];
+	let frame = 0;
+	const look = () => {
+		const box = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+		const talk = box?.querySelector('.talk');
+		if (box && talk) {
+			const last = [...talk.children].at(-1)?.getBoundingClientRect();
+			const [a, b] = [box.getBoundingClientRect(), talk.getBoundingClientRect()];
+			// How far the last words' end is under what shows of them, and the comment that's in it.
+			const now = `${talk.textContent?.trim().split(':')[0]} ${last ? Math.round(last.bottom - Math.min(a.bottom, b.bottom)) : '?'}`;
+			if (its.ends.at(-1) !== now) its.ends.push(now);
+		}
+		frame = requestAnimationFrame(look);
+	};
+	look();
+	its.stopEnds = () => cancelAnimationFrame(frame);
+});
+const ends = (page: Page) => page.evaluate(() => { const its = window as never as { ends: string[]; stopEnds: () => void }; its.stopEnds(); return its.ends; });
+const isShown = (seen: string[]) => seen.length > 0 && seen.every((one) => Number(one.split(' ').at(-1)) <= 8);
+for (const [size, y, more] of [['desktop', 250, {}], ['desktop', 330, {}], ['wide', 700, {}], ['low', 180, {}], ['lower', 150, {}], ['lower', 240, {}], ['tablet', 420, {}], ['phone', 200, { path: '/open/order' }]] as const) attempt('opens', `at what was said last, ${size}, its part at ${y}`, { size, replies: 3, long: true, ...more }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await frames(page);
+	await note(page, 'fourth');
+	const first = await ends(page);
+	tell(`as it opens, the last words end this far out of sight: ${first.join(' → ')}; ${says(await read(page, 'fourth'))}`);
+	check(isShown(first), `what was said last did not show: ${first.join(' → ')}`);
+	await shot();
+	// Read further up, then answered and taken back.
+	await reply(page);
+	await field(page).press('Escape').catch(() => undefined);
+	if (await field(page).count()) await page.getByRole('button', { name: 'Cancel' }).first().click();
+	await still(page, 400);
+	await frames(page);
+	await still(page, 100);
+	const back = await ends(page);
+	tell(`a reply taken back: ${back.join(' → ')}`);
+	check(isShown(back), `after a reply taken back: ${back.join(' → ')}`);
+	if (size === 'phone') return;
+	await popover(page).evaluate((node) => { node.scrollTop = 0; const talk = node.querySelector('.talk'); if (talk) talk.scrollTop = 0; });
+	await still(page, 200);
+	await frames(page);
+	await note(page, 'second');
+	const next = (await ends(page)).filter((one) => one.startsWith('second'));
+	tell(`another in its place: ${next.join(' → ')}; ${says(await read(page, 'second'))}`);
+	check(isShown(next), `another in its place: ${next.join(' → ')}`);
+});
+for (const [size, y] of [['lower', 150], ['desktop', 250]] as const) attempt('opens', `the field stays where it is as replies come in over it, ${size}`, { size, replies: 0, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill('Mine 1\nMine 2\nMine 3');
+	await still(page);
+	const at = () => popover(page).evaluate((node) => Math.round(node.getBoundingClientRect().bottom - (node.querySelector('.field')?.getBoundingClientRect().bottom ?? 0)));
+	const was = await at();
+	tell(`at first: the field ends ${was} over the box's foot; ${says(await read(page, 'fourth'))}`);
+	for (let n = 1; n <= 3; n++) {
+		await page.evaluate(async ({ n, words }) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: { id: crypto.randomUUID?.() ?? `other-${n}`, words } }) }); }, { n, words: `${n}. ${wide(1)}` });
+		await still(page, 700);
+		const now = await read(page, 'fourth');
+		const by = await at();
+		tell(`${n} more: the field ends ${by} over the box's foot; ${says(now)}`);
+		check(Math.abs(by - was) < 2, `${n} more: the field moved from ${was} to ${by} over the box's foot`);
+		shows(kit, now, `${n} more`);
+	}
+	await shot();
+});
+
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);

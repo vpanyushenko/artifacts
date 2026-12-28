@@ -42,13 +42,20 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - { keeps: typing, only: "^typing:", browser: chromium }
-          - { keeps: field, only: "^field:", browser: chromium }
+          - { keeps: opens, only: "^opens:", browser: chromium }
+          - { keeps: opens, only: "^opens:", browser: firefox }
+          - { keeps: opens, only: "^opens:", browser: webkit }
           - { keeps: reading, only: "^(reading|replies):", browser: chromium }
           - { keeps: reading, only: "^(reading|replies):", browser: firefox }
           - { keeps: reading, only: "^(reading|replies):", browser: webkit }
-          - { keeps: own-3a, script: tries, part: 2/6, browser: webkit }
-          - { keeps: own-3b, script: tries, part: 5/6, browser: webkit }
+          - { keeps: field, only: "^field:", browser: chromium }
+          - { keeps: field, only: "^field:", browser: firefox }
+          - { keeps: field, only: "^field:", browser: webkit }
+          - { keeps: sides, only: "^(sides|switch):", browser: chromium }
+          - { keeps: sides, only: "^(sides|switch):", browser: firefox }
+          - { keeps: sides, only: "^(sides|switch):", browser: webkit }
+          - { keeps: keyboard, only: "^(keyboard|above):", browser: chromium }
+          - { keeps: keyboard, only: "^(keyboard|above):", browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
