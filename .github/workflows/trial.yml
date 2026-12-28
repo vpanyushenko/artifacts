@@ -13,24 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { keeps: above-main-chromium, browser: chromium, before: 7cd9ce123c250b03eb5c4448f7bdc4c5f2e9dd22, only: "^above", run: "node trial/places.ts" }
-          - { keeps: round-chromium-0, browser: chromium, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "0/5", run: "node trial/places.ts" }
-          - { keeps: round-chromium-1, browser: chromium, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "1/5", run: "node trial/places.ts" }
-          - { keeps: round-chromium-2, browser: chromium, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "2/5", run: "node trial/places.ts" }
-          - { keeps: round-chromium-3, browser: chromium, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "3/5", run: "node trial/places.ts" }
-          - { keeps: round-chromium-4, browser: chromium, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "4/5", run: "node trial/places.ts" }
-          - { keeps: above-main-firefox, browser: firefox, before: 7cd9ce123c250b03eb5c4448f7bdc4c5f2e9dd22, only: "^above", run: "node trial/places.ts" }
-          - { keeps: round-firefox-0, browser: firefox, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "0/5", run: "node trial/places.ts" }
-          - { keeps: round-firefox-1, browser: firefox, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "1/5", run: "node trial/places.ts" }
-          - { keeps: round-firefox-2, browser: firefox, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "2/5", run: "node trial/places.ts" }
-          - { keeps: round-firefox-3, browser: firefox, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "3/5", run: "node trial/places.ts" }
-          - { keeps: round-firefox-4, browser: firefox, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "4/5", run: "node trial/places.ts" }
-          - { keeps: above-main-webkit, browser: webkit, before: 7cd9ce123c250b03eb5c4448f7bdc4c5f2e9dd22, only: "^above", run: "node trial/places.ts" }
-          - { keeps: round-webkit-0, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "0/5", run: "node trial/places.ts" }
-          - { keeps: round-webkit-1, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "1/5", run: "node trial/places.ts" }
-          - { keeps: round-webkit-2, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "2/5", run: "node trial/places.ts" }
-          - { keeps: round-webkit-3, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "3/5", run: "node trial/places.ts" }
-          - { keeps: round-webkit-4, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, part: "4/5", run: "node trial/places.ts" }
+          - { keeps: twice-webkit-1, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, only: "^(still, desktop, reply on name|divider, low, note on second)$", run: "node trial/places.ts" }
+          - { keeps: twice-webkit-2, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, only: "^(still, desktop, reply on name|divider, low, note on second)$", run: "node trial/places.ts" }
+          - { keeps: twice-webkit-3, browser: webkit, before: 9eaf5edd9e348bfa0e04866d62aca8396dc4af6f, only: "^(still, desktop, reply on name|divider, low, note on second)$", run: "node trial/places.ts" }
     defaults:
       run:
         shell: bash
