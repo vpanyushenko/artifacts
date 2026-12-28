@@ -101,27 +101,44 @@
 		// A keyboard on the screen leaves room for fewer.
 		const most = touched.current ? 4 : 5;
 		const { lineHeight, direction } = getComputedStyle(said);
-		isLong = said.offsetHeight > most * px(lineHeight);
-		isUnder = !isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * px(lineHeight);
+		const line = px(lineHeight);
+		isLong = said.offsetHeight > most * line;
+		isUnder = !isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * line;
 		isRtl = direction === 'rtl';
 		const all = lined.firstElementChild?.clientHeight ?? 0;
 		const shown = Math.min(all, px(getComputedStyle(lined).maxHeight) || all);
-		isShort = holds.clientHeight < shown + px(getComputedStyle(row).flexBasis) - 1;
+		const lacks = shown + px(getComputedStyle(row).flexBasis) - holds.clientHeight;
+		isShort = lacks > 1;
+		whole.style.setProperty('--spare', `${(lined.clientHeight - line) / 2}px`);
 		// What's said is whole where that leaves a line of words, or else a line of each.
 		whole.classList.remove('cut');
 		let takes = px(getComputedStyle(holds).minHeight);
 		for (const one of whole.querySelectorAll('.says')) takes += one.scrollHeight;
 		const room = px(getComputedStyle(whole).getPropertyValue('--tg-popover-room'));
 		whole.classList.toggle('cut', takes > room);
+		let unseen = isShort ? lacks : 0;
+		for (const one of whole.querySelectorAll('.before, .says')) {
+			unseen += one.scrollHeight - one.clientHeight;
+		}
+		whole.style.setProperty('--unseen', `${unseen}px`);
 	}
 	$effect(() => {
 		void [words, trouble, note, off];
 		measure();
 	});
 	$effect(() => {
+		void before;
 		const sees = new ResizeObserver(measure);
-		for (const one of [whole, holds, said?.parentElement]) if (one) sees.observe(one);
+		const read = whole?.querySelector('.before > div');
+		for (const one of [whole, read, holds, said?.parentElement]) if (one) sees.observe(one);
 		return () => sees.disconnect();
+	});
+	$effect(() => {
+		void words;
+		// WebKit can leave the last line out of sight as it's written.
+		if (document.activeElement === field && field?.selectionStart === words.length) {
+			lined?.scrollTo({ top: 0 });
+		}
 	});
 
 	/** What it said as its last line was drawn. While it says that, the line is what came last. */
@@ -172,7 +189,7 @@
 	{/if}
 	{#if touched.current}
 		<!-- With a keyboard Escape does this, ⌘Z takes a line back, and so does the drawing's own label. -->
-		<header class="flex items-center gap-5 py-2.5 pr-2.5">
+		<header class="flex items-center gap-5 pr-2.5">
 			<small class="flex-1 text-[13px]">{its.title}</small>
 			{#if onundo}
 				<Button icon={Undo2} ariaLabel="Undo the last line" onclick={onundo} />
@@ -204,7 +221,7 @@
 					bind:value={words}
 					onkeydown={press}
 					class={[
-						'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
+						'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 wrap-anywhere shadow-none',
 						'ring-0 focus:ring-0 focus-visible:ring-0',
 						'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
 					].join(' ')}
@@ -243,12 +260,21 @@
 	   down to a line, the space around what's said, and what's over the words on a touch screen. */
 	.write {
 		display: flex;
+		position: relative;
 		flex-direction: column;
 		min-height: 0;
 	}
 
 	.write::before {
 		flex: 0 10000000000 var(--edge, 0px);
+		content: "";
+	}
+
+	/* In the kit's box, which goes by how tall all of it is: as tall as what's out of sight in it. */
+	.write::after {
+		position: absolute;
+		bottom: 100%;
+		height: calc(var(--unseen, 0px) * var(--counts, 0));
 		content: "";
 	}
 
@@ -272,7 +298,7 @@
 	}
 
 	header {
-		flex: 0 100 auto;
+		flex: 0 100 2.75rem;
 		min-height: 0;
 		overflow: hidden;
 	}
@@ -280,6 +306,7 @@
 	/* No lower than the arrow. */
 	.field {
 		--above: 0.25rem;
+		--below: clamp(0px, var(--spare, 1rem), var(--above));
 		display: flex;
 		position: relative;
 		flex: 0 1000000 auto;
@@ -320,8 +347,14 @@
 		grid-area: 1 / 1;
 	}
 
+	/* The last line is whole, and beside the arrow, in a field as low as that. All of it is as tall as ever. */
+	.same,
+	.both :global(textarea) {
+		padding-top: calc(2 * var(--above) - var(--below));
+		padding-bottom: var(--below);
+	}
+
 	.same {
-		padding-block: var(--above);
 		visibility: hidden;
 		overflow-wrap: anywhere;
 		white-space: pre-wrap;

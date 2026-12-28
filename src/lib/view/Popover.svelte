@@ -57,8 +57,8 @@
 	});
 
 	/**
-	 * Which comment it has its side for. The kit goes by how tall all of it is, so what's written there takes
-	 * no less than that until then.
+	 * Which comment it has its side for. The kit goes by how tall all of it is, and what's out of sight in
+	 * what's written is only measured as it's drawn, so until then that takes no less than all of it.
 	 */
 	let placed = $state<string>();
 	$effect(() => {
@@ -93,8 +93,8 @@
 		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
 		'pointer-events-auto z-40 cursor-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
 		// Laid out from its end, a long talk opens at what was said last.
-		'flex-col-reverse overflow-y-auto overscroll-contain [overflow-anchor:none]',
-		writing ? 'ring-primary' : '',
+		'flex-col-reverse overscroll-contain [overflow-anchor:none]',
+		writing ? 'overflow-y-hidden ring-primary' : 'overflow-y-auto',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
 	{@attach (node: HTMLElement) => {
@@ -111,7 +111,7 @@
 			writing
 				? 'flex min-h-0 flex-col pl-3 [--edge:0.3125rem]'
 				: 'px-3 py-(--pad) [--pad:0.5rem] pointer-coarse:[--pad:0.625rem]',
-			{ 'shrink-0': !writing || placed !== of },
+			writing && placed === of ? '[--counts:1]' : 'shrink-0',
 		]}
 	>
 		{@render children()}
