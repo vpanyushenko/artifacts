@@ -1,0 +1,105 @@
+(node:2802) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    follow: the window made lower as someone writes at its end, new
+    after
+      at first: under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 100%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 100%; on, whole, 330×118 at 533,174; part 137.8×22.4 at 533,206.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    follow: the window made lower as someone writes at its end, reply
+    after
+      at first: under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 100%; over, whole, 330×198 at 533,94; part 137.8×22.4 at 533,336.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  300 high: its foot is not in sight: the line 0%, the arrow OUT
+      at first: under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,286; part 137.8×22.4 at 533,336.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,186; part 137.8×22.4 at 533,336.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,126; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; on, scrolls 306, 330×298 at 533,94; part 137.8×22.4 at 533,336.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 0%; over, scrolls 306, 330×198 at 533,94; part 137.8×22.4 at 533,336.4; area 767×214 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      440 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,126; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    follow: the window made lower as someone writes four lines up, reply
+    after
+      at first: under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 100%; over, whole, 330×198 at 533,94; part 137.8×22.4 at 533,336.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; over, whole, 330×232.4 at 533,94; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  300 high: the line being changed is 0% in sight
+      at first: under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,286; part 137.8×22.4 at 533,336.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,186; part 137.8×22.4 at 533,336.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,126; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; on, scrolls 306, 330×298 at 533,94; part 137.8×22.4 at 533,336.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 0%; over, scrolls 306, 330×198 at 533,94; part 137.8×22.4 at 533,336.4; area 767×214 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      440 high: scrolled 0, the caret's line 100%; on, whole, 330×306 at 533,126; part 137.8×22.4 at 533,336.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; under, whole, 330×306 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    follow: the window made lower as someone reads, a reply half written
+    after
+      400 high: scrolled 20, 68 from its end, at first 10,68; over, whole, 330×132.4 at 533,94; part 137.8×22.4 at 533,236.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      380 high: scrolled 20, 68 from its end, at first 10,68; over, whole, 330×132.4 at 533,94; part 137.8×22.4 at 533,236.4; area 767×294 at 513,86; the line 100%, the arrow in sight
+      420 high: scrolled 20, 68 from its end, at first 10,68; over, whole, 330×132.4 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+    before
+      400 high: scrolled 0, 0 from its end, at first 0,0; on, whole, 330×226 at 533,166; part 137.8×22.4 at 533,236.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      380 high: scrolled 0, 0 from its end, at first 0,0; on, whole, 330×226 at 533,146; part 137.8×22.4 at 533,236.4; area 767×294 at 513,86; the line 100%, the arrow in sight
+      420 high: scrolled 0, 0 from its end, at first 0,0; on, whole, 330×226 at 533,186; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+WRONG follow: the window made lower as someone writes four lines up, new
+    after
+  NO  300 high: the line being changed is 0% in sight
+  NO  440 high: the line being changed is 0% in sight
+  NO  800 high: the line being changed is 0% in sight
+      at first: under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 0%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 0%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 0%; over, whole, 330×78.4 at 533,94; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      600 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×514 at 513,86; the line 100%, the arrow in sight
+      500 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×414 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      400 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      300 high: scrolled 0, the caret's line 100%; on, whole, 330×118 at 533,174; part 137.8×22.4 at 533,206.4; area 767×214 at 513,86; the line 100%, the arrow in sight
+      440 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×354 at 513,86; the line 100%, the arrow in sight
+      800 high: scrolled 0, the caret's line 100%; under, whole, 330×118 at 533,238.8; part 137.8×22.4 at 533,206.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    follow: a sheet made narrower, so its words take more lines
+    after
+      500 wide: under, whole, 500×312 at 0,488; part 137.8×22.4 at 20,150.4; area 500×800 at 0,0; the line 100%, the arrow in sight
+      440 wide: under, whole, 440×312 at 0,488; part 137.8×22.4 at 20,150.4; area 440×800 at 0,0; the line 100%, the arrow in sight
+      400 wide: under, whole, 400×340 at 0,460; part 137.8×22.4 at 20,150.4; area 400×800 at 0,0; the line 100%, the arrow in sight
+      340 wide: under, whole, 340×340 at 0,460; part 137.8×22.4 at 20,150.4; area 340×800 at 0,0; the line 100%, the arrow in sight
+    before
+      500 wide: under, whole, 500×312 at 0,488; part 137.8×22.4 at 20,150.4; area 500×800 at 0,0; the line 100%, the arrow in sight
+      440 wide: under, whole, 440×312 at 0,488; part 137.8×22.4 at 20,150.4; area 440×800 at 0,0; the line 100%, the arrow in sight
+      400 wide: under, whole, 400×340 at 0,460; part 137.8×22.4 at 20,150.4; area 400×800 at 0,0; the line 100%, the arrow in sight
+      340 wide: under, whole, 340×340 at 0,460; part 137.8×22.4 at 20,150.4; area 340×800 at 0,0; the line 100%, the arrow in sight
+
+6 tried in chromium, 1 went wrong
