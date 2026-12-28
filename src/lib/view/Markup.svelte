@@ -26,6 +26,7 @@
 	import CommentList from './CommentList.svelte';
 	import CommentMenu from './CommentMenu.svelte';
 	import { type Comments, type Leaves, newId } from './comments.svelte.ts';
+	import { atFoot } from './foot.ts';
 	import { drawsWith } from './holding.ts';
 	import { lineOf as asLine, type Does, doesOf, type How, type Line } from './lines.ts';
 	import { type Link, scaled } from './link.svelte.ts';
@@ -1270,7 +1271,7 @@
 
 {#snippet troubled(above = '')}
 	{#if trouble}
-		<p role="alert" class={['my-0.5 text-xs text-red-900', above]}>{trouble}</p>
+		<p role="alert" class={['my-0.5 text-xs text-red-900', above]} {@attach atFoot}>{trouble}</p>
 	{/if}
 {/snippet}
 
