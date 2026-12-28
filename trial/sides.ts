@@ -41,7 +41,8 @@ async function read(page: Page, part?: Part): Promise<Now> {
 		let [line, caret]: (number | undefined)[] = [];
 		if (its && said && lines) {
 			// How much of the last line written is in sight, of 1.
-			const rows = [...said.getClientRects()];
+			// One a line: Chromium gives a break one of its own.
+			const rows = [...said.getClientRects()].filter((one, at, all) => !at || one.top > (all[at - 1]?.top ?? 0) + 5);
 			const [a, b] = [its.getBoundingClientRect(), lines.getBoundingClientRect()];
 			const inSight = (one?: DOMRect) => one && Math.max(0, Math.min(one.bottom, a.bottom, b.bottom, innerHeight - keys) - Math.max(one.top, a.top, b.top)) / one.height;
 			line = inSight(rows.at(-1));
@@ -597,45 +598,66 @@ for (const what of ['new', 'reply'] as const) attempt('field', `a phone’s shee
 	await shot();
 });
 
-// --- What someone reads in a box that scrolls stays where it is.
-for (const [size, y] of [['lower', 150], ['low', 180]] as const) for (const isWriting of [false, true]) attempt('reading', `scrolled partway, ${size}${isWriting ? ', a reply half written' : ''}`, { size, replies: 3 }, async (kit) => {
+// --- What someone reads in a box that scrolls stays where it is. At the end, what's said next is followed.
+type Read = { size: string; y: number; isWriting: boolean; inner: number; outer: number };
+const reads: Record<string, Read> = {
+	'the box scrolled partway, lower': { size: 'lower', y: 150, isWriting: false, inner: 1e6, outer: 60 },
+	'the box scrolled partway, low': { size: 'low', y: 180, isWriting: false, inner: 1e6, outer: 30 },
+	'the box scrolled partway, a reply half written, lower': { size: 'lower', y: 150, isWriting: true, inner: 1e6, outer: 10 },
+	'the talk scrolled up, desktop': { size: 'desktop', y: 250, isWriting: false, inner: 30, outer: 0 },
+	'the talk scrolled up, a reply half written, desktop': { size: 'desktop', y: 250, isWriting: true, inner: 30, outer: 0 },
+	'both scrolled, lower': { size: 'lower', y: 150, isWriting: false, inner: 30, outer: 60 },
+	'at the end, desktop': { size: 'desktop', y: 250, isWriting: false, inner: 1e6, outer: 0 },
+	'at the end, a reply half written, desktop': { size: 'desktop', y: 250, isWriting: true, inner: 1e6, outer: 0 },
+	'at the end, lower': { size: 'lower', y: 150, isWriting: false, inner: 1e6, outer: 1e6 },
+};
+for (const [name, { size, y, isWriting, inner, outer }] of Object.entries(reads)) attempt('reading', name, { size, replies: 3 }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'fourth', y);
 	await note(page, 'fourth');
-	if (isWriting) { await reply(page); await field(page).fill(eight('Mine')); await still(page); }
-	const room = await popover(page).evaluate((node) => node.scrollHeight - node.clientHeight);
-	const to = Math.min(60, Math.floor(room / 2));
-	check(room > 10, `it scrolls by ${room} alone`);
-	await popover(page).evaluate((node, to) => { node.scrollTop = to; }, to);
+	const opened = await popover(page).evaluate((node) => { const talk = node.querySelector('.talk'); return talk ? talk.scrollHeight - talk.scrollTop - talk.clientHeight : -1; });
+	check(Math.abs(opened) < 2, `it opened ${opened} from its end`);
+	if (isWriting) { await reply(page); await field(page).fill('Mine, half written'); await still(page); }
+	await popover(page).evaluate((node, { inner, outer }) => { node.scrollTop = outer; const talk = node.querySelector('.talk'); if (talk) talk.scrollTop = inner; }, { inner, outer });
 	await still(page);
 	const at = async () => await popover(page).evaluate((node) => {
-		// The first words that show, and how far under the box's top they are.
-		const box = node.getBoundingClientRect();
-		const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-		for (let one = walk.nextNode(); one; one = walk.nextNode()) {
+		const talk = node.querySelector('.talk');
+		if (!talk) return { words: 'no talk', top: 0, end: false, by: '' };
+		// The first words of the talk that show, and how far under the box's top they are.
+		const [box, own] = [node.getBoundingClientRect(), talk.getBoundingClientRect()];
+		const from = Math.max(box.top, own.top);
+		const by = `${Math.round(node.scrollTop)}/${node.scrollHeight - node.clientHeight}, the talk ${Math.round(talk.scrollTop)}/${talk.scrollHeight - talk.clientHeight}`;
+		const end = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 2 && own.bottom <= box.bottom + 2;
+		for (const one of talk.querySelectorAll('p, button')) {
 			const range = document.createRange();
 			range.selectNodeContents(one);
-			const row = [...range.getClientRects()].find((row) => row.height > 4 && row.top >= box.top);
-			if (row) return { by: node.scrollTop, words: one.textContent?.trim().slice(0, 24) ?? '', top: row.top - box.top, all: node.scrollHeight };
+			const rows = [...range.getClientRects()].filter((row) => row.height > 4);
+			const n = rows.findIndex((row) => row.top >= from - 1);
+			if (n >= 0) return { words: `${[...talk.children].indexOf(one)}: ${one.textContent?.trim().slice(0, 18)} row ${n}`, top: (rows[n]?.top ?? 0) - box.top, end, by };
 		}
-		return { by: node.scrollTop, words: '', top: 0, all: node.scrollHeight };
+		return { words: '', top: 0, end, by };
 	});
 	const first = await at();
-	tell(`reading “${first.words}”, ${round(first.top)} under the top, scrolled ${round(first.by)} of ${room}; ${says(await read(page, 'fourth'))}`);
-	const stays = async (when: string) => {
+	tell(`reading “${first.words}”, ${round(first.top)} under the top${first.end ? ', the end in sight' : ''}, scrolled ${first.by}; ${says(await read(page, 'fourth'))}`);
+	check(first.end === name.startsWith('at the end'), `the end is ${first.end ? '' : 'not '}in sight`);
+	const stays = async (when: string, was = first) => {
 		const now = await at();
-		tell(`${when}: “${now.words}”, ${round(now.top)} under the top, scrolled ${round(now.by)}, all ${now.all}; ${says(await read(page, 'fourth'))}`);
-		check(now.words === first.words && Math.abs(now.top - first.top) < 1.5, `${when}: what was read moved, from “${first.words}” at ${round(first.top)} to “${now.words}” at ${round(now.top)}`);
+		tell(`${when}: “${now.words}”, ${round(now.top)} under the top${now.end ? ', the end in sight' : ''}, scrolled ${now.by}; ${says(await read(page, 'fourth'))}`);
+		check(now.words === was.words && Math.abs(now.top - was.top) < 1.5, `${when}: what was read moved, from “${was.words}” at ${round(was.top)} to “${now.words}” at ${round(now.top)}`);
 	};
 	for (let n = 1; n <= 2; n++) {
-		await page.evaluate(async ({ n, words }) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: { id: crypto.randomUUID?.() ?? `other-${n}`, words } }) }); }, { n, words: `${n}. ${wide(2)}` });
+		await page.evaluate(async ({ n, words }) => { await fetch('/prototypes/order/comments/comment-fourth', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: { id: crypto.randomUUID?.() ?? `other-${n}`, words } }) }); }, { n, words: `${n}. New: ${wide(1)}` });
 		await still(page, 700);
-		await stays(`${n} more from another window`);
+		if (!first.end) { await stays(`${n} more from another window`); continue; }
+		const now = await at();
+		tell(`${n} more: “${now.words}”, scrolled ${now.by}`);
+		check(/the talk (\d+)\/\1$/.test(now.by), `${n} more: the end was not followed: ${now.by}`);
 	}
+	const then = await at();
 	const { width, height } = page.viewportSize() ?? { width: 1280, height: 420 };
-	for (const [w, h] of [[width - 160, height], [width, height - 20], [width, height]] as const) { await page.setViewportSize({ width: w, height: h }); await still(page, 700); await stays(`the window ${w}×${h}`); }
+	for (const [w, h] of [[width - 160, height], [width, height]] as const) { await page.setViewportSize({ width: w, height: h }); await still(page, 700); await stays(`the window ${w}×${h}`, then); }
 	const drag = await hold(page);
-	for (const by of [-120, 60, 0]) { await drag(by); await stays(`the divider ${by}`); }
+	for (const by of [-120, 60, 0]) { await drag(by); await stays(`the divider ${by}`, then); }
 	await page.mouse.up();
 	await shot();
 });

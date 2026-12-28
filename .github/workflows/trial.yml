@@ -42,14 +42,13 @@ jobs:
       fail-fast: false
       matrix:
         part:
-          - { keeps: caret, script: caret, browser: chromium }
-          - { keeps: reading, only: "^reading:", browser: chromium }
-          - { keeps: reading, only: "^reading:", browser: firefox }
-          - { keeps: reading, only: "^reading:", browser: webkit }
-          - { keeps: late-1, only: "^switch: (begun|what)", browser: firefox }
-          - { keeps: late-2, only: "^switch: (begun|what)", browser: firefox }
-          - { keeps: left-1, only: "^edges: zoomed past the left", browser: webkit }
-          - { keeps: left-2, only: "^edges: zoomed past the left", browser: webkit }
+          - { keeps: typing, only: "^typing:", browser: chromium }
+          - { keeps: field, only: "^field:", browser: chromium }
+          - { keeps: reading, only: "^(reading|replies):", browser: chromium }
+          - { keeps: reading, only: "^(reading|replies):", browser: firefox }
+          - { keeps: reading, only: "^(reading|replies):", browser: webkit }
+          - { keeps: own-3a, script: tries, part: 2/6, browser: webkit }
+          - { keeps: own-3b, script: tries, part: 5/6, browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
