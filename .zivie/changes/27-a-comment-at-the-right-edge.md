@@ -1,1 +1,1 @@
-fix: A comment at the right edge stays open as you drag the divider
+fix: A comment at the right edge stays open as the window gets narrower
