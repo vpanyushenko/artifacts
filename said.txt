@@ -1,0 +1,54 @@
+ok    27: Size open, a press that opens the phone’s code leaves that alone, desktop
+ok    27: Size open, a press that opens the versions leaves that alone, desktop
+ok    27: the agents open, a press that opens Size leaves that alone, desktop
+ok    27: the phone’s code open, a press that opens Size leaves that alone, desktop
+ok    27: the prototypes open, a press that opens Size leaves that alone, desktop
+ok    27: the versions open, a press that opens the agents leaves that alone, desktop
+(node:2430) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    27: Size open, a press that opens the versions leaves that alone, tablet
+ok    27: Size open, a press that opens the phone’s code leaves that alone, tablet
+ok    27: the phone’s code open, a press that opens Size leaves that alone, tablet
+ok    27: the agents open, a press that opens Size leaves that alone, tablet
+ok    27: the versions open, a press that opens the agents leaves that alone, tablet
+ok    27: the prototypes open, a press that opens Size leaves that alone, tablet
+ok    27: Size open over words, a press that opens the versions closes Size alone
+      2 are open: the comment and the versions
+ok    27: the agents open over words, a press that opens Size closes the agents alone
+      2 are open: the comment and Size
+ok    27: Size open over words, a press that opens the phone’s code closes Size alone
+      2 are open: the comment and the phone’s code
+ok    27: a press on Undo the last line let go over the gray beside a phone’s screen takes nothing back, and the words stay
+      the button came up on: stage relative min-h-0 overflo
+ok    27: a press on Undo the last line let go over another number takes nothing back, and the words stay
+      the button came up on: [object SVGAnimatedString]
+ok    27: a press on Undo the last line let go over the chat takes nothing back, and the words stay
+      the button came up on: h-full overflow-y-auto overscr
+ok    27: a press on Undo the last line let go over the toolbar takes nothing back, and the words stay
+      the button came up on: relative flex items-center jus
+ok    27: Escape in the chat’s field keeps the words of a comment
+ok    27: a press on Undo the last line let go over the prototype takes nothing back, and the words stay
+      the button came up on: glass keeps-open outline-hidde
+ok    27: a right-click on Undo the last line leaves the words
+ok    27: Enter and Escape that end a composed word in a comment, as Safari sends them: desktop
+ok    27: a press on Undo the last line let go over the box itself takes nothing back, and the words stay
+      the button came up on: tg-touch-tall tg-touch-text bl
+ok    27: Enter and Escape that end a composed word in a comment, as Safari sends them: phone
+ok    27: Enter that ends a composed word in the chat, as Safari sends it, sends nothing
+      it is not sent
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Safari sends it
+      it stays open
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Chrome does
+      it stays open
+ok    27: a word really composed, in the chat and in a comment
+      heard:  Enter true 13 Delete true 46 Escape true 27
+ok    27: Try again leaves the phone’s code open, till it is there
+      it says: Scan it with your phone
+ok    27: a pick in the comment’s own menu closes the menu alone: Edit, then Delete
+ok    27: the agents’ menu stands by its button, at work too
+      at rest: 8 over it, 0 from its left
+      at work: 8 over it, 0 from its left
+ok    27: the notice’s close button says what it closes
+      it is called “Close this notice”
+
+All as it should be
