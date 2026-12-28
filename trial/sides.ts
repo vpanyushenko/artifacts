@@ -870,6 +870,48 @@ for (const what of ['read', 'written'] as const) attempt('follow', `in the dark,
 	await shot();
 });
 
+// --- How late a resize is heard: which part of it, and whether it comes right by itself.
+for (const burst of [1, 5, 15]) for (const size of ['desktop', 'wide'] as const) attempt('late', `the window made lower in ${burst}, ${size}`, { size, replies: 3, long: true }, async (kit) => {
+	const { page, tell, check } = kit;
+	await putAt(page, 'fourth', 250);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5');
+	await still(page);
+	const { width, height } = page.viewportSize() ?? { width: 1280, height: 800 };
+	const own = () => page.evaluate(() => {
+		const its = window as never as { frames: number; seen: number };
+		if (its.frames === undefined) {
+			its.frames = 0;
+			const count = () => { its.frames++; requestAnimationFrame(count); };
+			requestAnimationFrame(count);
+			const stage = document.querySelector('.stage');
+			if (stage) new ResizeObserver(([one]) => { its.seen = Math.round(one?.contentRect.height ?? 0); }).observe(stage);
+		}
+		const box = [...document.querySelectorAll('[role="dialog"][data-tg-popover-surface]')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''))?.getBoundingClientRect();
+		return { frames: its.frames, seen: its.seen, stage: Math.round(document.querySelector('.stage')?.getBoundingClientRect().height ?? 0), foot: Math.round(box?.bottom ?? 0), top: Math.round(box?.top ?? 0), high: innerHeight, shown: document.visibilityState };
+	});
+	await own();
+	await still(page);
+	let last = height;
+	for (const to of [height - 200, height - 300, height]) {
+		for (let n = 1; n <= burst; n++) { await page.setViewportSize({ width, height: Math.round(last + ((to - last) * n) / burst) }); if (burst > 1) await page.waitForTimeout(30); }
+		last = to;
+		const from = Date.now();
+		const heard: string[] = [];
+		let right = -1;
+		while (Date.now() - from < 2500) {
+			const now = await own();
+			const line = `foot ${now.foot}, stage ${now.stage} heard as ${now.seen}`;
+			if (!heard.at(-1)?.includes(line)) heard.push(`${Date.now() - from} ms: frame ${now.frames}, ${line}`);
+			if (now.foot <= now.high - 7 && now.top >= 86 && now.high === to) { if (right < 0) right = Date.now() - from; } else right = -1;
+			await page.waitForTimeout(50);
+		}
+		tell(`to ${to}: ${right < 0 ? 'never right' : `right after ${right} ms`}; ${heard.join(' | ')}; at the end frame ${(await own()).frames}`);
+		check(right >= 0 && right < 400, `to ${to}: ${right < 0 ? 'never right in 2500 ms' : `right after ${right} ms`}`);
+	}
+});
+
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
