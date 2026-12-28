@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Check } from '@lucide/svelte';
-	import { flushSync, onDestroy, type Snippet, untrack } from 'svelte';
+	import { flushSync, onDestroy, untrack } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { TitleTooltip } from 'tglow-ui';
 	import type { PopoverCloseReason } from 'tglow-ui/ui/dropdown/context.svelte.js';
@@ -135,10 +135,6 @@
 	let open = $state.raw<Open>();
 	let words = $state('');
 	let trouble = $state('');
-	/** How tall that is, where it's said under what was read. */
-	let troubles = $state(0);
-	/** Whether what's around the words stays as they scroll, which a sheet has the room to do without. */
-	const stays = $derived(!narrow.current);
 	/** What there is to know of the words, where they aren't only what was written here. */
 	let note = $state('');
 	/** Whether the key that has a mouse draw is held. */
@@ -1241,7 +1237,7 @@
 	}}
 />
 
-{#snippet writing(before?: Snippet)}
+{#snippet writing()}
 	<Write
 		bind:words
 		{trouble}
@@ -1260,7 +1256,6 @@
 			open = { kind: 'read', comment: was };
 		}}
 		onundo={canUndo ? undoLine : undefined}
-		{before}
 	/>
 {/snippet}
 
@@ -1276,15 +1271,9 @@
 	</div>
 {/snippet}
 
-{#snippet troubled(above = 'mb-0.5')}
+{#snippet troubled(above = '')}
 	{#if trouble}
-		<p
-			role="alert"
-			class={['trouble text-xs text-red-900', above, { stays }]}
-			bind:offsetHeight={troubles}
-		>
-			{trouble}
-		</p>
+		<p role="alert" class={['my-0.5 text-xs text-red-900', above]}>{trouble}</p>
 	{/if}
 {/snippet}
 
@@ -1353,49 +1342,40 @@
 	</div>
 {/snippet}
 
-<!-- What was said on it. In its box the top row stays over what scrolls. -->
-{#snippet told(comment: Comment, does?: Does[])}
-	<div class={['told', { stays }]}>
-		<header class="flex min-h-8 items-center">
-			{@render about(comment)}
-			{#if does}
-				<CommentMenu
-					does={does.filter((one) => one === 'edit' || one === 'delete')}
-					off={comments.off}
-					onpick={(what) => (what === 'edit' ? edit(comment) : takeOff(comment, 'deleted'))}
-				/>
-			{/if}
-		</header>
-		{#key comment.id}
-			<Talk
-				{comment}
-				short={!does}
-				onedit={does?.includes('edit') ? () => edit(comment) : undefined}
-			/>
-		{/key}
-	</div>
-{/snippet}
-
 {#snippet opened()}
-	{#if open?.kind === 'read'}
+	{#if open?.kind === 'read' || open?.kind === 'reply'}
 		{const { comment } = $derived(open)}
+		{const isReply = $derived(open.kind === 'reply')}
 		{const now = $derived(comments.find(comment.id) ?? comment)}
 		{const does = $derived(doesOf(now, comments.working))}
-		{@render told(now, does)}
-		<div class={['acts', { stays }]} style:--under="{trouble ? troubles : 0}px">
-			{@render foot(now, does)}
+		<!-- What's written has less room around it, which this makes up for, so nothing moves as a reply begins. -->
+		<div class={isReply ? 'pt-0.75 pr-3 pointer-coarse:pt-1.25' : undefined}>
+			<header class={['top flex min-h-8 items-center', { menu: !isReply }]}>
+				{@render about(now)}
+				{#if !isReply}
+					<CommentMenu
+						does={does.filter((one) => one === 'edit' || one === 'delete')}
+						off={comments.off}
+						onpick={(what) => (what === 'edit' ? edit(now) : takeOff(now, 'deleted'))}
+					/>
+				{/if}
+			</header>
+			{#key comment.id}
+				<Talk
+					comment={now}
+					short={isReply}
+					onedit={!isReply && does.includes('edit') ? () => edit(now) : undefined}
+				/>
+			{/key}
 		</div>
-		{@render troubled()}
-	{:else if open?.kind === 'reply'}
-		{const { comment } = $derived(open)}
-		{#snippet before()}
-			<!-- What's written has less room around it, which this makes up for, so nothing moves as a reply begins. -->
-			<div class="pt-0.75 pr-3 pointer-coarse:pt-1.25">
-				{@render told(comments.find(comment.id) ?? comment)}
+		{#if isReply}
+			<div class="foot mt-1.5 border-t border-gray-alpha-300 pt-0.5">{@render writing()}</div>
+		{:else}
+			<div class="foot last">
+				{@render foot(now, does)}
+				{@render troubled()}
 			</div>
-			<div class="pt-1.5"><div class="border-t border-gray-alpha-300 pt-0.5"></div></div>
-		{/snippet}
-		{@render writing(before)}
+		{/if}
 	{:else if open?.kind === 'off'}
 		{const { how, comment } = $derived(open)}
 		<Undo
@@ -1478,6 +1458,7 @@
 			of={subject?.id}
 			near={nearby}
 			{ground}
+			{shift}
 			bounds={within}
 			still={root}
 			keepOpenOn={keepsOpen}
@@ -1492,62 +1473,30 @@
 </div>
 
 <style>
-	/* Two lines of what was said are always left under the top row, which gives way to them: it goes no
-	   further down than what it's in, and that ends two lines early. */
-	.told.stays {
-		display: flow-root;
-		margin-bottom: var(--two);
-		--two: 2.5rem;
-	}
-
-	.told.stays :global(.talk) {
-		margin-bottom: calc(-1 * var(--two));
-	}
-
-	.acts {
-		display: flow-root;
-	}
-
-	.told.stays header,
-	.acts.stays,
-	.trouble.stays {
+	/* Where not all of it fits in the kit's box, its top row and its foot stay as the rest scrolls. Each
+	   keeps the room it has from the box's edge as nothing's scrolled. */
+	:global([data-tg-popover-surface]) :is(.top, .foot) {
 		position: sticky;
-		z-index: 1;
+		bottom: 0;
 		background: var(--color-background-100);
 	}
 
-	/* Over the others, as its menu is in it. */
-	.told.stays header {
-		z-index: 2;
+	:global([data-tg-popover-surface]) .top {
 		top: 0;
-		margin-top: calc(-1 * var(--pad, 0px));
-		padding-top: var(--pad, 0px);
+		bottom: auto;
+		box-sizing: content-box;
+		margin-top: calc(-1 * var(--pad));
+		padding-top: var(--pad);
 	}
 
-	/* In the lowest boxes it scrolls with the words, or they'd have no room. */
-	.acts.stays {
-		bottom: min(var(--under), calc((var(--tg-popover-room, 100rem) - 10rem) * 999));
+	:global([data-tg-popover-surface]) .last {
+		margin-bottom: calc(-1 * var(--pad));
+		padding-bottom: var(--pad);
 	}
 
-	.trouble.stays {
-		bottom: 0;
-	}
-
-	/* With the room under them, as they stand at the end. */
-	.acts.stays:last-child,
-	.trouble.stays:last-child {
-		margin-bottom: calc(-1 * var(--pad, 0px));
-		padding-bottom: calc(var(--pad, 0px) + var(--more, 0px));
-	}
-
-	.trouble.stays:last-child {
-		--more: 0.125rem;
-	}
-
-	@media (pointer: coarse) {
-		.told.stays {
-			--two: 3rem;
-		}
+	/* Its menu is over the foot. */
+	.menu {
+		z-index: 1;
 	}
 
 	/* What's pressed is the page under it, but on what takes the press itself. */
