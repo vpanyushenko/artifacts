@@ -1,0 +1,20 @@
+(node:4891) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, upright, new on second, open: before 349,309.8,330,58, after 349,309.8,330,58; part 349,277.4,112.8,22.4, stage 329,86,491,1094
+ABOVE above, upright, new on second, zoomed past it: before 337,102,330,58, after 337,102,330,58; part -326,-2310.4,451.4,89.6, stage 329,86,491,1094
+ABOVE above, upright, new on second, keyboard up: before gone, after 337,135.1,330,58; part -326,11.6,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, new on second, keyboard up: gone before
+ABOVE above, upright, new on second, keyboard down: before gone, after 337,102,330,58; part -326,-2310.4,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, new on second, keyboard down: gone before
+ABOVE above, upright, new on second, keyboard up: before gone, after 337,135.1,330,58; part -326,11.6,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, new on second, keyboard up: gone before
+ABOVE above, upright, note on name, open: before 349,136,330,368, after 349,136,330,368; part 349,102,184.1,24, stage 329,86,491,1094
+ABOVE above, upright, note on name, zoomed past it: before 337,102,330,368, after 337,102,330,368; part -326,-3012,736.3,96, stage 329,86,491,1094
+ABOVE above, upright, note on name, keyboard up: before gone, after 337,118,330,368; part -326,12,736.3,96, stage 329,86,491,1094
+STAYS above, upright, note on name, keyboard up: gone before
+ABOVE above, upright, note on name, keyboard down: before gone, after 337,102,330,368; part -326,-3012,736.3,96, stage 329,86,491,1094
+STAYS above, upright, note on name, keyboard down: gone before
+ABOVE above, upright, note on name, keyboard up: before gone, after 337,118,330,368; part -326,12,736.3,96, stage 329,86,491,1094
+STAYS above, upright, note on name, keyboard up: gone before
+
+32 scenes in webkit: 200 places as before, 0 moved, 0 out, 0 went wrong
