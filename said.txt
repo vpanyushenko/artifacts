@@ -1,0 +1,20 @@
+(node:4909) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, upright, new on change, open: before 482,181.2,330,58, after 482,181.2,330,58; part 704.6,103.2,95.4,44, stage 329,86,491,1094
+ABOVE above, upright, new on change, zoomed past it: before 482,102,330,58, after 482,102,330,58; part 1096.4,-3007.2,381.6,176, stage 329,86,491,1094
+ABOVE above, upright, new on change, keyboard up: before gone, after 482,221.8,330,58; part 1096.4,11.8,381.6,176, stage 329,86,491,1094
+STAYS above, upright, new on change, keyboard up: gone before
+ABOVE above, upright, new on change, keyboard down: before gone, after 482,102,330,58; part 1096.4,-3007.2,381.6,176, stage 329,86,491,1094
+STAYS above, upright, new on change, keyboard down: gone before
+ABOVE above, upright, new on change, keyboard up: before gone, after 482,221.8,330,58; part 1096.4,11.8,381.6,176, stage 329,86,491,1094
+STAYS above, upright, new on change, keyboard up: gone before
+ABOVE above, upright, reply on second, open: before 349,309.8,330,246, after 349,309.8,330,246; part 349,277.4,112.8,22.4, stage 329,86,491,1094
+ABOVE above, upright, reply on second, zoomed past it: before 337,102,330,246, after 337,102,330,246; part -326,-2310.4,451.4,89.6, stage 329,86,491,1094
+ABOVE above, upright, reply on second, keyboard up: before gone, after 337,111.1,330,246; part -326,11.6,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, reply on second, keyboard up: gone before
+ABOVE above, upright, reply on second, keyboard down: before gone, after 337,102,330,246; part -326,-2310.4,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, reply on second, keyboard down: gone before
+ABOVE above, upright, reply on second, keyboard up: before gone, after 337,111.1,330,246; part -326,11.6,451.4,89.6, stage 329,86,491,1094
+STAYS above, upright, reply on second, keyboard up: gone before
+
+32 scenes in webkit: 200 places as before, 0 moved, 0 out, 0 went wrong
