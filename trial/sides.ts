@@ -780,7 +780,7 @@ const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((sid
 		await still(page, 500);
 		await does({ page, app, side, tell: (what) => heard.push(what), shot, check: (is, what) => { if (!is) no.push(what); } });
 	} catch (error) {
-		no.push(`it stopped: ${(error as Error).message.split('\n').slice(0, 2).join(' ')}`);
+		no.push(`it stopped: ${(error as Error).message.split('\n').slice(0, 14).join(' ')}`);
 		await shot('stopped').catch(() => undefined);
 	}
 	if (errors.length) no.push(`the page: ${errors.join(' · ')}`);
