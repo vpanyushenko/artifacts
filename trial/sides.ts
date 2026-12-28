@@ -172,6 +172,9 @@ for (const [size, places] of Object.entries({ wide: [60, 300, 430, 700], desktop
 		inArea(kit, then, 'replying');
 		check((then.line ?? 0) > 0.95 && then.arrow, 'replying: the field is not in sight');
 		check(then.focused, 'replying: the field has not the keyboard');
+		await page.keyboard.insertText('A word');
+		await still(page, 250);
+		tell(`a word typed: ${says(await read(page, 'fourth'))}`);
 		await shot('reply');
 	});
 }
@@ -263,9 +266,11 @@ for (const part of ['change', 'pay', 'fourth'] as const) for (const what of ['ne
 	await watch(page);
 	for (const [width, height] of [[1000, 800], [800, 800], [1280, 800], [1280, 520], [1280, 400], [900, 480], [1280, 800]] as const) {
 		await page.setViewportSize({ width, height });
-		await still(page, 350);
+		const frames = await page.evaluate(() => new Promise<number>((done) => { let n = 0; const count = () => { n++; requestAnimationFrame(count); }; requestAnimationFrame(count); setTimeout(() => done(n), 350); }));
+		const early = await read(page, part);
+		await still(page, 700);
 		const now = await read(page, part);
-		tell(`${width}×${height}: ${says(now)}`);
+		tell(`${width}×${height}, ${frames} frames in 350 ms${show(early.box) === show(now.box) ? '' : `, first at ${show(early.box)}`}: ${says(now)}`);
 		// Scrolled out of sight by the browser as the page is laid out anew, or by nobody: it stays all the same.
 		inArea(kit, now, `${width}×${height}`);
 		if (what === 'new') check(now.words === 'Half of it', `${width}×${height}: its words are gone`);
@@ -342,6 +347,34 @@ for (const size of ['desktop', 'tablet'] as const) attempt('switch', `begun low,
 	inArea(kit, now, 'found');
 	await shot();
 });
+attempt('switch', 'what is there gets smaller as it is pressed', { size: 'desktop', late: true, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const row = inside(page).locator('li:nth-child(4)');
+	const tall = (height: string) => row.evaluate((node, height) => { (node as HTMLElement).style.minHeight = height; }, height);
+	await tall('590px');
+	const { stage } = await read(page);
+	await inside(page).locator('html').evaluate((_, by) => { scrollBy({ top: by, behavior: 'instant' }); }, ((await row.boundingBox())?.y ?? 0) - stage.y - 100);
+	await still(page, 900);
+	await page.mouse.move(stage.x + stage.width / 2, stage.y + 130);
+	await page.locator('.marks .live').first().waitFor();
+	await still(page, 900);
+	await tall('92px');
+	await page.mouse.down();
+	await page.mouse.up();
+	await field(page).waitFor();
+	await tag(page);
+	await still(page, 100);
+	const unseen = await read(page);
+	await page.keyboard.insertText('Begun');
+	await still(page, 1800);
+	const now = await read(page);
+	const over = await page.locator('.marks .live').first().boundingBox();
+	const its = { ...now, ...(over && { part: { x: over.x + 2, y: over.y + 2, width: over.width - 4, height: over.height - 4 } }) };
+	tell(`unseen at ${show(unseen.box)}; found, ${(await tag(page)) ? 'in the same box' : 'in a box of its own'}: ${says(its)}`);
+	check(now.words === 'Begun' && now.focused, 'the words or the keyboard are gone');
+	check(sideOf(its) === due(its, true), `it is ${sideOf(its)}, not ${due(its, true)}`);
+	await shot();
+});
 
 // --- Replies that come in.
 for (const y of [330, 430, 500]) for (const isWriting of [false, true]) attempt('replies', `replies come in from another window, its part at ${y}${isWriting ? ', as one is written' : ''}`, { size: 'desktop', replies: 0, long: true }, async (kit) => {
@@ -401,6 +434,7 @@ for (const part of ['name', 'second'] as const) for (const what of ['new', 'repl
 });
 for (const scale of [1, 2]) attempt('above', `a phone’s sheet, its part scrolled above, the keyboard up${scale > 1 ? ', pinched in' : ''}`, { size: 'phone', path: '/open/order', keys: true, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
+	await putAt(page, 'second', 200);
 	await begin(page, 'second', 'Half of it');
 	await inside(page).locator('html').evaluate(() => { scrollBy({ top: 300, behavior: 'instant' }); });
 	await still(page, 500);
