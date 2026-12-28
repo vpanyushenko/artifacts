@@ -1,0 +1,28 @@
+ok    first: the first line of a new comment low down, desktop, dark
+    after
+      over, whole, 330×38 at 533,621.4; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: by way of 533,621+38 → 533,601+58 → 533,581+78 → 533,561+98 → 533,541+118 → 533,513+146
+    before
+      under, whole, 330×38 at 533,725.8; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: by way of 533,726+38 → 533,726+58 → 533,581+78 → 533,561+98 → 533,541+118 → 533,513+146
+ok    first: the first line of a new comment low down, desktop
+    after
+      over, whole, 330×38 at 533,621.4; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: by way of 533,621+38 → 533,601+58 → 533,581+78 → 533,561+98 → 533,541+118 → 533,513+146
+    before
+      under, whole, 330×38 at 533,725.8; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: by way of 533,726+38 → 533,726+58 → 533,581+78 → 533,561+98 → 533,541+118 → 533,521+138 → 533,513+146
+ok    first: the first line of a new comment low down, tablet
+    after
+      over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,841+199
+    before
+      over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,841+199
+ok    first: a 420 px window, a reply not saved, dark
+    after
+      {"high":143.2,"outer":231,"at":1,"line":100,"arrow":"100% 79–103","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":110}],"written":112,"short":false,"head":0,"words":-48}
+    before
+      {"high":318,"outer":56,"at":0,"line":100,"arrow":"63% COVERED 303–327","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":334}],"written":112,"short":false,"head":100,"words":144}
+
+4 tried in chromium, 0 went wrong
