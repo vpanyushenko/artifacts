@@ -1,0 +1,89 @@
+(node:4706) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+WRONG away: the first of six lines being changed, scrolled away over the top, as the window changes, its part ends 84 over the foot
+    after
+  NO  the scene is not as meant: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      at first: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×796: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+    before
+  NO  1280×792: it went back up to the line, from 97 to 16
+  NO  1200×792: it went back up to the line, from 97 to 16
+  NO  1280×798: it went back up to the line, from 97 to 16
+  NO  1280×800: it went back up to the line, from 97 to 16
+      at first: {"from":-86,"to":-70,"high":65,"by":97,"most":97,"wide":330}
+      1280×796: {"from":-86,"to":-70,"high":65,"by":97,"most":97,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":57,"by":16,"most":105,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":57,"by":16,"most":105,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":57,"by":16,"most":105,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":65,"by":16,"most":97,"wide":330}
+WRONG away: the first of six lines being changed, scrolled away over the top, as the window changes, its part ends 112 over the foot
+    after
+  NO  the scene is not as meant: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      at first: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×796: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":146,"by":16,"most":16,"wide":330}
+    before
+  NO  1280×792: it went back up to the line, from 69 to 16
+  NO  1200×792: it went back up to the line, from 69 to 16
+  NO  1280×798: it went back up to the line, from 69 to 16
+  NO  1280×800: it went back up to the line, from 69 to 16
+      at first: {"from":-58,"to":-42,"high":93,"by":69,"most":69,"wide":330}
+      1280×796: {"from":-58,"to":-42,"high":93,"by":69,"most":69,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":85,"by":16,"most":77,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":85,"by":16,"most":77,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":85,"by":16,"most":77,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":93,"by":16,"most":69,"wide":330}
+ok    away: the first of six lines being changed, in sight, as the window changes, its part ends 84 over the foot
+    after
+      at first: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×796: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×792: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1200×792: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×798: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×800: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+    before
+      at first: {"from":1,"to":17,"high":65,"by":10,"most":97,"wide":330}
+      1280×796: {"from":1,"to":17,"high":65,"by":10,"most":97,"wide":330}
+      1280×792: {"from":6,"to":22,"high":57,"by":5,"most":105,"wide":330}
+      1200×792: {"from":6,"to":22,"high":57,"by":5,"most":105,"wide":330}
+      1280×798: {"from":6,"to":22,"high":63,"by":5,"most":99,"wide":330}
+      1280×800: {"from":6,"to":22,"high":65,"by":5,"most":97,"wide":330}
+WRONG away: a line further up being changed as a sheet is made wider and back
+    after
+  NO  340×260, a letter: the line is out of sight
+  NO  500×260, a letter: the line is out of sight
+  NO  340×240, a letter: the line is out of sight
+  NO  500×300, a letter: the line is out of sight
+      340×260: {"from":219,"to":235,"high":148,"by":0,"most":248,"wide":340}
+      500×260: {"from":199,"to":215,"high":148,"by":0,"most":164,"wide":500}
+      340×240: {"from":219,"to":235,"high":128,"by":0,"most":268,"wide":340}
+      500×300: {"from":199,"to":215,"high":188,"by":0,"most":124,"wide":500}
+    before
+      340×260: {"from":30,"to":46,"high":148,"by":189,"most":248,"wide":340}
+      500×260: {"from":35,"to":51,"high":148,"by":164,"most":164,"wide":500}
+      340×240: {"from":55,"to":71,"high":128,"by":164,"most":268,"wide":340}
+      500×300: {"from":75,"to":91,"high":188,"by":124,"most":124,"wide":500}
+ok    away: the first of six lines being changed, in sight, as the window changes, its part ends 112 over the foot
+    after
+      at first: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×796: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×792: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1200×792: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×798: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+      1280×800: {"from":5,"to":21,"high":146,"by":6,"most":16,"wide":330}
+    before
+      at first: {"from":1,"to":17,"high":93,"by":10,"most":69,"wide":330}
+      1280×796: {"from":6,"to":22,"high":89,"by":5,"most":73,"wide":330}
+      1280×792: {"from":6,"to":22,"high":85,"by":5,"most":77,"wide":330}
+      1200×792: {"from":6,"to":22,"high":85,"by":5,"most":77,"wide":330}
+      1280×798: {"from":6,"to":22,"high":91,"by":5,"most":71,"wide":330}
+      1280×800: {"from":6,"to":22,"high":93,"by":5,"most":69,"wide":330}
+
+5 tried in webkit, 3 went wrong

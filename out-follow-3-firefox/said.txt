@@ -1,0 +1,91 @@
+(node:3223) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    follow: a phone’s sheet pinched in 1×, the keyboard 336 high
+    after
+      the keyboard up: scrolled 0; under, whole, 390×289 at 0,219; part 112.8×22.4 at 20,185; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,79; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+    before
+      the keyboard up: scrolled 0; under, whole, 390×289 at 0,219; part 112.8×22.4 at 20,185; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,79; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+WRONG follow: a phone’s sheet pinched in 1×, the keyboard 560 high
+    after
+  NO  a long paragraph: its foot is not in sight: the line 0%, the arrow OUT
+      the keyboard up: scrolled 5; on, scrolls 288, 390×284 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 5; on, scrolls 394, 390×284 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 0%, the arrow OUT OF SIGHT
+    before
+      the keyboard up: scrolled 5; on, scrolls 288, 390×284 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 82.6; on, scrolls 394, 390×284 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+ok    follow: a phone’s sheet pinched in 2×, the keyboard 336 high
+    after
+      the keyboard up: scrolled 0; under, scrolls 288, 195×144.5 at 0,109.5; part 112.8×22.4 at 20,75; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, scrolls 394, 195×197.3 at 0,56.7; part 112.8×22.4 at 20,22; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+    before
+      the keyboard up: scrolled 0; under, scrolls 288, 195×144.5 at 0,109.5; part 112.8×22.4 at 20,75; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, scrolls 394, 195×197.3 at 0,56.7; part 112.8×22.4 at 20,22; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+WRONG follow: a phone’s sheet pinched in 2×, the keyboard 560 high
+    after
+  NO  a long paragraph: its foot is not in sight: the line 0%, the arrow OUT
+      the keyboard up: scrolled 5; on, scrolls 288, 195×142 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 5; on, scrolls 394, 195×142 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 0%, the arrow OUT OF SIGHT
+    before
+      the keyboard up: scrolled 5; on, scrolls 288, 195×142 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 82.6; on, scrolls 394, 195×142 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+ok    follow: a phone’s sheet pinched in 3×, the keyboard 336 high
+    after
+      the keyboard up: scrolled 0; under, scrolls 288, 130×96.3 at 0,73; part 112.8×22.4 at 20,39; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, scrolls 394, 130×131.5 at 0,37.8; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+    before
+      the keyboard up: scrolled 0; under, scrolls 288, 130×96.3 at 0,73; part 112.8×22.4 at 20,39; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+      a long paragraph: scrolled 0; under, scrolls 394, 130×131.5 at 0,37.8; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight
+ok    follow: a tablet’s keyboard up, the browser 0 down the page, new on name
+    after
+      the keyboard up: under, whole, 330×38 at 342,164.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      in sight from 86; its name 159.3×21.2 at 340,135.5; its box 330×38 at 342,164.4
+    before
+      the keyboard up: under, whole, 330×38 at 342,164.4; part 248.5×32.4 at 342,98; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 12 under the area's top
+      in sight from 86; its name 159.3×21.2 at 340,135.5; its box 330×38 at 342,164.4
+WRONG follow: a phone’s sheet pinched in 3×, the keyboard 560 high
+    after
+  NO  a long paragraph: its foot is not in sight: the line 0%, the arrow OUT
+      the keyboard up: scrolled 5; on, scrolls 288, 130×94.7 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 5; on, scrolls 394, 130×94.7 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 0%, the arrow OUT OF SIGHT
+    before
+      the keyboard up: scrolled 5; on, scrolls 288, 130×94.7 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a long paragraph: scrolled 82.6; on, scrolls 394, 130×94.7 at 0,0; part 112.8×22.4 at 20,12; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+ok    follow: a tablet’s keyboard up, the browser 0 down the page, new on second
+    after
+      the keyboard up: under, whole, 330×38 at 342,162.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      in sight from 86; its name 120×21.2 at 340,133.1; its box 330×38 at 342,162.1
+    before
+      the keyboard up: under, whole, 330×38 at 342,162.1; part 152.3×30.2 at 342,97.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 11.8 under the area's top
+      in sight from 86; its name 120×21.2 at 340,133.1; its box 330×38 at 342,162.1
+ok    follow: a tablet’s keyboard up, the browser 130 down the page, new on name
+    after
+      the keyboard up: under, whole, 330×38 at 342,208.4; part 248.5×32.4 at 342,142; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 56 under the area's top
+      in sight from 130; its name 159.3×21.2 at 340,179.5; its box 330×38 at 342,208.4
+    before
+      the keyboard up: under, whole, 330×38 at 342,208.4; part 248.5×32.4 at 342,142; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 56 under the area's top
+      in sight from 130; its name 159.3×21.2 at 340,179.5; its box 330×38 at 342,208.4
+ok    follow: a tablet’s keyboard up, the browser 130 down the page, new on second
+    after
+      the keyboard up: under, whole, 330×38 at 342,206.1; part 152.3×30.2 at 342,141.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 55.8 under the area's top
+      in sight from 130; its name 120×21.2 at 340,177.1; its box 330×38 at 342,206.1
+    before
+      the keyboard up: under, whole, 330×38 at 342,206.1; part 152.3×30.2 at 342,141.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 55.8 under the area's top
+      in sight from 130; its name 120×21.2 at 340,177.1; its box 330×38 at 342,206.1
+ok    follow: a tablet’s keyboard up, the browser 180 down the page, new on name
+    after
+      the keyboard up: under, whole, 330×38 at 342,258.5; part 248.5×32.4 at 342,192; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 106 under the area's top
+      in sight from 180; its name 159.3×21.2 at 340,229.5; its box 330×38 at 342,258.5
+    before
+      the keyboard up: under, whole, 330×38 at 342,258.5; part 248.5×32.4 at 342,192; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 106 under the area's top
+      in sight from 180; its name 159.3×21.2 at 340,229.5; its box 330×38 at 342,258.5
+ok    follow: a tablet’s keyboard up, the browser 180 down the page, new on second
+    after
+      the keyboard up: under, whole, 330×38 at 342,256; part 152.3×30.2 at 342,191.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 105.8 under the area's top
+      in sight from 180; its name 120×21.2 at 340,227; its box 330×38 at 342,256
+    before
+      the keyboard up: under, whole, 330×38 at 342,256; part 152.3×30.2 at 342,191.8; area 491×1094 at 329,86 less 420; the line 100%, the arrow in sight; the part starts 105.8 under the area's top
+      in sight from 180; its name 120×21.2 at 340,227; its box 330×38 at 342,256
+
+12 tried in firefox, 3 went wrong

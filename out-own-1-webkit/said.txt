@@ -1,0 +1,47 @@
+ok    Escape in the box drops the words
+ok    a press on the prototype keeps them, and begins nothing
+ok    a press in the chat’s field keeps the words, and the field has the keyboard
+ok    a line let go over the chat joins it
+      the button came up on: glass keeps-open outline-hidde
+ok    Escape in the middle of one more line, the keyboard in a button of the box
+      the line alone is taken back, at once, with the keyboard on BUTTON Add comment (Enter)
+ok    its own buttons leave the box to Markup: a reply, back, and an edit
+(node:4944) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    with Size open, a dragged box on the prototype puts it away and begins nothing
+ok    a menu over a note: a click on the prototype closes the menu alone, the next one the note
+ok    the way back from zooming leaves it open, by keys with commenting off
+      the keyboard is on SPAN New comment
+ok    a menu over a half-written comment: a click on the prototype closes the menu alone, the next one does its own
+ok    slid off: one more line let go over the chat, after Escape
+      the button came up on: glass keeps-open outline-hidde
+ok    slid off: a press on History let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Size: Fill
+      the next Escape drops them
+ok    slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen
+      the button came up on: stage relative min-h-0 overflo
+ok    by keyboard over words, the agents: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the versions: a press in the comment’s field closes it alone
+ok    put away as it is being sent and that fails, it is there again with its words
+ok    by keyboard over words, History: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON History: v3
+      the next Escape drops them
+ok    a version’s Undo that fails can be pressed again
+ok    the first notice, and its OK: desktop
+ok    27: the phone’s code open, a press that opens Size leaves that alone, tablet
+ok    27: the versions open, a press that opens the agents leaves that alone, desktop
+ok    27: a press on Undo the last line let go over the prototype takes nothing back, and the words stay
+      the button came up on: glass keeps-open outline-hidde
+ok    27: Size open over words, a press that opens the phone’s code closes Size alone
+      2 are open: the comment and the phone’s code
+ok    27: Enter and Escape that end a composed word in a comment, as Safari sends them: phone
+ok    27: Try again leaves the phone’s code open, till it is there
+      it says: Scan it with your phone
+WRONG layers: a comment lies over a number and the way back from zooming, desktop: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+ok    a long notice scrolls by the keyboard, and closes: small
+      344×513 at 6 of 740
+
+1 went wrong

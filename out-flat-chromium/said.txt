@@ -1,0 +1,211 @@
+(node:2963) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    flat: a 420 px window, by touch, new, its part at 60
+    after
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,112.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,112.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+WRONG flat: a 420 px window, by touch, reply, its part at 60
+    after
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+    before
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+WRONG flat: a 420 px window, by touch, edit, its part at 60
+    after
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+    before
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+ok    flat: a 420 px window, by touch, new, its part at 150
+    after
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,181.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,181.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+WRONG flat: a 420 px window, by touch, reply, its part at 150
+    after
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+    before
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+ok    flat: a 420 px window, by touch, new, its part at 240
+    after
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,181.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      as it opens: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 1: {"high":99,"outer":0,"at":0,"line":100,"arrow":"100% 59–83","told":[],"written":44,"short":false,"head":100,"words":null}
+      line 2: {"high":123,"outer":0,"at":0,"line":100,"arrow":"100% 83–107","told":[],"written":68,"short":false,"head":100,"words":null}
+      line 3: {"high":147,"outer":0,"at":0,"line":100,"arrow":"100% 107–131","told":[],"written":92,"short":false,"head":100,"words":null}
+      line 4: {"high":171,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 5: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      line 6: {"high":204.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      six lines: under, whole, 1180×204.6 at 0,215.4; part 137.8×22.4 at 493,181.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      a letter after that: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the first line: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      the last again: {"high":228.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+WRONG flat: a 420 px window, by touch, edit, its part at 150
+    after
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+    before
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+WRONG flat: a 420 px window, by touch, reply, its part at 240
+    after
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+    before
+  NO  line 2: the arrow is 88% COVERED 273–297
+  NO  line 3: the arrow is 88% COVERED 273–297
+  NO  line 4: the arrow is 88% COVERED 273–297
+  NO  not saved: what is said (alert) is 0% in sight
+  NO  a letter after that: what is said (alert) is 0% in sight
+      as it opens: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 1: {"high":289,"outer":0,"at":0,"line":100,"arrow":"100% 249–273","told":[],"written":44,"short":false,"head":100,"words":144}
+      line 2: {"high":294,"outer":19,"at":0,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":68,"short":false,"head":100,"words":144}
+      line 3: {"high":294,"outer":43,"at":24,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":92,"short":false,"head":56,"words":144}
+      line 4: {"high":294,"outer":67,"at":48,"line":100,"arrow":"88% COVERED 273–297","told":[],"written":116,"short":false,"head":0,"words":138}
+      line 5: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      line 6: {"high":294,"outer":101,"at":72,"line":100,"arrow":"100% 249–273","told":[],"written":116,"short":false,"head":0,"words":114}
+      six lines: under, scrolls 394, 1180×294 at 0,126; part 137.8×22.4 at 493,91.4; area 707×368 at 473,52; the line 100%, the arrow in sight; by way of 
+      not saved: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      a letter after that: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the first line: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+      the last again: {"high":294,"outer":125,"at":72,"line":100,"arrow":"100% 249–273","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":317}],"written":116,"short":false,"head":0,"words":114}
+WRONG flat: a 420 px window, by touch, edit, its part at 240
+    after
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+    before
+  NO  it stopped: locator.click: Timeout 6000ms exceeded. Call log:   - waiting for getByRole('dialog', { name: /^(New comment|Comment)$/ }).getByRole('button', { name: 'More actions' }).first() 
+
+9 tried in chromium, 6 went wrong

@@ -1,0 +1,24 @@
+ok    a press beside the note’s own menu closes the menu, and the note stays
+ok    a line let go past the window joins it
+      the button came up on: glass keeps-open outline-hidde
+ok    a press on another control closes it, and that does its own at once
+      after the menu the keyboard is on BUTTON Size: Fill
+ok    with Size open, a finger on the prototype puts it away and begins nothing
+ok    slid off: one more line let go over the toolbar
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over a half-written comment: a right-click on the prototype closes the menu alone, the next one does its own
+(node:4706) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    by keyboard over words, Size: a press in the comment’s field closes it alone
+ok    by keyboard over words, the phone’s code: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Open on a phone (on)
+      the next Escape drops them
+ok    a phone’s sheet: Cancel drops, a tap on the prototype keeps
+ok    layers: a comment’s own menu lies over it, tablet
+ok    27: Size open, a press that opens the phone’s code leaves that alone, desktop
+ok    27: a right-click on Undo the last line leaves the words
+ok    27: the prototypes open, a press that opens Size leaves that alone, tablet
+ok    27: the notice’s close button says what it closes
+      it is called “Close this notice”
+
+All as it should be

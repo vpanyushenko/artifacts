@@ -1,0 +1,124 @@
+(node:4924) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    others: Size, lower
+    after
+      under, whole, 224×150 at 801.7,87.5; button 123.8×36 at 901.9,43.5; window 1280×420
+    before
+      under, scrolls 150, 215×144 at 810.6,87.5; button 123.8×36 at 901.9,43.5; window 1280×420
+ok    others: Size, low
+    after
+      under, scrolls 150, 215×144 at 810.6,87.5; button 123.8×36 at 901.9,43.5; window 1280×540
+    before
+      under, scrolls 150, 215×144 at 810.6,87.5; button 123.8×36 at 901.9,43.5; window 1280×540
+ok    others: Size, desktop
+    after
+      under, scrolls 150, 215×144 at 810.6,87.5; button 123.8×36 at 901.9,43.5; window 1280×800
+    before
+      under, scrolls 150, 215×144 at 810.6,87.5; button 123.8×36 at 901.9,43.5; window 1280×800
+ok    others: versions, desktop
+    after
+      under, whole, 256×446 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×800
+    before
+      under, whole, 256×446 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×800
+ok    others: Size, tablet
+    after
+      under, whole, 224×190 at 417.9,108; button 58×44 at 583.9,56; window 820×1180
+    before
+      under, whole, 224×190 at 417.9,108; button 58×44 at 583.9,56; window 820×1180
+ok    others: versions, low
+    after
+      under, whole, 256×444.5 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×540
+    before
+      under, whole, 256×444.5 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×540
+ok    others: versions, lower
+    after
+      under, scrolls 446, 256×324.5 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×420
+    before
+      under, scrolls 446, 256×324.5 at 565.2,87.5; button 83×36 at 738.2,43.5; window 1280×420
+ok    others: versions, tablet
+    after
+      under, whole, 256×536 at 303,108; button 83×44 at 476,56; window 820×1180
+    before
+      under, whole, 256×536 at 303,108; button 83×44 at 476,56; window 820×1180
+ok    others: agents, desktop
+    after
+      over, whole, 229.8×100 at 12,662; button 122.9×24 at 12,770; window 1280×800
+    before
+      over, whole, 229.8×100 at 12,662; button 122.9×24 at 12,770; window 1280×800
+ok    others: agents, low
+    after
+      over, whole, 229.8×100 at 12,402; button 122.9×24 at 12,510; window 1280×540
+    before
+      over, whole, 229.8×100 at 12,402; button 122.9×24 at 12,510; window 1280×540
+ok    others: agents, lower
+    after
+      over, whole, 229.8×100 at 12,282; button 122.9×24 at 12,390; window 1280×420
+    before
+      over, whole, 229.8×100 at 12,282; button 122.9×24 at 12,390; window 1280×420
+ok    others: agents, tablet
+    after
+      over, whole, 229.8×120 at 12,1022; button 122.9×24 at 12,1150; window 820×1180
+    before
+      over, whole, 229.8×120 at 12,1022; button 122.9×24 at 12,1150; window 820×1180
+ok    others: prototypes, desktop
+    after
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×800
+    before
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×800
+ok    others: prototypes, low
+    after
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×540
+    before
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×540
+ok    others: prototypes, lower
+    after
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×420
+    before
+      under, whole, 224×100 at 490.3,38.5; button 148.6×24 at 565.7,6.5; window 1280×420
+ok    others: prototypes, tablet
+    after
+      under, whole, 224×120 at 260.3,45.5; button 148.6×24 at 335.7,13.5; window 820×1180
+    before
+      under, whole, 224×120 at 260.3,45.5; button 148.6×24 at 335.7,13.5; window 820×1180
+ok    others: code, low
+    after
+      under, scrolls 485, 272×444.5 at 962,87.5; button 36×36 at 1198,43.5; window 1280×540
+    before
+      under, scrolls 485, 272×444.5 at 962,87.5; button 36×36 at 1198,43.5; window 1280×540
+ok    others: code, desktop
+    after
+      under, whole, 272×485 at 962,87.5; button 36×36 at 1198,43.5; window 1280×800
+    before
+      under, whole, 272×485 at 962,87.5; button 36×36 at 1198,43.5; window 1280×800
+ok    others: code, lower
+    after
+      under, scrolls 485, 272×324.5 at 962,87.5; button 36×36 at 1198,43.5; window 1280×420
+    before
+      under, scrolls 485, 272×324.5 at 962,87.5; button 36×36 at 1198,43.5; window 1280×420
+ok    others: code, tablet
+    after
+      under, whole, 272×485 at 498,108; button 44×44 at 726,56; window 820×1180
+    before
+      under, whole, 272×485 at 498,108; button 44×44 at 726,56; window 820×1180
+ok    others: a comment’s own, desktop
+    after
+      under, whole, 160×82 at 691,222.8; button 24×24 at 827,190.8; window 1280×800
+    before
+      under, whole, 160×82 at 691,222.8; button 24×24 at 827,190.8; window 1280×800
+ok    others: a comment’s own, low
+    after
+      under, whole, 160×82 at 691,222.8; button 24×24 at 827,190.8; window 1280×540
+    before
+      under, whole, 160×82 at 691,208; button 24×24 at 827,176; window 1280×540
+ok    others: a comment’s own, lower
+    after
+      under, whole, 160×82 at 691,222.8; button 24×24 at 827,190.8; window 1280×420
+    before
+      under, whole, 160×82 at 691,138; button 24×24 at 827,106; window 1280×420
+ok    others: a comment’s own, tablet
+    after
+      under, whole, 160×102 at 561,243.8; button 24×24 at 697,211.8; window 820×1180
+    before
+      under, whole, 160×102 at 561,243.8; button 24×24 at 697,211.8; window 820×1180
+
+24 tried in webkit, 0 went wrong

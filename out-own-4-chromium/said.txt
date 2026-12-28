@@ -1,0 +1,53 @@
+ok    a right-click on the prototype keeps the words
+ok    Escape as letters are composed closes nothing in the box
+ok    a double click opens one, and it stays
+ok    the divider, by mouse and by keys, leaves it open
+ok    Escape in the middle of one more line, the keyboard in the field
+      the line alone is taken back, at once, with the keyboard on TEXTAREA Your comment
+ok    the note’s own menu closes for a press on History
+      it closed
+(node:2801) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    a menu over it closes for a press on History
+      it closed
+ok    with Size open, a finger on the prototype puts it away and begins nothing
+ok    a menu over a note: a right-click on the prototype closes the menu alone, the next one the note
+ok    a menu over a half-written comment: a drawn line on the prototype closes the menu alone, the next one does its own
+ok    slid off: one more line let go over the chat
+      the button came up on: glass keeps-open outline-hidde
+ok    slid off: a menu over a half-written comment, the press let go over the toolbar
+      the button came up on: relative flex items-center jus
+ok    slid off: one more line let go over the gray beside a phone’s screen, after Escape
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over a half-written comment closes for the label’s undo, and the comment stays
+ok    by keyboard over words, the versions: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the phone’s code: a press in the comment’s field closes it alone
+ok    by keyboard over words, the agents: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Agent: Claude Code
+      the next Escape drops them
+ok    a line’s Undo that fails can be pressed again, in the chat
+      the keyboard on BUTTON c31
+ok    with a tablet’s keyboard up, the box is over it and on the stage
+ok    27: Size open, a press that opens the versions leaves that alone, desktop
+ok    27: the prototypes open, a press that opens Size leaves that alone, desktop
+ok    27: the versions open, a press that opens the agents leaves that alone, tablet
+ok    27: a press on Undo the last line let go over the gray beside a phone’s screen takes nothing back, and the words stay
+      the button came up on: stage relative min-h-0 overflo
+WRONG layers: a comment lies over a number and the way back from zooming, tablet: It never met /^Zoomed to/
+      it lies over Comment 1, done: Show the total on this button
+ok    27: a press on Undo the last line let go over the box itself takes nothing back, and the words stay
+      the button came up on: tg-touch-tall tg-touch-text bl
+ok    27: Enter that ends a composed word in the chat, as Safari sends it, sends nothing
+      it is not sent
+ok    27: Try again leaves the phone’s code open, till it is there
+      it says: Scan it with your phone
+ok    layers: a comment lies over what a turn that failed says, and the numbers, desktop
+      under it: the notice; over it: none
+      under it: none; over it: none
+      h1, under it: the notice; over it: none
+      #change, under it: none; over it: none
+      #pay, under it: none; over it: none
+ok    a long notice scrolls by a finger, and the page under it stays: on its own
+      after each swipe it is at 49, 98, 147, 148, 148, 148
+
+1 went wrong

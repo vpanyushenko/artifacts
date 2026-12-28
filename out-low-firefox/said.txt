@@ -1,0 +1,120 @@
+(node:3534) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    low: nothing said under it, desktop
+    after
+      with room: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+    before
+      with room: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+ok    low: a note said under it, desktop
+    after
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    low: a failure said under it, desktop
+    after
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    low: a note and a failure said under it, desktop
+    after
+      with room: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146},{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":186}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146},{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":186}],"written":112,"short":false,"head":null,"words":null}
+    before
+      with room: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146},{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":186}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":226,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146},{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":186}],"written":112,"short":false,"head":null,"words":null}
+ok    low: closed said under it, desktop
+    after
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+    before
+      with room: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      with room again: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    low: nothing said under it, tablet
+    after
+      with room: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+    before
+      with room: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    low: a failure said under it, tablet
+    after
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+ok    low: a note said under it, tablet
+    after
+      with room: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      with room: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+ok    low: a note and a failure said under it, tablet
+    after
+      with room: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+    before
+      with room: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+ok    low: closed said under it, tablet
+    after
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+ok    low: six lines typed where its part ends 57 over the foot, then a failure
+    after
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 521,647+38 → 521,627+58 → 521,607+78 → 521,587+98 → 521,567+118 → 521,547+138 → 521,539+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 521,499; part 137.8×22.4 at 533,720.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 521,647+38 → 521,627+58 → 521,607+78 → 521,587+98 → 521,567+118 → 521,547+138 → 521,539+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 521,499; part 137.8×22.4 at 533,720.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines typed where its part ends 84 over the foot, then a failure
+    after
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,622+38 → 533,602+58 → 533,582+78 → 533,562+98 → 533,542+118 → 533,522+138 → 533,514+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,473.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,726+38 → 533,726+58 → 533,582+78 → 533,562+98 → 533,542+118 → 533,522+138 → 533,514+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,473.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines typed where its part ends 112 over the foot, then a failure
+    after
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,594+38 → 533,574+58 → 533,554+78 → 533,534+98 → 533,514+118 → 533,494+138 → 533,486+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,445.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,698+38 → 533,698+58 → 533,698+78 → 533,698+94 → 533,534+98 → 533,514+118 → 533,494+138 → 533,486+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,445.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines low down, then straight to a half-written reply in the middle
+    after
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      the other: over, whole, 330×348 at 533,151.6; part 112.8×22.4 at 533,509.6; area 767×714 at 513,86
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      the other: over, whole, 330×348 at 533,151.6; part 112.8×22.4 at 533,509.6; area 767×714 at 513,86
+
+14 tried in firefox, 0 went wrong
