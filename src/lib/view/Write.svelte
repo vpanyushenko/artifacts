@@ -128,12 +128,14 @@
 
 	/** How tall each of what scrolls was, and all that's in it, when that was last looked at. */
 	const sizes = new Map<HTMLElement, { height: number; all: number }>();
-	/** Whether what ends this far under its top now was in sight in it then. */
+	/** Whether what ends this far under its top now was in sight in it then, not scrolled away over it or under. */
 	function wasSeen(one: HTMLElement, end: number) {
 		const was = sizes.get(one);
 		const now = { height: one.offsetHeight, all: one.scrollHeight };
 		sizes.set(one, now);
-		return !was || end - Math.max(0, now.all - was.all) <= was.height + 8;
+		if (!was) return true;
+		const more = now.all - was.all;
+		return end - Math.max(0, more) <= was.height + 8 && end - Math.min(0, more) > 0;
 	}
 	/**
 	 * What was in sight of it stays so as any of that takes another size: the window, the divider or a
