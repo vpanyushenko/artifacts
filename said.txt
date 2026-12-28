@@ -1,0 +1,20 @@
+(node:2998) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, tablet, note on second, open: before 349,328.8,384,372, after 349,328.8,384,372; part 349,296.4,112.9,22.4, stage 329,105,491,1075
+ABOVE above, tablet, note on second, zoomed past it: before 337,121,384,372, after 337,121,384,372; part -326,-2234.4,451.4,89.6, stage 329,105,491,1075
+ABOVE above, tablet, note on second, keyboard up: before gone, after 337,121,384,372; part -326,11.6,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard up: gone before
+ABOVE above, tablet, note on second, keyboard down: before gone, after 337,121,384,372; part -326,-2234.4,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard down: gone before
+ABOVE above, tablet, note on second, keyboard up: before gone, after 337,121,384,372; part -326,11.6,451.4,89.6, stage 329,105,491,1075
+STAYS above, tablet, note on second, keyboard up: gone before
+ABOVE above, tablet, reply on name, open: before 349,155,384,307, after 349,155,384,307; part 349,121,184.1,24, stage 329,105,491,1075
+ABOVE above, tablet, reply on name, zoomed past it: before 337,121,384,307, after 337,121,384,307; part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, reply on name, keyboard up: before gone, after 337,121,384,307; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard up: gone before
+ABOVE above, tablet, reply on name, keyboard down: before gone, after 337,121,384,307; part -326,-2936,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard down: gone before
+ABOVE above, tablet, reply on name, keyboard up: before gone, after 337,121,384,307; part -326,12,736.3,96, stage 329,105,491,1075
+STAYS above, tablet, reply on name, keyboard up: gone before
+
+32 scenes in chromium: 200 places as before, 0 moved, 0 out, 0 went wrong
