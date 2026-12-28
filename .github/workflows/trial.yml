@@ -3,15 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-letter
+  group: trial-28-slid
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
-  BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -letter
-  LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
+  OUT: -slid
+  LAST: de095d96b48067d3c6d73fe7e8f1dc36b2b272ac
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,13 +26,12 @@ jobs:
         with:
           bun-version-file: package.json
       - run: |
-          git fetch -q --depth 1 origin $BEFORE $LAST && git worktree add -q --detach ../before $BEFORE && git worktree add -q --detach ../last/before $LAST
+          git fetch -q --depth 1 origin $LAST && git worktree add -q --detach ../last/before $LAST
           build() { cd "$1" && bun install --frozen-lockfile > /dev/null && bun run build > build.txt 2>&1 || { cat build.txt; exit 1; }; }
           (build .) & now=$!
-          (build ../before) & was=$!
           (build ../last/before) & last=$!
-          wait $now && wait $was && wait $last
-          mkdir built && tar czf built/after.tgz build && tar czf built/before.tgz -C .. --exclude=node_modules --exclude=.git before && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before
+          wait $now && wait $last
+          mkdir built && tar czf built/after.tgz build && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: built, path: built, retention-days: 1 }
   try:
@@ -44,11 +42,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { browser: chromium, part: { keeps: letter, only: "^letter:" } }
-          - { browser: firefox, part: { keeps: letter, only: "^letter:" } }
-          - { browser: webkit, part: { keeps: letter, only: "^letter:" } }
-          - { browser: webkit, part: { keeps: letter-again, only: "^letter:" } }
+        browser: [chromium, firefox, webkit]
+        part:
+          - { keeps: slid, only: "^slid:", was: last }
+          - { keeps: up, only: "^up:", was: last }
+          - { keeps: keyboard, only: "^keyboard:", was: last }
+          - { keeps: above, only: "^above:", was: last }
+          - { keeps: back, only: "^back:", was: last }
+          - { keeps: follow, only: "^follow: a (phone|tablet)", was: last }
+          - { keeps: press, only: "^press:", was: last }
+          - { keeps: lower, only: "^lower:", was: last }
+          - { keeps: flat, only: "^flat:", was: last }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

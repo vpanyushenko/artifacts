@@ -6,20 +6,20 @@ import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pick
 
 const engine = process.env.BROWSER || 'chromium';
 mkdirSync(join(out, 'pics'), { recursive: true });
-Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, flat: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, short: { viewport: { width: 1180, height: 420 }, hasTouch: true, isMobile: true }, flat: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 3 } });
 const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
 type Part = keyof typeof parts;
 const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 /** A talk on each part, with so many replies. */
-function talk(data: string, replies: number) {
+function talk(data: string, replies: number, wordy = false) {
 	const answer = (says: string) => ({ says, done: true, step: 3 });
 	const list = Object.entries(parts).map(([id, selector], at) => ({
 		id: `comment-${id}`, words: `${id}: ${replies ? wide(2) : 'Say how many are left'}`, made: ago(50 - at), version: 'A', step: 3,
 		size: { name: 'phone', width: 390, height: 844 }, place: { x: 20, y: 60, width: 130, height: 48 },
 		on: [{ name: id, selector, tag: selector.startsWith('#') ? 'button' : selector === 'h1' ? 'h1' : 'h2', text: '' }],
 		sent: { in: 'turn-two', begun: true }, answer: answer(replies ? wide(2) : 'It says so now.'),
-		replies: Array.from({ length: replies }, (_, n) => ({ id: `reply-${id}-${n}`, words: `${n + 1}. ${id}: ${wide(1)}`, made: ago(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
+		replies: Array.from({ length: replies }, (_, n) => ({ id: `reply-${id}-${n}`, words: `${n + 1}. ${id}: ${wide(wordy && n === replies - 1 ? 5 : 1)}`, made: ago(40 - at - n), sent: { in: 'turn-three', begun: true }, answer: answer(wide(1)) })),
 	}));
 	writeFileSync(join(data, 'prototypes/order/comments.json'), JSON.stringify(list));
 }
@@ -93,7 +93,7 @@ function due(now: Now, isNew: boolean) {
 }
 
 type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string, clip?: Box) => Promise<void>; check: (is: unknown, what: string) => void };
-type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean; dark?: boolean };
+type More = { size?: string; wordy?: boolean; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean; dark?: boolean };
 const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
 const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
 
@@ -1407,19 +1407,67 @@ attempt('low', 'six lines low down, then straight to a half-written reply in the
 	check(sideOf(now) === due(now, false), `it is ${sideOf(now)}, not ${due(now, false)}`);
 	await shot();
 });
+// The prototype smaller than the area, a part at its very top, and the keyboard slides it down: near as much room on both sides.
+for (const less of [-8, 8, 20, 36, 60]) attempt('slid', `a tablet at Phone size, the part at its top, ${less} px less under it than over it`, { size: 'tablet', replies: 0, keys: true, long: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await pickSize(page, 'Phone');
+	await still(page, 700);
+	const frame = await page.locator('.screen iframe:not([inert])').boundingBox();
+	const { stage, high } = await read(page);
+	if (!frame) return check(false, 'no prototype');
+	await putAt(page, 'fourth', frame.y - stage.y);
+	const { box: at } = await middle(page, parts.fourth);
+	tell(`the prototype ${show(frame)}, the area ${show(stage)}, the part ${show(at)}`);
+	await begin(page, 'fourth');
+	const slides = Math.max(0, Math.round(frame.y + 12 - at.y));
+	const over = at.y + slides - stage.y;
+	await keyboard(page, Math.round(high - (at.y + slides + at.height + 24) - over + less));
+	const now = await read(page, 'fourth');
+	if (!now.part) return check(false, 'its part is gone');
+	const [above, under] = [now.part.y - stage.y, footOf(now) - now.part.y - now.part.height - 24];
+	const is = under < 220 && under < above ? 'over' : 'under';
+	tell(`up: slid ${round(now.part.y - at.y)}, ${round(above)} over it and ${round(under)} under it, so ${is}; ${says(now)}`);
+	check(Math.abs(now.part.y - at.y - slides) < 1.5 && slides > 8, `it slid ${round(now.part.y - at.y)}, not ${slides}`);
+	check(sideOf(now) === is, `it is ${sideOf(now)}, not ${is}`);
+	await shot();
+	for (let n = 1; n <= 6; n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
+	await still(page);
+	const then = await read(page, 'fourth');
+	tell(`six lines: ${says(then)}`);
+	check(sideOf(then) === is, `six lines: it is ${sideOf(then)}, not ${is}`);
+	shows(kit, then, 'six lines');
+	await shot('six');
+});
+// Read further up, then written in: it goes to its end, where the field and its arrow are.
+for (const size of ['lower', 'short'] as const) for (const y of [60, 150, 240]) for (const what of ['edit', 'reply'] as const) attempt('up', `scrolled up to read, then ${what}, a 420 px window${size === 'short' ? ', by touch' : ''}, its part at ${y}`, { size, replies: 3, wordy: true }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	await popover(page).evaluate((node) => { const { put } = window as never as Ways; const talk = node.querySelector('.talk'); if (talk) put(talk, 0); put(node, 0); });
+	await still(page, 200);
+	tell(`scrolled up: ${says(await read(page, 'fourth'))}, by ${(await read(page)).by}`);
+	await shot('read');
+	if (what === 'reply') await reply(page); else await edits(page);
+	const look = async (when: string) => { const now = await lowest(page); const all = await read(page, 'fourth'); tell(`${when}: by ${all.by}; ${says(all)}; ${JSON.stringify(now)}`); check((all.line ?? 0) > 0.95 && all.arrow, `${when}: the line is ${Math.round((all.line ?? 0) * 100)}% in sight, the arrow ${all.arrow ? 'too' : 'is not'}`); check(all.focused, `${when}: the field has not the keyboard`); };
+	await look('as it opens');
+	await shot();
+	await page.keyboard.insertText('x');
+	await still(page, 200);
+	await look('a letter');
+});
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
 const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
 let wrong = 0;
 const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((side) => async () => {
-	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long, dark } = one;
+	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long, dark, wordy } = one;
 	const heard: string[] = [];
 	const no: string[] = [];
 	const data = join(out, `data-${side}-${part}-${at}`);
 	mkdirSync(data, { recursive: true });
 	fill(data, kind);
-	if (kind === 'one') talk(data, replies);
+	if (kind === 'one') talk(data, replies, wordy);
 	if (long && kind === 'one') { const file = join(data, 'prototypes/order/versions/3.html'); writeFileSync(file, readFileSync(file, 'utf8').replace('</style>', '.wrap ul{padding-block:700px!important}</style>')); }
 	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
 	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
