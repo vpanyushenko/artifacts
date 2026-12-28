@@ -140,7 +140,7 @@
 	/** Whether the key that has a mouse draw is held. */
 	let held = $state(false);
 
-	let root: HTMLElement | undefined;
+	let root = $state<HTMLElement>();
 	/** What moves with the page under it. */
 	let ground = $state<HTMLElement>();
 	let glass = $state<HTMLElement>();
