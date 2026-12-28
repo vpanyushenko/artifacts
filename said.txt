@@ -1,0 +1,50 @@
+(node:4909) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+STAYS divider, desktop, new on change, divider -60: gone before
+STAYS divider, desktop, new on change, divider 80: gone before
+STAYS divider, desktop, new on change, divider 200: gone before
+STAYS divider, desktop, new on change, divider 320: gone before
+STAYS divider, desktop, new on change, divider 0: gone before
+STAYS divider, desktop, new on change, let go: gone before
+STAYS divider, desktop, new on pay, divider -60: gone before
+STAYS divider, desktop, new on pay, divider 80: gone before
+STAYS divider, desktop, new on pay, divider 200: gone before
+STAYS divider, desktop, new on pay, divider 320: gone before
+STAYS divider, desktop, new on pay, divider 0: gone before
+STAYS divider, desktop, new on pay, let go: gone before
+STAYS divider, low, new on fifth, divider -60: gone before
+STAYS divider, low, new on fifth, divider 80: gone before
+STAYS divider, low, new on fifth, divider 200: gone before
+STAYS divider, low, new on fifth, divider 320: gone before
+STAYS divider, low, new on fifth, divider 0: gone before
+STAYS divider, low, new on fifth, let go: gone before
+STAYS divider, tablet, new on change, divider 80: gone before
+STAYS divider, tablet, new on change, divider 200: gone before
+STAYS divider, tablet, new on change, divider 320: gone before
+STAYS divider, tablet, new on change, divider 0: gone before
+STAYS divider, tablet, new on change, let go: gone before
+MOVED still, low, reply on second, open: by 0, 10, 0, 0; box 533,306,330,226, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED still, low, reply on second, 1 times the words: by 0, 10, 0, 0; box 533,286,330,246, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED still, low, reply on second, 2 times the words: by 0, 10, 0, 0; box 533,246,330,286, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED still, low, reply on second, 4 times the words: by 0, 10, 0, 0; box 533,198,330,334, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED still, low, reply on second, 1 times the words: by 0, 10, 0, 0; box 533,286,330,246, part 533,277.4,112.8,22.4, stage 513,86,767,454
+STAYS window, desktop, new on fifth, the window 1020×800: gone before
+STAYS window, desktop, new on fifth, the window 800×800: gone before
+STAYS window, desktop, new on fifth, the window 1280×800: gone before
+STAYS window, desktop, new on fifth, the window 1280×500: gone before
+STAYS window, desktop, new on fifth, the window 980×600: gone before
+STAYS window, desktop, new on fifth, the window 1280×800: gone before
+STAYS zoom, low, new on fifth, divider 80: gone before
+STAYS zoom, low, new on fifth, divider 200: gone before
+STAYS zoom, low, new on fifth, divider 0: gone before
+STAYS zoom, low, new on fifth, let go: gone before
+STAYS zoom, upright, new on change, divider 80: gone before
+STAYS zoom, upright, new on change, divider 200: gone before
+STAYS zoom, upright, new on change, divider 0: gone before
+STAYS zoom, upright, new on change, let go: gone before
+STAYS zoom, upright, new on pay, divider 80: gone before
+STAYS zoom, upright, new on pay, divider 200: gone before
+STAYS zoom, upright, new on pay, divider 0: gone before
+STAYS zoom, upright, new on pay, let go: gone before
+
+25 scenes in webkit: 133 places as before, 5 moved, 0 out, 0 went wrong
