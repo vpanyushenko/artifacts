@@ -121,7 +121,7 @@
 		const { isTyping, height } = sight.now;
 		if (!isTyping || !height) return;
 		tick().then(() => {
-			const holds = whole?.closest('[data-scrolls]');
+			const holds = whole?.closest<HTMLElement>('[data-scrolls]');
 			if (!whole || !holds) return;
 			const room = 12;
 			const { top, bottom } = holds.getBoundingClientRect();
