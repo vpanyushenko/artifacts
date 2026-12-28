@@ -70,7 +70,28 @@
 	let lined: HTMLElement | undefined;
 	let said: HTMLElement | undefined;
 	let field: HTMLTextAreaElement | undefined;
-	const toEnd = () => lined?.scrollTo({ top: lined.scrollHeight });
+	const isAtEnd = () =>
+		document.activeElement === field && field?.selectionStart === field?.value.length;
+	/** Brings all of it into sight, the arrow too, in what scrolls around it. The page itself stays. */
+	function reach() {
+		const holds = whole?.closest('[data-scrolls]');
+		if (!whole || !holds) return;
+		const { top, bottom } = holds.getBoundingClientRect();
+		const at = whole.getBoundingClientRect();
+		const spare = bottom - top - at.height;
+		// With room for only some of it that's its foot, unless a line further up is being changed: the
+		// browser keeps that one in sight.
+		if (spare < 0 && !isAtEnd()) return;
+		const room = Math.max(0, Math.min(12, spare / 2));
+		const under = at.bottom + room - bottom;
+		const over = top + room - at.top;
+		if (spare < 0 || under > 0) holds.scrollTop += under;
+		else if (over > 0) holds.scrollTop -= over;
+	}
+	function toEnd() {
+		lined?.scrollTo({ top: lined.scrollHeight });
+		reach();
+	}
 	function take() {
 		field?.focus({ preventScroll: true });
 		field?.setSelectionRange(field.value.length, field.value.length);
@@ -105,8 +126,7 @@
 		void words;
 		measure();
 		// The browser looks for the last line before there's room for it.
-		const isLast = document.activeElement === field && field?.selectionStart === words.length;
-		if (isLast) tick().then(toEnd);
+		if (isAtEnd()) tick().then(toEnd);
 	});
 
 	/** What it said as its last line was drawn. While it says that, the line is what came last. */
@@ -116,19 +136,10 @@
 		then = untrack(() => words);
 	});
 
-	// What scrolls around it, a sheet or the list, has less room once a keyboard is up.
+	// What scrolls around it has less room once a keyboard is up.
 	$effect(() => {
 		const { isTyping, height } = sight.now;
-		if (!isTyping || !height) return;
-		tick().then(() => {
-			const holds = whole?.closest('[data-scrolls]');
-			if (!whole || !holds) return;
-			const room = 12;
-			const { top, bottom } = holds.getBoundingClientRect();
-			const at = whole.getBoundingClientRect();
-			if (at.bottom > bottom - room) holds.scrollTop += at.bottom - bottom + room;
-			else if (at.top < top + room) holds.scrollTop -= top + room - at.top;
-		});
+		if (isTyping && height) tick().then(reach);
 	});
 
 	function press(event: KeyboardEvent) {
