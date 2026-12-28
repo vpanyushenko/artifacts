@@ -52,7 +52,7 @@
 	 */
 	const side = $derived.by(() => {
 		const most = touched.current ? 220 : 165;
-		const y = near.y - shift;
+		const y = near.y + shift;
 		const over = y - bounds.y;
 		const under = bounds.y + bounds.height - y - near.height;
 		return writing && under < most && under < over ? 'top' : 'bottom';
