@@ -52,7 +52,7 @@
 	 */
 	const side = $derived.by(() => {
 		const most = touched.current ? 220 : 165;
-		const y = near.y - shift;
+		const y = near.y + shift;
 		const over = y - bounds.y;
 		const under = bounds.y + bounds.height - y - near.height;
 		return writing && under < most && under < over ? 'top' : 'bottom';
@@ -68,6 +68,11 @@
 	const part = $derived.by(() => {
 		void of;
 		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more }, ground);
+	});
+
+	// Scrolled up to read, it goes to its end as writing starts, where the field and its arrow are.
+	$effect(() => {
+		if (writing) element?.scrollTo({ top: 1e6 });
 	});
 
 	let isOpen = $state(true);
