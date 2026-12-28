@@ -1,0 +1,21 @@
+(node:5177) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, upright, new on name, open: before 349,160,330,58, after 349,160,330,58; part 349,102,184.1,24, stage 329,86,491,1094
+ABOVE above, upright, new on name, zoomed past it: before 337,102,330,58, after 337,102,330,58; part -326,-3012,736.3,96, stage 329,86,491,1094
+ABOVE above, upright, new on name, keyboard up: before gone, after 337,142,330,58; part -326,12,736.3,96, stage 329,86,491,1094
+STAYS above, upright, new on name, keyboard up: gone before
+ABOVE above, upright, new on name, keyboard down: before gone, after 337,102,330,58; part -326,-3012,736.3,96, stage 329,86,491,1094
+STAYS above, upright, new on name, keyboard down: gone before
+ABOVE above, upright, new on name, keyboard up: before gone, after 337,142,330,58; part -326,12,736.3,96, stage 329,86,491,1094
+STAYS above, upright, new on name, keyboard up: gone before
+ABOVE above, upright, reply on change, open: before 482,157.2,330,246, after 482,157.2,330,246; part 704.6,103.2,95.4,44, stage 329,86,491,1094
+ABOVE above, upright, reply on change, zoomed past it: before 482,102,330,246, after 482,102,330,246; part 1096.4,-3007.2,381.6,176, stage 329,86,491,1094
+ABOVE above, upright, reply on change, keyboard up: before gone, after 482,197.8,330,246; part 1096.4,11.8,381.6,176, stage 329,86,491,1094
+STAYS above, upright, reply on change, keyboard up: gone before
+ABOVE above, upright, reply on change, keyboard down: before gone, after 482,102,330,246; part 1096.4,-3007.2,381.6,176, stage 329,86,491,1094
+STAYS above, upright, reply on change, keyboard down: gone before
+ABOVE above, upright, reply on change, keyboard up: before gone, after 482,197.8,330,246; part 1096.4,11.8,381.6,176, stage 329,86,491,1094
+STAYS above, upright, reply on change, keyboard up: gone before
+MOVED divider, low, note on second, divider 200: by 90, 0, 0, 0; box 733,164,330,368, part 733,277.4,112.8,22.4, stage 713,86,567,454
+
+32 scenes in webkit: 199 places as before, 1 moved, 0 out, 0 went wrong
