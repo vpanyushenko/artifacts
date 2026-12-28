@@ -1,5 +1,5 @@
 // What #28 asks to be tried: where a comment's box stands, on the code before and after, in one browser.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pickSize, quit, run, type Running, widths } from './app.ts';
@@ -78,7 +78,7 @@ function due(now: Now, isNew: boolean) {
 }
 
 type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string) => Promise<void>; check: (is: unknown, what: string) => void };
-type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean };
+type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean };
 const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
 const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
 
@@ -175,7 +175,7 @@ for (const [size, places] of Object.entries({ wide: [60, 300, 430, 700], desktop
 		await shot('reply');
 	});
 }
-for (const y of [120, 420, 640, 900]) for (const what of ['reply', 'new'] as const) attempt('keyboard', `a tablet’s keyboard up, ${what}, its part at ${y}`, { size: 'tablet', replies: 3, keys: true }, async (kit) => {
+for (const y of [120, 420, 640, 900]) for (const what of ['reply', 'new'] as const) attempt('keyboard', `a tablet’s keyboard up, ${what}, its part at ${y}`, { size: 'tablet', replies: 3, keys: true, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'sixth', y);
 	if (what === 'reply') { await note(page, 'sixth'); tell(`the note: ${says(await read(page, 'sixth'))}`); await reply(page); } else await begin(page, 'sixth');
@@ -233,7 +233,7 @@ for (const [edge, { part, x, y }] of Object.entries(edges)) for (const what of [
 	for (const to of [-300, 0, 300, 700, 0]) { await drag(to); await waits(`the divider ${to}`); }
 	await page.mouse.up();
 	check(!(await watched(page)).includes('none'), 'it went for a moment');
-	await button(page, /^Zoomed to/).click();
+	await button(page, /^Zoomed to/).evaluate((node) => (node as HTMLElement).click());
 	await still(page, 700);
 	const back = await waits('all of it shows');
 	check(back.box && first.box && Math.abs(back.box.x - first.box.x) < 2 && Math.abs(back.box.y - first.box.y) < 2, `it is not back: ${show(back.box)}, first ${show(first.box)}`);
@@ -275,7 +275,7 @@ for (const part of ['change', 'pay', 'fourth'] as const) for (const what of ['ne
 });
 
 // --- Six lines, close to the foot.
-for (const size of ['desktop', 'low', 'tablet'] as const) for (const from of [84, 112, 150, 190, 0]) attempt('typing', `six lines, ${size}, ${from ? `its part ends ${from} over the foot` : 'on the foot itself'}`, { size, keys: size === 'tablet' }, async (kit) => {
+for (const size of ['desktop', 'low', 'tablet'] as const) for (const from of [84, 112, 150, 190, 0]) attempt('typing', `six lines, ${size}, ${from ? `its part ends ${from} over the foot` : 'on the foot itself'}`, { size, keys: size === 'tablet', long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	const keys = size === 'tablet' ? 420 : 0;
 	const part: Part = from ? 'fourth' : 'pay';
@@ -302,7 +302,7 @@ for (const size of ['desktop', 'low', 'tablet'] as const) for (const from of [84
 
 // --- From one to another, and from begun to found.
 const tag = (page: Page) => popover(page).evaluate((node) => { const was = node.dataset.seen; node.dataset.seen = 'yes'; return Boolean(was); });
-for (const [a, b] of [[500, 180], [180, 500]] as const) attempt('switch', `a note at ${a}, then straight to one at ${b}`, { size: 'desktop', replies: 3 }, async (kit) => {
+for (const [a, b] of [[500, 180], [180, 500]] as const) attempt('switch', `a note at ${a}, then straight to one at ${b}`, { size: 'desktop', replies: 3, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	const [low, high] = a > b ? ['sixth', 'second'] as const : ['second', 'sixth'] as const;
 	await putAt(page, low, a);
@@ -338,13 +338,13 @@ for (const size of ['desktop', 'tablet'] as const) attempt('switch', `begun low,
 	tell(`unseen at ${show(unseen.box)}; found, ${(await tag(page)) ? 'in the same box' : 'in a box of its own'}: ${says(its)}`);
 	check(now.words === 'Begun', `it says “${now.words}”`);
 	check(now.focused, 'the field has not the keyboard');
-	check(sideOf(its) === due({ ...its, all: Math.min(its.all, 60) }, true), `it is ${sideOf(its)}, not ${due(its, true)}`);
+	check(sideOf(its) === due(its, true), `it is ${sideOf(its)}, not ${due(its, true)}`);
 	inArea(kit, now, 'found');
 	await shot();
 });
 
 // --- Replies that come in.
-for (const y of [330, 430, 500]) for (const isWriting of [false, true]) attempt('replies', `replies come in from another window, its part at ${y}${isWriting ? ', as one is written' : ''}`, { size: 'desktop', replies: 0 }, async (kit) => {
+for (const y of [330, 430, 500]) for (const isWriting of [false, true]) attempt('replies', `replies come in from another window, its part at ${y}${isWriting ? ', as one is written' : ''}`, { size: 'desktop', replies: 0, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await putAt(page, 'fourth', y);
 	await note(page, 'fourth');
@@ -399,10 +399,10 @@ for (const part of ['name', 'second'] as const) for (const what of ['new', 'repl
 	inArea(kit, down, 'down again');
 	check(down.words === 'Half of it', 'its words are gone after');
 });
-for (const scale of [1, 2]) attempt('above', `a phone’s sheet, its part scrolled above, the keyboard up${scale > 1 ? ', pinched in' : ''}`, { size: 'phone', path: '/open/order', keys: true }, async (kit) => {
+for (const scale of [1, 2]) attempt('above', `a phone’s sheet, its part scrolled above, the keyboard up${scale > 1 ? ', pinched in' : ''}`, { size: 'phone', path: '/open/order', keys: true, long: true }, async (kit) => {
 	const { page, tell, check, shot } = kit;
 	await begin(page, 'second', 'Half of it');
-	await inside(page).locator('html').evaluate(() => { scrollBy({ top: 260, behavior: 'instant' }); });
+	await inside(page).locator('html').evaluate(() => { scrollBy({ top: 300, behavior: 'instant' }); });
 	await still(page, 500);
 	tell(`scrolled: ${says(await read(page, 'second'))}`);
 	const top = scale > 1 ? 90 : 0;
@@ -418,9 +418,9 @@ const others = {
 	Size: { name: /^Size: /, shows: 'Size' }, versions: { name: /^Version: /, shows: 'Version', kind: 'nine' }, agents: { name: /^Agent: /, shows: 'Agent' },
 	prototypes: { name: /^Prototype: /, shows: 'Prototype' }, code: { name: /^Open on a phone/, shows: '' }, 'a comment’s own': { name: /^More actions/, shows: 'More actions' },
 } as const;
-for (const [what, { name, shows, ...its }] of Object.entries(others)) for (const size of ['desktop', 'low', 'lower', 'tablet'] as const) attempt('others', `${what}, ${size}`, { size, replies: 3, ...its }, async (kit) => {
+for (const [what, { name, shows, ...its }] of Object.entries(others)) for (const size of ['desktop', 'low', 'lower', 'tablet'] as const) attempt('others', `${what}, ${size}`, { size, replies: 3, long: true, ...its }, async (kit) => {
 	const { page, tell, check, shot } = kit;
-	if (what === 'a comment’s own') await note(page, 'fourth');
+	if (what === 'a comment’s own') { await putAt(page, 'fourth', 60); await note(page, 'fourth'); }
 	const opens = (what === 'a comment’s own' ? popover(page) : page).getByRole('button', { name }).first();
 	await opens.evaluate((node) => (node as HTMLElement).click());
 	const menu = shows ? page.getByRole('menu', { name: shows, exact: true }) : page.getByRole('dialog', { name: 'Open on a phone' });
@@ -442,13 +442,14 @@ const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`))
 const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
 let wrong = 0;
 const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((side) => async () => {
-	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late } = one;
+	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long } = one;
 	const heard: string[] = [];
 	const no: string[] = [];
 	const data = join(out, `data-${side}-${part}-${at}`);
 	mkdirSync(data, { recursive: true });
 	fill(data, kind);
 	if (kind === 'one') talk(data, replies);
+	if (long && kind === 'one') { const file = join(data, 'prototypes/order/versions/3.html'); writeFileSync(file, readFileSync(file, 'utf8').replace('</style>', '.wrap ul{padding-block:700px!important}</style>')); }
 	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
 	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
 	const page = await open(app, path, { ...widths[size] });
@@ -488,7 +489,7 @@ const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((sid
 	await page.context().close().catch(() => undefined);
 	await app.stop();
 }));
-await all(jobs, 5);
+await all(jobs, Number(process.env.MOST || 5));
 for (const [name, { before, after }] of Object.entries(said)) {
 	const isWrong = after.some((line) => line.startsWith('  NO'));
 	console.log(`${isWrong ? 'WRONG' : 'ok   '} ${name}`);

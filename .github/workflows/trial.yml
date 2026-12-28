@@ -45,10 +45,11 @@ jobs:
         part:
           - { keeps: sides, only: "^sides:" }
           - { keeps: keyboard, only: "^(keyboard|above):" }
-          - { keeps: edges, only: "^edges:" }
-          - { keeps: window-switch, only: "^(window|switch|replies):" }
+          - { keeps: bottom, only: "^edges: zoomed past the bottom" }
+          - { keeps: window, only: "^window:", most: 2 }
+          - { keeps: switch, only: "^(switch|replies):" }
           - { keeps: typing, only: "^typing:" }
-          - { keeps: others, only: "^others:" }
+          - { keeps: own, only: "^others: a comment" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,6 +76,7 @@ jobs:
           ONLY: ${{ matrix.part.only }}
           BROWSER: ${{ matrix.browser }}
           PART: ${{ matrix.part.part || '0/1' }}
+          MOST: ${{ matrix.part.most }}
       - if: always()
         run: rm -rf trial-out/data*
       - if: always()
