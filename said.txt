@@ -1,0 +1,12 @@
+MOVED divider, low, note on second, open: by 0, 10, 0, 0; box 533,164,330,368, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED divider, low, note on second, divider -60: by 0, 10, 0, 0; box 533,164,330,368, part 473,277.4,112.8,22.4, stage 453,86,827,454
+MOVED divider, low, note on second, divider -140: by 0, 10, 0, 0; box 473,164,330,368, part 393,277.4,112.8,22.4, stage 373,86,907,454
+MOVED divider, low, note on second, divider -220: by 0, 10, 0, 0; box 313,164,330,368, part 313,277.4,112.8,22.4, stage 293,86,987,454
+MOVED divider, low, note on second, divider -60: by 0, 10, 0, 0; box 473,164,330,368, part 473,277.4,112.8,22.4, stage 453,86,827,454
+MOVED divider, low, note on second, divider 80: by 0, 10, 0, 0; box 613,164,330,368, part 613,277.4,112.8,22.4, stage 593,86,687,454
+MOVED divider, low, note on second, divider 200: by 0, 10, 0, 0; box 733,164,330,368, part 733,277.4,112.8,22.4, stage 713,86,567,454
+MOVED divider, low, note on second, divider 320: by 0, 10, 0, 0; box 853,164,330,368, part 853,277.4,112.8,22.4, stage 833,86,447,454
+MOVED divider, low, note on second, divider 0: by 0, 10, 0, 0; box 533,164,330,368, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED divider, low, note on second, let go: by 0, 10, 0, 0; box 533,164,330,368, part 533,277.4,112.8,22.4, stage 513,86,767,454
+
+2 scenes in webkit: 5 places as before, 10 moved, 0 out, 0 went wrong
