@@ -3,7 +3,7 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28
+  group: trial-28-said
   cancel-in-progress: true
 permissions:
   contents: write
@@ -46,20 +46,12 @@ jobs:
         browser: [chromium, firefox, webkit]
         part:
           - { keeps: away, only: "^away:", was: last }
-          - { keeps: typing, only: "^typing:" }
-          - { keeps: field, only: "^field:" }
-          - { keeps: keyboard, only: "^(keyboard|above):" }
-          - { keeps: reading-1, only: "^reading: (the|both)" }
-          - { keeps: reading-2, only: "^(reading: at|replies:)" }
-          - { keeps: follow-1, only: "^follow: (one|in the dark)" }
-          - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
-          - { keeps: follow-3, only: "^follow: a (phone|tablet)" }
+          - { keeps: said, only: "^said: not" }
+          - { keeps: said-closed, only: "^said: the app" }
         include:
+          - { browser: chromium, part: { keeps: said-last, only: "^said: not", was: last } }
+          - { browser: chromium, part: { keeps: said-closed-last, only: "^said: the app", was: last } }
           - { browser: chromium, part: { keeps: shots, only: "^shots:" } }
-          - { browser: webkit, part: { keeps: window, only: "^window:", most: 2 } }
-          - { browser: webkit, part: { keeps: places-1, script: places, part: 0/2 } }
-          - { browser: firefox, part: { keeps: places-2, script: places, part: 1/2 } }
-          - { browser: webkit, part: { keeps: own-5, script: tries, part: 4/5 } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

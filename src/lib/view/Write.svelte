@@ -5,6 +5,7 @@
 	import { isComposingKey } from 'tglow-ui/utils/composing.js';
 	import Button from '../kit/Button.svelte';
 	import { touched } from '../narrow.ts';
+	import { atFoot } from './foot.ts';
 	import { sight } from './sight.svelte.ts';
 
 	type What = 'comment' | 'change' | 'reply';
@@ -83,9 +84,9 @@
 		return line.getClientRects()[0];
 	}
 	/**
-	 * What's to be in sight in what scrolls around it, from that one's top: all of it, the arrow too. With
-	 * room for less that's its foot, or the line further up that's being changed. In the pixels that one
-	 * scrolls by: pinched in, or as the kit has it grow in, it's drawn at another size.
+	 * What's to be in sight in what scrolls around it, from that one's top: all of it, the arrow and why it
+	 * can't be kept too. With room for less that's its foot, or the line further up that's being changed. In the
+	 * pixels that one scrolls by: pinched in, or as the kit has it grow in, it's drawn at another size.
 	 */
 	function due(holds: HTMLElement) {
 		if (!whole) return;
@@ -228,64 +229,63 @@
 		<Button icon={X} ariaLabel="Cancel" onclick={oncancel} />
 	</header>
 {/if}
-<div
-	class={['field tg-touch-text text-sm', { long: isLong, under: isUnder, rtl: isRtl }]}
-	bind:this={whole}
->
-	<div class="lines pr-2" bind:this={lined}>
-		<!-- The same words unseen behind the field give it its height, in every browser, with room after the
-		     last of them for the arrow. The kit gives a paragraph a size of its own. -->
-		<div
-			class="same"
-			dir="auto"
-			aria-hidden="true"
-			{@attach (node) => {
-				const sees = new ResizeObserver(measure);
-				sees.observe(node);
-				return () => sees.disconnect();
-			}}
-		>
-			<span bind:this={said}>{words || its.hint}</span><i></i>
+<div bind:this={whole}>
+	<div class={['field tg-touch-text text-sm', { long: isLong, under: isUnder, rtl: isRtl }]}>
+		<div class="lines pr-2" bind:this={lined}>
+			<!-- The same words unseen behind the field give it its height, in every browser, with room after the
+			     last of them for the arrow. The kit gives a paragraph a size of its own. -->
+			<div
+				class="same"
+				dir="auto"
+				aria-hidden="true"
+				{@attach (node) => {
+					const sees = new ResizeObserver(measure);
+					sees.observe(node);
+					return () => sees.disconnect();
+				}}
+			>
+				<span bind:this={said}>{words || its.hint}</span><i></i>
+			</div>
+			<TextareaInput
+				rows={1}
+				dir="auto"
+				aria-label={what === 'reply' ? 'Your reply' : 'Your comment'}
+				placeholder={its.hint}
+				maxlength={10000}
+				enterkeyhint="done"
+				bind:value={words}
+				onkeydown={press}
+				class={[
+					'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
+					'ring-0 focus:ring-0 focus-visible:ring-0',
+					'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
+				].join(' ')}
+				{@attach (node: HTMLTextAreaElement) => {
+					field = node;
+				}}
+			/>
 		</div>
-		<TextareaInput
-			rows={1}
-			dir="auto"
-			aria-label={what === 'reply' ? 'Your reply' : 'Your comment'}
-			placeholder={its.hint}
-			maxlength={10000}
-			enterkeyhint="done"
-			bind:value={words}
-			onkeydown={press}
-			class={[
-				'h-full resize-none overflow-hidden rounded-none bg-transparent px-0 py-(--above) wrap-anywhere shadow-none',
-				'ring-0 focus:ring-0 focus-visible:ring-0',
-				'text-[length:inherit] leading-[inherit] sm:text-[length:inherit] sm:leading-[inherit]',
-			].join(' ')}
-			{@attach (node: HTMLTextAreaElement) => {
-				field = node;
-			}}
-		/>
+		<!-- Its room is told to the kit, whose layer for a finger goes no further. -->
+		<div class="save flex px-2 py-1.75 pointer-coarse:p-2.5">
+			<Button
+				theme="solid"
+				icon={Save}
+				iconClass="size-3.5"
+				ariaLabel={save}
+				tip={save}
+				off={off ?? missing}
+				class="pointer-events-auto rounded-full"
+				onclick={onsave}
+			/>
+		</div>
 	</div>
-	<!-- Its room is told to the kit, whose layer for a finger goes no further. -->
-	<div class="save flex px-2 py-1.75 pointer-coarse:p-2.5">
-		<Button
-			theme="solid"
-			icon={Save}
-			iconClass="size-3.5"
-			ariaLabel={save}
-			tip={save}
-			off={off ?? missing}
-			class="pointer-events-auto rounded-full"
-			onclick={onsave}
-		/>
-	</div>
+	{#if off || note}
+		<p class="mr-1.5 mb-2 text-xs text-gray-900" role="status">{off || note}</p>
+	{/if}
+	{#if trouble && !off}
+		<p class="mr-1.5 mb-2 text-xs text-red-900" role="alert" {@attach atFoot}>{trouble}</p>
+	{/if}
 </div>
-{#if off || note}
-	<p class="mr-1.5 mb-2 text-xs text-gray-900" role="status">{off || note}</p>
-{/if}
-{#if trouble && !off}
-	<p class="mr-1.5 mb-2 text-xs text-red-900" role="alert">{trouble}</p>
-{/if}
 
 <style>
 	.field {

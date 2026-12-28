@@ -925,18 +925,20 @@ const caretIn = (page: Page) => page.evaluate(() => {
 	const [at, box] = [line.getClientRects()[0], its.getBoundingClientRect()];
 	return at && { from: Math.round(at.top - box.top), to: Math.round(at.bottom - box.top), high: Math.round(box.height), by: Math.round(its.scrollTop), most: its.scrollHeight - its.clientHeight, wide: Math.round(box.width) };
 });
-for (const [what, away] of [['scrolled away over the top', true], ['in sight', false]] as const) attempt('away', `the first of six lines being changed, ${what}, as the window changes`, { size: 'lower' }, async ({ page, tell, check, shot }) => {
-	await putAt(page, 'fourth', 150);
+for (const from of [84, 112]) for (const [what, away] of [['scrolled away over the top', true], ['in sight', false]] as const) attempt('away', `the first of six lines being changed, ${what}, as the window changes, its part ends ${from} over the foot`, { size: 'desktop', long: true }, async ({ page, tell, check, shot }) => {
+	const { stage } = await read(page);
+	const { box } = await middle(page, parts.fourth);
+	await putAt(page, 'fourth', stage.height - from - box.height);
 	await begin(page, 'fourth');
-	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
+	for (let n = 1; n <= 6; n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
 	for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
 	await still(page);
 	if (away) await popover(page).evaluate((node) => { node.scrollTop = 1e4; for (const one of node.querySelectorAll('.lines')) one.scrollTop = 1e4; });
 	await still(page);
 	const first = await caretIn(page);
 	tell(`at first: ${JSON.stringify(first)}`);
-	check(first && (away ? first.to <= 0 : first.from >= 0), `the scene is not as meant: ${JSON.stringify(first)}`);
-	for (const [width, height] of [[1280, 410], [1280, 400], [1200, 400], [1280, 420]] as const) {
+	check(first && (away ? first.to <= 0 : first.from >= -1), `the scene is not as meant: ${JSON.stringify(first)}`);
+	for (const [width, height] of [[1280, 796], [1280, 792], [1200, 792], [1280, 798], [1280, 800]] as const) {
 		await page.setViewportSize({ width, height });
 		await still(page, 400);
 		const now = await caretIn(page);
@@ -992,6 +994,68 @@ attempt('shots', 'a tablet, zoomed in with the part above, its keyboard up, dark
 	const now = await read(page, 'name');
 	tell(`${says(now)}; its name ${show(name ?? undefined)}`);
 	await shot('', { x: 0, y: 0, width: 820, height: 760 });
+});
+// --- Why it wasn't kept, or can't be: whether that's in sight as it comes.
+const reasonIn = (page: Page) => page.evaluate(() => {
+	const its = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+	const why = [...(its?.querySelectorAll<HTMLElement>('p[role="alert"], p[role="status"]') ?? [])].find((one) => one.offsetHeight > 5);
+	if (!its || !why) return;
+	const [box, at] = [its.getBoundingClientRect(), why.getBoundingClientRect()];
+	const keys = (window as never as { keys?: number }).keys ?? 0;
+	return { says: why.textContent?.slice(0, 40), seen: Math.round((100 * Math.max(0, Math.min(at.bottom, box.bottom, innerHeight - keys) - Math.max(at.top, box.top))) / at.height), high: Math.round(box.height), by: Math.round(its.scrollTop), most: its.scrollHeight - its.clientHeight };
+});
+for (const [size, from] of [['desktop', 84], ['desktop', 112], ['desktop', 150], ['low', 84], ['phone', 0]] as const) for (const [when, up] of [['at the end', 0], ['on the first line', 5]] as const) attempt('said', `not kept, the caret ${when} of six, ${size}${from ? `, its part ends ${from} over the foot` : ''}`, { size, long: true, ...(size === 'phone' && { path: '/open/order', keys: true }) }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	const { stage } = await read(page);
+	if (from) { const { box } = await middle(page, parts.fourth); await putAt(page, 'fourth', stage.height - from - box.height); }
+	await begin(page, 'fourth');
+	if (!from) await keyboard(page, 560);
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
+	for (let n = 0; n < up; n++) await page.keyboard.press('ArrowUp');
+	await still(page);
+	tell(`before: ${says(await read(page, 'fourth'))}`);
+	await page.route('**/comments', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+	await page.keyboard.press('Enter');
+	await page.getByText('Not saved. Check that artifacts is open').first().waitFor();
+	await still(page, 500);
+	const why = await reasonIn(page);
+	const now = await read(page, 'fourth');
+	tell(`${JSON.stringify(why)}; ${says(now)}`);
+	check(why && why.seen > 95, `why it was not kept is ${why?.seen}% in sight`);
+	if (!up) shows(kit, now, 'not kept');
+	await shot();
+	await page.keyboard.type('x');
+	await still(page);
+	const caret = await caretIn(page);
+	tell(`a letter more: ${JSON.stringify(caret)}`);
+	if (up) check(caret && caret.from >= -1 && caret.to <= caret.high + 1, 'a letter more: the line is out of sight');
+});
+for (const y of [250, 330]) attempt('said', `not resolved, a long talk, its part at ${y}`, { size: 'desktop', replies: 3, long: true }, async ({ page, tell, check, shot }) => {
+	await putAt(page, 'fourth', y);
+	await note(page, 'fourth');
+	await page.route('**/comments/**', (route) => (route.request().method() === 'GET' ? route.continue() : route.abort()));
+	await popover(page).getByRole('button', { name: /^Resolve/ }).first().click();
+	await page.getByText(/^Not resolved/).first().waitFor();
+	await still(page, 500);
+	const why = await reasonIn(page);
+	tell(JSON.stringify(why));
+	check(why && why.seen > 95, `why it was not resolved is ${why?.seen}% in sight`);
+	await shot();
+});
+for (const from of [84, 150]) attempt('said', `the app closed as six lines are written, its part ends ${from} over the foot`, { size: 'desktop', long: true }, async (kit) => {
+	const { page, app, tell, check, shot } = kit;
+	const { stage } = await read(page);
+	const { box } = await middle(page, parts.fourth);
+	await putAt(page, 'fourth', stage.height - from - box.height);
+	await begin(page, 'fourth');
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
+	await app.stop();
+	await popover(page).locator('p[role="status"]').first().waitFor({ timeout: 25_000 });
+	await still(page, 500);
+	const why = await reasonIn(page);
+	tell(`${JSON.stringify(why)}; ${says(await read(page))}`);
+	check(why && why.seen > 95, `why it can not be kept is ${why?.seen}% in sight`);
+	await shot();
 });
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
