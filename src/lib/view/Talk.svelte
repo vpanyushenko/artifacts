@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { TitleTooltip } from 'tglow-ui';
 	import { saidOn } from '../core/comment.ts';
 	import type { Comment } from '../core/types.ts';
@@ -17,29 +18,36 @@
 	const last = $derived(all.at(-1));
 	const id = $derived(comment.id);
 
-	let talk: HTMLElement;
-	const toEnd = () => talk.scrollTo({ top: talk.scrollHeight });
-	/** Whether the end shows, in it and in what scrolls around it. */
-	function isAtEnd() {
-		const around = talk.closest('[data-scrolls]')?.getBoundingClientRect().bottom ?? Infinity;
-		return (
-			talk.scrollHeight - talk.scrollTop - talk.clientHeight < 8 &&
-			talk.getBoundingClientRect().bottom < around + 8
-		);
+	let talk: HTMLElement | undefined;
+	const around = () => talk?.closest('[data-scrolls]');
+	const toEndOf = (one: Element) => one.scrollHeight - one.clientHeight - one.scrollTop;
+	/** Shows what was said last, and what scrolls around it this far from its own end. */
+	function toLast(under = 0) {
+		talk?.scrollTo({ top: talk.scrollHeight });
+		const box = around();
+		box?.scrollTo({ top: box.scrollHeight - box.clientHeight - under });
 	}
+	// Once what it's in has its size, and before it's seen.
 	$effect(() => {
 		void [id, short];
-		toEnd();
+		tick().then(() => toLast());
 	});
-	// What's said next is followed from the end. Someone reading further up stays where they are.
-	let follows = false;
+
+	/** How far that is from its end, while the last of it shows. None, while someone reads further up. */
+	let under: number | undefined;
 	$effect.pre(() => {
 		void [all.length, last?.answer];
-		follows = Boolean(talk) && isAtEnd();
+		under = undefined;
+		if (!talk || toEndOf(talk) > 8) return;
+		const box = around();
+		const isIn =
+			!box || talk.getBoundingClientRect().bottom < box.getBoundingClientRect().bottom + 8;
+		if (isIn) under = box ? toEndOf(box) : 0;
 	});
+	// What's said next is followed from there, and what's under it stays in its place.
 	$effect(() => {
 		void [all.length, last?.answer];
-		if (follows) toEnd();
+		if (under !== undefined) toLast(under);
 	});
 </script>
 
