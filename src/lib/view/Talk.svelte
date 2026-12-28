@@ -15,11 +15,31 @@
 
 	const all = $derived(saidOn(comment));
 	const last = $derived(all.at(-1));
+	const id = $derived(comment.id);
 
 	let talk: HTMLElement;
+	const toEnd = () => talk.scrollTo({ top: talk.scrollHeight });
+	/** Whether the end shows, in it and in what scrolls around it. */
+	function isAtEnd() {
+		const around = talk.closest('[data-scrolls]')?.getBoundingClientRect().bottom ?? Infinity;
+		return (
+			talk.scrollHeight - talk.scrollTop - talk.clientHeight < 8 &&
+			talk.getBoundingClientRect().bottom < around + 8
+		);
+	}
 	$effect(() => {
-		void [all.length, last?.answer, short];
-		talk.scrollTop = talk.scrollHeight;
+		void [id, short];
+		toEnd();
+	});
+	// What's said next is followed from the end. Someone reading further up stays where they are.
+	let follows = false;
+	$effect.pre(() => {
+		void [all.length, last?.answer];
+		follows = Boolean(talk) && isAtEnd();
+	});
+	$effect(() => {
+		void [all.length, last?.answer];
+		if (follows) toEnd();
 	});
 </script>
 
