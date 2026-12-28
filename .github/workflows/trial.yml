@@ -3,14 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-others
+  group: trial-28-layout
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -others
+  OUT: -layout
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -44,10 +44,21 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { browser: chromium, part: { keeps: others, only: "^others:"} }
-          - { browser: firefox, part: { keeps: others, only: "^others:"} }
-          - { browser: webkit, part: { keeps: others, only: "^others:"} }
+        browser: [chromium, firefox, webkit]
+        part:
+          - { keeps: low-1, only: "^low: .* desktop$" }
+          - { keeps: low-2, only: "^low: .* tablet$" }
+          - { keeps: low-3, only: "^low: six" }
+          - { keeps: top, only: "^top:" }
+          - { keeps: typing, only: "^typing:" }
+          - { keeps: field, only: "^field:" }
+          - { keeps: said, only: "^said:" }
+          - { keeps: away, only: "^away:", was: last }
+          - { keeps: reading-1, only: "^reading: (the|both)" }
+          - { keeps: reading-2, only: "^(reading: at|replies:)" }
+          - { keeps: opens, only: "^opens:" }
+          - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
+          - { keeps: follow-3, only: "^follow: a (phone|tablet)", was: last }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
