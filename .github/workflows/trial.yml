@@ -3,14 +3,14 @@ on:
   push:
     branches: [trial-28]
 concurrency:
-  group: trial-28-first
+  group: trial-28-letter
   cancel-in-progress: true
 permissions:
   contents: write
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
-  OUT: -first
+  OUT: -letter
   LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
@@ -44,9 +44,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium]
-        part:
-          - { keeps: first, only: "^first:" }
+        include:
+          - { browser: chromium, part: { keeps: letter, only: "^letter:" } }
+          - { browser: firefox, part: { keeps: letter, only: "^letter:" } }
+          - { browser: webkit, part: { keeps: letter, only: "^letter:" } }
+          - { browser: webkit, part: { keeps: letter-again, only: "^letter:" } }
+          - { browser: firefox, part: { keeps: own-3b, script: tries, part: 7/10 } }
+          - { browser: firefox, part: { keeps: own-3b-again, script: tries, part: 7/10 } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

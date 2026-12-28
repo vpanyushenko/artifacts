@@ -1260,6 +1260,29 @@ for (const size of ['lower', 'flat'] as const) for (const y of [60, 150, 240]) f
 	check((back?.line ?? 0) > 95, `the last line again is ${back?.line}% in sight`);
 	check(/^(99|100)% \d/.test(back?.arrow ?? ''), `the last again: the arrow is ${back?.arrow}`);
 });
+// --- A line further up out of sight as the box got lower: does the next letter bring it back, by a real key and as text put in?
+for (const [to, from] of [[300, 120], [420, 150]] as const) for (const how of ['a key', 'text put in'] as const) attempt('letter', `the first of six lines being changed, the window made ${to} high, then ${how}`, { size: 'desktop' }, async ({ page, tell, check, shot }) => {
+	await putAt(page, 'fourth', from);
+	await begin(page, 'fourth');
+	for (let n = 1; n <= 6; n++) { if (n > 1) await page.keyboard.press('Shift+Enter'); await page.keyboard.insertText(`Line ${n} of six`); }
+	await refused(page);
+	await page.keyboard.press('Enter');
+	await page.getByText(/^Not saved/).first().waitFor();
+	for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
+	await still(page, 200);
+	tell(`at first: ${JSON.stringify(await lowest(page))}`);
+	for (let n = 1; n <= 5; n++) { await page.setViewportSize({ width: 1280, height: Math.round(800 + ((to - 800) * n) / 5) }); await page.waitForTimeout(30); }
+	await still(page, 500);
+	tell(`made lower: ${JSON.stringify(await lowest(page))}`);
+	for (const nth of ['a letter', 'another']) {
+		if (how === 'a key') await page.keyboard.press('x'); else await page.keyboard.insertText('x');
+		await still(page, 250);
+		const now = await lowest(page);
+		tell(`${nth}: ${JSON.stringify(now)}`);
+		check((now?.line ?? 0) > 95, `${nth}: the line is ${now?.line}% in sight, in a box ${now?.high} high`);
+	}
+	await shot();
+});
 // --- What's posted of where it opens, and of a short window in the dark.
 for (const [size, dark] of [['desktop', false], ['desktop', true], ['tablet', false]] as const) attempt('first', `the first line of a new comment low down, ${size}${dark ? ', dark' : ''}`, { size, long: true, dark }, async ({ page, tell, shot }) => {
 	const { stage } = await read(page);
