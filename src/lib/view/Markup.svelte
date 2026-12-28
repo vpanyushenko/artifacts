@@ -395,10 +395,12 @@
 		}
 	});
 
+	/** What's in sight on the ground, which slides. */
+	const slid = $derived({ ...view, y: view.y - shift });
 	/** The same, with the name shown over or under a part that's being commented on. */
 	const nearby = $derived.by(() => {
 		if (!near || !drafted) return near;
-		const over = near.y - view.y < 26 ? 0 : 24;
+		const over = near.y - slid.y < 26 ? 0 : 24;
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
@@ -1421,7 +1423,7 @@
 			></div>
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
-		<Marks {marks} {bounds} {view} />
+		<Marks {marks} {bounds} view={slid} />
 		<Pins {pins} {bounds} {view} open={commented?.id} />
 	</div>
 	{#if narrow.current}
@@ -1444,8 +1446,9 @@
 			label={commented ? 'Comment' : 'New comment'}
 			of={subject?.id}
 			near={nearby}
-			bounds={{ ...within, y: within.y - shift }}
 			{ground}
+			bounds={within}
+			still={root}
 			keepOpenOn={keepsOpen}
 			onclose={closing}
 			writing={writes}

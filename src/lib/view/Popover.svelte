@@ -9,10 +9,12 @@
 		label: string;
 		/** Which comment it holds, by its id. None yet, for one whose part is still being looked for. */
 		of: string | undefined;
-		/** What it's about, in sight or not, and the area it stays in, on the same ground, which can move. */
+		/** What it's about, in sight or not, on the ground, which slides. */
 		near: Rect;
-		bounds: Rect;
 		ground: HTMLElement | undefined;
+		/** The area it stays in, on what the ground slides in, so that it never moves with that. */
+		bounds: Rect;
+		still: HTMLElement | undefined;
 		writing?: boolean;
 		/** Not yet, while what it's about is still being looked for: it's there, unseen. */
 		isPlaced?: boolean;
@@ -28,8 +30,9 @@
 		label,
 		of,
 		near,
-		bounds,
 		ground,
+		bounds,
+		still,
 		writing = false,
 		isPlaced = true,
 		element = $bindable(),
@@ -42,15 +45,15 @@
 	const more = 2;
 
 	/** One of them in the window's pixels. */
-	function inWindow({ x, y, width, height }: Rect) {
-		const from = ground?.getBoundingClientRect();
+	function inWindow({ x, y, width, height }: Rect, on: HTMLElement | undefined) {
+		const from = on?.getBoundingClientRect();
 		return from ? { x: from.left + x, y: from.top + y, width, height } : null;
 	}
-	const area = () => inWindow(bounds);
+	const area = () => inWindow(bounds, still);
 	/** A new one for each comment: the kit chooses its side afresh then, and the field stays as it is. */
 	const part = $derived.by(() => {
 		void of;
-		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more });
+		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more }, ground);
 	});
 
 	let isOpen = $state(true);
@@ -73,6 +76,7 @@
 	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
+	data-scrolls
 	class={[
 		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
 		'pointer-events-auto z-40 cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
