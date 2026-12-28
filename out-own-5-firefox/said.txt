@@ -1,0 +1,52 @@
+ok    Escape as letters are composed in the chat loses no words
+      the box stays
+ok    a right-click on the chat keeps the words
+ok    one more line is drawn with it open, and the label takes a line back
+ok    Escape in the middle of one more line, the keyboard in the prototype
+      the line alone is taken back, at once, with the keyboard on DIV Prototype. Arrow keys move between its parts, Enter comm
+ok    the way back from zooming leaves it open, by mouse
+      the keyboard is on TEXTAREA Your comment
+ok    the note’s own menu closes for a press on the way back from zooming
+      it closed
+(node:4316) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    with Size open, a click on the prototype puts it away and begins nothing
+ok    with the phone’s code open, a click on the prototype puts it away and begins nothing
+ok    slid off: one more line let go over the chat
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over the list: a right-click on the prototype closes the menu alone, the next one the list
+ok    slid off: one more line let go over the gray beside a phone’s screen, after Escape
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over a half-written comment closes for the label’s undo, and the comment stays
+ok    slid off: a menu over a half-written comment, the press let go over the toolbar
+      the button came up on: relative flex items-center jus
+ok    by keyboard over words, the versions: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the agents: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Agent: Claude Code
+      the next Escape drops them
+ok    by keyboard over words, the phone’s code: a press in the comment’s field closes it alone
+ok    a line’s Undo that fails can be pressed again, in the chat
+      the keyboard on BUTTON c31
+ok    layers: a comment lies over a number and the way back from zooming, tablet
+      it lies over Comment 1, done: Show the total on this button
+      it lies over Zoomed to 182 percent. Show all of it
+ok    27: the agents open, a press that opens Size leaves that alone, desktop
+ok    with a tablet’s keyboard up, the box is over it and on the stage
+ok    27: Size open, a press that opens the phone’s code leaves that alone, tablet
+ok    27: Size open over words, a press that opens the versions closes Size alone
+      2 are open: the comment and the versions
+ok    27: Escape in the chat’s field keeps the words of a comment
+ok    27: a press on Undo the last line let go over the chat takes nothing back, and the words stay
+      the button came up on: h-full overflow-y-auto overscr
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Chrome does
+      it stays open
+ok    a notice over a phone’s tools keeps a line, and its button: small
+      it ends at 564, the tools start at 572, its words have 546
+ok    layers: a comment lies over what a turn that failed says, and the numbers, desktop
+      under it: none; over it: none
+      under it: none; over it: none
+      h1, under it: the notice; over it: none
+      #change, under it: none; over it: none
+      #pay, under it: none; over it: none
+
+All as it should be

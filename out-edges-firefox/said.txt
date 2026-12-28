@@ -1,0 +1,228 @@
+(node:3427) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    edges: zoomed past the left edge, note
+    after
+      at first: under, whole, 330×126 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+      zoomed past: under, whole, 330×126 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: under, whole, 330×126 at 289,145.9; part 335.4×43.7 at -491,92.1; area 999×714 at 281,86
+      the divider 0: under, whole, 330×126 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      the divider 300: under, whole, 330×126 at 821,145.9; part 335.4×43.7 at 471.5,92.1; area 467×714 at 813,86
+      the divider 700: under, whole, 324×126 at 948,184.1; part 335.4×43.7 at 701.3,130.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×126 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      all of it shows: under, whole, 330×126 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+    before
+      at first: under, whole, 330×134 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+      zoomed past: under, whole, 330×134 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: under, whole, 330×134 at 289,145.9; part 335.4×43.7 at -491,92.1; area 999×714 at 281,86
+      the divider 0: under, whole, 330×134 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      the divider 300: under, whole, 330×134 at 821,145.9; part 335.4×43.7 at 471.5,92.1; area 467×714 at 813,86
+      the divider 700: under, whole, 324×134 at 948,184.1; part 335.4×43.7 at 701.3,130.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×134 at 521,145.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86
+      all of it shows: under, whole, 330×134 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+ok    edges: zoomed past the right edge, new
+    after
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1468.3,95.6; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1285.1,95.6; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,226.7; part 128.8×59.4 at 1241.3,133.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1468.3,95.6; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1285.1,95.6; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,226.7; part 128.8×59.4 at 1241.3,133.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 942,189; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    edges: zoomed past the left edge, new
+    after
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: under, whole, 330×38 at 289,169.9; part 335.4×43.7 at -491,92.1; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 821,169.9; part 335.4×43.7 at 471.5,92.1; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,208.1; part 335.4×43.7 at 701.3,130.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: under, whole, 330×38 at 289,169.9; part 335.4×43.7 at -491,92.1; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 821,169.9; part 335.4×43.7 at 471.5,92.1; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,208.1; part 335.4×43.7 at 701.3,130.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,169.9; part 335.4×43.7 at -71.3,92.1; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    edges: zoomed past the right edge, note
+    after
+      at first: under, whole, 330×126 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      zoomed past: under, whole, 330×126 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: under, whole, 330×126 at 942,165; part 128.8×59.4 at 1468.3,95.6; area 999×714 at 281,86
+      the divider 0: under, whole, 330×126 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      the divider 300: under, whole, 330×126 at 942,165; part 128.8×59.4 at 1285.1,95.6; area 467×714 at 813,86
+      the divider 700: under, whole, 324×126 at 948,202.7; part 128.8×59.4 at 1241.3,133.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×126 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      all of it shows: under, whole, 330×126 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+    before
+      at first: under, whole, 330×134 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      zoomed past: under, whole, 330×134 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: under, whole, 330×134 at 942,165; part 128.8×59.4 at 1468.3,95.6; area 999×714 at 281,86
+      the divider 0: under, whole, 330×134 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      the divider 300: under, whole, 330×134 at 942,165; part 128.8×59.4 at 1285.1,95.6; area 467×714 at 813,86
+      the divider 700: under, whole, 324×134 at 948,202.7; part 128.8×59.4 at 1241.3,133.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×134 at 942,165; part 128.8×59.4 at 1388.4,95.6; area 767×714 at 513,86
+      all of it shows: under, whole, 330×134 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+ok    edges: zoomed past the top edge, new
+    after
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: under, whole, 330×38 at 289,94; part 248.5×32.4 at 257,-138; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 821,94; part 248.5×32.4 at 816.1,-138; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,131; part 248.5×32.4 at 949.6,-88.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is 16 from the edge its part is behind
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: under, whole, 330×38 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      16 from that edge
+      the divider -300: under, whole, 330×38 at 289,102; part 248.5×32.4 at 257,-138; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: under, whole, 330×38 at 821,102; part 248.5×32.4 at 816.1,-138; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: under, whole, 324×38 at 948,139; part 248.5×32.4 at 949.6,-88.3; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: under, whole, 330×38 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    edges: zoomed past the top edge, note
+    after
+      at first: under, whole, 330×126 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+      zoomed past: under, whole, 330×126 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: under, whole, 330×126 at 289,94; part 248.5×32.4 at 257,-138; area 999×714 at 281,86
+      the divider 0: under, whole, 330×126 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      the divider 300: under, whole, 330×126 at 821,94; part 248.5×32.4 at 816.1,-138; area 467×714 at 813,86
+      the divider 700: under, whole, 324×126 at 948,131; part 248.5×32.4 at 949.6,-88.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×126 at 521,94; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      all of it shows: under, whole, 330×126 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+    before
+  NO  it is 16 from the edge its part is behind
+      at first: under, whole, 330×134 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+      zoomed past: under, whole, 330×134 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      16 from that edge
+      the divider -300: under, whole, 330×134 at 289,102; part 248.5×32.4 at 257,-138; area 999×714 at 281,86
+      the divider 0: under, whole, 330×134 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      the divider 300: under, whole, 330×134 at 821,102; part 248.5×32.4 at 816.1,-138; area 467×714 at 813,86
+      the divider 700: under, whole, 324×134 at 948,139; part 248.5×32.4 at 949.6,-88.3; area 340×677 at 940,123
+      the divider 0: under, whole, 330×134 at 521,102; part 248.5×32.4 at 500.8,-138; area 767×714 at 513,86
+      all of it shows: under, whole, 330×134 at 533,136; part 184.1×24 at 533,102; area 767×714 at 513,86
+ok    edges: zoomed past the bottom edge, new
+    after
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: over, whole, 330×38 at 942,754; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      8 from that edge
+      the divider -300: over, whole, 330×38 at 942,754; part 156.7×64.8 at 1132.3,956.5; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: over, whole, 330×38 at 942,754; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: over, whole, 330×38 at 942,754; part 156.7×64.8 at 1113.1,956.5; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: over, whole, 324×38 at 948,754; part 156.7×64.8 at 1108.6,943.8; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: over, whole, 330×38 at 942,754; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is 16 from the edge its part is behind
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      zoomed past: over, whole, 330×38 at 942,746; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      16 from that edge
+      the divider -300: over, whole, 330×38 at 942,746; part 156.7×64.8 at 1132.3,956.5; area 999×714 at 281,86; the line 100%, the arrow in sight
+      the divider 0: over, whole, 330×38 at 942,746; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider 300: over, whole, 330×38 at 942,746; part 156.7×64.8 at 1113.1,956.5; area 467×714 at 813,86; the line 100%, the arrow in sight
+      the divider 700: over, whole, 324×38 at 948,746; part 156.7×64.8 at 1108.6,943.8; area 340×677 at 940,123; the line 100%, the arrow in sight
+      the divider 0: over, whole, 330×38 at 942,746; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86; the line 100%, the arrow in sight
+      all of it shows: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    edges: zoomed past the bottom edge, note
+    after
+      at first: over, whole, 330×126 at 942,598; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      zoomed past: over, whole, 330×126 at 942,666; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      8 from that edge
+      the divider -300: over, whole, 330×126 at 942,666; part 156.7×64.8 at 1132.3,956.5; area 999×714 at 281,86
+      the divider 0: over, whole, 330×126 at 942,666; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      the divider 300: over, whole, 330×126 at 942,666; part 156.7×64.8 at 1113.1,956.5; area 467×714 at 813,86
+      the divider 700: over, whole, 324×126 at 948,666; part 156.7×64.8 at 1108.6,943.8; area 340×677 at 940,123
+      the divider 0: over, whole, 330×126 at 942,666; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      all of it shows: over, whole, 330×126 at 942,598; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+    before
+  NO  it is 16 from the edge its part is behind
+      at first: over, whole, 330×134 at 942,590; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      zoomed past: over, whole, 330×134 at 942,650; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      16 from that edge
+      the divider -300: over, whole, 330×134 at 942,650; part 156.7×64.8 at 1132.3,956.5; area 999×714 at 281,86
+      the divider 0: over, whole, 330×134 at 942,650; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      the divider 300: over, whole, 330×134 at 942,650; part 156.7×64.8 at 1113.1,956.5; area 467×714 at 813,86
+      the divider 700: over, whole, 324×134 at 948,650; part 156.7×64.8 at 1108.6,943.8; area 340×677 at 940,123
+      the divider 0: over, whole, 330×134 at 942,650; part 156.7×64.8 at 1123.9,956.5; area 767×714 at 513,86
+      all of it shows: over, whole, 330×134 at 942,590; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+ok    edges: the divider to both its ends, a half comment on name
+    after
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 301,160; part 184.1×24 at 301,102; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 833,160; part 184.1×24 at 833,102; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,197; part 184.1×24 at 960,139; area 340×677 at 940,123; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 301,160; part 184.1×24 at 301,102; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 533,160; part 184.1×24 at 533,102; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 833,160; part 184.1×24 at 833,102; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,197; part 184.1×24 at 960,139; area 340×677 at 940,123; the line 100%, the arrow in sight
+ok    edges: the divider to both its ends, a half comment on change
+    after
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,218.2; part 95.4×44 at 1164.6,140.2; area 340×677 at 940,123; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,218.2; part 95.4×44 at 1164.6,140.2; area 340×677 at 940,123; the line 100%, the arrow in sight
+ok    edges: the divider to both its ends, a half comment on fourth
+    after
+      at first: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 301,493.8; part 137.8×22.4 at 301,461.4; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 833,493.8; part 137.8×22.4 at 833,461.4; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,530.8; part 137.8×22.4 at 960,498.4; area 340×677 at 940,123; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: under, whole, 330×38 at 301,493.8; part 137.8×22.4 at 301,461.4; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: under, whole, 330×38 at 833,493.8; part 137.8×22.4 at 833,461.4; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: under, whole, 324×38 at 948,530.8; part 137.8×22.4 at 960,498.4; area 340×677 at 940,123; the line 100%, the arrow in sight
+ok    edges: the divider to both its ends, a half comment on pay
+    after
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: over, whole, 324×38 at 948,662; part 116.1×48 at 1143.9,734; area 340×677 at 940,123; the line 100%, the arrow in sight
+    before
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      -400: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 999×714 at 281,86; the line 100%, the arrow in sight
+      0: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      300: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 467×714 at 813,86; the line 100%, the arrow in sight
+      700: over, whole, 324×38 at 948,662; part 116.1×48 at 1143.9,734; area 340×677 at 940,123; the line 100%, the arrow in sight
+
+12 tried in firefox, 0 went wrong

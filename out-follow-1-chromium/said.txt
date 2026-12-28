@@ -1,0 +1,65 @@
+(node:2796) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    follow: one paragraph of 396 letters gone on with, desktop, its part at 250
+    after
+      written: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+      written: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+ok    follow: one paragraph of 198 letters gone on with, desktop, its part at 250
+    after
+      written: under, whole, 330×118 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×118 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+      written: under, whole, 330×118 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×118 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+ok    follow: one paragraph of 264 letters gone on with, desktop, its part at 250
+    after
+      written: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+      written: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+ok    follow: one paragraph of 264 letters gone on with, desktop, its part at 560
+    after
+      written: under, whole, 330×113.2 at 533,678.8; part 137.8×22.4 at 533,646.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: over, whole, 330×146 at 533,466.4; part 137.8×22.4 at 533,646.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+      written: over, whole, 330×146 at 533,466.4; part 137.8×22.4 at 533,646.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      gone on with: over, whole, 330×146 at 533,466.4; part 137.8×22.4 at 533,646.4; area 767×714 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+ok    follow: one paragraph of 396 letters gone on with, low, its part at 300
+    after
+      written: under, whole, 330×113.2 at 533,418.8; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      gone on with: over, whole, 330×146 at 533,206.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+      written: over, whole, 330×146 at 533,206.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      gone on with: over, whole, 330×146 at 533,206.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+ok    follow: in the dark, read
+    after
+      under, scrolls 360, 330×343.2 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+    before
+      on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+ok    follow: one paragraph of 264 letters gone on with, lower, its part at 150
+    after
+      written: under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+  NO  its end was out of sight on the way: 15/0 → 0/0
+      written: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 15/0 → 0/0
+ok    follow: one paragraph of 396 letters gone on with, lower, its part at 150
+    after
+      written: under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 0/0
+    before
+  NO  its end was out of sight on the way: 75/0 → 0/0
+      written: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      gone on with: under, whole, 330×146 at 533,266; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight; its foot and its last line out of sight by 75/0 → 0/0
+ok    follow: in the dark, written
+    after
+      under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×146 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+
+9 tried in chromium, 0 went wrong

@@ -1,0 +1,154 @@
+(node:5093) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    top: a long talk opened, lower, its part at 240
+    after
+      as it opens: {"high":222.4,"outer":138,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":150}
+      340: {"high":340,"outer":20,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":268}
+      243: {"high":243,"outer":117,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":171}
+      200: {"high":200,"outer":160,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":128}
+      170: {"high":170,"outer":190,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":98}
+      150: {"high":150,"outer":210,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":78}
+      130: {"high":130,"outer":230,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":58}
+      110: {"high":110,"outer":250,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":94,"words":40}
+      94: {"high":94,"outer":266,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":44,"words":40}
+      66: {"high":66,"outer":294,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":0,"words":26}
+      with room again: {"high":222.4,"outer":138,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":150}
+    before
+      as it opens: {"high":318,"outer":50,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":278}
+      340: {"high":340,"outer":28,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      243: {"high":243,"outer":125,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":203}
+      200: {"high":200,"outer":168,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":160}
+      170: {"high":170,"outer":198,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":130}
+      150: {"high":150,"outer":218,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":110}
+      130: {"high":130,"outer":238,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":90}
+      110: {"high":110,"outer":258,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":70}
+      94: {"high":94,"outer":274,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":54}
+      66: {"high":66,"outer":302,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":26}
+      with room again: {"high":318,"outer":50,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":278}
+ok    top: a long talk opened, lower, its part at 150
+    after
+      as it opens: {"high":143.2,"outer":217,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":71}
+      340: {"high":340,"outer":20,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":268}
+      243: {"high":243,"outer":117,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":171}
+      200: {"high":200,"outer":160,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":128}
+      170: {"high":170,"outer":190,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":98}
+      150: {"high":150,"outer":210,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":78}
+      130: {"high":130,"outer":230,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":58}
+      110: {"high":110,"outer":250,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":94,"words":40}
+      94: {"high":94,"outer":266,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":44,"words":40}
+      66: {"high":66,"outer":294,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":0,"words":26}
+      with room again: {"high":143.2,"outer":217,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":71}
+    before
+      as it opens: {"high":318,"outer":50,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":278}
+      340: {"high":340,"outer":28,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      243: {"high":243,"outer":125,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":203}
+      200: {"high":200,"outer":168,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":160}
+      170: {"high":170,"outer":198,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":130}
+      150: {"high":150,"outer":218,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":110}
+      130: {"high":130,"outer":238,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":90}
+      110: {"high":110,"outer":258,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":70}
+      94: {"high":94,"outer":274,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":54}
+      66: {"high":66,"outer":302,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":26}
+      with room again: {"high":318,"outer":50,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":278}
+ok    top: a long talk opened, low, its part at 180
+    after
+      as it opens: {"high":233.2,"outer":127,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":161}
+      340: {"high":340,"outer":20,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":268}
+      243: {"high":243,"outer":117,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":171}
+      200: {"high":200,"outer":160,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":128}
+      170: {"high":170,"outer":190,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":98}
+      150: {"high":150,"outer":210,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":78}
+      130: {"high":130,"outer":230,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":58}
+      110: {"high":110,"outer":250,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":94,"words":40}
+      94: {"high":94,"outer":266,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":44,"words":40}
+      66: {"high":66,"outer":294,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":0,"words":26}
+      with room again: {"high":233.2,"outer":127,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":161}
+    before
+      as it opens: {"high":368,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      340: {"high":340,"outer":28,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      243: {"high":243,"outer":125,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":203}
+      200: {"high":200,"outer":168,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":160}
+      170: {"high":170,"outer":198,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":130}
+      150: {"high":150,"outer":218,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":110}
+      130: {"high":130,"outer":238,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":90}
+      110: {"high":110,"outer":258,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":70}
+      94: {"high":94,"outer":274,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":54}
+      66: {"high":66,"outer":302,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":26}
+      with room again: {"high":368,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+ok    top: a long talk opened, desktop, its part at 330
+    after
+      as it opens: {"high":343.2,"outer":17,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":271}
+      340: {"high":340,"outer":20,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":268}
+      243: {"high":243,"outer":117,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":171}
+      200: {"high":200,"outer":160,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":128}
+      170: {"high":170,"outer":190,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":98}
+      150: {"high":150,"outer":210,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":78}
+      130: {"high":130,"outer":230,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":58}
+      110: {"high":110,"outer":250,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":94,"words":40}
+      94: {"high":94,"outer":266,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":44,"words":40}
+      66: {"high":66,"outer":294,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":0,"words":26}
+      with room again: {"high":343.2,"outer":17,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":271}
+    before
+      as it opens: {"high":368,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      340: {"high":340,"outer":28,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      243: {"high":243,"outer":125,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":203}
+      200: {"high":200,"outer":168,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":160}
+      170: {"high":170,"outer":198,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":130}
+      150: {"high":150,"outer":218,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":110}
+      130: {"high":130,"outer":238,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":90}
+      110: {"high":110,"outer":258,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":70}
+      94: {"high":94,"outer":274,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":54}
+      66: {"high":66,"outer":302,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":26}
+      with room again: {"high":368,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+ok    top: a long talk opened, tablet, its part at 420
+    after
+      as it opens: {"high":364,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      340: {"high":340,"outer":24,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":264}
+      243: {"high":243,"outer":121,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":167}
+      200: {"high":200,"outer":164,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":124}
+      170: {"high":170,"outer":194,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":94}
+      150: {"high":150,"outer":214,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":74}
+      130: {"high":130,"outer":234,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":54}
+      110: {"high":110,"outer":254,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":59,"words":48}
+      94: {"high":94,"outer":270,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":12,"words":48}
+      66: {"high":66,"outer":298,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":0,"words":24}
+      with room again: {"high":364,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+    before
+      as it opens: {"high":372,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      340: {"high":340,"outer":32,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+      243: {"high":243,"outer":129,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":201}
+      200: {"high":200,"outer":172,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":158}
+      170: {"high":170,"outer":202,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":128}
+      150: {"high":150,"outer":222,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":108}
+      130: {"high":130,"outer":242,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":88}
+      110: {"high":110,"outer":262,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":68}
+      94: {"high":94,"outer":278,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":52}
+      66: {"high":66,"outer":306,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":24}
+      with room again: {"high":372,"outer":0,"at":0,"arrow":"none","told":[],"written":null,"short":false,"head":100,"words":288}
+ok    top: not resolved, then not deleted, lower
+    after
+      not resolved: {"high":143.2,"outer":251,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":101}],"written":null,"short":false,"head":91,"words":40}, said 1 times
+      nor the second time: {"high":143.2,"outer":251,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":101}],"written":null,"short":false,"head":91,"words":40}, said 2 times
+      nor deleted, scrolled up: {"high":143.2,"outer":251,"at":-217,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":101}],"written":null,"short":false,"head":100,"words":69}, said 3 times
+    before
+  NO  not resolved: it is 25% in sight
+  NO  nor the second time: it is 25% in sight
+  NO  nor the second time: said 1 times, not 2
+  NO  nor deleted, scrolled up: it is 0% in sight
+  NO  nor deleted, scrolled up: said 1 times, not 3
+      not resolved: {"high":318,"outer":84,"at":50,"arrow":"none","told":[{"is":"alert","seen":25,"lines":2,"high":32,"cut":false,"from":310}],"written":null,"short":false,"head":0,"words":278}, said 1 times
+      nor the second time: {"high":318,"outer":84,"at":50,"arrow":"none","told":[{"is":"alert","seen":25,"lines":2,"high":32,"cut":false,"from":310}],"written":null,"short":false,"head":0,"words":278}, said 1 times
+      nor deleted, scrolled up: {"high":318,"outer":84,"at":0,"arrow":"none","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":360}],"written":null,"short":false,"head":100,"words":278}, said 1 times
+ok    top: not resolved, then not deleted, desktop
+    after
+      not resolved: {"high":343.2,"outer":51,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":301}],"written":null,"short":false,"head":100,"words":237}, said 1 times
+      nor the second time: {"high":343.2,"outer":51,"at":-17,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":301}],"written":null,"short":false,"head":100,"words":237}, said 2 times
+      nor deleted, scrolled up: {"high":343.2,"outer":51,"at":-17,"arrow":"none","told":[{"is":"alert","seen":100,"lines":3,"high":42,"cut":false,"from":301}],"written":null,"short":false,"head":100,"words":237}, said 3 times
+    before
+  NO  nor the second time: said 1 times, not 2
+  NO  nor deleted, scrolled up: said 1 times, not 3
+      not resolved: {"high":402,"outer":0,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":360}],"written":null,"short":false,"head":100,"words":288}, said 1 times
+      nor the second time: {"high":402,"outer":0,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":360}],"written":null,"short":false,"head":100,"words":288}, said 1 times
+      nor deleted, scrolled up: {"high":402,"outer":0,"at":0,"arrow":"none","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":360}],"written":null,"short":false,"head":100,"words":288}, said 1 times
+
+7 tried in webkit, 0 went wrong

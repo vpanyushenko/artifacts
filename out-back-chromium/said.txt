@@ -1,0 +1,36 @@
+WRONG back: a reply, a tablet's keyboard up and down again, its part at 420
+    after
+  NO  the keyboard 420 up: its foot is not in sight: the line 0%, the arrow OUT
+  NO  the keyboard 600 up: its foot is not in sight: the line 0%, the arrow OUT
+      at first: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 420; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 600; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+  NO  the keyboard 420 up: its foot is not in sight: the line 0%, the arrow OUT
+  NO  the keyboard 600 up: its foot is not in sight: the line 0%, the arrow OUT
+      at first: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 420; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105 less 600; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+WRONG back: a reply, a tablet's keyboard up and down again, its part at 640
+    after
+  NO  the keyboard 420 up: its foot is not in sight: the line 0%, the arrow OUT
+  NO  the keyboard 600 up: its foot is not in sight: the line 0%, the arrow OUT
+      at first: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105 less 420; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105 less 600; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+  NO  the keyboard 420 up: its foot is not in sight: the line 0%, the arrow OUT
+  NO  the keyboard 600 up: its foot is not in sight: the line 0%, the arrow OUT
+      at first: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 420 up: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105 less 420; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      the keyboard 600 up: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105 less 600; the line 0%, the arrow OUT OF SIGHT
+      down again: under, whole, 384×388.6 at 349,777.8; part 137.8×22.4 at 349,745.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+
+2 tried in chromium, 2 went wrong

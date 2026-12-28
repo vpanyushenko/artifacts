@@ -1,0 +1,34 @@
+(node:2783) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    shots: a phone, as it is, a long reply, light
+    after
+      under, whole, 390×394.6 at 0,113.4; part 112.9×22.4 at 20,79.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,150]
+    before
+      under, whole, 390×394.6 at 0,113.4; part 112.9×22.4 at 20,79.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+ok    shots: a phone, pinched in, a long reply, light
+    after
+      under, scrolls 394, 130×131.5 at 0,37.8; part 112.9×22.4 at 20,11.6; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,117,125,50]
+    before
+      on, scrolls 456, 130×152.3 at 0,17; part 112.9×22.4 at 20,11.6; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,97,125,71]
+ok    shots: a phone, pinched in, a long reply, dark
+    after
+      under, scrolls 394, 130×131.5 at 0,37.8; part 112.9×22.4 at 20,11.6; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,117,125,50]
+    before
+      on, scrolls 456, 130×152.3 at 0,17; part 112.9×22.4 at 20,11.6; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,97,125,71]
+ok    shots: a phone, a long talk, dark
+    after
+      under, whole, 390×373 at 0,471; part 112.9×22.4 at 20,200.4; area 390×844 at 0,0
+    before
+      under, whole, 390×373 at 0,471; part 112.9×22.4 at 20,200.4; area 390×844 at 0,0
+ok    shots: a phone, as it is, a long reply, dark
+    after
+      under, whole, 390×394.6 at 0,113.4; part 112.9×22.4 at 20,79.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,150]
+    before
+      under, whole, 390×394.6 at 0,113.4; part 112.9×22.4 at 20,79.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+ok    shots: a tablet, zoomed in with the part above, its keyboard up, dark
+    after
+      under, whole, 384×93 at 342,183.1; part 248.5×32.4 at 342,116.7; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; its name 159.3×21.2 at 340,154.1
+    before
+      under, whole, 384×93 at 342,121; part 248.5×32.4 at 342,11.7; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight; its name 159.3×21.2 at 340,366
+
+6 tried in chromium, 0 went wrong

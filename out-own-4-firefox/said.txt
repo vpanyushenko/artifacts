@@ -1,0 +1,50 @@
+ok    Escape as letters are composed closes nothing in the box
+ok    a right-click on the prototype keeps the words
+ok    Escape in the middle of one more line, the keyboard in the field
+      the line alone is taken back, at once, with the keyboard on TEXTAREA Your comment
+ok    a double click opens one, and it stays
+ok    the note’s own menu closes for a press on History
+      it closed
+ok    the divider, by mouse and by keys, leaves it open
+ok    a menu over it closes for a press on History
+      it closed
+(node:3448) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    with versions open, a click on the prototype puts it away and begins nothing
+ok    a menu over the list: a click on the prototype closes the menu alone, the next one the list
+ok    slid off: a menu over a half-written comment, the press let go over another number
+      the button came up on: [object SVGAnimatedString]
+ok    slid off: one more line let go over the gray beside a phone’s screen
+      the button came up on: glass keeps-open outline-hidde
+ok    slid off: one more line let go over the toolbar, after Escape
+      the button came up on: glass keeps-open outline-hidde
+ok    slid off: a press on the chat let go over the prototype
+      it is put away
+ok    by keyboard over words, the versions: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Version: A, 1 open comment
+      the next Escape drops them
+ok    layers: a comment’s own menu lies over it, desktop
+ok    by keyboard over words, the prototypes: a press in the comment’s field closes it alone
+ok    by keyboard over words, the phone’s code: a press on the chat closes it alone, the next one the comment
+ok    a phone’s sheet: Cancel drops, a tap on the prototype keeps
+ok    27: Size open, a press that opens the phone’s code leaves that alone, desktop
+ok    27: Size open, a press that opens the versions leaves that alone, tablet
+ok    the note’s Undo that fails can be pressed again, by shortcut
+      the same button, its ring running, the keyboard on BUTTON c63
+ok    27: the prototypes open, a press that opens Size leaves that alone, tablet
+ok    27: a right-click on Undo the last line leaves the words
+ok    27: a press on Undo the last line let go over another number takes nothing back, and the words stay
+      the button came up on: [object SVGAnimatedString]
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Safari sends it
+      it stays open
+ok    a notice over a phone’s tools keeps a line, and its button: phone
+      it ends at 668, the tools start at 676, its words have 650
+ok    27: the notice’s close button says what it closes
+      it is called “Close this notice”
+ok    layers: a comment lies over what a turn that failed says, and the numbers, tablet
+      under it: none; over it: none
+      under it: none; over it: none
+      #change, under it: the notice; over it: none
+      #pay, under it: none; over it: none
+
+All as it should be

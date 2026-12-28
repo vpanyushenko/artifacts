@@ -1,0 +1,336 @@
+(node:3569) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    low: nothing said under it, tablet
+    after
+      with room: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 60–84","told":[],"written":50,"short":true,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 60–84","told":[],"written":50,"short":true,"head":100,"words":null}
+      94, a letter three up: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 60–84","told":[],"written":50,"short":true,"head":100,"words":null}
+      94, a letter on the first: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 60–84","told":[],"written":50,"short":true,"head":100,"words":null}
+      94, back at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 60–84","told":[],"written":50,"short":true,"head":100,"words":null}
+      66, as it gets there: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 42–66","told":[],"written":24,"short":true,"head":100,"words":null}
+      66, a letter at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 42–66","told":[],"written":24,"short":true,"head":100,"words":null}
+      66, a letter three up: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 42–66","told":[],"written":24,"short":true,"head":100,"words":null}
+      66, a letter on the first: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 42–66","told":[],"written":24,"short":true,"head":100,"words":null}
+      66, back at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 42–66","told":[],"written":24,"short":true,"head":100,"words":null}
+      38, as it gets there: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[],"written":24,"short":true,"head":100,"words":null}
+      38, a letter at the end: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[],"written":24,"short":true,"head":100,"words":null}
+      38, a letter three up: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[],"written":24,"short":true,"head":100,"words":null}
+      38, a letter on the first: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[],"written":24,"short":true,"head":100,"words":null}
+      38, back at the end: {"high":38,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[],"written":24,"short":true,"head":100,"words":null}
+      with room again: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[],"written":116,"short":false,"head":100,"words":null}
+    before
+  NO  94, as it gets there: the line is 0% in sight
+  NO  94, as it gets there: the arrow is 0% COVERED 131–155
+  NO  94, a letter at the end: the arrow is 90% 73–97
+  NO  94, a letter three up: the arrow is 90% 73–97
+  NO  94, a letter on the first: the arrow is 52% COVERED 82–106
+  NO  66, as it gets there: the line is 18% in sight
+  NO  66, as it gets there: the arrow is 25% COVERED 60–84
+  NO  66, a letter at the end: the arrow is 90% 45–69
+  NO  66, a letter three up: the arrow is 0% COVERED 70–94
+  NO  66, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  38, as it gets there: the line is 18% in sight
+  NO  38, as it gets there: the arrow is 25% COVERED 32–56
+  NO  38, a letter at the end: the arrow is 90% 17–41
+  NO  38, a letter three up: the arrow is 0% COVERED 70–94
+  NO  38, a letter on the first: the arrow is 0% COVERED 82–106
+      with room: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":105,"at":0,"line":0,"arrow":"0% COVERED 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":105,"at":58,"line":100,"arrow":"90% 73–97","told":[],"written":116,"short":false,"head":0,"words":null}
+      94, a letter three up: {"high":94,"outer":105,"at":58,"line":100,"arrow":"90% 73–97","told":[],"written":116,"short":false,"head":0,"words":null}
+      94, a letter on the first: {"high":94,"outer":105,"at":49,"line":100,"arrow":"52% COVERED 82–106","told":[],"written":116,"short":false,"head":0,"words":null}
+      94, back at the end: {"high":94,"outer":105,"at":71,"line":100,"arrow":"100% 60–84","told":[],"written":116,"short":false,"head":0,"words":null}
+      66, as it gets there: {"high":66,"outer":133,"at":71,"line":18,"arrow":"25% COVERED 60–84","told":[],"written":116,"short":false,"head":0,"words":null}
+      66, a letter at the end: {"high":66,"outer":133,"at":86,"line":100,"arrow":"90% 45–69","told":[],"written":116,"short":false,"head":0,"words":null}
+      66, a letter three up: {"high":66,"outer":133,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[],"written":116,"short":false,"head":0,"words":null}
+      66, a letter on the first: {"high":66,"outer":133,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[],"written":116,"short":false,"head":0,"words":null}
+      66, back at the end: {"high":66,"outer":133,"at":99,"line":100,"arrow":"100% 32–56","told":[],"written":116,"short":false,"head":0,"words":null}
+      38, as it gets there: {"high":38,"outer":161,"at":99,"line":18,"arrow":"25% COVERED 32–56","told":[],"written":116,"short":false,"head":0,"words":null}
+      38, a letter at the end: {"high":38,"outer":161,"at":114,"line":100,"arrow":"90% 17–41","told":[],"written":116,"short":false,"head":0,"words":null}
+      38, a letter three up: {"high":38,"outer":161,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[],"written":116,"short":false,"head":0,"words":null}
+      38, a letter on the first: {"high":38,"outer":161,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[],"written":116,"short":false,"head":0,"words":null}
+      38, back at the end: {"high":38,"outer":161,"at":127,"line":100,"arrow":"100% 4–28","told":[],"written":116,"short":false,"head":0,"words":null}
+      with room again: {"high":198.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[],"written":116,"short":false,"head":100,"words":null}
+ok    low: a failure said under it, tablet
+    after
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter three up: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter on the first: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, back at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      66, as it gets there: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter three up: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter on the first: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, back at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      38, as it gets there: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter three up: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter on the first: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, back at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+  NO  94, as it gets there: the line is 0% in sight
+  NO  94, as it gets there: the arrow is 0% COVERED 131–155
+  NO  94, as it gets there: what is said (alert) is 0% in sight
+  NO  94, a letter at the end: the arrow is 90% 73–97
+  NO  94, a letter at the end: what is said (alert) is 0% in sight
+  NO  94, a letter three up: the arrow is 90% 73–97
+  NO  94, a letter three up: what is said (alert) is 0% in sight
+  NO  94, a letter on the first: the arrow is 52% COVERED 82–106
+  NO  94, a letter on the first: what is said (alert) is 0% in sight
+  NO  94, back at the end: what is said (alert) is 0% in sight
+  NO  66, as it gets there: the line is 18% in sight
+  NO  66, as it gets there: the arrow is 25% COVERED 60–84
+  NO  66, as it gets there: what is said (alert) is 0% in sight
+  NO  66, a letter at the end: the arrow is 90% 45–69
+  NO  66, a letter at the end: what is said (alert) is 0% in sight
+  NO  66, a letter three up: the arrow is 0% COVERED 70–94
+  NO  66, a letter three up: what is said (alert) is 0% in sight
+  NO  66, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  66, a letter on the first: what is said (alert) is 0% in sight
+  NO  66, back at the end: what is said (alert) is 0% in sight
+  NO  38, as it gets there: the line is 18% in sight
+  NO  38, as it gets there: the arrow is 25% COVERED 32–56
+  NO  38, as it gets there: what is said (alert) is 0% in sight
+  NO  38, a letter at the end: the arrow is 90% 17–41
+  NO  38, a letter at the end: what is said (alert) is 0% in sight
+  NO  38, a letter three up: the arrow is 0% COVERED 70–94
+  NO  38, a letter three up: what is said (alert) is 0% in sight
+  NO  38, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  38, a letter on the first: what is said (alert) is 0% in sight
+  NO  38, back at the end: what is said (alert) is 0% in sight
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":129,"at":0,"line":0,"arrow":"0% COVERED 131–155","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":129,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter three up: {"high":94,"outer":129,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter on the first: {"high":94,"outer":129,"at":49,"line":100,"arrow":"52% COVERED 82–106","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      94, back at the end: {"high":94,"outer":129,"at":71,"line":100,"arrow":"100% 60–84","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, as it gets there: {"high":66,"outer":157,"at":71,"line":18,"arrow":"25% COVERED 60–84","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter at the end: {"high":66,"outer":157,"at":86,"line":100,"arrow":"90% 45–69","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":113}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter three up: {"high":66,"outer":157,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter on the first: {"high":66,"outer":157,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      66, back at the end: {"high":66,"outer":157,"at":99,"line":100,"arrow":"100% 32–56","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, as it gets there: {"high":38,"outer":185,"at":99,"line":18,"arrow":"25% COVERED 32–56","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter at the end: {"high":38,"outer":185,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":85}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter three up: {"high":38,"outer":185,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter on the first: {"high":38,"outer":185,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      38, back at the end: {"high":38,"outer":185,"at":127,"line":100,"arrow":"100% 4–28","told":[{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":72}],"written":116,"short":false,"head":0,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+ok    low: a note said under it, tablet
+    after
+      with room: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 38–62","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":62}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 38–62","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":62}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter three up: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 38–62","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":62}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter on the first: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 38–62","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":62}],"written":24,"short":true,"head":100,"words":null}
+      94, back at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 38–62","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":62}],"written":24,"short":true,"head":100,"words":null}
+      66, as it gets there: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 10–34","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":34}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 10–34","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":34}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter three up: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 10–34","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":34}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter on the first: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 10–34","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":34}],"written":24,"short":true,"head":100,"words":null}
+      66, back at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 10–34","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":34}],"written":24,"short":true,"head":100,"words":null}
+      38, as it gets there: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter three up: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter on the first: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, back at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      with room again: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+  NO  94, as it gets there: the line is 0% in sight
+  NO  94, as it gets there: the arrow is 0% COVERED 131–155
+  NO  94, as it gets there: what is said (status) is 0% in sight
+  NO  94, a letter at the end: the arrow is 90% 73–97
+  NO  94, a letter at the end: what is said (status) is 0% in sight
+  NO  94, a letter three up: the arrow is 90% 73–97
+  NO  94, a letter three up: what is said (status) is 0% in sight
+  NO  94, a letter on the first: the arrow is 52% COVERED 82–106
+  NO  94, a letter on the first: what is said (status) is 0% in sight
+  NO  94, back at the end: what is said (status) is 0% in sight
+  NO  66, as it gets there: the line is 18% in sight
+  NO  66, as it gets there: the arrow is 25% COVERED 60–84
+  NO  66, as it gets there: what is said (status) is 0% in sight
+  NO  66, a letter at the end: the arrow is 90% 45–69
+  NO  66, a letter at the end: what is said (status) is 0% in sight
+  NO  66, a letter three up: the arrow is 0% COVERED 70–94
+  NO  66, a letter three up: what is said (status) is 0% in sight
+  NO  66, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  66, a letter on the first: what is said (status) is 0% in sight
+  NO  66, back at the end: what is said (status) is 0% in sight
+  NO  38, as it gets there: the line is 18% in sight
+  NO  38, as it gets there: the arrow is 25% COVERED 32–56
+  NO  38, as it gets there: what is said (status) is 0% in sight
+  NO  38, a letter at the end: the arrow is 90% 17–41
+  NO  38, a letter at the end: what is said (status) is 0% in sight
+  NO  38, a letter three up: the arrow is 0% COVERED 70–94
+  NO  38, a letter three up: what is said (status) is 0% in sight
+  NO  38, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  38, a letter on the first: what is said (status) is 0% in sight
+  NO  38, back at the end: what is said (status) is 0% in sight
+      with room: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":145,"at":0,"line":0,"arrow":"0% COVERED 131–155","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":145,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter three up: {"high":94,"outer":145,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter on the first: {"high":94,"outer":145,"at":49,"line":100,"arrow":"52% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      94, back at the end: {"high":94,"outer":145,"at":71,"line":100,"arrow":"100% 60–84","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, as it gets there: {"high":66,"outer":173,"at":71,"line":18,"arrow":"25% COVERED 60–84","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter at the end: {"high":66,"outer":173,"at":86,"line":100,"arrow":"90% 45–69","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":113}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter three up: {"high":66,"outer":173,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter on the first: {"high":66,"outer":173,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      66, back at the end: {"high":66,"outer":173,"at":99,"line":100,"arrow":"100% 32–56","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, as it gets there: {"high":38,"outer":201,"at":99,"line":18,"arrow":"25% COVERED 32–56","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter at the end: {"high":38,"outer":201,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":85}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter three up: {"high":38,"outer":201,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter on the first: {"high":38,"outer":201,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      38, back at the end: {"high":38,"outer":201,"at":127,"line":100,"arrow":"100% 4–28","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":72}],"written":116,"short":false,"head":0,"words":null}
+      with room again: {"high":238.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+ok    low: a note and a failure said under it, tablet
+    after
+      with room: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 22–46","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":46},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":78}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 22–46","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":46},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":78}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter three up: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 22–46","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":46},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":78}],"written":24,"short":true,"head":100,"words":null}
+      94, a letter on the first: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 22–46","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":46},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":78}],"written":24,"short":true,"head":100,"words":null}
+      94, back at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 22–46","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":46},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":78}],"written":24,"short":true,"head":100,"words":null}
+      66, as it gets there: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":38},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":52}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":38},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":52}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter three up: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":38},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":52}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter on the first: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":38},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":52}],"written":24,"short":true,"head":100,"words":null}
+      66, back at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 14–38","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":true,"from":38},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":52}],"written":24,"short":true,"head":100,"words":null}
+      38, as it gets there: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":0,"lines":0,"high":0,"cut":true,"from":24},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":0,"lines":0,"high":0,"cut":true,"from":24},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter three up: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":0,"lines":0,"high":0,"cut":true,"from":24},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, a letter on the first: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":0,"lines":0,"high":0,"cut":true,"from":24},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      38, back at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":0,"lines":0,"high":0,"cut":true,"from":24},{"is":"alert","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":null,"words":null}
+      with room again: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+    before
+  NO  94, as it gets there: the line is 0% in sight
+  NO  94, as it gets there: the arrow is 0% COVERED 131–155
+  NO  94, as it gets there: what is said (status) is 0% in sight
+  NO  94, as it gets there: what is said (alert) is 0% in sight
+  NO  94, a letter at the end: the arrow is 90% 73–97
+  NO  94, a letter at the end: what is said (status) is 0% in sight
+  NO  94, a letter at the end: what is said (alert) is 0% in sight
+  NO  94, a letter three up: the arrow is 90% 73–97
+  NO  94, a letter three up: what is said (status) is 0% in sight
+  NO  94, a letter three up: what is said (alert) is 0% in sight
+  NO  94, a letter on the first: the arrow is 52% COVERED 82–106
+  NO  94, a letter on the first: what is said (status) is 0% in sight
+  NO  94, a letter on the first: what is said (alert) is 0% in sight
+  NO  94, back at the end: what is said (status) is 0% in sight
+  NO  94, back at the end: what is said (alert) is 0% in sight
+  NO  66, as it gets there: the line is 18% in sight
+  NO  66, as it gets there: the arrow is 25% COVERED 60–84
+  NO  66, as it gets there: what is said (status) is 0% in sight
+  NO  66, as it gets there: what is said (alert) is 0% in sight
+  NO  66, a letter at the end: the arrow is 90% 45–69
+  NO  66, a letter at the end: what is said (status) is 0% in sight
+  NO  66, a letter at the end: what is said (alert) is 0% in sight
+  NO  66, a letter three up: the arrow is 0% COVERED 70–94
+  NO  66, a letter three up: what is said (status) is 0% in sight
+  NO  66, a letter three up: what is said (alert) is 0% in sight
+  NO  66, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  66, a letter on the first: what is said (status) is 0% in sight
+  NO  66, a letter on the first: what is said (alert) is 0% in sight
+  NO  66, back at the end: what is said (status) is 0% in sight
+  NO  66, back at the end: what is said (alert) is 0% in sight
+  NO  38, as it gets there: the line is 18% in sight
+  NO  38, as it gets there: the arrow is 25% COVERED 32–56
+  NO  38, as it gets there: what is said (alert) is 0% in sight
+  NO  38, a letter at the end: the arrow is 90% 17–41
+  NO  38, a letter at the end: what is said (alert) is 0% in sight
+  NO  38, a letter three up: the arrow is 0% COVERED 70–94
+  NO  38, a letter three up: what is said (alert) is 0% in sight
+  NO  38, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  38, a letter on the first: what is said (alert) is 0% in sight
+  NO  38, back at the end: the arrow is 90% 17–41
+  NO  38, back at the end: what is said (alert) is 0% in sight
+      with room: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":169,"at":0,"line":0,"arrow":"0% COVERED 131–155","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":169,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":141},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":181}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter three up: {"high":94,"outer":169,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":141},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":181}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter on the first: {"high":94,"outer":169,"at":49,"line":100,"arrow":"52% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":190}],"written":116,"short":false,"head":0,"words":null}
+      94, back at the end: {"high":94,"outer":169,"at":71,"line":100,"arrow":"100% 60–84","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":128},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":168}],"written":116,"short":false,"head":0,"words":null}
+      66, as it gets there: {"high":66,"outer":197,"at":71,"line":18,"arrow":"25% COVERED 60–84","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":128},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":168}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter at the end: {"high":66,"outer":197,"at":86,"line":100,"arrow":"90% 45–69","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":113},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":153}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter three up: {"high":66,"outer":197,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":138},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":178}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter on the first: {"high":66,"outer":197,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":190}],"written":116,"short":false,"head":0,"words":null}
+      66, back at the end: {"high":66,"outer":197,"at":99,"line":100,"arrow":"100% 32–56","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":100},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":140}],"written":116,"short":false,"head":0,"words":null}
+      38, as it gets there: {"high":38,"outer":225,"at":99,"line":18,"arrow":"25% COVERED 32–56","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":100},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":140}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter at the end: {"high":38,"outer":225,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":85},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":125}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter three up: {"high":38,"outer":225,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":138},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":178}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter on the first: {"high":38,"outer":225,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":150},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":190}],"written":116,"short":false,"head":0,"words":null}
+      38, back at the end: {"high":38,"outer":225,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"status","seen":0,"lines":2,"high":32,"cut":false,"from":85},{"is":"alert","seen":0,"lines":1,"high":16,"cut":false,"from":125}],"written":116,"short":false,"head":0,"words":null}
+      with room again: {"high":262.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":2,"high":32,"cut":false,"from":199},{"is":"alert","seen":100,"lines":1,"high":16,"cut":false,"from":239}],"written":116,"short":false,"head":100,"words":null}
+ok    low: closed said under it, tablet
+    after
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter three up: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, a letter on the first: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      94, back at the end: {"high":94,"outer":0,"at":0,"line":100,"arrow":"100% 45–69","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":70}],"written":26,"short":true,"head":100,"words":null}
+      66, as it gets there: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter three up: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, a letter on the first: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      66, back at the end: {"high":66,"outer":0,"at":0,"line":100,"arrow":"100% 26–50","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":50}],"written":24,"short":true,"head":100,"words":null}
+      38, as it gets there: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter three up: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, a letter on the first: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      38, back at the end: {"high":38,"outer":10,"at":0,"line":100,"arrow":"100% 0–24","told":[{"is":"status","seen":100,"lines":1,"high":14,"cut":false,"from":24}],"written":24,"short":true,"head":100,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 165–189","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+    before
+  NO  94, as it gets there: the line is 0% in sight
+  NO  94, as it gets there: the arrow is 0% COVERED 131–155
+  NO  94, as it gets there: what is said (status) is 0% in sight
+  NO  94, a letter at the end: the arrow is 90% 73–97
+  NO  94, a letter at the end: what is said (status) is 0% in sight
+  NO  94, a letter three up: the arrow is 90% 73–97
+  NO  94, a letter three up: what is said (status) is 0% in sight
+  NO  94, a letter on the first: the arrow is 52% COVERED 82–106
+  NO  94, a letter on the first: what is said (status) is 0% in sight
+  NO  94, back at the end: what is said (status) is 0% in sight
+  NO  66, as it gets there: the line is 18% in sight
+  NO  66, as it gets there: the arrow is 25% COVERED 60–84
+  NO  66, as it gets there: what is said (status) is 0% in sight
+  NO  66, a letter at the end: the arrow is 90% 45–69
+  NO  66, a letter at the end: what is said (status) is 0% in sight
+  NO  66, a letter three up: the arrow is 0% COVERED 70–94
+  NO  66, a letter three up: what is said (status) is 0% in sight
+  NO  66, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  66, a letter on the first: what is said (status) is 0% in sight
+  NO  66, back at the end: what is said (status) is 0% in sight
+  NO  38, as it gets there: the line is 18% in sight
+  NO  38, as it gets there: the arrow is 25% COVERED 32–56
+  NO  38, as it gets there: what is said (status) is 0% in sight
+  NO  38, a letter at the end: the arrow is 90% 17–41
+  NO  38, a letter at the end: what is said (status) is 0% in sight
+  NO  38, a letter three up: the arrow is 0% COVERED 70–94
+  NO  38, a letter three up: what is said (status) is 0% in sight
+  NO  38, a letter on the first: the arrow is 0% COVERED 82–106
+  NO  38, a letter on the first: what is said (status) is 0% in sight
+  NO  38, back at the end: the arrow is 90% 17–41
+  NO  38, back at the end: what is said (status) is 0% in sight
+      with room: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, as it gets there: {"high":94,"outer":129,"at":0,"line":0,"arrow":"0% COVERED 131–155","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+      94, a letter at the end: {"high":94,"outer":129,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter three up: {"high":94,"outer":129,"at":58,"line":100,"arrow":"90% 73–97","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":141}],"written":116,"short":false,"head":0,"words":null}
+      94, a letter on the first: {"high":94,"outer":129,"at":49,"line":100,"arrow":"52% COVERED 82–106","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      94, back at the end: {"high":94,"outer":129,"at":71,"line":100,"arrow":"100% 60–84","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, as it gets there: {"high":66,"outer":157,"at":71,"line":18,"arrow":"25% COVERED 60–84","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":128}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter at the end: {"high":66,"outer":157,"at":86,"line":100,"arrow":"90% 45–69","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":113}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter three up: {"high":66,"outer":157,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      66, a letter on the first: {"high":66,"outer":157,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      66, back at the end: {"high":66,"outer":157,"at":99,"line":100,"arrow":"100% 32–56","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, as it gets there: {"high":38,"outer":185,"at":99,"line":18,"arrow":"25% COVERED 32–56","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":100}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter at the end: {"high":38,"outer":185,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":85}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter three up: {"high":38,"outer":185,"at":61,"line":100,"arrow":"0% COVERED 70–94","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":138}],"written":116,"short":false,"head":0,"words":null}
+      38, a letter on the first: {"high":38,"outer":185,"at":49,"line":100,"arrow":"0% COVERED 82–106","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":150}],"written":116,"short":false,"head":0,"words":null}
+      38, back at the end: {"high":38,"outer":185,"at":114,"line":100,"arrow":"90% 17–41","told":[{"is":"status","seen":0,"lines":1,"high":16,"cut":false,"from":85}],"written":116,"short":false,"head":0,"words":null}
+      with room again: {"high":222.6,"outer":0,"at":0,"line":100,"arrow":"100% 131–155","told":[{"is":"status","seen":100,"lines":1,"high":16,"cut":false,"from":199}],"written":116,"short":false,"head":100,"words":null}
+
+5 tried in firefox, 0 went wrong

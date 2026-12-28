@@ -1,0 +1,107 @@
+(node:4922) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    opens: at what was said last, desktop, its part at 330
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, scrolls 360, 330×343.2 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second -6; under, whole, 330×360 at 533,264.8; part 112.8×22.4 at 533,232.4; area 767×714 at 513,86
+    before
+  NO  what was said last did not show: fourth 162
+  NO  another in its place: second 162
+      as it opens, the last words end this far out of sight: fourth 162; on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second 162; under, whole, 330×368 at 533,264.8; part 112.8×22.4 at 533,232.4; area 767×714 at 513,86
+ok    opens: at what was said last, desktop, its part at 250
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, whole, 330×360 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second -6; under, whole, 330×360 at 533,184.8; part 112.8×22.4 at 533,152.4; area 767×714 at 513,86
+    before
+  NO  what was said last did not show: fourth 162
+  NO  another in its place: second 162
+      as it opens, the last words end this far out of sight: fourth 162; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second 162; under, whole, 330×368 at 533,184.8; part 112.8×22.4 at 533,152.4; area 767×714 at 513,86
+ok    opens: at what was said last, wide, its part at 700
+    after
+      as it opens, the last words end this far out of sight: fourth -6; over, whole, 330×360 at 693,416.4; part 137.8×22.4 at 693,786.4; area 1007×914 at 673,86
+      a reply taken back: fourth -6
+      another in its place: second -6; over, whole, 330×360 at 693,232.4; part 112.8×22.4 at 693,602.4; area 1007×914 at 673,86
+    before
+  NO  what was said last did not show: fourth 162
+  NO  another in its place: second 162
+      as it opens, the last words end this far out of sight: fourth 162; over, whole, 330×368 at 693,408.4; part 137.8×22.4 at 693,786.4; area 1007×914 at 673,86
+      a reply taken back: fourth -6
+      another in its place: second 162; over, whole, 330×368 at 693,224.4; part 112.8×22.4 at 693,602.4; area 1007×914 at 673,86
+ok    opens: at what was said last, lower, its part at 150
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, scrolls 360, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      a reply taken back: fourth -6
+    before
+  NO  what was said last did not show: fourth 172
+      as it opens, the last words end this far out of sight: fourth 172; on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      a reply taken back: fourth 4
+ok    opens: at what was said last, low, its part at 180
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, scrolls 360, 330×233.2 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second -6; under, whole, 330×360 at 533,114.8; part 112.8×22.4 at 533,82.4; area 767×454 at 513,86
+    before
+  NO  what was said last did not show: fourth 162
+  NO  another in its place: second 162
+      as it opens, the last words end this far out of sight: fourth 162; on, whole, 330×368 at 533,164; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second 162; under, whole, 330×368 at 533,114.8; part 112.8×22.4 at 533,82.4; area 767×454 at 513,86
+ok    opens: at what was said last, phone, its part at 200
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, whole, 390×373 at 0,471; part 137.8×22.4 at 20,200.4; area 390×844 at 0,0
+      a reply taken back: fourth -6
+    before
+      as it opens, the last words end this far out of sight: fourth -6; under, whole, 390×373 at 0,471; part 137.8×22.4 at 20,200.4; area 390×844 at 0,0
+      a reply taken back: fourth -6
+ok    opens: at what was said last, lower, its part at 240
+    after
+      as it opens, the last words end this far out of sight: fourth -6; over, scrolls 360, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86
+      a reply taken back: fourth -6
+      another in its place: second -6; under, scrolls 360, 330×237.2 at 533,174.8; part 112.8×22.4 at 533,142.4; area 767×334 at 513,86
+    before
+  NO  what was said last did not show: fourth 172
+  NO  another in its place: second 172
+      as it opens, the last words end this far out of sight: fourth 172; on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86
+      a reply taken back: fourth 4
+      another in its place: second 172; on, scrolls 368, 330×318 at 533,94; part 112.8×22.4 at 533,142.4; area 767×334 at 513,86
+ok    opens: at what was said last, tablet, its part at 420
+    after
+      as it opens, the last words end this far out of sight: fourth -6; under, whole, 384×364 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105
+      a reply taken back: fourth -6
+      another in its place: second -6; under, whole, 384×364 at 349,373.8; part 112.8×22.4 at 349,341.4; area 491×1075 at 329,105
+    before
+  NO  what was said last did not show: fourth 74
+  NO  another in its place: second 74
+      as it opens, the last words end this far out of sight: fourth 74; under, whole, 384×372 at 349,557.8; part 137.8×22.4 at 349,525.4; area 491×1075 at 329,105
+      a reply taken back: fourth -6
+      another in its place: second 74; under, whole, 384×372 at 349,373.8; part 112.8×22.4 at 349,341.4; area 491×1075 at 329,105
+ok    opens: the field stays where it is as replies come in over it, lower
+    after
+      at first: the field ends 5 over the box's foot; under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      1 more: the field ends 5 over the box's foot; under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      2 more: the field ends 5 over the box's foot; under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      3 more: the field ends 5 over the box's foot; under, whole, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: the field ends 0 over the box's foot; on, whole, 330×176 at 533,236; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      1 more: the field ends 0 over the box's foot; on, whole, 330×220 at 533,192; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      2 more: the field ends 0 over the box's foot; on, whole, 330×260 at 533,152; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      3 more: the field ends 0 over the box's foot; on, whole, 330×266 at 533,146; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+ok    opens: the field stays where it is as replies come in over it, desktop
+    after
+      at first: the field ends 5 over the box's foot; under, whole, 330×176 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: the field ends 5 over the box's foot; under, whole, 330×220 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: the field ends 5 over the box's foot; under, whole, 330×260 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: the field ends 5 over the box's foot; under, whole, 330×266 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: the field ends 0 over the box's foot; under, whole, 330×176 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: the field ends 0 over the box's foot; under, whole, 330×220 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: the field ends 0 over the box's foot; under, whole, 330×260 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: the field ends 0 over the box's foot; under, whole, 330×266 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+
+10 tried in webkit, 0 went wrong

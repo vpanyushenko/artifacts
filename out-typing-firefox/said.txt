@@ -1,0 +1,346 @@
+(node:3219) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    typing: six lines, desktop, its part ends 150 over the foot
+    after
+      no words: under, whole, 330×38 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×132 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×132 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×132 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,660; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,447.6; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,447.6; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,447.6; part 137.8×22.4 at 533,627.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, desktop, its part ends 84 over the foot
+    after
+      no words: under, whole, 330×38 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 0%, the arrow in sight
+      at the end again: under, whole, 330×66 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  3 lines: it went from under to over
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,726; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 533,581.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 533,561.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 533,541.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,513.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,513.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,513.6; part 137.8×22.4 at 533,693.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, desktop, its part ends 112 over the foot
+    after
+      no words: under, whole, 330×38 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×94 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×94 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×94 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×94 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 53%, the arrow in sight
+      at the end again: under, whole, 330×94 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,698; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 533,533.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 533,513.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,485.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,485.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,485.6; part 137.8×22.4 at 533,665.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, desktop, its part ends 190 over the foot
+    after
+      no words: under, whole, 330×38 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      no words: under, whole, 330×38 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,620; part 137.8×22.4 at 533,587.6; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, desktop, on the foot itself
+    after
+      no words: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: over, whole, 330×58 at 942,642; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 942,622; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 942,602; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 942,582; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      no words: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2: over, whole, 330×58 at 942,642; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 942,622; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 942,602; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 942,582; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 942,554; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, low, its part ends 84 over the foot
+    after
+      no words: under, whole, 330×38 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 0%, the arrow in sight
+      at the end again: under, whole, 330×66 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  3 lines: it went from under to over
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,466; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 533,321.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 533,301.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 533,281.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,253.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,253.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,253.6; part 137.8×22.4 at 533,433.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, low, its part ends 112 over the foot
+    after
+      no words: under, whole, 330×38 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×94 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×94 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×94 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×94 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 53%, the arrow in sight
+      at the end again: under, whole, 330×94 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,438; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 533,273.6; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 533,253.6; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,225.6; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,225.6; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,225.6; part 137.8×22.4 at 533,405.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, low, its part ends 150 over the foot
+    after
+      no words: under, whole, 330×38 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×132 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×132 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×132 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  6 lines: it went from under to over
+      no words: under, whole, 330×38 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,400; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 533,187.6; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 533,187.6; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 533,187.6; part 137.8×22.4 at 533,367.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, low, its part ends 190 over the foot
+    after
+      no words: under, whole, 330×38 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+      no words: under, whole, 330×38 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: under, whole, 330×38 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: under, whole, 330×58 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: under, whole, 330×78 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: under, whole, 330×98 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: under, whole, 330×118 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: under, whole, 330×146 at 533,360; part 137.8×22.4 at 533,327.6; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, low, on the foot itself
+    after
+      no words: over, whole, 330×38 at 942,402; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: over, whole, 330×38 at 942,402; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: over, whole, 330×58 at 942,382; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 942,362; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 942,342; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 942,322; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+      no words: over, whole, 330×38 at 942,402; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      1: over, whole, 330×38 at 942,402; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      2: over, whole, 330×58 at 942,382; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      3: over, whole, 330×78 at 942,362; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4: over, whole, 330×98 at 942,342; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      5: over, whole, 330×118 at 942,322; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      6: over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+      at the end again: over, whole, 330×146 at 942,294; part 116.1×48 at 1143.9,474; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    typing: six lines, tablet, its part ends 84 over the foot
+    after
+      no words: over, whole, 384×93 at 349,526.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,526.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: over, whole, 384×117 at 349,502.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 349,478.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 349,454.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+    before
+      no words: over, whole, 384×93 at 349,526.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,526.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: over, whole, 384×117 at 349,502.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 349,478.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 349,454.6; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 349,421; part 137.8×22.4 at 349,653.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+ok    typing: six lines, tablet, its part ends 112 over the foot
+    after
+      no words: under, whole, 384×93 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 0%, the arrow in sight
+      at the end again: under, whole, 384×94 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+    before
+  NO  2 lines: it went from under to over
+  NO  3 lines: it went from under to over
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 384×93 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,658; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: over, whole, 384×117 at 349,474.6; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 349,450.6; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 349,426.6; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 349,393; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 349,393; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 349,393; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 349,393; part 137.8×22.4 at 349,625.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+ok    typing: six lines, tablet, its part ends 150 over the foot
+    after
+      no words: under, whole, 384×93 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: under, whole, 384×117 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 0%, the arrow in sight
+      at the end again: under, whole, 384×132 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+    before
+  NO  3 lines: it went from under to over
+  NO  4 lines: it went from under to over
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 384×93 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: under, whole, 384×117 at 349,620; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 349,412.6; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 349,388.6; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 349,355; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 349,355; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 349,355; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 349,355; part 137.8×22.4 at 349,587.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+ok    typing: six lines, tablet, its part ends 190 over the foot
+    after
+      no words: under, whole, 384×93 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: under, whole, 384×117 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: under, whole, 384×141 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: under, whole, 384×165 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: under, whole, 384×172 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: under, whole, 384×172 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; under, whole, 384×172 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: under, whole, 384×172 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+    before
+  NO  5 lines: it went from under to over
+  NO  6 lines: it went from under to over
+      no words: under, whole, 384×93 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: under, whole, 384×93 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: under, whole, 384×117 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: under, whole, 384×141 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: under, whole, 384×165 at 349,580; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 349,315; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 349,315; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 349,315; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 349,315; part 137.8×22.4 at 349,547.6; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+ok    typing: six lines, tablet, on the foot itself
+    after
+      no words: over, whole, 384×93 at 428,573; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 428,573; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: over, whole, 384×117 at 428,549; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 428,525; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 428,501; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+    before
+      no words: over, whole, 384×93 at 428,573; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 428,573; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      2: over, whole, 384×117 at 428,549; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      3: over, whole, 384×141 at 428,525; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4: over, whole, 384×165 at 428,501; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      5: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      6: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      4 up and a word: scrolled 0, that line 100%; over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+      at the end again: over, whole, 384×198.6 at 428,467.4; part 116.1×48 at 683.9,700; area 491×1075 at 329,105 less 420; the line 100%, the arrow in sight
+
+15 tried in firefox, 0 went wrong

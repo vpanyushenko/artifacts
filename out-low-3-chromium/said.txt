@@ -1,0 +1,48 @@
+ok    low: six lines typed where its part ends 84 over the foot, then a failure
+    after
+      six lines: {"high":66.2,"outer":0,"at":0,"line":100,"arrow":"100% 35–59","told":[],"written":61,"short":true,"head":null,"words":null}; by way of 533,726+38 → 533,726+58 → 533,726+66
+      796 high: 47 from its end, then 47
+      790 high: 47 from its end, then 16
+      800 high: 47 from its end, then 16
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,473.4; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,726+38 → 533,726+58 → 533,581+78 → 533,561+98 → 533,541+118 → 533,513+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,473.4; part 137.8×22.4 at 533,693.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines typed where its part ends 57 over the foot, then a failure
+    after
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 521,647+38 → 521,627+58 → 521,607+78 → 521,587+98 → 521,567+118 → 521,547+138 → 521,539+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 521,499; part 137.8×22.4 at 533,720.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 521,647+38 → 521,627+58 → 521,607+78 → 521,587+98 → 521,567+118 → 521,539+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 521,499; part 137.8×22.4 at 533,720.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines typed where its part ends 112 over the foot, then a failure
+    after
+      six lines: {"high":94.2,"outer":0,"at":0,"line":100,"arrow":"100% 63–87","told":[],"written":89,"short":true,"head":null,"words":null}; by way of 533,698+38 → 533,698+58 → 533,698+78 → 533,698+94
+      796 high: 19 from its end, then 19
+      790 high: 19 from its end, then 16
+      800 high: 19 from its end, then 16
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,445.4; part 137.8×22.4 at 533,665.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}; by way of 533,698+38 → 533,698+58 → 533,698+78 → 533,698+94 → 533,533+98 → 533,513+118 → 533,493+138 → 533,485+146
+      796 high: 0 from its end, then 0
+      790 high: 0 from its end, then 0
+      800 high: 0 from its end, then 0
+      not saved: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}; over, whole, 330×186 at 533,445.4; part 137.8×22.4 at 533,665.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    low: six lines low down, then straight to a half-written reply in the middle
+    after
+      six lines: {"high":66.2,"outer":0,"at":0,"line":100,"arrow":"100% 35–59","told":[],"written":61,"short":true,"head":null,"words":null}
+      the other: over, whole, 330×340 at 533,159.4; part 112.9×22.4 at 533,509.4; area 767×714 at 513,86
+    before
+      six lines: {"high":146,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[],"written":112,"short":false,"head":null,"words":null}
+      the other: over, whole, 330×348 at 533,151.4; part 112.9×22.4 at 533,509.4; area 767×714 at 513,86
+
+4 tried in chromium, 0 went wrong
