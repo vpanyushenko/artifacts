@@ -83,7 +83,7 @@ async function zoom(page: Page, at: { x: number; y: number }, turns = 8) {
 	await page.keyboard.up('Control');
 	await still(page, 500);
 }
-const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard' | 'window', Does> = {
+const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard' | 'above' | 'window', Does> = {
 	still: async (page, { what }, note) => {
 		await note('open');
 		if (what === 'note') return;
@@ -115,6 +115,19 @@ const doings: Record<'still' | 'divider' | 'zoom' | 'keyboard' | 'window', Does>
 			await note(`the window ${width}×${height}`);
 		}
 	},
+	// Zoomed in on the foot, so the part is far above the area's top. The keyboard then slides the page down.
+	above: async (page, { what }, note) => {
+		const up = (keys: number) => page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
+		if (what !== 'note') await field(page).fill(wide(1));
+		const [x, y, width, height] = (await note('open')).stage;
+		await zoom(page, { x: x + width / 2, y: y + height - 40 }, 14);
+		await note('zoomed past it');
+		for (const keys of [420, 0, 420]) {
+			await up(keys);
+			await still(page, 600);
+			await note(keys ? 'keyboard up' : 'keyboard down');
+		}
+	},
 	keyboard: async (page, { what }, note) => {
 		const up = (keys: number) => page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
 		await note('open');
@@ -134,6 +147,7 @@ const scenes: Scene[] = [
 	...['desktop', 'narrow', 'low', 'tablet'].flatMap((size) => names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size, part, what, does: 'divider' })))),
 	...['desktop', 'low', tablet].flatMap((size) => names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size, part, what, does: 'zoom' })))),
 	...names.flatMap((part) => (['new', 'reply'] as const).map((what): Scene => ({ size: 'tablet', part, what, does: 'keyboard' }))),
+	...(['name', 'change', 'second'] as const).flatMap((part) => (['new', 'note', 'reply'] as const).map((what): Scene => ({ size: tablet, part, what, does: 'above' }))),
 	...names.flatMap((part) => (['new', 'note'] as const).map((what): Scene => ({ size: 'desktop', part, what, does: 'window' }))),
 ];
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
@@ -151,7 +165,7 @@ await all(picked.flatMap((scene, at) => (['before', 'after'] as const).map((side
 	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
 	const app = await run('one', { code: side === 'before' ? '../before' : '.', data, isFilled: true });
 	const page = await open(app, '/', { ...widths[scene.size] });
-	if (scene.does === 'keyboard') {
+	if (scene.does === 'keyboard' || scene.does === 'above') {
 		await page.addInitScript(() => {
 			if (window !== top) return;
 			const fake = new EventTarget();
@@ -188,8 +202,9 @@ let [same, moved] = [0, 0];
 const said: string[] = [];
 for (const [name, { before, after }] of Object.entries(seen).sort(([a], [b]) => a.localeCompare(b))) {
 	for (const [at, now] of after.entries()) {
-		const off = inArea(now, name.startsWith('keyboard'));
-		if (off) said.push(`OUT   ${name}, ${now.step}: ${off}; before: ${before[at] ? inArea(before[at], name.startsWith('keyboard')) || 'inside' : 'none'}`);
+		if (name.startsWith('above')) said.push(`ABOVE ${name}, ${now.step}: before ${before[at]?.box ?? 'gone'}, after ${now.box ?? 'gone'}; part ${now.part}, stage ${now.stage}`);
+		const off = inArea(now, /^(keyboard|above)/.test(name));
+		if (off) said.push(`OUT   ${name}, ${now.step}: ${off}; before: ${before[at] ? inArea(before[at], /^(keyboard|above)/.test(name)) || 'inside' : 'none'}`);
 		const was = before[at];
 		if (!was?.box || !now.box) { if (!was?.box && now.box) said.push(`STAYS ${name}, ${now.step}: gone before`); else if (was?.box && !now.box) said.push(`GONE  ${name}, ${now.step}: before ${was?.box}, after ${now.box}`); continue; }
 		const by = now.box.map((n, i) => Math.round((n - (was.box?.[i] ?? 0)) * 10) / 10);
