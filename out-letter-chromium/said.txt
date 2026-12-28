@@ -1,0 +1,46 @@
+ok    letter: the first of six lines being changed, the window made 420 high, then a key
+    after
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":143.2,"outer":43,"at":0,"line":0,"arrow":"100% 72–96","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":103}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":143.2,"outer":43,"at":-37,"line":100,"arrow":"100% 109–133","told":[{"is":"alert","seen":9,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":143.2,"outer":43,"at":-37,"line":100,"arrow":"100% 109–133","told":[{"is":"alert","seen":9,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+    before
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    letter: the first of six lines being changed, the window made 300 high, then text put in
+    after
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":78.4,"outer":108,"at":0,"line":0,"arrow":"100% 7–31","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":38}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":78.4,"outer":108,"at":-102,"line":100,"arrow":"0% COVERED 109–133","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":78.4,"outer":108,"at":-102,"line":100,"arrow":"0% COVERED 109–133","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+    before
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    letter: the first of six lines being changed, the window made 300 high, then a key
+    after
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":78.4,"outer":108,"at":0,"line":0,"arrow":"100% 7–31","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":38}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":78.4,"outer":108,"at":-102,"line":100,"arrow":"0% COVERED 109–133","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":78.4,"outer":108,"at":-102,"line":100,"arrow":"0% COVERED 109–133","told":[{"is":"alert","seen":0,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+    before
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+ok    letter: the first of six lines being changed, the window made 420 high, then text put in
+    after
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":143.2,"outer":43,"at":0,"line":0,"arrow":"100% 72–96","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":103}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":143.2,"outer":43,"at":-37,"line":100,"arrow":"100% 109–133","told":[{"is":"alert","seen":9,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":143.2,"outer":43,"at":-37,"line":100,"arrow":"100% 109–133","told":[{"is":"alert","seen":9,"lines":2,"high":32,"cut":false,"from":140}],"written":112,"short":false,"head":null,"words":null}
+    before
+      at first: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      made lower: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      a letter: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+      another: {"high":186,"outer":0,"at":0,"line":100,"arrow":"100% 115–139","told":[{"is":"alert","seen":100,"lines":2,"high":32,"cut":false,"from":146}],"written":112,"short":false,"head":null,"words":null}
+
+4 tried in chromium, 0 went wrong
