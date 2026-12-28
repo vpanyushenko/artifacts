@@ -412,7 +412,7 @@
 			return;
 		}
 		const room = 12;
-		const first = Math.max(0, top - from) + room;
+		const first = Math.max(view.y, top - from) + room;
 		const last = over - from - room;
 		const { y } = near;
 		const end = y + near.height;
@@ -1442,6 +1442,7 @@
 	{:else if open && nearby}
 		<Popover
 			label={commented ? 'Comment' : 'New comment'}
+			of={subject?.id}
 			near={nearby}
 			bounds={{ ...within, y: within.y - shift }}
 			{ground}

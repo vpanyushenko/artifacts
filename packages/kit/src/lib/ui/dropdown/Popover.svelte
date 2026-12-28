@@ -6,6 +6,7 @@
   import { on } from "svelte/events";
   import { app, Divider, hideDropdown } from "../../index.js";
   import { merge } from "../../utils/css.js";
+  import { followBox } from "../../utils/follow-box.js";
   import { motionFade, motionScale } from "../../utils/motion.js";
   import {
     claimOverlayEscape,
@@ -27,14 +28,15 @@
   } from "./focus-return.js";
   import type { FocusPlace } from "./focus-return.js";
   import { isPressLetOff } from "./let-off.js";
+  import { followTyping } from "./typing.js";
 
   type Props = {
     /**
      * What it hangs from in place of its DropdownWrapper, and follows while it is open: an element, a
      * Range (selected words), or a function giving a box or a point. It then opens and closes by
      * `isOpen` alone, whatever wrapper is around it, and closes once what it hangs from is out of the
-     * page or scrolled out of view. Null hangs it from nothing, so it closes. Default: its
-     * DropdownWrapper
+     * page, or scrolled out of view unless `closeOutOfView` is false. Null hangs it from nothing, so it
+     * closes. Default: its DropdownWrapper
      */
     anchor?: PopoverAnchor | null;
     /**
@@ -44,6 +46,12 @@
      */
     boundary?: PopoverBoundary | null;
     horizontalAlign?: "left" | "right" | "auto";
+    /**
+     * The side it opens on: above, below, or whichever has more room. Given one, it opens there while
+     * it fits, else on the side with more room: with an `anchor` while all of it fits, on a
+     * DropdownWrapper while a short list would. On an `anchor` it then keeps its side while all of it
+     * fits there, and typing in it never moves it to the other. Default is `"auto"`
+     */
     verticalAlign?: "top" | "bottom" | "auto";
     width?: string;
     title?: string;
@@ -76,6 +84,14 @@
      */
     closeOnPick?: boolean;
     /**
+     * Whether it closes once the `anchor` it hangs from is out of view: scrolled away, or behind a
+     * divider. False keeps it open, as a half-written comment wants, at the edge of its `boundary`, or
+     * of the window, that the anchor went behind, and takes it back as the anchor comes back. Where
+     * the anchor scrolls in a panel, give that panel as the boundary. An anchor out of the page still
+     * closes it. Default is `true`
+     */
+    closeOutOfView?: boolean;
+    /**
      * Runs once as it closes itself, while what is in it can still be read, with why: `escape`;
      * `outside`, a press outside it; `picked`, a menu's pick or a button in it; `tab-out`, Tab out
      * of a menu; `anchor-gone`, what it hangs from out of the page or of view. A close by the app's
@@ -102,6 +118,7 @@
     opener = null,
     keepOpenOn = undefined,
     closeOnPick = true,
+    closeOutOfView = true,
     onclose = undefined,
     ...props
   }: Props = $props();
@@ -354,10 +371,15 @@
   // Below this much room on its side (in rem), a popover opens on the other side if that has more.
   const POPOVER_CRAMPED_ROOM_REM = 12;
 
-  // The sides it took when last placed, null until it is placed. Following an anchor past the middle
-  // of the window, it would jump from one side of it to the other, so it keeps its side while it
-  // still fits there.
-  let kept_sides: { isBelow: boolean; isRight: boolean } | null = null;
+  // The sides it took when last placed, and the one it was told, null until it is placed. Following
+  // an anchor past the middle of the window, it would jump from one side of it to the other, so it
+  // keeps its side while it still fits there.
+  let kept_sides: { isBelow: boolean; isRight: boolean; told: typeof verticalAlign } | null = null;
+
+  // Its size ahead of what someone typed in it, null while nothing typed is left to leave out. On an
+  // anchor its size chooses its side, and the box being typed in would jump away to the other: it
+  // scrolls on the side it took instead.
+  let untyped_size: { width: number; height: number } | null = null;
 
   function readBox() {
     return anchor ? readAnchor(anchor)?.box : findWrapper()?.getBoundingClientRect();
@@ -409,6 +431,60 @@
     };
   }
 
+  function readWidth(surface: HTMLElement) {
+    return Math.max(surface.offsetWidth, content_width);
+  }
+
+  // How tall all of it is in the width it is about to have, where its text can wrap onto more lines
+  // than in the one it has now.
+  function readHeightIn(surface: HTMLElement, width_style: string) {
+    const { cssText } = surface.style;
+
+    if (cssText.includes(width_style)) return surface.scrollHeight;
+
+    surface.style.cssText = `${cssText} width: auto; ${width_style}`;
+
+    const height = surface.scrollHeight;
+
+    surface.style.cssText = cssText;
+
+    return height;
+  }
+
+  // On an anchor, what loads into it as it's open can move it to the side where all of it fits.
+  function followOwnHeight(surface: HTMLElement) {
+    if (!is_anchored) return;
+
+    function countAll() {
+      untyped_size = null;
+      computePosition();
+    }
+
+    const typing = followTyping(surface, {
+      onbefore() {
+        untyped_size ??= { width: readWidth(surface), height: surface.scrollHeight };
+      },
+      onemptied: countAll
+    });
+
+    const stop_following = followBox(
+      () => new DOMRect(0, 0, 0, surface.scrollHeight),
+      () => {
+        // Fading out, it stays where it was.
+        if (!active) return;
+
+        if (typing.isAtWork()) computePosition();
+        else countAll();
+      }
+    );
+
+    return () => {
+      typing.stop();
+      stop_following();
+      untyped_size = null;
+    };
+  }
+
   function computePosition() {
     const rect = readBox();
 
@@ -426,34 +502,14 @@
     const gutter = 8;
     const within = readBoundary(boundary);
     const around = readRoomAround(rect, within);
-    const room_below = around.bottom - around.hang_below - gap - gutter;
-    const room_above = around.hang_above - around.top - gap - gutter;
+    // Left open out of view, it waits at the edge its anchor went behind. Any other goes out with it.
+    const is_waiting = is_anchored && !closeOutOfView;
+    const hang_above = is_waiting ? Math.min(around.hang_above, around.bottom) : around.hang_above;
+    const hang_below = is_waiting ? Math.max(around.hang_below, around.top) : around.hang_below;
+    const room_below = around.bottom - hang_below - gap - gutter;
+    const room_above = hang_above - around.top - gap - gutter;
     const root_font_size = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    // On an anchor, one shorter than that needs only its own height.
-    const own_height = is_anchored ? (surface_element?.scrollHeight ?? 0) : Infinity;
-    const cramped_room = Math.min(own_height, POPOVER_CRAMPED_ROOM_REM * root_font_size);
     const kept = is_anchored ? kept_sides : null;
-
-    // Vertical: explicit wins while its side has room for a short list; auto compares the two sides.
-    if (verticalAlign === "top") open_below = room_above < cramped_room && room_below > room_above;
-    else if (verticalAlign === "bottom")
-      open_below = room_below >= cramped_room || room_below >= room_above;
-    else if (kept && (kept.isBelow ? room_below : room_above) >= own_height)
-      open_below = kept.isBelow;
-    else open_below = room_below >= room_above || (is_point && room_below >= own_height);
-
-    const side_room = open_below ? room_below : room_above;
-    // An anchor about as tall as the room (a long selection) leaves some on neither side: it sits
-    // over the anchor, along the room's bottom edge.
-    const is_over_anchor = is_anchored && side_room < cramped_room / 2;
-
-    // When opening below: anchor top to bottom of trigger
-    // When opening above: anchor bottom to top of trigger (popover grows upward)
-    let v_style = open_below
-      ? `top: ${around.hang_below + gap}px;`
-      : `bottom: ${window.innerHeight - around.hang_above + gap}px;`;
-
-    if (is_over_anchor) v_style = `bottom: ${window.innerHeight - around.bottom + gutter}px;`;
 
     // Match trigger width as a floor, let content grow past it when needed (calendar, multi-column
     // menu). Floor at 14rem so tiny icon triggers stay readable — this duplicates `min-w-56` from
@@ -473,7 +529,10 @@
     const room_leftward = right - around.left - gutter;
     // Drawn, it is never wider than its room, so what it holds counts too: grown past that room, it
     // no longer fits on the side it keeps.
-    const own_width = is_anchored ? Math.max(surface_element?.offsetWidth ?? 0, content_width) : 0;
+    const own_width =
+      is_anchored && surface_element
+        ? Math.min(readWidth(surface_element), untyped_size?.width ?? Infinity)
+        : 0;
 
     // Horizontal: explicit wins, auto compares available space
     let align_right;
@@ -484,8 +543,6 @@
       align_right = kept.isRight;
     else if (is_point) align_right = room_rightward < own_width && room_leftward > room_rightward;
     else align_right = around.right - rect.right <= rect.left - around.left;
-
-    kept_sides = { isBelow: open_below, isRight: align_right };
 
     // Right-align: popover right edge at trigger right edge, growing leftward.
     // Left-align: popover left edge at trigger left edge, growing rightward.
@@ -535,6 +592,42 @@
       w_style = `width: ${width};`;
     }
 
+    // On an anchor all of it counts, whatever its height, but for what is being typed in it.
+    const own_height =
+      is_anchored && surface_element
+        ? Math.min(readHeightIn(surface_element, w_style), untyped_size?.height ?? Infinity)
+        : Infinity;
+
+    const short_list = POPOVER_CRAMPED_ROOM_REM * root_font_size;
+    const needed_room = is_anchored ? own_height : short_list;
+    const is_side_kept = kept !== null && kept.told === verticalAlign;
+
+    // Vertical: explicit wins while its side has the room it needs, all of its height on an anchor or
+    // enough for a short list on a wrapper; else, as auto does, the side with more, which is the one
+    // all of it fits on if either is.
+    if (is_side_kept && (kept.isBelow ? room_below : room_above) >= own_height)
+      open_below = kept.isBelow;
+    else if (verticalAlign === "top")
+      open_below = room_above < needed_room && room_below > room_above;
+    else if (verticalAlign === "bottom")
+      open_below = room_below >= needed_room || room_below >= room_above;
+    else open_below = room_below >= room_above || (is_point && room_below >= own_height);
+
+    kept_sides = { isBelow: open_below, isRight: align_right, told: verticalAlign };
+
+    const side_room = open_below ? room_below : room_above;
+    // An anchor about as tall as the room (a long selection) leaves some on neither side: it sits
+    // over the anchor, along the room's bottom edge.
+    const is_over_anchor = is_anchored && side_room < Math.min(own_height, short_list) / 2;
+
+    // When opening below: anchor top to bottom of trigger
+    // When opening above: anchor bottom to top of trigger (popover grows upward)
+    let v_style = open_below
+      ? `top: ${hang_below + gap}px;`
+      : `bottom: ${window.innerHeight - hang_above + gap}px;`;
+
+    if (is_over_anchor) v_style = `bottom: ${window.innerHeight - around.bottom + gutter}px;`;
+
     // It grows to show every row up to the room on the side it opens, as a macOS menu does, and
     // scrolls only past that, so a short window never cuts off its bottom.
     const height_room = is_over_anchor
@@ -559,7 +652,11 @@
       return;
     }
 
-    return followAnchor(anchor, { onmove: computePosition, ongone: closeWithAnchor });
+    return followAnchor(anchor, {
+      onmove: computePosition,
+      ongone: closeWithAnchor,
+      staysOutOfView: () => !closeOutOfView
+    });
   });
 
   $effect(() => {
@@ -848,6 +945,7 @@
       {@attach closeOnTabOut}
       {@attach trackFocusInside}
       {@attach fitContent(width)}
+      {@attach followOwnHeight}
     >
       {#if title || caption}
         <div data-tg-dropdown-heading class="pt-1" role="none">
