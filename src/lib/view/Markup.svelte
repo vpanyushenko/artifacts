@@ -395,8 +395,12 @@
 		}
 	});
 
-	/** What's in sight on the ground, which slides. */
-	const slid = $derived({ ...view, y: view.y - shift });
+	/** What's in sight on the ground, which slides, of what a keyboard leaves. */
+	const slid = $derived.by(() => {
+		const y = Math.max(view.y, within.y);
+		const end = Math.min(view.y + view.height, within.y + within.height);
+		return { ...view, y: y - shift, height: end - y };
+	});
 	/** The same, with the name shown over or under a part that's being commented on. */
 	const nearby = $derived.by(() => {
 		if (!near || !drafted) return near;
