@@ -1,0 +1,48 @@
+ok    a press in the chat’s field keeps the words, and the field has the keyboard
+ok    Escape in the box drops the words
+ok    a press on the prototype keeps them, and begins nothing
+ok    a line let go over the chat joins it
+      the button came up on: glass keeps-open outline-hidde
+ok    its own buttons leave the box to Markup: a reply, back, and an edit
+ok    Escape in the middle of one more line, the keyboard in a button of the box
+      the line alone is taken back, at once, with the keyboard on BUTTON Add comment (Enter)
+(node:3027) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    the way back from zooming leaves it open, by keys with commenting off
+      the keyboard is on SPAN New comment
+ok    with Size open, a dragged box on the prototype puts it away and begins nothing
+ok    with versions open, a click on the prototype puts it away and begins nothing
+ok    a menu over the list: a click on the prototype closes the menu alone, the next one the list
+ok    slid off: one more line let go over another number
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over a half-written comment: a pencil on the prototype closes the menu alone, the next one does its own
+ok    slid off: a menu over a half-written comment, the press let go over the chat
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: a press on the way back from zooming let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the agents: a press in the comment’s field closes it alone
+ok    by keyboard over words, the prototypes: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Prototype: Riverside Coffee
+      the next Escape drops them
+ok    layers: Size by keyboard lies over the comment, tablet
+ok    by keyboard over words, Size: a press on History closes it alone
+ok    put away as it is being sent and that fails, it is there again with its words
+ok    a version’s Undo that fails can be pressed again
+ok    27: the agents open, a press that opens Size leaves that alone, desktop
+ok    27: Size open, a press that opens the phone’s code leaves that alone, tablet
+ok    27: Size open over words, a press that opens the versions closes Size alone
+      2 are open: the comment and the versions
+ok    27: Escape in the chat’s field keeps the words of a comment
+ok    27: a press on Undo the last line let go over the chat takes nothing back, and the words stay
+      the button came up on: h-full overflow-y-auto overscr
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Chrome does
+      it stays open
+ok    27: the notice’s close button says what it closes
+      it is called “Close this notice”
+ok    a long notice scrolls by the keyboard, and closes: small
+      344×513 at 6 of 740
+ok    a notice over a phone’s tools keeps a line, and its button: small
+      it ends at 564, the tools start at 572, its words have 546
+
+All as it should be

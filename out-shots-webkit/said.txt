@@ -1,0 +1,34 @@
+(node:5464) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    shots: a phone, pinched in, a long reply, light
+    after
+      on, scrolls 394, 130×131.5 at 0,37.8; part 112.8×22.4 at 20,38.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,57,125,39]
+    before
+      on, scrolls 456, 130×152.3 at 0,17; part 112.8×22.4 at 20,38.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,97,125,71]
+ok    shots: a phone, as it is, a long reply, light
+    after
+      under, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,79.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+    before
+      under, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,83.6; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+ok    shots: a phone, pinched in, a long reply, dark
+    after
+      on, scrolls 394, 130×131.5 at 0,37.8; part 112.8×22.4 at 20,38.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,57,125,39]
+    before
+      on, scrolls 456, 130×152.3 at 0,17; part 112.8×22.4 at 20,38.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [5,97,125,71]
+ok    shots: a phone, a long talk, dark
+    after
+      under, whole, 390×373 at 0,471; part 112.8×22.4 at 20,200.4; area 390×844 at 0,0
+    before
+      under, whole, 390×373 at 0,471; part 112.8×22.4 at 20,200.4; area 390×844 at 0,0
+ok    shots: a phone, as it is, a long reply, dark
+    after
+      on, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,184.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+    before
+      on, whole, 390×394.6 at 0,113.4; part 112.8×22.4 at 20,184.4; area 390×844 at 0,0 less 336; the line 100%, the arrow in sight; [14,352,376,116]
+WRONG shots: a tablet, zoomed in with the part above, its keyboard up, dark
+    after
+  NO  it stopped: mouse.wheel: Mouse wheel is not supported in mobile WebKit
+    before
+  NO  it stopped: mouse.wheel: Mouse wheel is not supported in mobile WebKit
+
+6 tried in webkit, 1 went wrong

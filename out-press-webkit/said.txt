@@ -1,0 +1,83 @@
+(node:4876) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    press: read under its part, then Reply, desktop, its part ends 130 over the foot
+    after
+      read: over, whole, 330×134 at 533,504.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86
+      pressed: over, whole, 330×136 at 533,502.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×244 at 533,394.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,504+134 → 533,502+136 → 533,422+216
+    before
+      read: over, whole, 330×134 at 533,504.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86
+      pressed: over, whole, 330×136 at 533,502.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×244 at 533,394.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,504+134 → 533,502+136
+ok    press: read under its part, then Reply, desktop, its part ends 150 over the foot
+    after
+      read: over, whole, 330×134 at 533,484.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86
+      pressed: over, whole, 330×136 at 533,482.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×244 at 533,374.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,484+134 → 533,482+136 → 533,462+156 → 533,442+176 → 533,422+196 → 533,402+216 → 533,374+244
+    before
+      read: over, whole, 330×134 at 533,484.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86
+      pressed: over, whole, 330×136 at 533,482.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×244 at 533,374.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,484+134 → 533,482+136 → 533,442+176
+ok    press: read under its part, then Edit, desktop, its part ends 130 over the foot
+    after
+      read: over, whole, 330×134 at 533,504.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86
+      pressed: over, whole, 330×38 at 533,600.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×146 at 533,492.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,504+134 → 533,600+38 → 533,580+58 → 533,560+78 → 533,540+98 → 533,520+118 → 533,492+146
+    before
+  NO  pressed, it is under
+  NO  it moved over, under, over
+      read: over, whole, 330×134 at 533,504.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86
+      pressed: under, whole, 330×38 at 533,680.8; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×146 at 533,492.4; part 137.8×22.4 at 533,648.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,504+134 → 533,600+38 → 533,681+38 → 533,681+58 → 533,681+78 → 533,681+98 → 533,681+111 → 533,520+118 → 533,492+146
+ok    press: read under its part, then Edit, desktop, its part ends 150 over the foot
+    after
+      read: over, whole, 330×134 at 533,484.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86
+      pressed: over, whole, 330×38 at 533,580.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×146 at 533,472.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,484+134 → 533,580+38 → 533,560+58 → 533,540+78 → 533,520+98 → 533,500+118 → 533,472+146
+    before
+  NO  pressed, it is under
+  NO  it moved over, under, over
+      read: over, whole, 330×134 at 533,484.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86
+      pressed: under, whole, 330×38 at 533,660.8; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      six lines: over, whole, 330×146 at 533,472.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight; by way of 533,484+134 → 533,580+38 → 533,661+38 → 533,661+58 → 533,661+78 → 533,661+98 → 533,661+118 → 533,472+146
+ok    press: read under its part, then Reply, tablet, its part ends 170 over the foot
+    after
+      read: over, whole, 384×162 at 349,816.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×197 at 349,781.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×302.6 at 349,675.8; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,816+162 → 349,781+197 → 349,757+221 → 349,733+245 → 349,709+269 → 349,685+293 → 349,676+303
+    before
+      read: over, whole, 384×162 at 349,816.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×197 at 349,781.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×302.6 at 349,675.8; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,816+162 → 349,781+197 → 349,757+221 → 349,733+245 → 349,709+269 → 349,685+293 → 349,676+303
+ok    press: read under its part, then Reply, tablet, its part ends 200 over the foot
+    after
+      read: under, whole, 384×162 at 349,990.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×197 at 349,751.4; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×302.6 at 349,645.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,991+162 → 349,751+197 → 349,727+221 → 349,703+245 → 349,679+269 → 349,655+293 → 349,646+303
+    before
+      read: under, whole, 384×162 at 349,990.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×197 at 349,751.4; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×302.6 at 349,645.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,991+162 → 349,991+181 → 349,751+197 → 349,727+221 → 349,703+245 → 349,679+269 → 349,655+293 → 349,646+303
+ok    press: read under its part, then Edit, tablet, its part ends 170 over the foot
+    after
+      read: over, whole, 384×162 at 349,816.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×93 at 349,885.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×198.6 at 349,779.8; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,816+162 → 349,885+93 → 349,861+117 → 349,837+141 → 349,813+165 → 349,789+189 → 349,780+199
+    before
+  NO  pressed, it is under
+  NO  it moved over, under, over
+      read: over, whole, 384×162 at 349,816.4; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105
+      pressed: under, whole, 384×93 at 349,1020.8; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×198.6 at 349,779.8; part 137.8×22.4 at 349,988.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,816+162 → 349,885+93 → 349,1021+93 → 349,1021+117 → 349,1021+141 → 349,813+165 → 349,780+199
+ok    press: read under its part, then Edit, tablet, its part ends 200 over the foot
+    after
+      read: under, whole, 384×162 at 349,990.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105
+      pressed: over, whole, 384×93 at 349,855.4; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×198.6 at 349,749.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,991+162 → 349,855+93 → 349,831+117 → 349,807+141 → 349,783+165 → 349,750+199
+    before
+  NO  pressed, it is under
+      read: under, whole, 384×162 at 349,990.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105
+      pressed: under, whole, 384×93 at 349,990.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      six lines: over, whole, 384×198.6 at 349,749.8; part 137.8×22.4 at 349,958.4; area 491×1075 at 329,105; the line 100%, the arrow in sight; by way of 349,991+162 → 349,991+93 → 349,991+117 → 349,991+141 → 349,991+165 → 349,750+199
+
+8 tried in webkit, 0 went wrong

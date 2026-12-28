@@ -1,0 +1,118 @@
+(node:2983) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    window: the window made smaller, new on change
+    after
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: under, whole, 330×38 at 662,181.2; part 95.4×44 at 884.6,103.2; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 21 frames in 350 ms: under, whole, 330×38 at 462,181.2; part 95.4×44 at 684.6,103.2; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: under, whole, 330×38 at 562,181.2; part 95.4×44 at 784.6,103.2; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: under, whole, 330×38 at 662,181.2; part 95.4×44 at 884.6,103.2; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 21 frames in 350 ms: under, whole, 330×38 at 462,181.2; part 95.4×44 at 684.6,103.2; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: under, whole, 330×38 at 562,181.2; part 95.4×44 at 784.6,103.2; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 942,181.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    window: the window made smaller, note on change
+    after
+      at first: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      1000×800, 21 frames in 350 ms: under, whole, 330×368 at 662,157.2; part 95.4×44 at 884.6,103.2; area 599×714 at 401,86
+      800×800, 21 frames in 350 ms: under, whole, 330×368 at 462,157.2; part 95.4×44 at 684.6,103.2; area 479×714 at 321,86
+      1280×800, 21 frames in 350 ms: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      1280×520, 21 frames in 350 ms: under, scrolls 368, 330×354.8 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×434 at 513,86
+      1280×400, 22 frames in 350 ms: under, scrolls 368, 330×234.8 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: under, scrolls 368, 330×314.8 at 562,157.2; part 95.4×44 at 784.6,103.2; area 539×394 at 361,86
+      1280×800, 22 frames in 350 ms: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+    before
+      at first: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      1000×800, 22 frames in 350 ms: under, whole, 330×368 at 662,157.2; part 95.4×44 at 884.6,103.2; area 599×714 at 401,86
+      800×800, 21 frames in 350 ms: under, whole, 330×368 at 462,157.2; part 95.4×44 at 684.6,103.2; area 479×714 at 321,86
+      1280×800, 21 frames in 350 ms: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+      1280×520, 21 frames in 350 ms: on, whole, 330×368 at 942,144; part 95.4×44 at 1164.6,103.2; area 767×434 at 513,86
+      1280×400, 22 frames in 350 ms: on, scrolls 368, 330×298 at 942,94; part 95.4×44 at 1164.6,103.2; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: on, whole, 330×368 at 562,104; part 95.4×44 at 784.6,103.2; area 539×394 at 361,86
+      1280×800, 22 frames in 350 ms: under, whole, 330×368 at 942,157.2; part 95.4×44 at 1164.6,103.2; area 767×714 at 513,86
+ok    window: the window made smaller, new on pay
+    after
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: over, whole, 330×38 at 662,662; part 116.1×48 at 863.9,734; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 21 frames in 350 ms: over, whole, 330×38 at 462,662; part 116.1×48 at 663.9,734; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: over, whole, 330×38 at 942,382; part 116.1×48 at 1143.9,454; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: over, whole, 330×38 at 942,262; part 116.1×48 at 1143.9,334; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: over, whole, 330×38 at 562,342; part 116.1×48 at 763.9,414; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: over, whole, 330×38 at 662,662; part 116.1×48 at 863.9,734; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 21 frames in 350 ms: over, whole, 330×38 at 462,662; part 116.1×48 at 663.9,734; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: over, whole, 330×38 at 942,382; part 116.1×48 at 1143.9,454; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: over, whole, 330×38 at 942,262; part 116.1×48 at 1143.9,334; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: over, whole, 330×38 at 562,342; part 116.1×48 at 763.9,414; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: over, whole, 330×38 at 942,662; part 116.1×48 at 1143.9,734; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    window: the window made smaller, note on pay
+    after
+      at first: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      1000×800, 21 frames in 350 ms: over, whole, 330×368 at 662,356; part 116.1×48 at 863.9,734; area 599×714 at 401,86
+      800×800, 21 frames in 350 ms: over, whole, 330×368 at 462,356; part 116.1×48 at 663.9,734; area 479×714 at 321,86
+      1280×800, 21 frames in 350 ms: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      1280×520, 21 frames in 350 ms: over, scrolls 368, 330×350 at 942,94; part 116.1×48 at 1143.9,454; area 767×434 at 513,86
+      1280×400, 21 frames in 350 ms: over, scrolls 368, 330×230 at 942,94; part 116.1×48 at 1143.9,334; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: over, scrolls 368, 330×310 at 562,94; part 116.1×48 at 763.9,414; area 539×394 at 361,86
+      1280×800, 21 frames in 350 ms: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+    before
+      at first: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      1000×800, 21 frames in 350 ms: over, whole, 330×368 at 662,356; part 116.1×48 at 863.9,734; area 599×714 at 401,86
+      800×800, 22 frames in 350 ms: over, whole, 330×368 at 462,356; part 116.1×48 at 663.9,734; area 479×714 at 321,86
+      1280×800, 22 frames in 350 ms: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+      1280×520, 22 frames in 350 ms: on, whole, 330×368 at 942,144; part 116.1×48 at 1143.9,454; area 767×434 at 513,86
+      1280×400, 21 frames in 350 ms: on, scrolls 368, 330×298 at 942,94; part 116.1×48 at 1143.9,334; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: on, whole, 330×368 at 562,104; part 116.1×48 at 763.9,414; area 539×394 at 361,86
+      1280×800, 21 frames in 350 ms: over, whole, 330×368 at 942,356; part 116.1×48 at 1143.9,734; area 767×714 at 513,86
+ok    window: the window made smaller, new on fourth
+    after
+      at first: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: under, whole, 330×38 at 421,493.8; part 137.8×22.4 at 421,461.4; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 21 frames in 350 ms: under, whole, 330×38 at 341,493.8; part 137.8×22.4 at 341,461.4; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: over, whole, 330×38 at 533,389.4; part 137.8×22.4 at 533,461.4; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: over, whole, 330×38 at 533,354; part 137.8×22.4 at 533,461.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: over, whole, 330×38 at 381,389.4; part 137.8×22.4 at 381,461.4; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      at first: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1000×800, 21 frames in 350 ms: under, whole, 330×38 at 421,493.8; part 137.8×22.4 at 421,461.4; area 599×714 at 401,86; the line 100%, the arrow in sight
+      800×800, 22 frames in 350 ms: under, whole, 330×38 at 341,493.8; part 137.8×22.4 at 341,461.4; area 479×714 at 321,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1280×520, 21 frames in 350 ms: over, whole, 330×38 at 533,389.4; part 137.8×22.4 at 533,461.4; area 767×434 at 513,86; the line 100%, the arrow in sight
+      1280×400, 21 frames in 350 ms: over, whole, 330×38 at 533,346; part 137.8×22.4 at 533,461.4; area 767×314 at 513,86; the line 100%, the arrow in sight
+      900×480, 21 frames in 350 ms: over, whole, 330×38 at 381,389.4; part 137.8×22.4 at 381,461.4; area 539×394 at 361,86; the line 100%, the arrow in sight
+      1280×800, 21 frames in 350 ms: under, whole, 330×38 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    window: the window made smaller, note on fourth
+    after
+      at first: over, scrolls 368, 330×357.4 at 533,94; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      1000×800, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 421,94; part 137.8×22.4 at 421,461.4; area 599×714 at 401,86
+      800×800, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 341,94; part 137.8×22.4 at 341,461.4; area 479×714 at 321,86
+      1280×800, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 533,94; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      1280×520, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 533,94; part 137.8×22.4 at 533,461.4; area 767×434 at 513,86
+      1280×400, 21 frames in 350 ms: over, scrolls 368, 330×298 at 533,94; part 137.8×22.4 at 533,461.4; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 381,94; part 137.8×22.4 at 381,461.4; area 539×394 at 361,86
+      1280×800, 21 frames in 350 ms: over, scrolls 368, 330×357.4 at 533,94; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+    before
+      at first: on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      1000×800, 21 frames in 350 ms: on, whole, 330×368 at 421,424; part 137.8×22.4 at 421,461.4; area 599×714 at 401,86
+      800×800, 21 frames in 350 ms: on, whole, 330×368 at 341,424; part 137.8×22.4 at 341,461.4; area 479×714 at 321,86
+      1280×800, 21 frames in 350 ms: on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      1280×520, 21 frames in 350 ms: on, whole, 330×368 at 533,144; part 137.8×22.4 at 533,461.4; area 767×434 at 513,86
+      1280×400, 21 frames in 350 ms: over, scrolls 368, 330×298 at 533,94; part 137.8×22.4 at 533,461.4; area 767×314 at 513,86
+      900×480, 21 frames in 350 ms: on, whole, 330×368 at 381,104; part 137.8×22.4 at 381,461.4; area 539×394 at 361,86
+      1280×800, 21 frames in 350 ms: on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+
+6 tried in chromium, 0 went wrong

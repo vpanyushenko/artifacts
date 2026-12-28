@@ -1,0 +1,138 @@
+(node:2787) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    sides: a note with replies, wide, its part at 60
+    after
+      under, whole, 330×368 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, wide, its part at 300
+    after
+      under, whole, 330×368 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,420.8; part 137.8×22.4 at 693,388.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, wide, its part at 430
+    after
+      under, whole, 330×368 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, wide, its part at 700
+    after
+      under, whole, 330×368 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86
+      replying: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 693,493.8; part 137.8×22.4 at 693,461.4; area 1007×914 at 673,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, desktop, its part at 60
+    after
+      under, whole, 330×368 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,220.8; part 137.8×22.4 at 533,188.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, desktop, its part at 250
+    after
+      under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, desktop, its part at 330
+    after
+      under, scrolls 368, 330×343.2 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not under
+      on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, desktop, its part at 560
+    after
+      over, scrolls 368, 330×357.4 at 533,94; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      replying: over, whole, 330×226 at 533,225.4; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: over, whole, 330×226 at 533,225.4; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not over
+      on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86
+      replying: under, whole, 330×226 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,493.8; part 137.8×22.4 at 533,461.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, low, its part at 60
+    after
+      under, scrolls 368, 330×353.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86
+      replying: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not under
+      on, whole, 330×368 at 533,164; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86
+      replying: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, low, its part at 180
+    after
+      under, scrolls 368, 330×233.2 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      replying: under, whole, 330×226 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not under
+      on, whole, 330×368 at 533,164; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86
+      replying: under, whole, 330×226 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,298.8; part 137.8×22.4 at 533,266.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, low, its part at 300
+    after
+      over, scrolls 368, 330×282.4 at 533,94; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86
+      replying: over, whole, 330×226 at 533,150.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: over, whole, 330×226 at 533,150.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not over
+      on, whole, 330×368 at 533,164; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86
+      replying: over, whole, 330×226 at 533,150.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a word typed: over, whole, 330×226 at 533,150.4; part 137.8×22.4 at 533,386.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, lower, its part at 60
+    after
+      under, scrolls 368, 330×233.2 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86
+      replying: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not under
+      on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86
+      replying: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, whole, 330×226 at 533,178.8; part 137.8×22.4 at 533,146.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, lower, its part at 150
+    after
+      under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      replying: under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: under, scrolls 226, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not under
+      on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      replying: on, whole, 330×226 at 533,186; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: on, whole, 330×226 at 533,186; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+ok    sides: a note with replies, lower, its part at 240
+    after
+      over, scrolls 368, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86
+      replying: over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: over, scrolls 226, 330×222.4 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it is on, not over
+      on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86
+      replying: on, whole, 330×226 at 533,186; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+      a word typed: on, whole, 330×226 at 533,186; part 137.8×22.4 at 533,326.4; area 767×334 at 513,86; the line 100%, the arrow in sight
+
+14 tried in chromium, 0 went wrong

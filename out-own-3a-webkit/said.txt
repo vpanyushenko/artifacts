@@ -1,0 +1,26 @@
+ok    Escape on a button of a note closes the note alone
+ok    its part scrolled away, it is put away with its words
+ok    a second box
+      none is open, the first is half written
+ok    a menu over a note: a finger on the prototype closes the menu alone, the next one the note
+ok    a menu over it closes for a press on the way back from zooming
+      it closed
+ok    slid off: one more line let go over another number, after Escape
+      the button came up on: glass keeps-open outline-hidde
+(node:4932) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    slid off: a press on the label’s undo let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, the prototypes: a press on the chat closes it alone, the next one the comment
+ok    layers: Size by keyboard lies over the comment, desktop
+ok    27: Size open, a press that opens the versions leaves that alone, tablet
+ok    27: a press on Undo the last line let go over another number takes nothing back, and the words stay
+      the button came up on: [object SVGAnimatedString]
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Safari sends it
+      it stays open
+ok    the note’s Undo that fails can be pressed again, by shortcut
+      the same button, its ring running, the keyboard on BUTTON c63
+ok    a notice over a phone’s tools keeps a line, and its button: phone
+      it ends at 668, the tools start at 676, its words have 650
+
+All as it should be

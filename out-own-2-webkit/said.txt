@@ -1,0 +1,46 @@
+ok    with commenting off, a press in the prototype puts a note away
+ok    Escape on the prototype drops them too, and leaves commenting on
+ok    a press on nothing in the chat keeps them, with no ring around the prototype
+      the keyboard is on BODY 
+ok    a line let go over the box itself joins it
+      the button came up on: glass keeps-open outline-hidde
+ok    another number opens that one, and its own keeps it
+ok    Escape as letters are composed, in the middle of one more line, leaves both be
+(node:4702) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    History opens over it and back, and it is as it was left
+ok    with Size open, a drawn line on the prototype puts it away and begins nothing
+ok    a menu over a note: a right-click on the prototype closes the menu alone, the next one the note
+ok    a menu over a half-written comment: a drawn line on the prototype closes the menu alone, the next one does its own
+ok    slid off: one more line let go over another number
+      the button came up on: glass keeps-open outline-hidde
+ok    slid off: a menu over a half-written comment, the press let go over the chat
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, Size: a press on the chat closes it alone, the next one the comment
+ok    slid off: a press on the way back from zooming let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, the prototypes: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Prototype: Riverside Coffee
+      the next Escape drops them
+ok    by keyboard over words, the agents: a press in the comment’s field closes it alone
+ok    by keyboard over words, Size: a press on History closes it alone
+ok    layers: Size by keyboard lies over the comment, tablet
+ok    the list: its button, a press outside, and History over it
+ok    27: Size open, a press that opens the versions leaves that alone, desktop
+ok    27: the prototypes open, a press that opens Size leaves that alone, desktop
+ok    27: the versions open, a press that opens the agents leaves that alone, tablet
+ok    the note’s Undo that fails can be pressed again, by press
+      the same button, its ring running, the keyboard on BUTTON c63
+ok    27: Enter that ends a composed word in the chat, as Safari sends it, sends nothing
+      it is not sent
+ok    27: a press on Undo the last line let go over the gray beside a phone’s screen takes nothing back, and the words stay
+      the button came up on: stage relative min-h-0 overflo
+ok    27: a press on Undo the last line let go over the box itself takes nothing back, and the words stay
+      the button came up on: tg-touch-tall tg-touch-text bl
+ok    27: the agents’ menu stands by its button, at work too
+      at rest: 8 over it, 0 from its left
+      at work: 8 over it, 0 from its left
+ok    a long notice scrolls by the keyboard, and closes: desktop
+      448×596 at 92 of 800
+
+All as it should be

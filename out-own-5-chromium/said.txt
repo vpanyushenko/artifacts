@@ -1,0 +1,53 @@
+ok    a right-click on the chat keeps the words
+ok    Escape as letters are composed in the chat loses no words
+      the box stays
+ok    Escape in the middle of one more line, the keyboard in the prototype
+      the line alone is taken back, at once, with the keyboard on DIV Prototype. Arrow keys move between its parts, Enter comm
+ok    one more line is drawn with it open, and the label takes a line back
+ok    the way back from zooming leaves it open, by mouse
+      the keyboard is on TEXTAREA Your comment
+ok    the note’s own menu closes for a press on the way back from zooming
+      it closed
+(node:2797) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    with Size open, a click on the prototype puts it away and begins nothing
+ok    with Size open, a finger’s line on the prototype puts it away and begins nothing
+ok    a menu over a note: a finger on the prototype closes the menu alone, the next one the note
+ok    a menu over a half-written comment: a right-click on the prototype closes the menu alone, the next one does its own
+ok    slid off: a press on History let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    slid off: one more line let go over the chat, after Escape
+      the button came up on: glass keeps-open outline-hidde
+ok    by keyboard over words, Size: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON Size: Fill
+      the next Escape drops them
+ok    slid off: a menu over a half-written comment, the press let go over the gray beside a phone’s screen
+      the button came up on: stage relative min-h-0 overflo
+ok    by keyboard over words, the agents: a press on the chat closes it alone, the next one the comment
+ok    by keyboard over words, the versions: a press in the comment’s field closes it alone
+ok    by keyboard over words, History: Escape closes it alone, the next one the comment
+      the keyboard is on BUTTON History: v3
+      the next Escape drops them
+ok    layers: a tooltip lies over a comment
+ok    a line’s Undo that fails can be pressed again, in the list
+      the keyboard on BUTTON c23
+ok    27: Size open, a press that opens the phone’s code leaves that alone, desktop
+ok    27: Size open, a press that opens the versions leaves that alone, tablet
+ok    27: the prototypes open, a press that opens Size leaves that alone, tablet
+ok    27: a press on Undo the last line let go over another number takes nothing back, and the words stay
+      the button came up on: [object SVGAnimatedString]
+ok    27: a right-click on Undo the last line leaves the words
+ok    27: Escape that drops composed letters in the chat leaves an open comment, as Safari sends it
+      it stays open
+ok    layers: a comment lies over a number and the way back from zooming, desktop
+      it lies over Comment 1, done: Show the total on this button
+      it opens clear of the way back from zooming
+ok    27: the agents’ menu stands by its button, at work too
+      at rest: 8 over it, 0 from its left
+      at work: 8 over it, 0 from its left
+ok    a long notice scrolls by the keyboard, and closes: phone
+      374×637 at 6 of 844
+ok    a notice over a phone’s tools keeps a line, and its button: phone
+      it ends at 668, the tools start at 676, its words have 650
+
+All as it should be
