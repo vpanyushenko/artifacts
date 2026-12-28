@@ -2,9 +2,6 @@ name: Trial
 on:
   push:
     branches: [trial-27]
-concurrency:
-  group: trial-27
-  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -16,25 +13,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { keeps: places-chromium-0, before: true, part: "0/6", run: "node trial/places.ts" }
-          - { keeps: places-chromium-1, before: true, part: "1/6", run: "node trial/places.ts" }
-          - { keeps: places-chromium-2, before: true, part: "2/6", run: "node trial/places.ts" }
-          - { keeps: places-chromium-3, before: true, part: "3/6", run: "node trial/places.ts" }
-          - { keeps: places-chromium-4, before: true, part: "4/6", run: "node trial/places.ts" }
-          - { keeps: places-chromium-5, before: true, part: "5/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-0, browser: firefox, before: true, part: "0/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-1, browser: firefox, before: true, part: "1/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-2, browser: firefox, before: true, part: "2/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-3, browser: firefox, before: true, part: "3/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-4, browser: firefox, before: true, part: "4/6", run: "node trial/places.ts" }
-          - { keeps: places-firefox-5, browser: firefox, before: true, part: "5/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-0, browser: webkit, before: true, part: "0/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-1, browser: webkit, before: true, part: "1/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-2, browser: webkit, before: true, part: "2/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-3, browser: webkit, before: true, part: "3/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-4, browser: webkit, before: true, part: "4/6", run: "node trial/places.ts" }
-          - { keeps: places-webkit-5, browser: webkit, before: true, part: "5/6", run: "node trial/places.ts" }
-          - { keeps: clock-mac-webkit, on: macos-latest, browser: webkit, before: true, run: "node trial/clock.ts" }
+          - { keeps: again-webkit-1, browser: webkit, before: true, only: "^(still, desktop, reply on change|divider, low, note on second)$", run: "node trial/places.ts" }
+          - { keeps: again-webkit-2, browser: webkit, before: true, only: "^(still, desktop, reply on change|divider, low, note on second)$", run: "node trial/places.ts" }
+          - { keeps: again-webkit-3, browser: webkit, before: true, only: "^(still, desktop, reply on change|divider, low, note on second)$", run: "node trial/places.ts" }
     defaults:
       run:
         shell: bash
