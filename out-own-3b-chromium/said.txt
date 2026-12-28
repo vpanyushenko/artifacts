@@ -1,0 +1,25 @@
+ok    a press beside the note’s own menu closes the menu, and the note stays
+ok    a press on another control closes it, and that does its own at once
+      after the menu the keyboard is on BUTTON Size: Fill
+ok    with Size open, a pencil on the prototype puts it away and begins nothing
+ok    a line let go past the window joins it
+      the button came up on: glass keeps-open outline-hidde
+ok    a menu over a half-written comment: a click on the prototype closes the menu alone, the next one does its own
+ok    slid off: a menu over a half-written comment, the press let go over another number
+      the button came up on: [object SVGAnimatedString]
+(node:3881) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    slid off: a press on the chat let go over the prototype
+      it stays
+ok    by keyboard over words, the prototypes: a press in the comment’s field closes it alone
+ok    layers: a comment’s own menu lies over it, desktop
+ok    27: the versions open, a press that opens the agents leaves that alone, desktop
+ok    27: Size open over words, a press that opens the phone’s code closes Size alone
+      2 are open: the comment and the phone’s code
+ok    27: Enter and Escape that end a composed word in a comment, as Safari sends them: phone
+ok    the note’s Undo that fails can be pressed again, by shortcut
+      the same button, its ring running, the keyboard on BUTTON c63
+ok    a long notice scrolls by a finger, and the page under it stays: with the list open
+      after each swipe it is at 49, 98, 147, 148, 148, 148
+
+All as it should be

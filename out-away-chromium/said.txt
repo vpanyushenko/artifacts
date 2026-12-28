@@ -1,0 +1,85 @@
+(node:3012) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    away: the first of six lines being changed, in sight, as the window changes, its part ends 84 over the foot
+    after
+      at first: {"from":1,"to":17,"high":66,"by":5,"most":80,"wide":330}
+      1280×796: {"from":6,"to":22,"high":62,"by":0,"most":84,"wide":330}
+      1280×792: {"from":6,"to":22,"high":58,"by":0,"most":88,"wide":330}
+      1200×792: {"from":6,"to":22,"high":58,"by":0,"most":88,"wide":330}
+      1280×798: {"from":6,"to":22,"high":64,"by":0,"most":82,"wide":330}
+      1280×800: {"from":6,"to":22,"high":66,"by":0,"most":80,"wide":330}
+    before
+      at first: {"from":3,"to":19,"high":66,"by":3,"most":80,"wide":330}
+      1280×796: {"from":6,"to":22,"high":62,"by":0,"most":84,"wide":330}
+      1280×792: {"from":6,"to":22,"high":58,"by":0,"most":88,"wide":330}
+      1200×792: {"from":6,"to":22,"high":58,"by":0,"most":88,"wide":330}
+      1280×798: {"from":6,"to":22,"high":64,"by":0,"most":82,"wide":330}
+      1280×800: {"from":6,"to":22,"high":66,"by":0,"most":80,"wide":330}
+ok    away: the first of six lines being changed, scrolled away over the top, as the window changes, its part ends 112 over the foot
+    after
+      at first: {"from":-57,"to":-41,"high":94,"by":52,"most":52,"wide":330}
+      1280×796: {"from":-57,"to":-41,"high":90,"by":52,"most":56,"wide":330}
+      1280×792: {"from":-57,"to":-41,"high":86,"by":52,"most":60,"wide":330}
+      1200×792: {"from":-57,"to":-41,"high":86,"by":52,"most":60,"wide":330}
+      1280×798: {"from":-57,"to":-41,"high":92,"by":52,"most":54,"wide":330}
+      1280×800: {"from":-57,"to":-41,"high":94,"by":52,"most":52,"wide":330}
+    before
+  NO  1280×796: it went back up to the line, from 52 to 0
+  NO  1280×792: it went back up to the line, from 52 to 0
+  NO  1200×792: it went back up to the line, from 52 to 0
+  NO  1280×798: it went back up to the line, from 52 to 0
+  NO  1280×800: it went back up to the line, from 52 to 0
+      at first: {"from":-57,"to":-41,"high":94,"by":52,"most":52,"wide":330}
+      1280×796: {"from":-5,"to":11,"high":90,"by":0,"most":56,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":86,"by":0,"most":60,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":86,"by":0,"most":60,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":92,"by":0,"most":54,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":94,"by":0,"most":52,"wide":330}
+ok    away: the first of six lines being changed, scrolled away over the top, as the window changes, its part ends 84 over the foot
+    after
+      at first: {"from":-85,"to":-69,"high":66,"by":80,"most":80,"wide":330}
+      1280×796: {"from":-85,"to":-69,"high":62,"by":80,"most":84,"wide":330}
+      1280×792: {"from":-85,"to":-69,"high":58,"by":80,"most":88,"wide":330}
+      1200×792: {"from":-85,"to":-69,"high":58,"by":80,"most":88,"wide":330}
+      1280×798: {"from":-85,"to":-69,"high":64,"by":80,"most":82,"wide":330}
+      1280×800: {"from":-85,"to":-69,"high":66,"by":80,"most":80,"wide":330}
+    before
+  NO  1280×796: it went back up to the line, from 80 to 0
+  NO  1280×792: it went back up to the line, from 80 to 0
+  NO  1200×792: it went back up to the line, from 80 to 0
+  NO  1280×798: it went back up to the line, from 80 to 0
+  NO  1280×800: it went back up to the line, from 80 to 0
+      at first: {"from":-85,"to":-69,"high":66,"by":80,"most":80,"wide":330}
+      1280×796: {"from":-5,"to":11,"high":62,"by":0,"most":84,"wide":330}
+      1280×792: {"from":-5,"to":11,"high":58,"by":0,"most":88,"wide":330}
+      1200×792: {"from":-5,"to":11,"high":58,"by":0,"most":88,"wide":330}
+      1280×798: {"from":-5,"to":11,"high":64,"by":0,"most":82,"wide":330}
+      1280×800: {"from":-5,"to":11,"high":66,"by":0,"most":80,"wide":330}
+ok    away: a line further up being changed as a sheet is made wider and back
+    after
+      340×260: {"from":29,"to":45,"high":148,"by":190,"most":192,"wide":340}
+      500×260: {"from":35,"to":51,"high":148,"by":164,"most":164,"wide":500}
+      340×240: {"from":29,"to":45,"high":128,"by":190,"most":212,"wide":340}
+      500×300: {"from":75,"to":91,"high":188,"by":124,"most":124,"wide":500}
+    before
+      340×260: {"from":29,"to":45,"high":148,"by":190,"most":192,"wide":340}
+      500×260: {"from":35,"to":51,"high":148,"by":164,"most":164,"wide":500}
+      340×240: {"from":29,"to":45,"high":128,"by":190,"most":212,"wide":340}
+      500×300: {"from":75,"to":91,"high":188,"by":124,"most":124,"wide":500}
+ok    away: the first of six lines being changed, in sight, as the window changes, its part ends 112 over the foot
+    after
+      at first: {"from":6,"to":22,"high":94,"by":0,"most":52,"wide":330}
+      1280×796: {"from":6,"to":22,"high":90,"by":0,"most":56,"wide":330}
+      1280×792: {"from":6,"to":22,"high":86,"by":0,"most":60,"wide":330}
+      1200×792: {"from":6,"to":22,"high":86,"by":0,"most":60,"wide":330}
+      1280×798: {"from":6,"to":22,"high":92,"by":0,"most":54,"wide":330}
+      1280×800: {"from":6,"to":22,"high":94,"by":0,"most":52,"wide":330}
+    before
+      at first: {"from":1,"to":17,"high":94,"by":5,"most":52,"wide":330}
+      1280×796: {"from":6,"to":22,"high":90,"by":0,"most":56,"wide":330}
+      1280×792: {"from":6,"to":22,"high":86,"by":0,"most":60,"wide":330}
+      1200×792: {"from":6,"to":22,"high":86,"by":0,"most":60,"wide":330}
+      1280×798: {"from":6,"to":22,"high":92,"by":0,"most":54,"wide":330}
+      1280×800: {"from":6,"to":22,"high":94,"by":0,"most":52,"wide":330}
+
+5 tried in chromium, 0 went wrong

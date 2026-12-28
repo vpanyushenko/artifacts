@@ -1,0 +1,33 @@
+(node:4702) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    switch: a note at 500, then straight to one at 180
+    after
+      the first: over, whole, 330×368 at 533,208.4; part 151.2×22.4 at 533,586.4; area 767×714 at 513,86
+      the second, in a box of its own: under, whole, 330×368 at 533,250.8; part 112.8×22.4 at 533,218.4; area 767×714 at 513,86; by way of 533,208+368 → 533,251+368
+    before
+      the first: over, whole, 330×368 at 533,208.4; part 151.2×22.4 at 533,586.4; area 767×714 at 513,86
+      the second, in a box of its own: under, whole, 330×368 at 533,250.8; part 112.8×22.4 at 533,218.4; area 767×714 at 513,86; by way of 533,208+368 → 533,251+368
+ok    switch: a note at 180, then straight to one at 500
+    after
+      the first: under, whole, 330×368 at 533,298.8; part 112.8×22.4 at 533,266.4; area 767×714 at 513,86
+      the second, in a box of its own: over, whole, 330×368 at 533,256.4; part 151.2×22.4 at 533,634.4; area 767×714 at 513,86; by way of 533,299+368 → 533,256+368
+    before
+      the first: under, whole, 330×368 at 533,298.8; part 112.8×22.4 at 533,266.4; area 767×714 at 513,86
+      the second, in a box of its own: over, whole, 330×368 at 533,256.4; part 151.2×22.4 at 533,634.4; area 767×714 at 513,86; by way of 533,299+368 → 533,256+368
+ok    switch: begun low, and found late as something else, desktop
+    after
+      unseen at 330×38 at 896,680; found, in the same box: under, whole, 330×38 at 533,726.4; part 727×92 at 533,624.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      unseen at 330×38 at 896,680; found, in the same box: under, whole, 330×38 at 533,726.4; part 727×92 at 533,624.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    switch: begun low, and found late as something else, tablet
+    after
+      unseen at 384×93 at 428,1060; found, in the same box: over, whole, 384×93 at 337,884.4; part 487×81 at 331,1011.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+    before
+      unseen at 384×93 at 428,1060; found, in the same box: over, whole, 384×93 at 337,884.4; part 487×81 at 331,1011.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+ok    switch: what is there gets smaller as it is pressed
+    after
+      unseen at 330×38 at 533,138.4; found, in the same box: under, whole, 330×38 at 533,288.4; part 727×92 at 533,186.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      unseen at 330×38 at 533,138.4; found, in the same box: under, whole, 330×38 at 533,288.4; part 727×92 at 533,186.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+
+5 tried in webkit, 0 went wrong

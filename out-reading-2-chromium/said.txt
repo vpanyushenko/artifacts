@@ -1,0 +1,143 @@
+(node:2973) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    replies: replies come in from another window, its part at 330
+    after
+      at first: under, whole, 330×134 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      2 more: under, whole, 330×298 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      3 more: under, scrolls 368, 330×343.2 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      by way of 533,449+134 → 533,449+218 → 533,449+298 → 533,449+343
+    before
+  NO  3 more: it lies on its part
+      at first: under, whole, 330×134 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      2 more: under, whole, 330×298 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      3 more: on, whole, 330×368 at 533,424; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86
+      by way of 533,449+134 → 533,449+218 → 533,449+298 → 533,449+343 → 533,424+368
+ok    replies: replies come in from another window, its part at 430
+    after
+      at first: under, whole, 330×134 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,208.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,138.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      by way of 533,549+134 → 533,549+218 → 533,208+298 → 533,138+368
+    before
+      at first: under, whole, 330×134 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      1 more: under, whole, 330×218 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,208.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,138.4; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86
+      by way of 533,549+134 → 533,549+218 → 533,549+243 → 533,208+298 → 533,138+368
+ok    replies: replies come in from another window, its part at 330, as one is written
+    after
+      at first: under, whole, 330×136 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,449+136 → 533,449+220 → 533,449+226
+    before
+      at first: under, whole, 330×136 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,448.8; part 137.8×22.4 at 533,416.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,449+136 → 533,449+220 → 533,449+226
+ok    replies: replies come in from another window, its part at 500
+    after
+      at first: under, whole, 330×134 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      1 more: over, whole, 330×218 at 533,358.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,278.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,208.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      by way of 533,619+134 → 533,358+218 → 533,278+298 → 533,208+368
+    before
+      at first: under, whole, 330×134 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      1 more: over, whole, 330×218 at 533,358.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      2 more: over, whole, 330×298 at 533,278.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      3 more: over, whole, 330×368 at 533,208.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86
+      by way of 533,619+134 → 533,619+173 → 533,358+218 → 533,278+298 → 533,208+368
+ok    replies: replies come in from another window, its part at 430, as one is written
+    after
+      at first: under, whole, 330×136 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,549+136 → 533,549+220 → 533,549+226
+    before
+      at first: under, whole, 330×136 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: under, whole, 330×220 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: under, whole, 330×226 at 533,548.8; part 137.8×22.4 at 533,516.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,549+136 → 533,549+220 → 533,549+226
+ok    replies: replies come in from another window, its part at 500, as one is written
+    after
+      at first: under, whole, 330×136 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: over, whole, 330×220 at 533,356.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,619+136 → 533,356+220 → 533,350+226
+    before
+      at first: under, whole, 330×136 at 533,618.8; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: over, whole, 330×220 at 533,356.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      2 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      3 more: over, whole, 330×226 at 533,350.4; part 137.8×22.4 at 533,586.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      by way of 533,619+136 → 533,619+173 → 533,356+220 → 533,350+226
+ok    reading: at the end, desktop
+    after
+      reading “2: 1. fourth: Say how row 0”, 50 under the top, the end in sight, scrolled 0/0, the talk 168/168; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      1 more: “3: Say how many are l row 0”, scrolled 0/0, the talk 212/212
+      2 more: “4: 2. fourth: Say how row 0”, scrolled 0/0, the talk 252/252
+      the window 1120×800: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 469,368.8; part 137.8×22.4 at 469,336.4; area 671×714 at 449,86
+      the window 1280×800: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      the divider -120: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 413,368.8; part 137.8×22.4 at 413,336.4; area 887×714 at 393,86
+      the divider 60: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 593,368.8; part 137.8×22.4 at 593,336.4; area 707×714 at 573,86
+      the divider 0: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+    before
+  NO  it opened 168 from its end
+      reading “2: 1. fourth: Say how row 0”, 50 under the top, the end in sight, scrolled 0/0, the talk 168/168; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      1 more: “3: Say how many are l row 0”, scrolled 0/0, the talk 212/212
+      2 more: “4: 2. fourth: Say how row 0”, scrolled 0/0, the talk 252/252
+      the window 1120×800: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 469,368.8; part 137.8×22.4 at 469,336.4; area 671×714 at 449,86
+      the window 1280×800: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+      the divider -120: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 413,368.8; part 137.8×22.4 at 413,336.4; area 887×714 at 393,86
+      the divider 60: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 593,368.8; part 137.8×22.4 at 593,336.4; area 707×714 at 573,86
+      the divider 0: “4: 2. fourth: Say how row 0”, 60 under the top, the end in sight, scrolled 0/0, the talk 252/252; under, whole, 330×368 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86
+ok    reading: at the end, a reply half written, desktop
+    after
+      reading “5: Say how many are l row 0”, 46 under the top, the end in sight, scrolled 0/0, the talk 312/312; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: “6: 3. fourth: Say how row 0”, scrolled 0/0, the talk 356/356
+      2 more: “7: Say how many are l row 0”, scrolled 0/0, the talk 396/396
+      the window 1120×800: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 469,368.8; part 137.8×22.4 at 469,336.4; area 671×714 at 449,86; the line 100%, the arrow in sight
+      the window 1280×800: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider -120: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 413,368.8; part 137.8×22.4 at 413,336.4; area 887×714 at 393,86; the line 100%, the arrow in sight
+      the divider 60: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 593,368.8; part 137.8×22.4 at 593,336.4; area 707×714 at 573,86; the line 100%, the arrow in sight
+      the divider 0: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+  NO  it opened 168 from its end
+      reading “5: Say how many are l row 0”, 46 under the top, the end in sight, scrolled 0/0, the talk 312/312; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      1 more: “6: 3. fourth: Say how row 0”, scrolled 0/0, the talk 356/356
+      2 more: “7: Say how many are l row 0”, scrolled 0/0, the talk 396/396
+      the window 1120×800: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 469,368.8; part 137.8×22.4 at 469,336.4; area 671×714 at 449,86; the line 100%, the arrow in sight
+      the window 1280×800: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      the divider -120: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 413,368.8; part 137.8×22.4 at 413,336.4; area 887×714 at 393,86; the line 100%, the arrow in sight
+      the divider 60: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 593,368.8; part 137.8×22.4 at 593,336.4; area 707×714 at 573,86; the line 100%, the arrow in sight
+      the divider 0: “7: Say how many are l row 0”, 56 under the top, the end in sight, scrolled 0/0, the talk 396/396; under, whole, 330×226 at 533,368.8; part 137.8×22.4 at 533,336.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    reading: at the end, lower
+    after
+      reading “6: 3. fourth: Say how row 0”, 13 under the top, the end in sight, scrolled 225/225, the talk 168/168; under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      1 more: “7: Say how many are l row 0”, scrolled 225/225, the talk 212/212
+      2 more: “8: 1. New: Say how ma row 0”, scrolled 225/225, the talk 252/252
+      the window 1120×420: “8: 1. New: Say how ma row 0”, 23 under the top, the end in sight, scrolled 225/225, the talk 252/252; under, scrolls 368, 330×143.2 at 469,268.8; part 137.8×22.4 at 469,236.4; area 671×334 at 449,86
+      the window 1280×420: “8: 1. New: Say how ma row 0”, 23 under the top, the end in sight, scrolled 225/225, the talk 252/252; under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      the divider -120: “8: 1. New: Say how ma row 0”, 23 under the top, the end in sight, scrolled 225/225, the talk 252/252; under, scrolls 368, 330×143.2 at 413,268.8; part 137.8×22.4 at 413,236.4; area 887×334 at 393,86
+      the divider 60: “8: 1. New: Say how ma row 0”, 23 under the top, the end in sight, scrolled 225/225, the talk 252/252; under, scrolls 368, 330×143.2 at 593,268.8; part 137.8×22.4 at 593,236.4; area 707×334 at 573,86
+      the divider 0: “8: 1. New: Say how ma row 0”, 23 under the top, the end in sight, scrolled 225/225, the talk 252/252; under, scrolls 368, 330×143.2 at 533,268.8; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+    before
+  NO  it opened 168 from its end
+      reading “2: 1. fourth: Say how row 0”, 0 under the top, the end in sight, scrolled 50/50, the talk 168/168; on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      1 more: “3: Say how many are l row 0”, scrolled 50/50, the talk 212/212
+      2 more: “4: 2. fourth: Say how row 0”, scrolled 50/50, the talk 252/252
+      the window 1120×420: “4: 2. fourth: Say how row 0”, 10 under the top, the end in sight, scrolled 50/50, the talk 252/252; on, scrolls 368, 330×318 at 469,94; part 137.8×22.4 at 469,236.4; area 671×334 at 449,86
+      the window 1280×420: “4: 2. fourth: Say how row 0”, 10 under the top, the end in sight, scrolled 50/50, the talk 252/252; on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+      the divider -120: “4: 2. fourth: Say how row 0”, 10 under the top, the end in sight, scrolled 50/50, the talk 252/252; on, scrolls 368, 330×318 at 413,94; part 137.8×22.4 at 413,236.4; area 887×334 at 393,86
+      the divider 60: “4: 2. fourth: Say how row 0”, 10 under the top, the end in sight, scrolled 50/50, the talk 252/252; on, scrolls 368, 330×318 at 593,94; part 137.8×22.4 at 593,236.4; area 707×334 at 573,86
+      the divider 0: “4: 2. fourth: Say how row 0”, 10 under the top, the end in sight, scrolled 50/50, the talk 252/252; on, scrolls 368, 330×318 at 533,94; part 137.8×22.4 at 533,236.4; area 767×334 at 513,86
+
+9 tried in chromium, 0 went wrong

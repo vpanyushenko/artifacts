@@ -1,0 +1,26 @@
+ok    Escape on a button of a note closes the note alone
+ok    a menu over it closes for a press on the way back from zooming
+      it closed
+ok    a second box
+      none is open, the first is half written
+ok    its part scrolled away, it is put away with its words
+ok    a menu over a note: a finger on the prototype closes the menu alone, the next one the note
+ok    slid off: one more line let go over another number, after Escape
+      the button came up on: glass keeps-open outline-hidde
+(node:3207) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    slid off: a press on the label’s undo let go over the chat does nothing
+      the button came up on: h-full overflow-y-auto overscr
+ok    by keyboard over words, the prototypes: a press on the chat closes it alone, the next one the comment
+ok    layers: Size by keyboard lies over the comment, desktop
+ok    27: the prototypes open, a press that opens Size leaves that alone, desktop
+ok    27: Enter that ends a composed word in the chat, as Safari sends it, sends nothing
+      it is not sent
+ok    27: a press on Undo the last line let go over the gray beside a phone’s screen takes nothing back, and the words stay
+      the button came up on: stage relative min-h-0 overflo
+ok    the note’s Undo that fails can be pressed again, by press
+      the same button, its ring running, the keyboard on BUTTON c63
+ok    a long notice scrolls by the keyboard, and closes: desktop
+      448×596 at 92 of 800
+
+All as it should be

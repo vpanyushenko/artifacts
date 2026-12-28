@@ -1,0 +1,116 @@
+(node:4789) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    said: not kept, the caret on the first line of six, desktop, its part ends 84 over the foot
+    after
+      before: under, scrolls 146, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":65,"by":121,"most":121}; under, scrolls 186, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      a letter more: {"from":6,"to":22,"high":65,"by":0,"most":121,"wide":330}
+    before
+      before: under, scrolls 146, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,474.4; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 69%, the arrow in sight
+      a letter more: {"from":6,"to":22,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret at the end of six, desktop, its part ends 112 over the foot
+    after
+      before: under, scrolls 146, 330×93.2 at 533,698.8; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":98,"high":93,"by":84,"most":93}; under, scrolls 186, 330×93.2 at 533,698.8; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":11,"to":27,"high":93,"by":84,"most":93,"wide":330}
+    before
+      before: under, scrolls 146, 330×93.2 at 533,698.8; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,446.4; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":95,"to":111,"high":186,"by":0,"most":0,"wide":330}
+WRONG said: not kept, the caret at the end of six, desktop, its part ends 84 over the foot
+    after
+  NO  not kept: its foot is not in sight: the line 0%, the arrow OUT
+      before: under, scrolls 146, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":65,"by":121,"most":121}; under, scrolls 186, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      a letter more: {"from":27,"to":43,"high":65,"by":68,"most":121,"wide":330}
+    before
+      before: under, scrolls 146, 330×65.2 at 533,726.8; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,474.4; part 137.8×22.4 at 533,694.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":95,"to":111,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret on the first line of six, desktop, its part ends 112 over the foot
+    after
+      before: under, scrolls 146, 330×93.2 at 533,698.8; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":93,"by":93,"most":93}; under, scrolls 186, 330×93.2 at 533,698.8; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 69%, the arrow in sight
+      a letter more: {"from":6,"to":22,"high":93,"by":0,"most":93,"wide":330}
+    before
+      before: over, whole, 330×146 at 533,486.4; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 75%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,446.4; part 137.8×22.4 at 533,666.4; area 767×714 at 513,86; the line 75%, the arrow in sight
+      a letter more: {"from":5,"to":21,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret at the end of six, desktop, its part ends 150 over the foot
+    after
+      before: under, scrolls 146, 330×131.2 at 533,660.8; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":98,"high":131,"by":46,"most":55}; under, scrolls 186, 330×131.2 at 533,660.8; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":49,"to":65,"high":131,"by":46,"most":55,"wide":330}
+    before
+      before: over, whole, 330×146 at 533,448.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,408.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":95,"to":111,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret on the first line of six, desktop, its part ends 150 over the foot
+    after
+      before: under, scrolls 146, 330×131.2 at 533,660.8; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 69%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":131,"by":55,"most":55}; under, scrolls 186, 330×131.2 at 533,660.8; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 69%, the arrow in sight
+      a letter more: {"from":6,"to":22,"high":131,"by":0,"most":55,"wide":330}
+    before
+      before: over, whole, 330×146 at 533,448.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 75%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,408.4; part 137.8×22.4 at 533,628.4; area 767×714 at 513,86; the line 75%, the arrow in sight
+      a letter more: {"from":5,"to":21,"high":186,"by":0,"most":0,"wide":330}
+WRONG said: not kept, the caret at the end of six, low, its part ends 84 over the foot
+    after
+  NO  not kept: its foot is not in sight: the line 0%, the arrow in
+      before: under, scrolls 146, 330×65.2 at 533,466.8; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":98,"high":65,"by":112,"most":121}; under, scrolls 186, 330×65.2 at 533,466.8; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 0%, the arrow in sight
+      a letter more: {"from":27,"to":43,"high":65,"by":68,"most":121,"wide":330}
+    before
+      before: over, whole, 330×146 at 533,254.4; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,214.4; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 100%, the arrow in sight
+      a letter more: {"from":95,"to":111,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret on the first line of six, low, its part ends 84 over the foot
+    after
+      before: under, scrolls 146, 330×65.2 at 533,466.8; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":65,"by":121,"most":121}; under, scrolls 186, 330×65.2 at 533,466.8; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 0%, the arrow OUT OF SIGHT
+      a letter more: {"from":6,"to":22,"high":65,"by":0,"most":121,"wide":330}
+    before
+      before: over, whole, 330×146 at 533,254.4; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 75%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":186,"by":0,"most":0}; over, whole, 330×186 at 533,214.4; part 137.8×22.4 at 533,434.4; area 767×454 at 513,86; the line 75%, the arrow in sight
+      a letter more: {"from":5,"to":21,"high":186,"by":0,"most":0,"wide":330}
+ok    said: not kept, the caret at the end of six, phone
+    after
+      before: under, whole, 390×204.6 at 0,79.4; part 137.8×22.4 at 20,45.4; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":229,"by":0,"most":0}; under, whole, 390×228.6 at 0,55.4; part 137.8×22.4 at 20,21.4; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a letter more: {"from":134,"to":153,"high":229,"by":0,"most":0,"wide":390}
+    before
+      before: under, whole, 390×204.6 at 0,79.4; part 137.8×22.4 at 20,45.4; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":229,"by":0,"most":0}; under, whole, 390×228.6 at 0,55.4; part 137.8×22.4 at 20,21.4; area 390×844 at 0,0 less 560; the line 100%, the arrow in sight
+      a letter more: {"from":134,"to":153,"high":229,"by":0,"most":0,"wide":390}
+ok    said: not kept, the caret on the first line of six, phone
+    after
+      before: under, whole, 390×204.6 at 0,79.4; part 137.8×22.4 at 20,45.4; area 390×844 at 0,0 less 560; the line 0%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":229,"by":0,"most":0}; under, whole, 390×228.6 at 0,55.4; part 137.8×22.4 at 20,21.4; area 390×844 at 0,0 less 560; the line 0%, the arrow in sight
+      a letter more: {"from":50,"to":69,"high":229,"by":0,"most":0,"wide":390}
+    before
+      before: under, whole, 390×204.6 at 0,79.4; part 137.8×22.4 at 20,45.4; area 390×844 at 0,0 less 560; the line 0%, the arrow in sight
+      {"says":"Not saved. Check that artifacts is open,","seen":100,"high":229,"by":0,"most":0}; under, whole, 390×228.6 at 0,55.4; part 137.8×22.4 at 20,21.4; area 390×844 at 0,0 less 560; the line 0%, the arrow in sight
+      a letter more: {"from":50,"to":69,"high":229,"by":0,"most":0,"wide":390}
+ok    said: not resolved, a long talk, its part at 250
+    after
+      {"says":"Not resolved. Check that artifacts is op","seen":100,"high":402,"by":0,"most":0}
+    before
+      {"says":"Not resolved. Check that artifacts is op","seen":100,"high":402,"by":0,"most":0}
+ok    said: not resolved, a long talk, its part at 330
+    after
+      {"says":"Not resolved. Check that artifacts is op","seen":100,"high":343,"by":59,"most":59}
+    before
+      {"says":"Not resolved. Check that artifacts is op","seen":100,"high":402,"by":0,"most":0}
+ok    said: the app closed as six lines are written, its part ends 84 over the foot
+    after
+      {"says":"The app is closed. Your words are kept u","seen":100,"high":186,"by":0,"most":0}; its part is gone, whole, 330×186 at 533,474.4; part none; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      {"says":"The app is closed. Your words are kept u","seen":100,"high":186,"by":0,"most":0}; its part is gone, whole, 330×186 at 533,474.4; part none; area 767×714 at 513,86; the line 100%, the arrow in sight
+ok    said: the app closed as six lines are written, its part ends 150 over the foot
+    after
+      {"says":"The app is closed. Your words are kept u","seen":100,"high":186,"by":0,"most":0}; its part is gone, whole, 330×186 at 533,408.4; part none; area 767×714 at 513,86; the line 100%, the arrow in sight
+    before
+      {"says":"The app is closed. Your words are kept u","seen":100,"high":186,"by":0,"most":0}; its part is gone, whole, 330×186 at 533,408.4; part none; area 767×714 at 513,86; the line 100%, the arrow in sight
+
+14 tried in webkit, 2 went wrong

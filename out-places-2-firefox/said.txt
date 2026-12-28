@@ -1,0 +1,162 @@
+(node:3699) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ABOVE above, tablet, new on change, open: before 428,200.2,384,117, after 428,200.2,384,117; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, new on change, zoomed past it: before 428,121,384,117, after 428,113,384,117; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, new on change, zoomed past it: by 0, -8, 0, 0; box 428,113,384,117, part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, new on change, keyboard up: before 428,221.8,384,117, after 428,326.8,384,117; part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, new on change, keyboard up: by 0, 105, 0, 0; box 428,326.8,384,117, part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, new on change, keyboard down: before 428,121,384,117, after 428,113,384,117; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, new on change, keyboard down: by 0, -8, 0, 0; box 428,113,384,117, part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, new on change, keyboard up: before 428,221.8,384,117, after 428,326.8,384,117; part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, new on change, keyboard up: by 0, 105, 0, 0; box 428,326.8,384,117, part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, note on name, open: before 349,155,384,372, after 349,155,384,372; part 349,121,184.1,24, stage 329,105,491,1075
+ABOVE above, tablet, note on name, zoomed past it: before 337,121,384,372, after 337,113,384,372; part -326,-2936,736.3,96, stage 329,105,491,1075
+MOVED above, tablet, note on name, zoomed past it: by 0, -8, 0, 0; box 337,113,384,372, part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, note on name, keyboard up: before 337,121,384,372, after 337,223,384,372; part -326,117,736.3,96, stage 329,105,491,1075
+MOVED above, tablet, note on name, keyboard up: by 0, 102, 0, 0; box 337,223,384,372, part -326,117,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, note on name, keyboard down: before 337,121,384,372, after 337,113,384,372; part -326,-2936,736.3,96, stage 329,105,491,1075
+MOVED above, tablet, note on name, keyboard down: by 0, -8, 0, 0; box 337,113,384,372, part -326,-2936,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, note on name, keyboard up: before 337,121,384,372, after 337,223,384,372; part -326,117,736.3,96, stage 329,105,491,1075
+MOVED above, tablet, note on name, keyboard up: by 0, 102, 0, 0; box 337,223,384,372, part -326,117,736.3,96, stage 329,105,491,1075
+ABOVE above, tablet, note on second, open: before 349,328.8,384,372, after 349,328.8,384,372; part 349,296.4,112.8,22.4, stage 329,105,491,1075
+ABOVE above, tablet, note on second, zoomed past it: before 337,121,384,372, after 337,113,384,372; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+MOVED above, tablet, note on second, zoomed past it: by 0, -8, 0, 0; box 337,113,384,372, part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, note on second, keyboard up: before 337,121,384,372, after 337,216.2,384,372; part -326,116.6,451.3,89.6, stage 329,105,491,1075
+MOVED above, tablet, note on second, keyboard up: by 0, 95.2, 0, 0; box 337,216.2,384,372, part -326,116.6,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, note on second, keyboard down: before 337,121,384,372, after 337,113,384,372; part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+MOVED above, tablet, note on second, keyboard down: by 0, -8, 0, 0; box 337,113,384,372, part -326,-2234.4,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, note on second, keyboard up: before 337,121,384,372, after 337,216.2,384,372; part -326,116.6,451.3,89.6, stage 329,105,491,1075
+MOVED above, tablet, note on second, keyboard up: by 0, 95.2, 0, 0; box 337,216.2,384,372, part -326,116.6,451.3,89.6, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, open: before 428,176.2,384,307, after 428,176.2,384,307; part 704.6,122.2,95.4,44, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, zoomed past it: before 428,121,384,307, after 428,113,384,307; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, reply on change, zoomed past it: by 0, -8, 0, 0; box 428,113,384,307, part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, keyboard up: before 428,197.8,384,307, after 428,302.8,384,307; part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, reply on change, keyboard up: by 0, 105, 0, 0; box 428,302.8,384,307, part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, keyboard down: before 428,121,384,307, after 428,113,384,307; part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, reply on change, keyboard down: by 0, -8, 0, 0; box 428,113,384,307, part 1096.5,-2931.2,381.5,176, stage 329,105,491,1075
+ABOVE above, tablet, reply on change, keyboard up: before 428,197.8,384,307, after 428,302.8,384,307; part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+MOVED above, tablet, reply on change, keyboard up: by 0, 105, 0, 0; box 428,302.8,384,307, part 1096.5,116.8,381.5,176, stage 329,105,491,1075
+MOVED divider, low, note on fifth, open: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED divider, low, note on fifth, divider -60: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 453,86,827,454
+MOVED divider, low, note on fifth, divider -140: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 373,86,907,454
+MOVED divider, low, note on fifth, divider -220: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 293,86,987,454
+MOVED divider, low, note on fifth, divider -60: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 453,86,827,454
+MOVED divider, low, note on fifth, divider 80: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 593,86,687,454
+MOVED divider, low, note on fifth, divider 200: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 713,86,567,454
+MOVED divider, low, note on fifth, divider 320: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 833,86,447,454
+MOVED divider, low, note on fifth, divider 0: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED divider, low, note on fifth, let go: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED divider, low, note on second, open: by 0, 145.8, 0, -145.8, scrolls false → true; box 533,309.8,330,222.2, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED divider, low, note on second, divider -60: by 0, 145.8, 0, -145.8, scrolls false → true; box 473,309.8,330,222.2, part 473,277.4,112.8,22.4, stage 453,86,827,454
+MOVED divider, low, note on second, divider -140: by 0, 145.8, 0, -145.8, scrolls false → true; box 393,309.8,330,222.2, part 393,277.4,112.8,22.4, stage 373,86,907,454
+MOVED divider, low, note on second, divider -220: by 0, 145.8, 0, -145.8, scrolls false → true; box 313,309.8,330,222.2, part 313,277.4,112.8,22.4, stage 293,86,987,454
+MOVED divider, low, note on second, divider -60: by 0, 145.8, 0, -145.8, scrolls false → true; box 473,309.8,330,222.2, part 473,277.4,112.8,22.4, stage 453,86,827,454
+MOVED divider, low, note on second, divider 80: by 0, 145.8, 0, -145.8, scrolls false → true; box 613,309.8,330,222.2, part 613,277.4,112.8,22.4, stage 593,86,687,454
+MOVED divider, low, note on second, divider 200: by 0, 145.8, 0, -145.8, scrolls false → true; box 733,309.8,330,222.2, part 733,277.4,112.8,22.4, stage 713,86,567,454
+MOVED divider, low, note on second, divider 320: by 0, 145.8, 0, -145.8, scrolls false → true; box 853,309.8,330,222.2, part 853,277.4,112.8,22.4, stage 833,86,447,454
+MOVED divider, low, note on second, divider 0: by 0, 145.8, 0, -145.8, scrolls false → true; box 533,309.8,330,222.2, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED divider, low, note on second, let go: by 0, 145.8, 0, -145.8, scrolls false → true; box 533,309.8,330,222.2, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED keyboard, tablet, reply on fifth, keyboard down: by 0, -452.6, 0, 0; box 428,176.3,384,388.6, part 734.9,574.9,65.1,44, stage 329,105,491,1075
+MOVED still, low, note on second, open: by 0, 145.8, 0, -145.8, scrolls false → true; box 533,309.8,330,222.2, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED still, low, reply on fifth, open: by 0, 39, 0, -39, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED still, low, reply on fifth, 1 times the words: by 0, 59, 0, -59, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED still, low, reply on fifth, 2 times the words: by 0, 99, 0, -99, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED still, low, reply on fifth, 4 times the words: by 0, 147, 0, -147, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED still, low, reply on fifth, 1 times the words: by 0, 59, 0, -59, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED window, desktop, new on fifth, the window 1280×500: by 0, 8, 0, 0; box 942,434,330,58, part 1194.9,555.9,65.1,44, stage 513,86,767,414
+MOVED window, desktop, new on fifth, the window 1280×800: by 0, -146, 0, 0; box 942,463.9,330,58, part 1194.9,555.9,65.1,44, stage 513,86,767,714
+MOVED zoom, desktop, note on change, zoomed past it: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1807.2,381.5,176, stage 513,86,767,714
+MOVED zoom, desktop, note on change, divider -60: by 0, -8, 0, 0; box 942,94,330,368, part 3202.4,-1807.2,381.5,176, stage 453,86,827,714
+MOVED zoom, desktop, note on change, divider -140: by 0, -8, 0, 0; box 942,94,330,368, part 3433,-1807.2,381.5,176, stage 373,86,907,714
+MOVED zoom, desktop, note on change, divider 80: by 0, -8, 0, 0; box 942,94,330,368, part 2798.8,-1807.2,381.5,176, stage 593,86,687,714
+MOVED zoom, desktop, note on change, divider 200: by 0, -8, 0, 0; box 942,94,330,368, part 2452.9,-1807.2,381.5,176, stage 713,86,567,714
+MOVED zoom, desktop, note on change, divider 0: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1807.2,381.5,176, stage 513,86,767,714
+MOVED zoom, desktop, note on change, let go: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1807.2,381.5,176, stage 513,86,767,714
+MOVED zoom, desktop, note on fifth, zoomed past it: by 0, 8, 0, 0; box 942,424,330,368, part 3150.7,1845.6,260.3,176, stage 513,86,767,714
+MOVED zoom, desktop, note on fifth, divider -60: by 0, 8, 0, 0; box 942,424,330,368, part 3323.6,1845.6,260.3,176, stage 453,86,827,714
+MOVED zoom, desktop, note on fifth, divider -140: by 0, 8, 0, 0; box 942,424,330,368, part 3554.2,1845.6,260.3,176, stage 373,86,907,714
+MOVED zoom, desktop, note on fifth, divider 80: by 0, 8, 0, 0; box 942,424,330,368, part 2920.1,1845.6,260.3,176, stage 593,86,687,714
+MOVED zoom, desktop, note on fifth, divider 200: by 0, 8, 0, 0; box 942,424,330,368, part 2574.1,1845.6,260.3,176, stage 713,86,567,714
+MOVED zoom, desktop, note on fifth, divider 0: by 0, 8, 0, 0; box 942,424,330,368, part 3150.7,1845.6,260.3,176, stage 513,86,767,714
+MOVED zoom, desktop, note on fifth, let go: by 0, 8, 0, 0; box 942,424,330,368, part 3150.7,1845.6,260.3,176, stage 513,86,767,714
+MOVED zoom, desktop, note on name, zoomed past it: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1812,736.3,96, stage 513,86,767,714
+MOVED zoom, desktop, note on name, divider -60: by 0, -8, 0, 0; box 461,94,330,368, part -1851,-1812,736.3,96, stage 453,86,827,714
+MOVED zoom, desktop, note on name, divider -140: by 0, -8, 0, 0; box 381,94,330,368, part -2161.6,-1812,736.3,96, stage 373,86,907,714
+MOVED zoom, desktop, note on name, divider 80: by 0, -8, 0, 0; box 601,94,330,368, part -1307.4,-1812,736.3,96, stage 593,86,687,714
+MOVED zoom, desktop, note on name, divider 200: by 0, -8, 0, 0; box 721,94,330,368, part -841.5,-1812,736.3,96, stage 713,86,567,714
+MOVED zoom, desktop, note on name, divider 0: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1812,736.3,96, stage 513,86,767,714
+MOVED zoom, desktop, note on name, let go: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1812,736.3,96, stage 513,86,767,714
+MOVED zoom, desktop, note on pay, zoomed past it: by 0, 8, 0, 0; box 942,424,330,368, part 2946.7,2558,464.3,192, stage 513,86,767,714
+MOVED zoom, desktop, note on pay, divider -60: by 0, 8, 0, 0; box 942,424,330,368, part 3119.6,2558,464.3,192, stage 453,86,827,714
+MOVED zoom, desktop, note on pay, divider -140: by 0, 8, 0, 0; box 942,424,330,368, part 3350.2,2558,464.3,192, stage 373,86,907,714
+MOVED zoom, desktop, note on pay, divider 80: by 0, 8, 0, 0; box 942,424,330,368, part 2716.1,2558,464.3,192, stage 593,86,687,714
+MOVED zoom, desktop, note on pay, divider 200: by 0, 8, 0, 0; box 942,424,330,368, part 2370.1,2558,464.3,192, stage 713,86,567,714
+MOVED zoom, desktop, note on pay, divider 0: by 0, 8, 0, 0; box 942,424,330,368, part 2946.7,2558,464.3,192, stage 513,86,767,714
+MOVED zoom, desktop, note on pay, let go: by 0, 8, 0, 0; box 942,424,330,368, part 2946.7,2558,464.3,192, stage 513,86,767,714
+MOVED zoom, low, note on change, zoomed past it: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1027.2,381.5,176, stage 513,86,767,454
+MOVED zoom, low, note on change, divider -60: by 0, -8, 0, 0; box 942,94,330,368, part 3202.4,-1027.2,381.5,176, stage 453,86,827,454
+MOVED zoom, low, note on change, divider -140: by 0, -8, 0, 0; box 942,94,330,368, part 3433,-1027.2,381.5,176, stage 373,86,907,454
+MOVED zoom, low, note on change, divider 80: by 0, -8, 0, 0; box 942,94,330,368, part 2798.8,-1027.2,381.5,176, stage 593,86,687,454
+MOVED zoom, low, note on change, divider 200: by 0, -8, 0, 0; box 942,94,330,368, part 2452.9,-1027.2,381.5,176, stage 713,86,567,454
+MOVED zoom, low, note on change, divider 0: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1027.2,381.5,176, stage 513,86,767,454
+MOVED zoom, low, note on change, let go: by 0, -8, 0, 0; box 942,94,330,368, part 3029.5,-1027.2,381.5,176, stage 513,86,767,454
+MOVED zoom, low, note on fifth, open: by 0, 181, 0, -181, scrolls false → true; box 942,345,330,187, part 1194.9,291,65.1,44, stage 513,86,767,454
+MOVED zoom, low, note on fifth, zoomed past it: by 0, 8, 0, 0; box 942,164,330,368, part 3150.7,786,260.3,176, stage 513,86,767,454
+MOVED zoom, low, note on fifth, divider -60: by 0, 8, 0, 0; box 942,164,330,368, part 3323.6,786,260.3,176, stage 453,86,827,454
+MOVED zoom, low, note on fifth, divider -140: by 0, 8, 0, 0; box 942,164,330,368, part 3554.2,786,260.3,176, stage 373,86,907,454
+MOVED zoom, low, note on fifth, divider 80: by 0, 8, 0, 0; box 942,164,330,368, part 2920.1,786,260.3,176, stage 593,86,687,454
+MOVED zoom, low, note on fifth, divider 200: by 0, 8, 0, 0; box 942,164,330,368, part 2574.1,786,260.3,176, stage 713,86,567,454
+MOVED zoom, low, note on fifth, divider 0: by 0, 8, 0, 0; box 942,164,330,368, part 3150.7,786,260.3,176, stage 513,86,767,454
+MOVED zoom, low, note on fifth, let go: by 0, 8, 0, 0; box 942,164,330,368, part 3150.7,786,260.3,176, stage 513,86,767,454
+MOVED zoom, low, note on name, zoomed past it: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1032,736.3,96, stage 513,86,767,454
+MOVED zoom, low, note on name, divider -60: by 0, -8, 0, 0; box 461,94,330,368, part -1851,-1032,736.3,96, stage 453,86,827,454
+MOVED zoom, low, note on name, divider -140: by 0, -8, 0, 0; box 381,94,330,368, part -2161.6,-1032,736.3,96, stage 373,86,907,454
+MOVED zoom, low, note on name, divider 80: by 0, -8, 0, 0; box 601,94,330,368, part -1307.4,-1032,736.3,96, stage 593,86,687,454
+MOVED zoom, low, note on name, divider 200: by 0, -8, 0, 0; box 721,94,330,368, part -841.5,-1032,736.3,96, stage 713,86,567,454
+MOVED zoom, low, note on name, divider 0: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1032,736.3,96, stage 513,86,767,454
+MOVED zoom, low, note on name, let go: by 0, -8, 0, 0; box 521,94,330,368, part -1618,-1032,736.3,96, stage 513,86,767,454
+MOVED zoom, low, note on pay, zoomed past it: by 0, 8, 0, 0; box 942,164,330,368, part 2946.7,1518,464.3,192, stage 513,86,767,454
+MOVED zoom, low, note on pay, divider -60: by 0, 8, 0, 0; box 942,164,330,368, part 3119.6,1518,464.3,192, stage 453,86,827,454
+MOVED zoom, low, note on pay, divider -140: by 0, 8, 0, 0; box 942,164,330,368, part 3350.2,1518,464.3,192, stage 373,86,907,454
+MOVED zoom, low, note on pay, divider 80: by 0, 8, 0, 0; box 942,164,330,368, part 2716.1,1518,464.3,192, stage 593,86,687,454
+MOVED zoom, low, note on pay, divider 200: by 0, 8, 0, 0; box 942,164,330,368, part 2370.1,1518,464.3,192, stage 713,86,567,454
+MOVED zoom, low, note on pay, divider 0: by 0, 8, 0, 0; box 942,164,330,368, part 2946.7,1518,464.3,192, stage 513,86,767,454
+MOVED zoom, low, note on pay, let go: by 0, 8, 0, 0; box 942,164,330,368, part 2946.7,1518,464.3,192, stage 513,86,767,454
+MOVED zoom, low, note on second, open: by 0, 145.8, 0, -145.8, scrolls false → true; box 533,309.8,330,222.2, part 533,277.4,112.8,22.4, stage 513,86,767,454
+MOVED zoom, low, note on second, zoomed past it: by 0, 8, 0, 0; box 521,164,330,368, part -1618,731.6,451.3,89.6, stage 513,86,767,454
+MOVED zoom, low, note on second, divider -60: by 0, 8, 0, 0; box 461,164,330,368, part -1851,731.6,451.3,89.6, stage 453,86,827,454
+MOVED zoom, low, note on second, divider -140: by 0, 8, 0, 0; box 381,164,330,368, part -2161.6,731.6,451.3,89.6, stage 373,86,907,454
+MOVED zoom, low, note on second, divider 80: by 0, 8, 0, 0; box 601,164,330,368, part -1307.4,731.6,451.3,89.6, stage 593,86,687,454
+MOVED zoom, low, note on second, divider 200: by 0, 8, 0, 0; box 721,164,330,368, part -841.5,731.6,451.3,89.6, stage 713,86,567,454
+MOVED zoom, low, note on second, divider 0: by 0, 8, 0, 0; box 521,164,330,368, part -1618,731.6,451.3,89.6, stage 513,86,767,454
+MOVED zoom, low, note on second, let go: by 0, 8, 0, 0; box 521,164,330,368, part -1618,731.6,451.3,89.6, stage 513,86,767,454
+MOVED zoom, tablet, note on change, zoomed past it: by 0, -8, 0, 0; box 428,113,384,372, part 1741.5,-2871.2,381.5,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on change, divider -60: by 0, -8, 0, 0; box 428,113,384,372, part 1876.7,-2871.2,381.5,176, stage 281,105,539,1075
+MOVED zoom, tablet, note on change, divider -140: by 0, -8, 0, 0; box 428,113,384,372, part 1876.7,-2871.2,381.5,176, stage 281,105,539,1075
+MOVED zoom, tablet, note on change, divider 80: by 0, -8, 0, 0; box 428,113,384,372, part 1516.1,-2871.2,381.5,176, stage 409,105,411,1075
+MOVED zoom, tablet, note on change, divider 200: by 0, -8, 0, 0; box 488,161,324,372, part 1319.9,-2687.2,381.5,176, stage 480,153,340,1027
+MOVED zoom, tablet, note on change, divider 0: by 0, -8, 0, 0; box 428,113,384,372, part 1741.5,-2871.2,381.5,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on change, let go: by 0, -8, 0, 0; box 428,113,384,372, part 1741.5,-2871.2,381.5,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on fifth, zoomed past it: by 0, 8, 0, 0; box 428,800,384,372, part 1862.7,1864.6,260.3,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on fifth, divider -60: by 0, 8, 0, 0; box 428,800,384,372, part 1997.9,1864.6,260.3,176, stage 281,105,539,1075
+MOVED zoom, tablet, note on fifth, divider -140: by 0, 8, 0, 0; box 428,800,384,372, part 1997.9,1864.6,260.3,176, stage 281,105,539,1075
+MOVED zoom, tablet, note on fifth, divider 80: by 0, 8, 0, 0; box 428,800,384,372, part 1637.3,1864.6,260.3,176, stage 409,105,411,1075
+MOVED zoom, tablet, note on fifth, divider 200: by 0, 8, 0, 0; box 488,800,324,372, part 1441.2,1917.9,260.3,176, stage 480,153,340,1027
+MOVED zoom, tablet, note on fifth, divider 0: by 0, 8, 0, 0; box 428,800,384,372, part 1862.7,1864.6,260.3,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on fifth, let go: by 0, 8, 0, 0; box 428,800,384,372, part 1862.7,1864.6,260.3,176, stage 329,105,491,1075
+MOVED zoom, tablet, note on name, zoomed past it: by 0, -8, 0, 0; box 337,113,384,372, part -974,-2876,736.3,96, stage 329,105,491,1075
+MOVED zoom, tablet, note on name, divider -60: by 0, -8, 0, 0; box 289,113,384,372, part -1157.2,-2876,736.3,96, stage 281,105,539,1075
+MOVED zoom, tablet, note on name, divider -140: by 0, -8, 0, 0; box 289,113,384,372, part -1157.2,-2876,736.3,96, stage 281,105,539,1075
+MOVED zoom, tablet, note on name, divider 80: by 0, -8, 0, 0; box 417,113,384,372, part -668.7,-2876,736.3,96, stage 409,105,411,1075
+MOVED zoom, tablet, note on name, divider 200: by 0, -8, 0, 0; box 488,161,324,372, part -400.5,-2692,736.3,96, stage 480,153,340,1027
+MOVED zoom, tablet, note on name, divider 0: by 0, -8, 0, 0; box 337,113,384,372, part -974,-2876,736.3,96, stage 329,105,491,1075
+MOVED zoom, tablet, note on name, let go: by 0, -8, 0, 0; box 337,113,384,372, part -974,-2876,736.3,96, stage 329,105,491,1075
+MOVED zoom, tablet, note on pay, zoomed past it: by 0, 8, 0, 0; box 428,800,384,372, part 1658.7,3670.6,464.3,192, stage 329,105,491,1075
+MOVED zoom, tablet, note on pay, divider -60: by 0, 8, 0, 0; box 428,800,384,372, part 1793.9,3670.6,464.3,192, stage 281,105,539,1075
+MOVED zoom, tablet, note on pay, divider -140: by 0, 8, 0, 0; box 428,800,384,372, part 1793.9,3670.6,464.3,192, stage 281,105,539,1075
+MOVED zoom, tablet, note on pay, divider 80: by 0, 8, 0, 0; box 428,800,384,372, part 1433.3,3670.6,464.3,192, stage 409,105,411,1075
+MOVED zoom, tablet, note on pay, divider 200: by 0, 8, 0, 0; box 488,800,324,372, part 1237.2,3724,464.3,192, stage 480,153,340,1027
+MOVED zoom, tablet, note on pay, divider 0: by 0, 8, 0, 0; box 428,800,384,372, part 1658.7,3670.6,464.3,192, stage 329,105,491,1075
+MOVED zoom, tablet, note on pay, let go: by 0, 8, 0, 0; box 428,800,384,372, part 1658.7,3670.6,464.3,192, stage 329,105,491,1075
+
+79 scenes in firefox: 372 places as before, 138 moved, 0 out, 0 went wrong
