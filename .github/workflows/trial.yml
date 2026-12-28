@@ -10,6 +10,7 @@ permissions:
   actions: read
 env:
   BEFORE: 376d8ea107d30e4341fb99aa0534ccd4adcadfeb
+  LAST: efffe0e721dc69e553ebb8d9a49afe321e0732f5
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,12 +26,13 @@ jobs:
         with:
           bun-version-file: package.json
       - run: |
-          git fetch -q --depth 1 origin $BEFORE && git worktree add -q --detach ../before $BEFORE
+          git fetch -q --depth 1 origin $BEFORE $LAST && git worktree add -q --detach ../before $BEFORE && git worktree add -q --detach ../last/before $LAST
           build() { cd "$1" && bun install --frozen-lockfile > /dev/null && bun run build > build.txt 2>&1 || { cat build.txt; exit 1; }; }
           (build .) & now=$!
           (build ../before) & was=$!
-          wait $now && wait $was
-          mkdir built && tar czf built/after.tgz build && tar czf built/before.tgz -C .. --exclude=node_modules --exclude=.git before
+          (build ../last/before) & last=$!
+          wait $now && wait $was && wait $last
+          mkdir built && tar czf built/after.tgz build && tar czf built/before.tgz -C .. --exclude=node_modules --exclude=.git before && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: built, path: built, retention-days: 1 }
   try:
@@ -43,29 +45,21 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: sides, only: "^sides:" }
-          - { keeps: keyboard, only: "^(keyboard|above):" }
-          - { keeps: edges, only: "^edges:" }
-          - { keeps: window, only: "^window:", most: 2 }
-          - { keeps: switch, only: "^switch:" }
+          - { keeps: away, only: "^away:", was: last }
           - { keeps: typing, only: "^typing:" }
           - { keeps: field, only: "^field:" }
-          - { keeps: others, only: "^others:" }
+          - { keeps: keyboard, only: "^(keyboard|above):" }
           - { keeps: reading-1, only: "^reading: (the|both)" }
           - { keeps: reading-2, only: "^(reading: at|replies:)" }
-          - { keeps: opens, only: "^opens:" }
           - { keeps: follow-1, only: "^follow: (one|in the dark)" }
           - { keeps: follow-2, only: "^follow: (the window|a sheet)" }
           - { keeps: follow-3, only: "^follow: a (phone|tablet)" }
-          - { keeps: late, only: "^late:", most: 2 }
-          - { keeps: places-1, script: places, part: 0/2 }
-          - { keeps: places-2, script: places, part: 1/2 }
-          - { keeps: own-1, script: tries, part: 0/5 }
-          - { keeps: own-2, script: tries, part: 1/5 }
-          - { keeps: own-3a, script: tries, part: 2/10 }
-          - { keeps: own-3b, script: tries, part: 7/10 }
-          - { keeps: own-4, script: tries, part: 3/5 }
-          - { keeps: own-5, script: tries, part: 4/5 }
+        include:
+          - { browser: chromium, part: { keeps: shots, only: "^shots:" } }
+          - { browser: webkit, part: { keeps: window, only: "^window:", most: 2 } }
+          - { browser: webkit, part: { keeps: places-1, script: places, part: 0/2 } }
+          - { browser: firefox, part: { keeps: places-2, script: places, part: 1/2 } }
+          - { browser: webkit, part: { keeps: own-5, script: tries, part: 4/5 } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,9 +73,11 @@ jobs:
       - run: |
           gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -n built -D built & built=$!
           bun install --frozen-lockfile > /dev/null
-          timeout -k 5 90 node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null || timeout -k 5 90 node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null
+          printf 'DPkg::Lock::Timeout "60";\nAcquire::Retries "3";\nAcquire::http::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99trial > /dev/null
+          get() { timeout -k 5 "$1" node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null; }
+          get 100 || { sudo pkill apt-get || true; sleep 1; sudo dpkg --configure -a || true; get 140; }
           wait $built
-          tar xzf built/after.tgz && tar xzf built/before.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
+          tar xzf built/after.tgz && tar xzf built/${{ matrix.part.was || 'before' }}.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
           mkdir -p trial-out
         timeout-minutes: 5
         env:

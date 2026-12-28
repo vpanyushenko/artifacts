@@ -6,7 +6,7 @@ import { all, button, fill, inside, isSafari, type Kind, middle, open, out, pick
 
 const engine = process.env.BROWSER || 'chromium';
 mkdirSync(join(out, 'pics'), { recursive: true });
-Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, upright: { viewport: { width: 820, height: 1180 } } });
+Object.assign(widths, { low: { viewport: { width: 1280, height: 540 } }, lower: { viewport: { width: 1280, height: 420 } }, upright: { viewport: { width: 820, height: 1180 } }, dense: { ...widths.phone, deviceScaleFactor: 2 } });
 const parts = { name: 'h1', change: '#change', second: 'li:nth-child(2) h2', fourth: 'li:nth-child(4) h2', sixth: 'li:nth-child(6) h2', pay: '#pay' } as const;
 type Part = keyof typeof parts;
 const wide = (n: number) => 'Say how many are left of it, and gray it out once there are none. '.repeat(n).trim();
@@ -82,7 +82,7 @@ function due(now: Now, isNew: boolean) {
 	return room < Math.min(now.all, 192) / 2 ? 'on' : side;
 }
 
-type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string) => Promise<void>; check: (is: unknown, what: string) => void };
+type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string, clip?: Box) => Promise<void>; check: (is: unknown, what: string) => void };
 type More = { size?: string; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean; dark?: boolean };
 const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
 const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
@@ -914,6 +914,85 @@ for (const burst of [1, 5, 15]) for (const size of ['desktop', 'wide'] as const)
 	}
 });
 
+// --- A line further up that's being changed: scrolled away it stays away, in sight it stays in sight.
+const caretIn = (page: Page) => page.evaluate(() => {
+	const its = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+	const [area, text] = [its?.querySelector('textarea'), its?.querySelector('.same span')?.firstChild];
+	if (!its || !area || !text) return;
+	const line = document.createRange();
+	line.setStart(text, area.selectionStart);
+	line.setEnd(text, area.selectionStart + 1);
+	const [at, box] = [line.getClientRects()[0], its.getBoundingClientRect()];
+	return at && { from: Math.round(at.top - box.top), to: Math.round(at.bottom - box.top), high: Math.round(box.height), by: Math.round(its.scrollTop), most: its.scrollHeight - its.clientHeight, wide: Math.round(box.width) };
+});
+for (const [what, away] of [['scrolled away over the top', true], ['in sight', false]] as const) attempt('away', `the first of six lines being changed, ${what}, as the window changes`, { size: 'lower' }, async ({ page, tell, check, shot }) => {
+	await putAt(page, 'fourth', 150);
+	await begin(page, 'fourth');
+	await field(page).fill('Mine 1\nMine 2\nMine 3\nMine 4\nMine 5\nMine 6');
+	for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
+	await still(page);
+	if (away) await popover(page).evaluate((node) => { node.scrollTop = 1e4; for (const one of node.querySelectorAll('.lines')) one.scrollTop = 1e4; });
+	await still(page);
+	const first = await caretIn(page);
+	tell(`at first: ${JSON.stringify(first)}`);
+	check(first && (away ? first.to <= 0 : first.from >= 0), `the scene is not as meant: ${JSON.stringify(first)}`);
+	for (const [width, height] of [[1280, 410], [1280, 400], [1200, 400], [1280, 420]] as const) {
+		await page.setViewportSize({ width, height });
+		await still(page, 400);
+		const now = await caretIn(page);
+		tell(`${width}×${height}: ${JSON.stringify(now)}`);
+		if (away) check(now && now.by >= Math.min(first?.by ?? 0, now.most) - 2, `${width}×${height}: it went back up to the line, from ${first?.by} to ${now?.by}`);
+		else check(now && now.from >= -1 && now.to <= now.high + 1, `${width}×${height}: the line is out of sight`);
+	}
+	await shot();
+});
+attempt('away', 'a line further up being changed as a sheet is made wider and back', { size: 'slim', path: '/open/order', replies: 3, long: true }, async ({ page, tell, check, shot }) => {
+	await putAt(page, 'fourth', 100);
+	await note(page, 'fourth');
+	await reply(page);
+	await field(page).fill(`${wide(1)}\n${wide(1)}\n${wide(1)}\n${wide(1)}`);
+	for (let n = 0; n < 3; n++) await page.keyboard.press('ArrowUp');
+	for (const [width, height] of [[340, 260], [500, 260], [340, 240], [500, 300]] as const) {
+		await page.setViewportSize({ width, height });
+		await still(page, 400);
+		const now = await caretIn(page);
+		tell(`${width}×${height}: ${JSON.stringify(now)}`);
+		check(now && now.from >= -1 && now.to <= now.high + 1, `${width}×${height}: the line is out of sight`);
+	}
+	await shot();
+});
+// --- What's posted of a phone and a tablet, as someone holding it sees it.
+for (const dark of [false, true]) for (const scale of [2, 1]) attempt('shots', `a phone, ${scale > 1 ? 'pinched in' : 'as it is'}, a long reply, ${dark ? 'dark' : 'light'}`, { size: scale > 1 ? 'dense' : 'phone', path: '/open/order', keys: true, long: true, replies: 3, dark }, async (kit) => {
+	const { page, tell, shot } = kit;
+	await putAt(page, 'second', 200);
+	await page.evaluate((scale) => { Object.assign(window, { scale }); visualViewport?.dispatchEvent(new Event('resize')); }, scale);
+	await still(page, 400);
+	await note(page, 'second');
+	await reply(page);
+	const keys = scale > 1 ? 400 : 336;
+	await keyboard(page, keys);
+	await field(page).fill(wide(4));
+	await still(page);
+	const now = await read(page, 'second');
+	tell(`${says(now)}; ${JSON.stringify(await page.locator('.sheet .field').evaluate((node) => { const { x, y, width, height } = node.getBoundingClientRect(); return [x, y, width, height].map(Math.round); }))}`);
+	await shot('', { x: 0, y: 0, width: 390 / scale, height: Math.floor((844 - keys) / scale) });
+});
+attempt('shots', 'a phone, a long talk, dark', { size: 'phone', path: '/open/order', keys: true, long: true, replies: 6, dark: true }, async ({ page, tell, shot }) => {
+	await putAt(page, 'second', 200);
+	await note(page, 'second');
+	tell(says(await read(page, 'second')));
+	await shot();
+});
+attempt('shots', 'a tablet, zoomed in with the part above, its keyboard up, dark', { size: 'tablet', replies: 3, keys: true, dark: true }, async ({ page, tell, shot }) => {
+	await begin(page, 'name', 'Half of it');
+	const { stage } = await read(page, 'name');
+	await zoomPast(page, { x: stage.x + 40, y: stage.y + stage.height - 12 }, async () => { const { box } = await middle(page, parts.name); return box.y + box.height < stage.y - 60; });
+	await keyboard(page, 420);
+	const name = await page.locator('.marks em').first().boundingBox();
+	const now = await read(page, 'name');
+	tell(`${says(now)}; its name ${show(name ?? undefined)}`);
+	await shot('', { x: 0, y: 0, width: 820, height: 760 });
+});
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
@@ -934,7 +1013,7 @@ const jobs = picked.flatMap((one, at) => (['before', 'after'] as const).map((sid
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	const slug = `${group}-${name}`.replace(/[^\w]+/g, '-');
-	const shot = async (more = '') => { await page.screenshot({ path: join(out, 'pics', `${slug}${more && `-${more}`}-${engine}-${side}.jpg`), type: 'jpeg', quality: 72 }); };
+	const shot = async (more = '', clip?: Box) => { await page.screenshot({ clip, path: join(out, 'pics', `${slug}${more && `-${more}`}-${engine}-${side}.jpg`), type: 'jpeg', quality: 88 }); };
 	try {
 		if (keys || late) {
 			await page.addInitScript(({ keys, late }) => {
