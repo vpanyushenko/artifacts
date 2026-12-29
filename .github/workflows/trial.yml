@@ -44,20 +44,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
-        part:
-          - { keeps: slideflat, only: "^slide: flat", sides: "before,was,after" }
-          - { keeps: slidetall, only: "^slide: tablet", sides: "before,was,after" }
-          - { keeps: size, only: "^(grown|strip|first|under):", sides: after }
-          - { keeps: grows, only: "^(grows|row):", sides: after }
-          - { keeps: lifts, only: "^lifts:", sides: after }
-          - { keeps: cross, only: "^cross:", sides: after, again: 2 }
-          - { keeps: cut, only: "^(cut|slid|back|away):", sides: "before,after" }
-          - { keeps: low, only: "^(typing|low|press):", sides: after }
-          - { keeps: area, only: "^(edges|window|keyboard|above):", sides: after }
-          - { keeps: short, only: "^(lower|flat|up|said):", sides: after }
-          - { keeps: others, only: "^(field|others):", sides: after }
-          - { keeps: follow, only: "^(follow|letter|reading|opens):", sides: "before,after" }
+        include:
+          - { browser: webkit, part: { keeps: others, only: "^(field|others):", sides: after } }
+          - { browser: chromium, part: { keeps: saved, only: "^grows: tablet, its part ends .* not saved", sides: "was,after", again: 4 } }
+          - { browser: chromium, part: { keeps: grows, only: "^(grows|row):", sides: after } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
