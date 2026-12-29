@@ -96,7 +96,7 @@
 		// A keyboard on the screen leaves room for fewer.
 		const most = touched.current ? 4 : 5;
 		const { lineHeight, direction } = getComputedStyle(said);
-		isLong = said.getBoundingClientRect().height > most * Number.parseFloat(lineHeight);
+		isLong = said.offsetHeight > most * Number.parseFloat(lineHeight);
 		isUnder =
 			!isLong && (said.parentElement?.clientHeight ?? 0) > 2.5 * Number.parseFloat(lineHeight);
 		isRtl = direction === 'rtl';
@@ -121,13 +121,15 @@
 		const { isTyping, height } = sight.now;
 		if (!isTyping || !height) return;
 		tick().then(() => {
-			const holds = whole?.closest('[data-scrolls]');
+			const holds = whole?.closest<HTMLElement>('[data-scrolls]');
 			if (!whole || !holds) return;
 			const room = 12;
 			const { top, bottom } = holds.getBoundingClientRect();
 			const at = whole.getBoundingClientRect();
-			if (at.bottom > bottom - room) holds.scrollTop += at.bottom - bottom + room;
-			else if (at.top < top + room) holds.scrollTop -= top + room - at.top;
+			// A sheet is drawn smaller on a page that's zoomed in with two fingers.
+			const by = holds.offsetHeight / (bottom - top);
+			if (at.bottom > bottom - room) holds.scrollTop += (at.bottom - bottom + room) * by;
+			else if (at.top < top + room) holds.scrollTop -= (top + room - at.top) * by;
 		});
 	});
 

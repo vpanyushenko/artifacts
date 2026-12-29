@@ -140,7 +140,7 @@
 	/** Whether the key that has a mouse draw is held. */
 	let held = $state(false);
 
-	let root: HTMLElement | undefined;
+	let root = $state<HTMLElement>();
 	/** What moves with the page under it. */
 	let ground = $state<HTMLElement>();
 	let glass = $state<HTMLElement>();
@@ -395,10 +395,16 @@
 		}
 	});
 
+	/** What's in sight on the ground, which slides, of what a keyboard leaves. */
+	const slid = $derived.by(() => {
+		const y = Math.max(view.y, within.y);
+		const end = Math.min(view.y + view.height, within.y + within.height);
+		return { ...view, y: y - shift, height: end - y };
+	});
 	/** The same, with the name shown over or under a part that's being commented on. */
 	const nearby = $derived.by(() => {
 		if (!near || !drafted) return near;
-		const over = near.y - view.y < 26 ? 0 : 24;
+		const over = near.y - slid.y < 26 ? 0 : 24;
 		return { ...near, y: near.y - over, height: near.height + 24 };
 	});
 
@@ -412,7 +418,7 @@
 			return;
 		}
 		const room = 12;
-		const first = Math.max(0, top - from) + room;
+		const first = Math.max(view.y, top - from) + room;
 		const last = over - from - room;
 		const { y } = near;
 		const end = y + near.height;
@@ -665,6 +671,8 @@
 	async function takeOff(comment: Comment, how: Leaves) {
 		const was = open;
 		removing = comment.id;
+		// Said once more, it's read out again.
+		trouble = '';
 		const isOff = await comments.takeOff(comment, how);
 		removing = undefined;
 		// Its note is closed by now, so Undo has no place: the shortcut still works.
@@ -677,6 +685,7 @@
 	let offered = $state<ReturnType<typeof Undo>>();
 	/** Rejected when it isn't back: the kit's Undo can be pressed again then. */
 	async function restore(id?: string) {
+		trouble = '';
 		const back = comments.find(await comments.restore(id));
 		if (!back) {
 			if (open) trouble = 'Not brought back. Check that artifacts is open, then try again.';
@@ -1341,7 +1350,7 @@
 		{const does = $derived(doesOf(now, comments.working))}
 		<!-- What's written has less room around it, which this makes up for, so nothing moves as a reply begins. -->
 		<div class={isReply ? 'pt-0.75 pr-3 pointer-coarse:pt-1.25' : undefined}>
-			<header class="flex min-h-8 items-center">
+			<header class={['top flex min-h-8 items-center', { menu: !isReply }]}>
 				{@render about(now)}
 				{#if !isReply}
 					<CommentMenu
@@ -1351,17 +1360,21 @@
 					/>
 				{/if}
 			</header>
-			<Talk
-				comment={now}
-				short={isReply}
-				onedit={!isReply && does.includes('edit') ? () => edit(now) : undefined}
-			/>
+			{#key comment.id}
+				<Talk
+					comment={now}
+					short={isReply}
+					onedit={!isReply && does.includes('edit') ? () => edit(now) : undefined}
+				/>
+			{/key}
 		</div>
 		{#if isReply}
-			<div class="mt-1.5 border-t border-gray-alpha-300 pt-0.5">{@render writing()}</div>
+			<div class="foot mt-1.5 border-t border-gray-alpha-300 pt-0.5">{@render writing()}</div>
 		{:else}
-			{@render foot(now, does)}
-			{@render troubled()}
+			<div class="foot last">
+				{@render foot(now, does)}
+				{@render troubled()}
+			</div>
 		{/if}
 	{:else if open?.kind === 'off'}
 		{const { how, comment } = $derived(open)}
@@ -1421,7 +1434,7 @@
 			></div>
 		{/if}
 		<p class="sr-only" aria-live="polite">{stepped}</p>
-		<Marks {marks} {bounds} {view} />
+		<Marks {marks} {bounds} view={slid} />
 		<Pins {pins} {bounds} {view} open={commented?.id} />
 	</div>
 	{#if narrow.current}
@@ -1442,9 +1455,12 @@
 	{:else if open && nearby}
 		<Popover
 			label={commented ? 'Comment' : 'New comment'}
+			of={subject?.id}
 			near={nearby}
-			bounds={{ ...within, y: within.y - shift }}
 			{ground}
+			{shift}
+			bounds={within}
+			still={root}
 			keepOpenOn={keepsOpen}
 			onclose={closing}
 			writing={writes}
@@ -1457,6 +1473,32 @@
 </div>
 
 <style>
+	/* Where not all of it fits in what it's in, its top row and its foot stay as the rest scrolls. A foot
+	   that's taller than that stays by its start, so all of it can be reached. */
+	.top,
+	.foot {
+		position: sticky;
+		inset-block: 0;
+		background: var(--color-background-100);
+	}
+
+	/* Each with the room the kit's box has around it. */
+	.top {
+		box-sizing: content-box;
+		margin-top: calc(-1 * var(--pad, 0px));
+		padding-top: var(--pad, 0px);
+	}
+
+	.last {
+		margin-bottom: calc(-1 * var(--pad, 0px));
+		padding-bottom: var(--pad, 0px);
+	}
+
+	/* Its menu is over the foot. */
+	.menu {
+		z-index: 1;
+	}
+
 	/* What's pressed is the page under it, but on what takes the press itself. */
 	.markup,
 	.ground {

@@ -451,7 +451,7 @@ const UNTYPED_INPUT_TYPES = new Set([
   "image"
 ]);
 
-/** @param {KeyboardEvent} event */
+/** @param {Event} event */
 export function isTextInputTarget(event) {
   const event_target = event.target;
   /** @type {HTMLElement | null} */

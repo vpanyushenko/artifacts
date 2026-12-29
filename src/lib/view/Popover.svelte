@@ -7,10 +7,15 @@
 
 	type Props = {
 		label: string;
-		/** What it's about, and the area it stays in, on the same ground, which can move. */
+		/** Which comment it holds, by its id. None yet, for one whose part is still being looked for. */
+		of: string | undefined;
+		/** What it's about, in sight or not, on the ground, which slides by `shift`. */
 		near: Rect;
-		bounds: Rect;
 		ground: HTMLElement | undefined;
+		shift: number;
+		/** The area it stays in, on what the ground slides in, so that it never moves with that. */
+		bounds: Rect;
+		still: HTMLElement | undefined;
 		writing?: boolean;
 		/** Not yet, while what it's about is still being looked for: it's there, unseen. */
 		isPlaced?: boolean;
@@ -24,9 +29,12 @@
 	};
 	let {
 		label,
+		of,
 		near,
-		bounds,
 		ground,
+		shift,
+		bounds,
+		still,
 		writing = false,
 		isPlaced = true,
 		element = $bindable(),
@@ -35,55 +43,37 @@
 		children,
 	}: Props = $props();
 
-	/** The kit's own, between it and the area's edges, and between it and what it hangs from. */
-	const [edge, gap] = [8, 8];
-	/** Besides that, for the number on the corner of what it's about. */
+	/** Between it and what it's about, besides the kit's own gap, for the number on the corner of that. */
 	const more = 2;
-	let height = $state(0);
-	const within = (at: number, from: number, to: number) => Math.max(from, Math.min(to, at));
-
 	/**
-	 * What it's about, or the edge of the area that's behind. The kit closes what hangs from something out
-	 * of sight, and the divider or a zoom that takes a part there leaves this open.
-	 */
-	const part = $derived.by(() => {
-		const [left, top] = [bounds.x + edge, bounds.y + edge];
-		const [right, bottom] = [bounds.x + bounds.width - edge, bounds.y + bounds.height - edge];
-		const y = within(near.y - more, top, bottom);
-		const end = within(near.y + near.height + more, y, bottom);
-		return { x: within(near.x, left, right), y, width: near.width, height: end - y };
-	});
-	/**
-	 * Where there's room for all of it: under that, over it, or on it. The kit goes under with room for a
-	 * few lines, and scrolls the rest.
+	 * The kit has it under what it's about while all of it fits there, else where there's more room. That's by
+	 * how tall it is now, and a field grows. So it's over that from the start where a field with all the lines
+	 * it shows at once wouldn't fit under it and there's more room over it.
 	 */
 	const side = $derived.by(() => {
-		const takes = gap + height + edge;
-		if (part.y + part.height + takes <= bounds.y + bounds.height) return 'under';
-		return part.y - takes >= bounds.y ? 'over' : 'on';
+		const most = touched.current ? 220 : 165;
+		const y = near.y + shift;
+		const over = y - bounds.y;
+		const under = bounds.y + bounds.height - y - near.height;
+		return writing && under < most && under < over ? 'top' : 'bottom';
 	});
 
 	/** One of them in the window's pixels. */
-	function inWindow({ x, y, width, height }: Rect) {
-		const from = ground?.getBoundingClientRect();
+	function inWindow({ x, y, width, height }: Rect, on: HTMLElement | undefined) {
+		const from = on?.getBoundingClientRect();
 		return from ? { x: from.left + x, y: from.top + y, width, height } : null;
 	}
-	const area = () => inWindow(bounds);
-	/**
-	 * Hung from all the height there is, the kit has it on that, along the area's foot. The area's new size
-	 * is heard a moment after the divider or the window gives it, and the page takes a moment to slide clear
-	 * of a tablet's keyboard. Until then this can be past the window's edge, which is out of sight too.
-	 */
-	function place() {
-		const at = inWindow(side === 'on' ? { ...part, y: bounds.y, height: bounds.height } : part);
-		return (
-			at && {
-				...at,
-				x: within(at.x, edge - at.width, innerWidth - edge),
-				y: within(at.y, edge - at.height, innerHeight - edge),
-			}
-		);
-	}
+	const area = () => inWindow(bounds, still);
+	/** A new one for each comment: the kit chooses its side afresh then, and the field stays as it is. */
+	const part = $derived.by(() => {
+		void of;
+		return () => inWindow({ ...near, y: near.y - more, height: near.height + 2 * more }, ground);
+	});
+
+	// Scrolled up to read, it goes to its end as writing starts, where the field and its arrow are.
+	$effect(() => {
+		if (writing) element?.scrollTo({ top: 1e6 });
+	});
 
 	let isOpen = $state(true);
 	async function close(reason: PopoverCloseReason) {
@@ -93,20 +83,24 @@
 </script>
 
 <DropdownPopover
-	anchor={place}
+	anchor={part}
 	boundary={area}
+	closeOutOfView={false}
 	bind:isOpen
 	{keepOpenOn}
 	closeOnPick={false}
 	onclose={close}
 	horizontalAlign="left"
-	verticalAlign={side === 'over' ? 'top' : 'bottom'}
+	verticalAlign={side}
 	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
+	data-scrolls
 	class={[
 		// Under a menu that's opened with it there, by the keyboard: the kit closes what's drawn on top first.
-		'pointer-events-auto z-40 cursor-auto overflow-y-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		'pointer-events-auto z-40 cursor-auto p-0 focus-visible:ring-focus focus-visible:ring-primary',
+		// Laid out from its end, it opens at what was said last, and stays at the line that's written.
+		'flex-col-reverse overflow-y-auto overscroll-contain [overflow-anchor:none]',
 		writing ? 'ring-primary' : '',
 		isPlaced ? '' : 'opacity-0',
 	].join(' ')}
@@ -118,8 +112,10 @@
 	}}
 >
 	<div
-		class={writing ? 'pt-1.25 pl-3' : 'px-3 py-2 pointer-coarse:py-2.5'}
-		bind:offsetHeight={height}
+		class={[
+			'[--pad:0.5rem] pointer-coarse:[--pad:0.625rem]',
+			writing ? 'pt-1.25 pl-3' : 'px-3 py-(--pad)',
+		]}
 	>
 		{@render children()}
 	</div>

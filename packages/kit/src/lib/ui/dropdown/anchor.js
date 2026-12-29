@@ -147,14 +147,15 @@ function isInView(box, clippers) {
 }
 
 /**
- * Follows the anchor until stopped. `ongone` is called once, when it's out of the page or has gone
- * out of view: one that opens out of view is left to come into it, as a page scrolls to it.
+ * Follows the anchor until stopped. `ongone` is called once, when it's out of the page, or unless
+ * `staysOutOfView` says to go on following it, has gone out of view: one that opens out of view is
+ * left to come into it, as a page scrolls to it.
  *
  * @param {PopoverAnchor} anchor
- * @param {{ onmove: () => void; ongone: () => void }} handlers
+ * @param {{ onmove: () => void; ongone: () => void; staysOutOfView: () => boolean }} handlers
  * @returns {() => void}
  */
-export function followAnchor(anchor, { onmove, ongone }) {
+export function followAnchor(anchor, { onmove, ongone, staysOutOfView }) {
   /** @type {Element | null} */
   let clipped_in = null;
   /** @type {Element[]} */
@@ -174,7 +175,7 @@ export function followAnchor(anchor, { onmove, ongone }) {
 
     const is_in_view = place !== null && isInView(place.box, clippers);
 
-    if (!place || (was_in_view && !is_in_view)) {
+    if (!place || (was_in_view && !is_in_view && !staysOutOfView())) {
       is_gone = true;
       ongone();
       return null;
