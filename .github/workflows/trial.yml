@@ -46,7 +46,8 @@ jobs:
       matrix:
         include:
           - { browser: webkit, part: { keeps: others, only: "^(field|others):", sides: after } }
-          - { browser: chromium, part: { keeps: saved, only: "^grows: tablet, its part ends .* not saved", sides: "was,after", again: 4 } }
+          - { browser: chromium, part: { keeps: saved, only: "^grows: tablet, its part ends .* not saved", sides: "before,was,after", again: 4 } }
+          - { browser: chromium, part: { keeps: savedkeys, only: "^grows: tablet, the keyboard up, its part ends .* not saved", sides: "before,was,after", again: 4 } }
           - { browser: chromium, part: { keeps: grows, only: "^(grows|row):", sides: after } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

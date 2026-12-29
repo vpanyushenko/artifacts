@@ -1538,7 +1538,11 @@ for (const [size, keys] of [['desktop', 0], ['tablet', 420], ['tablet', 0]] as c
 		await typed(page, n, n);
 		await still(page, 100);
 		if (n === 3 && !saves) {
-			await page.route('**/comments', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()));
+
+			let [stopped, sent] = [0, 0];
+			page.on('request', (request) => { if (request.method() === 'POST' && /comments/.test(request.url())) sent++; });
+			await page.route('**/comments', (route) => { if (route.request().method() !== 'POST') return route.continue(); stopped++; return route.abort(); });
+			setTimeout(() => tell(`the save: sent ${sent}, stopped by the try ${stopped}`), 3000);
 			await page.keyboard.press('Enter');
 			await page.getByText(/^Not saved/).first().waitFor();
 			await still(page, 300);
