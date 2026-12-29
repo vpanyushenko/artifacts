@@ -1677,10 +1677,10 @@ for (const [what, y, n] of [['new', 150, 2], ['new', 250, 7], ['new', 400, 7], [
 	const { look, done } = follows(kit, (await read(page)).words);
 	await watch(page);
 	await look('at first');
-	for (let high = 780; high >= 400; high -= 20) { await page.setViewportSize({ width: 1280, height: high }); await still(page, 70); await look(`${high} high`); }
+	for (let high = 780; high >= 400; high -= 20) { await page.setViewportSize({ width: 1280, height: high }); await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); await still(page, 70); await look(`${high} high`); }
 	done('lower');
 	await shot('low');
-	for (let high = 420; high <= 800; high += 20) { await page.setViewportSize({ width: 1280, height: high }); await still(page, 70); await look(`${high} high`); }
+	for (let high = 420; high <= 800; high += 20) { await page.setViewportSize({ width: 1280, height: high }); await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); await still(page, 70); await look(`${high} high`); }
 	done('taller');
 	await still(page);
 	await endsWell(kit, caret);
