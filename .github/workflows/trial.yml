@@ -10,6 +10,7 @@ permissions:
   actions: read
 env:
   LAST: bc20740e01d55aa40952a9084c4f4a38d03a549b
+  WAS: 86d493d965e5989566fbf49d7e1500134fe97fa8
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,12 +27,13 @@ jobs:
           bun-version-file: package.json
       - run: |
           node --check trial/sides.ts
-          git fetch -q --depth 1 origin $LAST && git worktree add -q --detach ../last/before $LAST
+          git fetch -q --depth 1 origin $LAST $WAS && git worktree add -q --detach ../last/before $LAST && git worktree add -q --detach ../last/was $WAS
           build() { cd "$1" && bun install --frozen-lockfile > /dev/null && bun run build > build.txt 2>&1 || { cat build.txt; exit 1; }; }
           (build .) & now=$!
           (build ../last/before) & last=$!
-          wait $now && wait $last
-          mkdir built && tar czf built/after.tgz build && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before
+          (build ../last/was) & was=$!
+          wait $now && wait $last && wait $was
+          mkdir built && tar czf built/after.tgz build && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before was
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: built, path: built, retention-days: 1 }
   try:
@@ -42,10 +44,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { browser: chromium, part: { keeps: short, only: "^(lower|flat|up|said):", sides: after } }
-          - { browser: webkit, part: { keeps: cut, only: "^(cut|slid|back|away):", sides: "before,after" } }
-          - { browser: firefox, part: { keeps: follow, only: "^(follow|letter|reading|opens):", sides: "before,after" } }
+        browser: [chromium, firefox, webkit]
+        part:
+          - { keeps: slideflat, only: "^slide: flat", sides: "before,was,after" }
+          - { keeps: slidetall, only: "^slide: tablet", sides: "before,was,after" }
+          - { keeps: size, only: "^(grown|strip|first|under):", sides: after }
+          - { keeps: grows, only: "^(grows|row):", sides: after }
+          - { keeps: lifts, only: "^lifts:", sides: after }
+          - { keeps: cross, only: "^cross:", sides: after, again: 2 }
+          - { keeps: cut, only: "^(cut|slid|back|away):", sides: "before,after" }
+          - { keeps: low, only: "^(typing|low|press):", sides: after }
+          - { keeps: area, only: "^(edges|window|keyboard|above):", sides: after }
+          - { keeps: short, only: "^(lower|flat|up|said):", sides: after }
+          - { keeps: others, only: "^(field|others):", sides: after }
+          - { keeps: follow, only: "^(follow|letter|reading|opens):", sides: "before,after" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -63,7 +75,7 @@ jobs:
           get() { timeout -k 5 "$1" node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null; }
           get 80 || { sudo pkill apt-get || true; sleep 1; sudo dpkg --configure -a || true; get 140; }
           wait $built
-          tar xzf built/after.tgz && tar xzf built/last.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
+          tar xzf built/after.tgz && tar xzf built/last.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules && ln -s "$PWD/node_modules" ../was/node_modules
           mkdir -p trial-out
         timeout-minutes: 5
         env:

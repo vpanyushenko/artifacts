@@ -91,7 +91,7 @@ function due(now: Now, isNew: boolean) {
 	return room < Math.min(now.all, 192) / 2 ? 'on' : side;
 }
 
-type Kit = { page: Page; app: Running; side: 'before' | 'after'; tell: (what: string) => void; shot: (name?: string, clip?: Box) => Promise<void>; check: (is: unknown, what: string) => void };
+type Kit = { page: Page; app: Running; side: 'before' | 'was' | 'after'; tell: (what: string) => void; shot: (name?: string, clip?: Box) => Promise<void>; check: (is: unknown, what: string) => void };
 type More = { size?: string; wordy?: boolean; kind?: Kind; path?: string; replies?: number; keys?: boolean; late?: boolean; long?: boolean; dark?: boolean };
 const tries: ({ group: string; name: string; does: (kit: Kit) => Promise<unknown> } & More)[] = [];
 const attempt = (group: string, name: string, more: More, does: (kit: Kit) => Promise<unknown>) => tries.push({ group, name, does, ...more });
@@ -1775,11 +1775,73 @@ for (const [size, y, keys] of [['tablet', 365, 420], ['flat', 200, 400], ['lower
 	shows(kit, now, 'a letter');
 	await shot();
 });
-const sidesOf = (process.env.SIDES || 'before,after').split(',') as ('before' | 'after')[];
+// ===== What the review found: a part the keyboard slid up, and slides back down as that goes.
+type Went = { side: string; frames: number; from: number; to: number; tall: number[]; bar: number };
+/** Notes, after each frame is drawn, on which side of its part the box is, however far that has slid. */
+const slides = (page: Page, rest: Box) => page.evaluate((rest) => {
+	const its = window as never as { went: Went[]; stopSliding: () => void };
+	its.went = [];
+	let isOn = true;
+	const look = () => {
+		if (!isOn) return;
+		requestAnimationFrame(look);
+		setTimeout(() => {
+			const one = [...document.querySelectorAll('[role="dialog"][data-tg-popover-surface]')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? ''));
+			const [box, ground, root, stage] = [one, document.querySelector('.ground'), document.querySelector('.markup'), document.querySelector('.stage')].map((one) => one?.getBoundingClientRect());
+			if (!isOn || !ground || !root || !stage) return;
+			const by = Math.round(ground.top - root.top);
+			const side = !box ? 'gone' : box.top >= rest.y + rest.height + by - 1 ? 'under' : box.bottom <= rest.y + by + 1 ? 'over' : 'on';
+			const tall = Math.round(box?.height ?? 0);
+			const bar = Math.max(0, Math.round(stage.top + 7 - (box?.top ?? 1e4)));
+			const last = its.went.at(-1);
+			if (last?.side === side) { last.frames++; last.to = by; last.bar = Math.max(last.bar, bar); if (last.tall.at(-1) !== tall) last.tall.push(tall); }
+			else its.went.push({ side, frames: 1, from: by, to: by, tall: [tall], bar });
+		});
+	};
+	look();
+	its.stopSliding = () => { isOn = false; };
+}, rest);
+const slidBy = (page: Page) => page.evaluate(() => { const its = window as never as { went: Went[]; stopSliding: () => void }; its.stopSliding(); return its.went; });
+type Low = { size: 'flat' | 'tablet'; keys: number; y: number; what: 'reply' | 'edit' | 'new'; replies: number };
+const lows: Low[] = [
+	...[440, 500, 560, 640, 710].map((y): Low => ({ size: 'flat', keys: 400, y, what: 'reply', replies: 3 })),
+	{ size: 'flat', keys: 400, y: 560, what: 'edit', replies: 3 },
+	{ size: 'flat', keys: 400, y: 560, what: 'new', replies: 0 },
+	...[740, 850, 960, 1050].map((y): Low => ({ size: 'tablet', keys: 420, y, what: 'reply', replies: 6 })),
+	{ size: 'tablet', keys: 420, y: 960, what: 'new', replies: 0 },
+];
+for (const { size, keys, y, what, replies } of lows) attempt('slide', `${size}, ${what}, its part at ${y}`, { size, keys: true, long: true, replies }, async (kit) => {
+	const { page, tell, check, shot } = kit;
+	await putAt(page, 'fourth', y);
+	const rest = (await middle(page, parts.fourth)).box;
+	await startOf(page, what);
+	tell(`no keyboard: ${says(await read(page, 'fourth'))}`);
+	await keyboard(page, keys);
+	await field(page).fill('');
+	await typed(page, 1, 7);
+	await still(page, 250);
+	tell(`written: ${says(await read(page, 'fourth'))}`);
+	for (const [turn, to] of [['put away', 0], ['up again', keys], ['away again', 0]] as const) {
+		await slides(page, rest);
+		await keyboard(page, to);
+		await still(page, 300);
+		const [now, went] = [await read(page, 'fourth'), await slidBy(page)];
+		tell(`${turn}: ${says(now)}`);
+		const way = went.map(({ side, frames, from, to, tall, bar }) => `${side} ${frames} (${from} to ${to}, ${tall.length > 5 ? `${tall[0]}…${tall.at(-1)}` : tall.join(' ')} tall${bar ? `, ${bar} OVER THE BAR` : ''})`);
+		tell(`   on the way: ${way.join(' → ')}`);
+		const sides = runs(went.map(({ side }) => side).filter((side) => side !== 'on'));
+		check(sides.length <= 2, `${turn}: it went ${sides.join(' → ')}`);
+		check(!went.some(({ bar }) => bar), `${turn}: it lay over the toolbar`);
+		check((now.caret ?? 0) > 0.9 && now.arrow && now.focused, `${turn}: the caret's line ${Math.round((now.caret ?? 0) * 100)}%, the arrow ${now.arrow ? 'in' : 'OUT OF'} sight`);
+		inArea(kit, now, turn);
+		if (turn === 'put away') await shot('down');
+	}
+});
+const sidesOf = (process.env.SIDES || 'before,after').split(',') as ('before' | 'was' | 'after')[];
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
 const picked = Array.from({ length: Number(process.env.AGAIN || 1) }, (_, n) => tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part).map((one) => ({ ...one, name: n ? `${one.name}, again ${n}` : one.name }))).flat();
-const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
+const said: Record<string, { group: string; before: string[]; was: string[]; after: string[] }> = {};
 let wrong = 0;
 const jobs = picked.flatMap((one, at) => sidesOf.map((side) => async () => {
 	const { group, name, does, size = 'desktop', kind = 'one', path = '/', replies = 0, keys, late, long, dark, wordy } = one;
@@ -1791,7 +1853,7 @@ const jobs = picked.flatMap((one, at) => sidesOf.map((side) => async () => {
 	if (kind === 'one') talk(data, replies, wordy);
 	if (long && kind === 'one') { const file = join(data, 'prototypes/order/versions/3.html'); writeFileSync(file, readFileSync(file, 'utf8').replace('</style>', '.wrap ul{padding-block:700px!important}</style>')); }
 	writeFileSync(join(data, 'server.json'), JSON.stringify({ told: true }));
-	const app = await run(kind, { code: side === 'before' ? '../before' : '.', data, isFilled: true });
+	const app = await run(kind, { code: { before: '../before', was: '../was', after: '.' }[side], data, isFilled: true });
 	const page = await open(app, path, { ...widths[size], colorScheme: dark ? 'dark' : 'light' });
 	const errors: string[] = [];
 	page.on('pageerror', (error) => { if (!error.message.includes('ResizeObserver loop')) errors.push(error.message); });
@@ -1826,16 +1888,16 @@ const jobs = picked.flatMap((one, at) => sidesOf.map((side) => async () => {
 	}
 	if (errors.length) no.push(`the page: ${errors.join(' · ')}`);
 	heard.push(`${Math.round((Date.now() - began) / 1000)} s`); const key = `${group}: ${name}`;
-	(said[key] ??= { group, before: [], after: [] })[side] = [...no.map((what) => `  NO  ${what}`), ...heard.map((what) => `      ${what}`)];
+	(said[key] ??= { group, before: [], was: [], after: [] })[side] = [...no.map((what) => `  NO  ${what}`), ...heard.map((what) => `      ${what}`)];
 	if (no.length && side === 'after') wrong++;
 	await page.context().close().catch(() => undefined);
 	await app.stop();
 }));
 await all(jobs, Number(process.env.MOST || 5));
-for (const [name, { before, after }] of Object.entries(said)) {
+for (const [name, { before, was, after }] of Object.entries(said)) {
 	const isWrong = after.some((line) => line.startsWith('  NO'));
 	console.log(`${isWrong ? 'WRONG' : 'ok   '} ${name}`);
-	console.log(['    after', ...after, '    before', ...before].join('\n'));
+	console.log(['    after', ...after, '    was', ...was, '    before', ...before].join('\n'));
 }
 console.log(`\n${picked.length} tried in ${engine}, ${wrong} went wrong`);
 if (wrong) process.exitCode = 1;
