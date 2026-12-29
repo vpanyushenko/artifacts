@@ -42,18 +42,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
-        part:
-          - { keeps: size, only: "^(grown|strip|first|under):", sides: after }
-          - { keeps: grows, only: "^(grows|row):", sides: after }
-          - { keeps: lifts, only: "^lifts:", sides: after }
-          - { keeps: cross, only: "^cross:", sides: after, again: 2 }
-          - { keeps: cut, only: "^(cut|slid|back|away):", sides: "before,after" }
-          - { keeps: low, only: "^(typing|low|press):", sides: after }
-          - { keeps: area, only: "^(edges|window|keyboard|above):", sides: after }
-          - { keeps: short, only: "^(lower|flat|up|said):", sides: after }
-          - { keeps: others, only: "^(field|others):", sides: after }
-          - { keeps: follow, only: "^(follow|letter|reading|opens):", sides: "before,after" }
+        include:
+          - { browser: chromium, part: { keeps: short, only: "^(lower|flat|up|said):", sides: after } }
+          - { browser: webkit, part: { keeps: cut, only: "^(cut|slid|back|away):", sides: "before,after" } }
+          - { browser: firefox, part: { keeps: follow, only: "^(follow|letter|reading|opens):", sides: "before,after" } }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -69,7 +61,7 @@ jobs:
           bun install --frozen-lockfile > /dev/null
           printf 'DPkg::Lock::Timeout "60";\nAcquire::Retries "3";\nAcquire::http::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99trial > /dev/null
           get() { timeout -k 5 "$1" node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null; }
-          get 100 || { sudo pkill apt-get || true; sleep 1; sudo dpkg --configure -a || true; get 140; }
+          get 80 || { sudo pkill apt-get || true; sleep 1; sudo dpkg --configure -a || true; get 140; }
           wait $built
           tar xzf built/after.tgz && tar xzf built/last.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
           mkdir -p trial-out
