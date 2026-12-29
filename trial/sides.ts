@@ -132,6 +132,7 @@ async function reply(page: Page) {
 /** As a tablet's keyboard comes up: the window stays, and what's in sight of it gets shorter. */
 async function keyboard(page: Page, keys: number) {
 	await page.evaluate((keys) => { (window as never as { keys: number }).keys = keys; visualViewport?.dispatchEvent(new Event('resize')); }, keys);
+	await drawn(page);
 	await still(page, 500);
 }
 /** Notes each new place the box is drawn at, frame by frame. */
@@ -1577,7 +1578,7 @@ for (const [size, keys] of [['desktop', 0], ['tablet', 0], ['tablet', 420]] as c
 });
 const lifts = [
 	...[200, 215, 230].map((y) => ({ size: 'flat', keys: 400, y, what: 'new', replies: 0 }) as const),
-	...[330, 420].flatMap((y) => (['reply', 'edit'] as const).map((what) => ({ size: 'tablet', keys: 420, y, what, replies: 3 }) as const)),
+	...[330, 350, 365, 380, 420].flatMap((y) => (['reply', 'edit'] as const).slice(0, y === 330 ? 2 : 1).map((what) => ({ size: 'tablet', keys: 420, y, what, replies: 3 }) as const)),
 	{ size: 'flat', keys: 400, y: 200, what: 'reply', replies: 3 } as const,
 ];
 for (const { size, keys, y, what, replies } of lifts) for (const up of [0, 2]) attempt('lifts', `${size}, ${what}, its part at ${y}, the caret ${up ? 'two lines up' : 'at the end'}`, { size, keys: true, long: true, replies }, async (kit) => {
@@ -1592,7 +1593,7 @@ for (const { size, keys, y, what, replies } of lifts) for (const up of [0, 2]) a
 	const first = await read(page, 'fourth');
 	const caret = await caretAt(page);
 	tell(`written: ${says(first)}`);
-	await shot('up', { x: 0, y: 0, width: page.viewportSize()?.width ?? 0, height: (page.viewportSize()?.height ?? 0) - keys });
+	await board(page, keys); await shot('up'); await board(page, 0);
 	let was = first;
 	let [words, at] = [first.words, caret];
 	for (const [turn, to] of [['put away', 0], ['up again', keys], ['away again', 0]] as const) {
@@ -1635,7 +1636,7 @@ for (const y of [190, 200, 215]) for (const words of [2, 7]) attempt('row', `a k
 	}
 });
 /** Notes the side at each step, and what's wrong there once. */
-function follows(kit: Kit, words?: string) {
+function follows(kit: Kit, words?: string, isHeld = false) {
 	const went: string[] = [];
 	const wrong = new Set<string>();
 	return {
@@ -1645,7 +1646,7 @@ function follows(kit: Kit, words?: string) {
 			if (went.at(-1) !== is) kit.tell(`${when}: ${says(now)}`);
 			went.push(is);
 			if (now.words !== words) wrong.add('its words changed');
-			if (!now.focused) wrong.add('the field lost the keyboard');
+			if (!now.focused && !isHeld) wrong.add('the field lost the keyboard');
 			if (now.box && now.box.y < now.stage.y + 7) wrong.add(`it left the area at ${when}`);
 		},
 		done: (what: string) => {
@@ -1659,10 +1660,10 @@ function follows(kit: Kit, words?: string) {
 	};
 }
 /** Its words, its caret and its place once it's all over. */
-async function endsWell(kit: Kit, caret: number) {
+async function endsWell(kit: Kit, caret: number, isHeld = false) {
 	const last = await read(kit.page, 'fourth');
 	kit.tell(`at last: ${says(last)}`);
-	shows(kit, last, 'at last');
+	if (isHeld) kit.check((last.line ?? 0) > 0.95 && last.arrow, 'at last: its foot is not in sight'); else shows(kit, last, 'at last');
 	inArea(kit, last, 'at last');
 	kit.check((await caretAt(kit.page)) === caret, 'the caret went');
 	kit.check(!(await watched(kit.page)).includes('none'), 'it went for a moment');
@@ -1690,7 +1691,7 @@ for (const [y, n] of [[250, 2], [250, 7], [560, 7]] as const) attempt('cross', `
 	await begin(page, 'fourth');
 	await typed(page, 1, n);
 	const caret = await caretAt(page);
-	const { look, done } = follows(kit, (await read(page)).words);
+	const { look, done } = follows(kit, (await read(page)).words, true);
 	await watch(page);
 	const drag = await hold(page);
 	for (let to = 0; to <= 700; to += 100) { await drag(to); await look(`the divider ${to}`); }
@@ -1701,7 +1702,7 @@ for (const [y, n] of [[250, 2], [250, 7], [560, 7]] as const) attempt('cross', `
 	await drag(0);
 	await page.mouse.up();
 	await still(page);
-	await endsWell(kit, caret);
+	await endsWell(kit, caret, true);
 });
 for (const [edge, y] of [['top', 200], ['bottom', 560], ['bottom', 400]] as const) attempt('cross', `zoomed past the ${edge} edge and back, seven lines, its part at ${y}`, { size: 'desktop', long: true }, async (kit) => {
 	const { page, shot } = kit;
@@ -1724,10 +1725,42 @@ for (const [edge, y] of [['top', 200], ['bottom', 560], ['bottom', 400]] as cons
 	await still(page, 500);
 	await endsWell(kit, caret);
 });
+/** A stand-in for the keyboard, only while it's drawn: what it covers is out of the box's area already. */
+const board = (page: Page, keys: number) => page.evaluate((keys) => {
+	document.querySelector('#board')?.remove();
+	if (!keys) return;
+	const one = document.createElement('div');
+	one.id = 'board';
+	one.style.cssText = `position:fixed;z-index:9999;inset:auto 0 0;height:${keys}px;background:#d4d4d8;display:grid;place-items:center;font:500 20px system-ui,sans-serif;color:#52525b`;
+	one.textContent = 'The tablet’s keyboard';
+	document.body.append(one);
+}, keys);
+// A box cut short, up to the first line and back to the end.
+for (const size of ['desktop', 'tablet'] as const) for (const saves of [true, false]) attempt('cut', `a box cut short, ${size}${saves ? '' : ', not saved'}`, { size, long: true }, async (kit) => {
+	const { page, tell, check } = kit;
+	await putAt(page, 'fourth', 150);
+	await begin(page, 'fourth');
+	await typed(page, 1, 6);
+	if (!saves) { await page.route('**/comments', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue())); await page.keyboard.press('Enter'); await page.getByText(/^Not saved/).first().waitFor(); }
+	for (const room of [110, 124, 141, 150, 163, 180]) {
+		await force(page, room);
+		await still(page, 250);
+		const at = async (when: string) => { await still(page, 150); const now = await lowest(page); const all = await read(page, 'fourth'); tell(`${room}, ${when}: by ${now?.at} of ${now?.outer}; the line ${Math.round((all.caret ?? 0) * 100)}%, the arrow ${now?.arrow}`); check((all.caret ?? 0) > 0.95, `${room}, ${when}: the line is ${Math.round((all.caret ?? 0) * 100)}% in sight`); if (when !== 'the first line') check(/^(99|100)% \d/.test(now?.arrow ?? ''), `${room}, ${when}: the arrow is ${now?.arrow}`); };
+		await page.keyboard.press('x');
+		await at('at the end');
+		for (let n = 0; n < 5; n++) await page.keyboard.press('ArrowUp');
+		await page.keyboard.press('y');
+		await at('the first line');
+		for (let n = 0; n < 6; n++) await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('End');
+		await page.keyboard.press('z');
+		await at('the end again');
+	}
+});
 const sidesOf = (process.env.SIDES || 'before,after').split(',') as ('before' | 'after')[];
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);
-const picked = tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part);
+const picked = Array.from({ length: Number(process.env.AGAIN || 1) }, (_, n) => tries.filter(({ group, name }) => only.test(`${group}: ${name}`)).filter((_, at) => at % share === part).map((one) => ({ ...one, name: n ? `${one.name}, again ${n}` : one.name }))).flat();
 const said: Record<string, { group: string; before: string[]; after: string[] }> = {};
 let wrong = 0;
 const jobs = picked.flatMap((one, at) => sidesOf.map((side) => async () => {

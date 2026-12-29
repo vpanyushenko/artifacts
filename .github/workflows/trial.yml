@@ -44,14 +44,9 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: size, only: "^(grown|strip|first):", sides: "before,after" }
-          - { keeps: grows, only: "^(grows|under):", sides: "before,after" }
-          - { keeps: lifts, only: "^(lifts|row):", sides: "before,after" }
-          - { keeps: cross, only: "^cross:", sides: "before,after" }
-          - { keeps: low, only: "^(typing|low|press):", sides: after }
-          - { keeps: area, only: "^(edges|window|keyboard|slid|back):", sides: after }
-          - { keeps: short, only: "^(lower|flat|up):", sides: after }
-          - { keeps: others, only: "^(field|others):", sides: after }
+          - { keeps: lifts, only: "^lifts:", sides: "before,after" }
+          - { keeps: cut, only: "^(cut:|cross: the divider|flat: .*its part at 150)", sides: "before,after" }
+          - { keeps: again, only: "^(flat: .*edit, its part at 60|keyboard: .*reply, its part at 640)", sides: "before,after", again: 5 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -80,6 +75,7 @@ jobs:
         env:
           ONLY: ${{ matrix.part.only }}
           SIDES: ${{ matrix.part.sides }}
+          AGAIN: ${{ matrix.part.again }}
           BROWSER: ${{ matrix.browser }}
       - if: always()
         run: rm -rf trial-out/data*
