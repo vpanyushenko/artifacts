@@ -224,6 +224,8 @@
 	.field {
 		--above: 0.25rem;
 		position: relative;
+		/* The arrow's row under a long one is a margin, which stays in it. */
+		display: flow-root;
 		padding-bottom: 5px;
 	}
 

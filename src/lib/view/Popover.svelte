@@ -9,10 +9,9 @@
 		label: string;
 		/** Which comment it holds, by its id. None yet, for one whose part is still being looked for. */
 		of: string | undefined;
-		/** What it's about, in sight or not, on the ground, which slides by `shift`. */
+		/** What it's about, in sight or not, on the ground, which slides. */
 		near: Rect;
 		ground: HTMLElement | undefined;
-		shift: number;
 		/** The area it stays in, on what the ground slides in, so that it never moves with that. */
 		bounds: Rect;
 		still: HTMLElement | undefined;
@@ -32,7 +31,6 @@
 		of,
 		near,
 		ground,
-		shift,
 		bounds,
 		still,
 		writing = false,
@@ -46,17 +44,10 @@
 	/** Between it and what it's about, besides the kit's own gap, for the number on the corner of that. */
 	const more = 2;
 	/**
-	 * The kit has it under what it's about while all of it fits there, else where there's more room. That's by
-	 * how tall it is now, and a field grows. So it's over that from the start where a field with all the lines
-	 * it shows at once wouldn't fit under it and there's more room over it.
+	 * All of it with a field of all the lines it shows at once: 5 px over it, 5.4 lines and the arrow's row.
+	 * By touch it's 4.4 taller lines, under a row with its title.
 	 */
-	const side = $derived.by(() => {
-		const most = touched.current ? 220 : 165;
-		const y = near.y + shift;
-		const over = y - bounds.y;
-		const under = bounds.y + bounds.height - y - near.height;
-		return writing && under < most && under < over ? 'top' : 'bottom';
-	});
+	const grown = $derived(touched.current ? '12.5rem' : '9.25rem');
 
 	/** One of them in the window's pixels. */
 	function inWindow({ x, y, width, height }: Rect, on: HTMLElement | undefined) {
@@ -91,7 +82,8 @@
 	closeOnPick={false}
 	onclose={close}
 	horizontalAlign="left"
-	verticalAlign={side}
+	verticalAlign="bottom"
+	growsTo={writing ? grown : undefined}
 	width={touched.current ? '24rem' : '20.625rem'}
 	role="dialog"
 	aria-label={label}
