@@ -1,0 +1,99 @@
+name: Trial
+on:
+  push:
+    branches: [trial-29]
+concurrency:
+  group: trial-29
+  cancel-in-progress: true
+permissions:
+  contents: write
+  actions: read
+env:
+  LAST: bc20740e01d55aa40952a9084c4f4a38d03a549b
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: |
+          git fetch -q --depth 1 origin $LAST && git worktree add -q --detach ../last/before $LAST
+          build() { cd "$1" && bun install --frozen-lockfile > /dev/null && bun run build > build.txt 2>&1 || { cat build.txt; exit 1; }; }
+          (build .) & now=$!
+          (build ../last/before) & last=$!
+          wait $now && wait $last
+          mkdir built && tar czf built/after.tgz build && tar czf built/last.tgz -C ../last --exclude=node_modules --exclude=.git before
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: built, path: built, retention-days: 1 }
+  try:
+    needs: build
+    name: ${{ matrix.part.keeps }} ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        part:
+          - { keeps: size, only: "^(grown|strip|first):", sides: "before,after" }
+          - { keeps: grows, only: "^(grows|under):", sides: "before,after" }
+          - { keeps: lifts, only: "^(lifts|row):", sides: "before,after" }
+          - { keeps: cross, only: "^cross:", sides: "before,after" }
+          - { keeps: low, only: "^(typing|low|press):", sides: after }
+          - { keeps: area, only: "^(edges|window|keyboard|slid|back):", sides: after }
+          - { keeps: short, only: "^(lower|flat|up):", sides: after }
+          - { keeps: others, only: "^(field|others):", sides: after }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: |
+          gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -n built -D built & built=$!
+          bun install --frozen-lockfile > /dev/null
+          printf 'DPkg::Lock::Timeout "60";\nAcquire::Retries "3";\nAcquire::http::Timeout "15";\n' | sudo tee /etc/apt/apt.conf.d/99trial > /dev/null
+          get() { timeout -k 5 "$1" node_modules/.bin/playwright install --with-deps ${{ matrix.browser }} > /dev/null; }
+          get 100 || { sudo pkill apt-get || true; sleep 1; sudo dpkg --configure -a || true; get 140; }
+          wait $built
+          tar xzf built/after.tgz && tar xzf built/last.tgz -C .. && ln -s "$PWD/node_modules" ../before/node_modules
+          mkdir -p trial-out
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: node trial/sides.ts 2>&1 | tee trial-out/said.txt; exit ${PIPESTATUS[0]}
+        shell: bash
+        timeout-minutes: 5
+        env:
+          ONLY: ${{ matrix.part.only }}
+          SIDES: ${{ matrix.part.sides }}
+          BROWSER: ${{ matrix.browser }}
+      - if: always()
+        run: rm -rf trial-out/data*
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "out-${{ matrix.part.keeps }}-${{ matrix.browser }}", path: trial-out, retention-days: 3 }
+  gather:
+    needs: try
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: gh run download ${{ github.run_id }} -R $GITHUB_REPOSITORY -p 'out-*' -D gathered && trial/keep.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
