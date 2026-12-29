@@ -9,9 +9,10 @@
 		label: string;
 		/** Which comment it holds, by its id. None yet, for one whose part is still being looked for. */
 		of: string | undefined;
-		/** What it's about, in sight or not, on the ground, which slides. */
+		/** What it's about, in sight or not, on the ground, which slides to `shift`. */
 		near: Rect;
 		ground: HTMLElement | undefined;
+		shift: number;
 		/** The area it stays in, on what the ground slides in, so that it never moves with that. */
 		bounds: Rect;
 		still: HTMLElement | undefined;
@@ -31,6 +32,7 @@
 		of,
 		near,
 		ground,
+		shift,
 		bounds,
 		still,
 		writing = false,
@@ -54,7 +56,14 @@
 		const from = on?.getBoundingClientRect();
 		return from ? { x: from.left + x, y: from.top + y, width, height } : null;
 	}
-	const area = () => inWindow(bounds, still);
+	/**
+	 * As a keyboard goes, there's room under what it's about only till that has slid back down. That never
+	 * counts, or it would go under it for a moment.
+	 */
+	const area = () => {
+		const [all, slides] = [inWindow(bounds, still), inWindow(bounds, ground)];
+		return all && slides && { ...all, height: all.height + Math.min(0, slides.y - all.y - shift) };
+	};
 	/** A new one for each comment: the kit chooses its side afresh then, and the field stays as it is. */
 	const part = $derived.by(() => {
 		void of;

@@ -1458,6 +1458,7 @@
 			of={subject?.id}
 			near={nearby}
 			{ground}
+			{shift}
 			bounds={within}
 			still={root}
 			keepOpenOn={keepsOpen}
