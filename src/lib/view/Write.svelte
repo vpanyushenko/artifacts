@@ -70,7 +70,10 @@
 	let lined: HTMLElement | undefined;
 	let said: HTMLElement | undefined;
 	let field: HTMLTextAreaElement | undefined;
-	const toEnd = () => lined?.scrollTo({ top: lined.scrollHeight });
+	/** Shows its last line and the arrow under that, which are the end of what scrolls around it too. */
+	const toEnd = () => {
+		for (const one of [lined, whole?.closest('[data-scrolls]')]) one?.scrollTo({ top: 1e6 });
+	};
 	function take() {
 		field?.focus({ preventScroll: true });
 		field?.setSelectionRange(field.value.length, field.value.length);
@@ -104,7 +107,7 @@
 	$effect(() => {
 		void words;
 		measure();
-		// The browser looks for the last line before there's room for it.
+		// The browser looks for the last line before there's room for it, and never for the arrow.
 		const isLast = document.activeElement === field && field?.selectionStart === words.length;
 		if (isLast) tick().then(toEnd);
 	});
@@ -224,6 +227,8 @@
 	.field {
 		--above: 0.25rem;
 		position: relative;
+		/* The arrow's row under a long one is a margin, which stays in it. */
+		display: flow-root;
 		padding-bottom: 5px;
 	}
 

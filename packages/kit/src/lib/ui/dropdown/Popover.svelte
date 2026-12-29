@@ -50,9 +50,18 @@
      * The side it opens on: above, below, or whichever has more room. Given one, it opens there while
      * it fits, else on the side with more room: with an `anchor` while all of it fits, on a
      * DropdownWrapper while a short list would. On an `anchor` it then keeps its side while all of it
-     * fits there, and typing in it never moves it to the other. Default is `"auto"`
+     * fits there. Typing in it never moves it to the other, but what was typed counts once the room
+     * around it changes by 4rem or more, as a keyboard's going does. Default is `"auto"`
      */
     verticalAlign?: "top" | "bottom" | "auto";
+    /**
+     * How tall all of it may get, its padding and all, as a CSS length (`"20rem"`): for a box someone
+     * writes in, which opens at one line and grows. It takes its side as though it were that tall
+     * already, so it opens where it has room to grow, or on the side with more when neither has
+     * enough. On a DropdownWrapper it stands in for the short list when it is taller. It limits no
+     * height and holds no room open. A percentage counts as nothing. Default: only what is in it counts
+     */
+    growsTo?: string;
     width?: string;
     title?: string;
     caption?: string;
@@ -107,6 +116,7 @@
     boundary = undefined,
     horizontalAlign = "auto",
     verticalAlign = "auto",
+    growsTo = undefined,
     width = undefined,
     title = undefined,
     caption = undefined,
@@ -376,10 +386,24 @@
   // keeps its side while it still fits there.
   let kept_sides: { isBelow: boolean; isRight: boolean; told: typeof verticalAlign } | null = null;
 
+  type SideRoom = { above: number; below: number };
+
+  // The room on each side of what it hangs from when last placed.
+  let placed_room: SideRoom = { above: 0, below: 0 };
+
   // Its size ahead of what someone typed in it, null while nothing typed is left to leave out. On an
   // anchor its size chooses its side, and the box being typed in would jump away to the other: it
-  // scrolls on the side it took instead.
-  let untyped_size: { width: number; height: number } | null = null;
+  // scrolls on the side it took instead. That holds only in the `room` it had as the typing began:
+  // once that has changed, all of it counts, and the next key takes both afresh.
+  let untyped_size: { width: number; height: number; room: SideRoom } | null = null;
+
+  // How much that room must change to count (in rem). Less, such as a phone's row of suggested words
+  // coming or going or the page moving by a line, would throw a box to the other side mid-word.
+  const ROOM_CHANGE_REM = 4;
+
+  function readRoomChange(from: SideRoom, to: SideRoom) {
+    return Math.max(Math.abs(to.above - from.above), Math.abs(to.below - from.below));
+  }
 
   function readBox() {
     return anchor ? readAnchor(anchor)?.box : findWrapper()?.getBoundingClientRect();
@@ -451,6 +475,13 @@
     return height;
   }
 
+  // In pixels, whatever unit it was given in; 0 when it says nothing.
+  function readGrowsTo() {
+    if (!growsTo || !surface_element) return 0;
+
+    return parseFloat(getComputedStyle(surface_element).getPropertyValue("--tg-grows-to"));
+  }
+
   // On an anchor, what loads into it as it's open can move it to the side where all of it fits.
   function followOwnHeight(surface: HTMLElement) {
     if (!is_anchored) return;
@@ -462,7 +493,11 @@
 
     const typing = followTyping(surface, {
       onbefore() {
-        untyped_size ??= { width: readWidth(surface), height: surface.scrollHeight };
+        untyped_size ??= {
+          width: readWidth(surface),
+          height: surface.scrollHeight,
+          room: placed_room
+        };
       },
       onemptied: countAll
     });
@@ -510,6 +545,16 @@
     const room_above = hang_above - around.top - gap - gutter;
     const root_font_size = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const kept = is_anchored ? kept_sides : null;
+
+    placed_room = { above: room_above, below: room_below };
+
+    // Counted from as the typing began, so small changes add up.
+    if (
+      untyped_size &&
+      readRoomChange(untyped_size.room, placed_room) >= ROOM_CHANGE_REM * root_font_size
+    ) {
+      untyped_size = null;
+    }
 
     // Match trigger width as a floor, let content grow past it when needed (calendar, multi-column
     // menu). Floor at 14rem so tiny icon triggers stay readable — this duplicates `min-w-56` from
@@ -599,19 +644,22 @@
         : Infinity;
 
     const short_list = POPOVER_CRAMPED_ROOM_REM * root_font_size;
-    const needed_room = is_anchored ? own_height : short_list;
+    const needed_room = Math.max(is_anchored ? own_height : short_list, readGrowsTo());
+    // Half written, it has taken its side with the room to grow: that counted again here, a pixel
+    // less would throw it to the other mid-word.
+    const kept_room = untyped_size ? own_height : needed_room;
     const is_side_kept = kept !== null && kept.told === verticalAlign;
 
     // Vertical: explicit wins while its side has the room it needs, all of its height on an anchor or
-    // enough for a short list on a wrapper; else, as auto does, the side with more, which is the one
-    // all of it fits on if either is.
-    if (is_side_kept && (kept.isBelow ? room_below : room_above) >= own_height)
+    // enough for a short list on a wrapper, or what it may grow to where that is more; else, as auto
+    // does, the side with more, which is the one all of it fits on if either is.
+    if (is_side_kept && (kept.isBelow ? room_below : room_above) >= kept_room)
       open_below = kept.isBelow;
     else if (verticalAlign === "top")
       open_below = room_above < needed_room && room_below > room_above;
     else if (verticalAlign === "bottom")
       open_below = room_below >= needed_room || room_below >= room_above;
-    else open_below = room_below >= room_above || (is_point && room_below >= own_height);
+    else open_below = room_below >= room_above || (is_point && room_below >= needed_room);
 
     kept_sides = { isBelow: open_below, isRight: align_right, told: verticalAlign };
 
@@ -936,6 +984,7 @@
       style={fixed_style}
       style:--tg-padding-left={readPaddingSides(padding).left}
       style:--tg-padding-right={readPaddingSides(padding).right}
+      style:--tg-grows-to={growsTo}
       style:transform-origin={grow_origin}
       {role}
       aria-orientation={role === "menu" ? "vertical" : undefined}
@@ -970,6 +1019,14 @@
 </div>
 
 <style>
+  /* Registered as a length, so growsTo reads back in pixels with nothing laid out to measure it, which
+     would lose a half-written box its scroll. Not inherited: a popover in another has its own. */
+  @property --tg-grows-to {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+  }
+
   /* A trigger a menu hands focus back to keeps its look at rest (focus-return.js). The arrow keys
      that walked the menu set the keyboard flag, and the trigger's ring under it
      (`[data-keyboard] .x:focus-visible`) would outrank a plain attribute rule. */
