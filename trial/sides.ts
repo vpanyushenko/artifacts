@@ -1757,6 +1757,24 @@ for (const size of ['desktop', 'tablet'] as const) for (const saves of [true, fa
 		await at('the end again');
 	}
 });
+// Scrolled up to read what was said, then typed in at the end: the arrow under it is in sight again.
+for (const [size, y, keys] of [['tablet', 365, 420], ['flat', 200, 400], ['lower', 150, 0], ['phone', 200, 336]] as const) attempt('cut', `scrolled up to read, then a letter at the end, ${size}`, { size, keys: true, long: true, replies: 3, ...(size === 'phone' && { path: '/open/order' }) }, async (kit) => {
+	const { page, tell, shot } = kit;
+	await putAt(page, 'fourth', y);
+	await startOf(page, 'reply');
+	if (keys) await keyboard(page, keys);
+	await typed(page, 1, 7);
+	await page.evaluate(() => { const one = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-tg-popover-surface], .sheet')].find((one) => /comment/i.test(one.getAttribute('aria-label') ?? '')); if (one) (window as never as Ways).put(one, 0); });
+	await still(page);
+	const up = await read(page, 'fourth');
+	tell(`scrolled up ${round(up.by)}: ${says(up)}`);
+	await page.keyboard.press('z');
+	await still(page, 250);
+	const now = await read(page, 'fourth');
+	tell(`a letter: ${round(now.by)}: ${says(now)}`);
+	shows(kit, now, 'a letter');
+	await shot();
+});
 const sidesOf = (process.env.SIDES || 'before,after').split(',') as ('before' | 'after')[];
 const only = new RegExp(process.env.ONLY || '.');
 const [part = 0, share = 1] = (process.env.PART ?? '0/1').split('/').map(Number);

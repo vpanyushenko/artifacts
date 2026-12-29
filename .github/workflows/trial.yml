@@ -44,9 +44,15 @@ jobs:
       matrix:
         browser: [chromium, firefox, webkit]
         part:
-          - { keeps: lifts, only: "^lifts:", sides: "before,after" }
-          - { keeps: cut, only: "^(cut:|cross: the divider|flat: .*its part at 150)", sides: "before,after" }
-          - { keeps: again, only: "^(flat: .*edit, its part at 60|keyboard: .*reply, its part at 640)", sides: "before,after", again: 5 }
+          - { keeps: size, only: "^(grown|strip|first|under):", sides: after }
+          - { keeps: grows, only: "^(grows|row):", sides: after }
+          - { keeps: lifts, only: "^lifts:", sides: after }
+          - { keeps: cross, only: "^cross:", sides: after }
+          - { keeps: cut, only: "^(cut|slid|back|away|letter):", sides: "before,after" }
+          - { keeps: low, only: "^(typing|low|press):", sides: after }
+          - { keeps: area, only: "^(edges|window|keyboard|above):", sides: after }
+          - { keeps: short, only: "^(lower|flat|up|said):", sides: after }
+          - { keeps: others, only: "^(field|others|follow):", sides: after }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
