@@ -20,16 +20,17 @@ function isEmpty(box) {
 
 /**
  * Follows what a person does to the text boxes in `surface`: typing in one, or dragging one taller
- * by its corner. `onbefore` runs ahead of what that changes, and `onemptied` once typing has left a
- * box with nothing in it: sent, or cleared.
+ * by its corner. `onbefore` runs ahead of what that changes, and `onemptyorgone` once typing has left
+ * its box with nothing in it (sent, or cleared) or out of the page (an edit saved, or left with
+ * Escape). One out of the page keeps its words, so being empty doesn't tell.
  *
  * `isAtWork` says whether they're at it now, until what they did is drawn. That takes two frames: a
  * box that fits itself to its text can wait for the first to measure it.
  *
  * @param {HTMLElement} surface
- * @param {{ onbefore: () => void; onemptied: () => void }} handlers
+ * @param {{ onbefore: () => void; onemptyorgone: () => void }} handlers
  */
-export function followTyping(surface, { onbefore, onemptied }) {
+export function followTyping(surface, { onbefore, onemptyorgone }) {
   let frame = 0;
   let is_pressing = false;
 
@@ -52,7 +53,7 @@ export function followTyping(surface, { onbefore, onemptied }) {
 
     onbefore();
     waitUntilDrawn(() => {
-      if (isEmpty(box)) onemptied();
+      if (isEmpty(box) || !box.isConnected) onemptyorgone();
     });
   }
 

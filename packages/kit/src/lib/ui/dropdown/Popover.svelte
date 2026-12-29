@@ -499,7 +499,7 @@
           room: placed_room
         };
       },
-      onemptied: countAll
+      onemptyorgone: countAll
     });
 
     const stop_following = followBox(
