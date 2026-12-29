@@ -1,0 +1,340 @@
+(node:3020) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+ok    grows: tablet, its part ends 40 over the foot, not saved at three lines
+    after
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      7 s
+    was
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      7 s
+    before
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,852+213 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+ok    grows: tablet, its part ends 84 over the foot, not saved at three lines
+    after
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,826+213 → 349,817+223 → 349,841+199 → 349,817+223
+      7 s
+    before
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+ok    grows: tablet, its part ends 40 over the foot, not saved at three lines, again 1
+    after
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+ok    grows: tablet, its part ends 150 over the foot, not saved at three lines
+    after
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,760+213 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+ok    grows: tablet, its part ends 84 over the foot, not saved at three lines, again 1
+    after
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,826+213 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+ok    grows: tablet, its part ends 150 over the foot, not saved at three lines, again 1
+    after
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,760+213 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+ok    grows: tablet, its part ends 40 over the foot, not saved at three lines, again 2
+    after
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      5 s
+    was
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+ok    grows: tablet, its part ends 84 over the foot, not saved at three lines, again 2
+    after
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,826+213 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,826+213 → 349,817+223 → 349,841+199 → 349,817+223
+      5 s
+    before
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      5 s
+ok    grows: tablet, its part ends 150 over the foot, not saved at three lines, again 2
+    after
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+    was
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+    before
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      6 s
+ok    grows: tablet, its part ends 40 over the foot, not saved at three lines, again 3
+    after
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,852+213 → 337,842+223 → 337,866+199 → 337,842+223
+      6 s
+    was
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      5 s
+    before
+      no words: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 337,972; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 337,900; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 337,842.4; part 137.8×22.4 at 349,1117.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 337,972+93 → 337,948+117 → 337,924+141 → 337,900+165 → 337,876+189 → 337,842+223 → 337,866+199 → 337,842+223
+      5 s
+ok    grows: tablet, its part ends 84 over the foot, not saved at three lines, again 3
+    after
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,826+213 → 349,817+223 → 349,841+199 → 349,817+223
+      5 s
+    was
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      6 s
+    before
+      no words: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,946.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,874.4; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,816.8; part 137.8×22.4 at 349,1073.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,946+93 → 349,922+117 → 349,898+141 → 349,874+165 → 349,850+189 → 349,817+223 → 349,841+199 → 349,817+223
+      5 s
+ok    grows: tablet, its part ends 150 over the foot, not saved at three lines, again 3
+    after
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+    was
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,760+213 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+    before
+      no words: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      1: over, whole, 384×93 at 349,880.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      3: over, whole, 384×165 at 349,808.4; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      6: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      9: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      not saved again: over, whole, 384×222.6 at 349,750.8; part 137.8×22.4 at 349,1007.4; area 491×1075 at 329,105; the line 100%, the arrow in sight
+      by way of 349,880+93 → 349,856+117 → 349,832+141 → 349,808+165 → 349,784+189 → 349,760+213 → 349,751+223 → 349,775+199 → 349,751+223
+      5 s
+
+12 tried in chromium, 0 went wrong
