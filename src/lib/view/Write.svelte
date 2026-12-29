@@ -70,7 +70,10 @@
 	let lined: HTMLElement | undefined;
 	let said: HTMLElement | undefined;
 	let field: HTMLTextAreaElement | undefined;
-	const toEnd = () => lined?.scrollTo({ top: lined.scrollHeight });
+	/** Shows its last line and the arrow under that, which are the end of what scrolls around it too. */
+	const toEnd = () => {
+		for (const one of [lined, whole?.closest('[data-scrolls]')]) one?.scrollTo({ top: 1e6 });
+	};
 	function take() {
 		field?.focus({ preventScroll: true });
 		field?.setSelectionRange(field.value.length, field.value.length);
@@ -104,12 +107,9 @@
 	$effect(() => {
 		void words;
 		measure();
-		// The browser looks for the last line before there's room for it, and not for the arrow under it.
+		// The browser looks for the last line before there's room for it, and never for the arrow.
 		const isLast = document.activeElement === field && field?.selectionStart === words.length;
-		if (isLast)
-			tick()
-				.then(toEnd)
-				.then(() => show());
+		if (isLast) tick().then(toEnd);
 	});
 
 	/** What it said as its last line was drawn. While it says that, the line is what came last. */
@@ -119,22 +119,21 @@
 		then = untrack(() => words);
 	});
 
-	/** Scrolls what's around it, its box or a sheet, down to its foot, where the arrow is, or up to its top. */
-	function show(isTop = false) {
-		const holds = whole?.closest<HTMLElement>('[data-scrolls]');
-		if (!whole || !holds) return;
-		const room = 12;
-		const { top, bottom } = holds.getBoundingClientRect();
-		const at = whole.getBoundingClientRect();
-		// A sheet is drawn smaller on a page that's zoomed in with two fingers.
-		const by = holds.offsetHeight / (bottom - top);
-		if (at.bottom > bottom - room) holds.scrollTop += (at.bottom - bottom + room) * by;
-		else if (isTop && at.top < top + room) holds.scrollTop -= (top + room - at.top) * by;
-	}
-	// That has less room once a keyboard is up.
+	// What scrolls around it, a sheet or the list, has less room once a keyboard is up.
 	$effect(() => {
 		const { isTyping, height } = sight.now;
-		if (isTyping && height) tick().then(() => show(true));
+		if (!isTyping || !height) return;
+		tick().then(() => {
+			const holds = whole?.closest<HTMLElement>('[data-scrolls]');
+			if (!whole || !holds) return;
+			const room = 12;
+			const { top, bottom } = holds.getBoundingClientRect();
+			const at = whole.getBoundingClientRect();
+			// A sheet is drawn smaller on a page that's zoomed in with two fingers.
+			const by = holds.offsetHeight / (bottom - top);
+			if (at.bottom > bottom - room) holds.scrollTop += (at.bottom - bottom + room) * by;
+			else if (at.top < top + room) holds.scrollTop -= (top + room - at.top) * by;
+		});
 	});
 
 	function press(event: KeyboardEvent) {
