@@ -1659,7 +1659,7 @@ function follows(kit: Kit, words?: string) {
 	};
 }
 /** Its words, its caret and its place once it's all over. */
-async function ends(kit: Kit, caret: number) {
+async function endsWell(kit: Kit, caret: number) {
 	const last = await read(kit.page, 'fourth');
 	kit.tell(`at last: ${says(last)}`);
 	shows(kit, last, 'at last');
@@ -1682,7 +1682,7 @@ for (const [what, y, n] of [['new', 150, 2], ['new', 250, 7], ['new', 400, 7], [
 	for (let high = 420; high <= 800; high += 20) { await page.setViewportSize({ width: 1280, height: high }); await still(page, 70); await look(`${high} high`); }
 	done('taller');
 	await still(page);
-	await ends(kit, caret);
+	await endsWell(kit, caret);
 });
 for (const [y, n] of [[250, 2], [250, 7], [560, 7]] as const) attempt('cross', `the divider over its part and back, ${n} lines, its part at ${y}`, { size: 'desktop', long: true }, async (kit) => {
 	const { page, shot } = kit;
@@ -1701,7 +1701,7 @@ for (const [y, n] of [[250, 2], [250, 7], [560, 7]] as const) attempt('cross', `
 	await drag(0);
 	await page.mouse.up();
 	await still(page);
-	await ends(kit, caret);
+	await endsWell(kit, caret);
 });
 for (const [edge, y] of [['top', 200], ['bottom', 560], ['bottom', 400]] as const) attempt('cross', `zoomed past the ${edge} edge and back, seven lines, its part at ${y}`, { size: 'desktop', long: true }, async (kit) => {
 	const { page, shot } = kit;
@@ -1722,7 +1722,7 @@ for (const [edge, y] of [['top', 200], ['bottom', 560], ['bottom', 400]] as cons
 	await page.keyboard.up('Control');
 	done('out');
 	await still(page, 500);
-	await ends(kit, caret);
+	await endsWell(kit, caret);
 });
 const sidesOf = (process.env.SIDES || 'before,after').split(',') as ('before' | 'after')[];
 const only = new RegExp(process.env.ONLY || '.');

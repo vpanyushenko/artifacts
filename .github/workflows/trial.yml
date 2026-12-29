@@ -25,6 +25,7 @@ jobs:
         with:
           bun-version-file: package.json
       - run: |
+          node --check trial/sides.ts
           git fetch -q --depth 1 origin $LAST && git worktree add -q --detach ../last/before $LAST
           build() { cd "$1" && bun install --frozen-lockfile > /dev/null && bun run build > build.txt 2>&1 || { cat build.txt; exit 1; }; }
           (build .) & now=$!
