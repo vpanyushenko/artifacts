@@ -68,14 +68,14 @@ Bun installs the packages and runs the server and the scripts. Vite, SvelteKit's
 
 ## The agents
 
-The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and leaves out the ones each tool would take from your environment.
+The app asks [Claude Code](https://claude.com/claude-code) or [Codex](https://developers.openai.com/codex), whichever you pick under the message box. It runs the command line tool you have, signed in as you signed it in, and says so when one is missing or signed out. It never asks for a key, and leaves out the ones each tool would take from your environment by itself.
 
 Each can write in its prototype's folder alone. Reading differs: **Codex can read the rest of your Mac**, as it does in your terminal, and Claude Code reads that folder alone.
 
 What keeps each to that:
 
 - **Claude Code** gets its file tools alone, in its restricted mode: no commands, and none of your own settings, hooks or MCP servers.
-- **Codex** runs commands in the sandbox macOS enforces, which limits what they write, not what they read, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there.
+- **Codex** runs commands in the sandbox macOS enforces, which limits what they write, not what they read, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there. Of the environment you start the app in, Codex gets what it needs to run and sign in, with the key your own Codex settings name for your model. Its commands get what a shell needs: no key, and nothing your shell files set.
 
 What would need your permission is refused, not asked.
 
@@ -166,7 +166,7 @@ Beside `prototypes`, `step-pictures` has a picture of each step for its history,
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-An agent works in a prototype's `draft` folder, and can write nowhere else. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
+An agent works in a prototype's `draft` folder, and can write nowhere else. Codex, which runs commands, has `draft-commands` in its place, so one it left running never reaches the folder Claude Code works in. The app makes a draft beside it and puts it there whole. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
 
 A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key. Phones have one of their own, [when you ask for it](#on-your-phone).
 

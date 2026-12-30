@@ -76,7 +76,7 @@ async function take(folder: string, draft: string): Promise<string | undefined> 
 /** How often a draft is put in its place when a command keeps making another one there. */
 const most = 50;
 
-/** Puts the folder `part` in the draft's place, for whatever is there by now. */
+/** Puts the folder `part` in the draft's place, for whatever is there by now. It's gone when that fails. */
 async function place(folder: string, part: string, draft: string) {
 	for (let time = 1; ; time++) {
 		const old = await take(folder, draft);
@@ -84,7 +84,10 @@ async function place(folder: string, part: string, draft: string) {
 			return await rename(part, join(folder, draft));
 		} catch (error) {
 			const isMadeAgain = ['ENOTEMPTY', 'EEXIST', 'ENOTDIR'].includes(codeOf(error));
-			if (!isMadeAgain || time === most) throw error;
+			if (!isMadeAgain || time === most) {
+				await drop(part);
+				throw error;
+			}
 		} finally {
 			if (old) await drop(old);
 		}
