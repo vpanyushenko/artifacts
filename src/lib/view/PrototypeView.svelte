@@ -69,7 +69,8 @@
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 
 	const comments = $derived(feed.commentsOn(id));
-	const later = $derived(comments.off);
+	/** Why what isn't here yet can't be opened now. A phone that can only look opens it all the same. */
+	const later = $derived(closed ? comments.off : undefined);
 	/** How those that aren't sent yet stand, on all of its versions: they go by themselves. */
 	const going = $derived(feed.going.of(id));
 	async function change(done: Promise<boolean>) {
@@ -184,6 +185,8 @@
 
 	/** How wide the widest label in the switch between versions is, as it's drawn. */
 	let widest = $state(0);
+	/** How wide what's at the tools' end is, which can say more than that it's live. */
+	let endWidth = $state(0);
 
 	/**
 	 * Whether the tools take two rows, and whether the versions stand side by side, `each` as wide, or one
@@ -208,7 +211,8 @@
 		const all = versions.length * full + 8;
 		const isList = several && (versions.length > 3 || all > width - under);
 		const its = several ? (isList ? widest + 93 : all) : 48;
-		const ends = alone ? (end ? 160 : 0) : 76;
+		// Room for “Live with the app” from the start, so nothing moves as that comes.
+		const ends = alone ? (end ? Math.max(160, endWidth + 21) : 0) : 76;
 		const spare = width - row - ends - its;
 		const two = spare < 0;
 		const first = two ? width - button - state - ends - 20 : spare;
@@ -405,7 +409,11 @@
 				</p>
 			{/if}
 			<AllComments {...all} />
-			{@render end?.()}
+			{#if end}
+				<div class="flex shrink-0 items-center gap-0.5" bind:offsetWidth={endWidth}>
+					{@render end()}
+				</div>
+			{/if}
 		</div>
 	</div>
 {/snippet}
@@ -451,6 +459,7 @@
 						scrolled={() => stage?.scrolled() ?? []}
 						has={(page) => stage?.has(page) ?? false}
 						off={later}
+						stays={comments.off}
 						closes={narrow.current}
 						onversion={(to) => {
 							// What's being written is on the step it was begun on, and is kept there.
@@ -514,7 +523,7 @@
 						noticeEnd = end;
 					},
 				})}
-				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
+				{#if going?.is === 'new' && !comments.closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}
 					<Trouble

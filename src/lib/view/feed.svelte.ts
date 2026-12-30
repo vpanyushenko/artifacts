@@ -1,5 +1,7 @@
+import { untrack } from 'svelte';
 import type { Prototype } from '../core/types.ts';
 import { Live, type Standing } from '../live.svelte.ts';
+import { signing } from '../signing.svelte.ts';
 import { Comments } from './comments.svelte.ts';
 import { Goings } from './going.svelte.ts';
 import { Unsent } from './unsent.svelte.ts';
@@ -18,7 +20,11 @@ export class Feed {
 	/** `remembers` is where this window keeps which comment it has open, to open it again. */
 	constructor(remembers: () => Storage) {
 		this.unsent = new Unsent(() => this.now === 'live', remembers);
-		this.going = new Goings(() => this.now === 'live');
+		// A phone that can only look holds nothing back.
+		this.going = new Goings(() => this.now === 'live' && signing.can);
+		$effect(() => {
+			if (this.now === 'refused') untrack(() => signing.forget());
+		});
 		$effect(() => {
 			const live = new Live('/feed', {
 				message: (data) => {

@@ -1,4 +1,5 @@
 import type { Standing } from '../live.svelte.ts';
+import { signing } from '../signing.svelte.ts';
 
 type Sign = {
 	says: string;
@@ -53,8 +54,24 @@ const onPhone: Signs = {
 	},
 };
 
+/**
+ * On one that has only a part of the code's link, as when that was copied without its end, or when what
+ * its browser kept was cleared. It shows all there is, and can change none of it.
+ */
+const looksOnly: Sign = {
+	says: 'Scan the code again to comment',
+	hint: 'This shows the prototype, but can’t comment on it. Press “Open on a phone” on the Mac, and scan the code there: what you write is kept.',
+	next: '',
+	once: 'once you scan the code again',
+	kept: 'Your words are kept.',
+};
+
 /** The app and the browser on its Mac find the server here, and nobody else does. */
 const isOnMac = typeof location === 'undefined' || location.hostname === '127.0.0.1';
 
 /** What to say of whether the app is heard, in the same words wherever it's said. */
 export const signs = isOnMac ? onMac : onPhone;
+
+/** The same, where it matters whether something can be changed too. */
+export const signOf = (now: Standing): Sign =>
+	now === 'live' && !signing.can ? looksOnly : signs[now];

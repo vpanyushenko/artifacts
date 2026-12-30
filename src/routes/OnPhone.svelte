@@ -25,9 +25,10 @@
 	const now = $derived(phones.now);
 	const count = $derived(now.is === 'on' ? now.count : 0);
 	const many = $derived(count === 1 ? '1 phone is on' : `${count} phones are on`);
+	/** A browser never sends what's after the `#`, so nobody on the Wi-Fi reads it: see signing.svelte.ts. */
 	const link = $derived(
 		now.is === 'on' && href
-			? `${now.origin}${href}${href.includes('?') ? '&' : '?'}key=${now.key}`
+			? `${now.origin}${href}${href.includes('?') ? '&' : '?'}key=${now.key}#${now.signing}`
 			: undefined,
 	);
 

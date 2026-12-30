@@ -1,5 +1,6 @@
 import { untrack } from 'svelte';
 import { type Doing, type GoingNow, leftAfter } from '../core/going.ts';
+import { signing } from '../signing.svelte.ts';
 import { newId } from './comments.svelte.ts';
 import type { Waiting } from './waits.ts';
 
@@ -74,12 +75,15 @@ export class Goings {
 
 	/** Whether it was heard. */
 	async #post(prototype: string, said: object, keepalive = false): Promise<boolean> {
-		const answer = await fetch(`/going${prototype && `/${encodeURIComponent(prototype)}`}`, {
+		const change = {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(said),
 			keepalive,
-		}).catch(() => undefined);
+		};
+		const answer = await signing
+			.fetch(`/going${prototype && `/${encodeURIComponent(prototype)}`}`, change)
+			.catch(() => undefined);
 		return answer?.ok === true;
 	}
 

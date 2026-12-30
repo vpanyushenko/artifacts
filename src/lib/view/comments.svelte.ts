@@ -12,11 +12,12 @@ import type {
 } from '../core/types.ts';
 import type { Place } from '../frame/messages.ts';
 import type { Standing } from '../live.svelte.ts';
+import { signing } from '../signing.svelte.ts';
 import { whereOf } from './about.ts';
 import type { Goings } from './going.svelte.ts';
 import { draftOf, type How, type Line, lineOf, linesInChat, type Message } from './lines.ts';
 import { say } from './say.ts';
-import { signs } from './standing.ts';
+import { signOf } from './standing.ts';
 import { type On, standsOn } from './stands.ts';
 import type { Unsent } from './unsent.svelte.ts';
 import type { Waiting } from './waits.ts';
@@ -100,14 +101,22 @@ export class Comments {
 		this.#goings = goings;
 	}
 
-	/** Whether the app is, so nothing can be sent now. What's written is kept until it's back. */
-	get closed() {
+	/** Whether the app isn't heard. */
+	get #isCut() {
 		return this.#now() === 'closed' || this.#now() === 'refused';
+	}
+
+	/**
+	 * Whether nothing can be sent now: the app is closed, or this is a phone that can only look. What's
+	 * written is kept until that's over.
+	 */
+	get closed() {
+		return this.#isCut || !signing.can;
 	}
 
 	/** What to say of that. */
 	get sign() {
-		return signs[this.#now()];
+		return signOf(this.#now());
 	}
 
 	/** Why none can be sent, deleted or resolved now. */
@@ -314,7 +323,7 @@ export class Comments {
 
 	/** How the comment `id` stands while it waits to go. Nothing when it doesn't, or while the app isn't heard. */
 	goingOf(id: string | undefined): Waiting | undefined {
-		const going = this.closed || !id ? undefined : this.#goings.of(this.#prototype);
+		const going = this.#isCut || !id ? undefined : this.#goings.of(this.#prototype);
 		if (!going || !id) return;
 		if (going.ids.includes(id)) return going;
 		if (!going.held?.includes(id)) return;
@@ -330,7 +339,7 @@ export class Comments {
 	/** The server's answer, read to its end: one left unread holds on to its connection. */
 	async #ask(method: string, path: string, body: unknown) {
 		const address = `/prototypes/${encodeURIComponent(this.#prototype)}/comments${path}`;
-		const response = await fetch(address, {
+		const response = await signing.fetch(address, {
 			method,
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify(body),

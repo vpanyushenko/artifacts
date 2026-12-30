@@ -1,6 +1,8 @@
 // Lets phones on the same Wi-Fi in, from when that's asked for in the app until it's turned off or
-// the app quits. They have a server of their own, at this Mac's address there, with a key of its own.
-// The app's own server stays on 127.0.0.1.
+// the app quits. They have a server of their own, at this Mac's address there, with two keys of its own.
+// All of it goes over the Wi-Fi as it is, for others there to read. One key is sent with each request,
+// and only shows things. The other never is: what changes something is signed with it (signed.ts). The
+// app's own server stays on 127.0.0.1.
 import { randomBytes } from 'node:crypto';
 import type { RequestListener, ServerResponse } from 'node:http';
 import type { Middleware } from '../src/lib/core/http.ts';
@@ -9,6 +11,7 @@ import { checkHost, checkOrigin, inTurn, makeKeys } from './guard.ts';
 import { hashOf } from './kept.ts';
 import { type Running, serve } from './listen.ts';
 import { addresses, addressNow } from './network.ts';
+import { checkSigned, type Signs } from './signed.ts';
 
 /** What the app's page is told of it. */
 export type PhonesNow =
@@ -16,10 +19,20 @@ export type PhonesNow =
 	| { is: 'none' }
 	/** `why` it isn't on: there's no Wi-Fi, or this Mac went to another one since. */
 	| { is: 'off'; why?: 'no network' | 'moved' }
-	/** `away`: the Wi-Fi is gone for now. It goes on by itself once that's back. */
-	| { is: 'on'; origin: string; key: string; count: number; away?: true };
+	/**
+	 * `key` shows things, and what changes them is signed with `signing`. `away`: the Wi-Fi is gone for
+	 * now. It goes on by itself once that's back.
+	 */
+	| { is: 'on'; origin: string; key: string; signing: string; count: number; away?: true };
 
-type On = { address: string; key: string; hash: string; server?: Running; gone: number };
+type On = {
+	address: string;
+	key: string;
+	hash: string;
+	signs: Signs;
+	server?: Running;
+	gone: number;
+};
 
 /**
  * How often this Mac's address is looked at, and how many looks in a row it can be gone before another
@@ -84,11 +97,12 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 	const feeds = new Map<ServerResponse, string>();
 	const tell = () => {
 		if (!on) return;
-		const { address, key, server } = on;
+		const { address, key, signs, server } = on;
 		say({
 			is: 'on',
 			origin: server?.url ?? (now.is === 'on' ? now.origin : `http://${address}`),
 			key,
+			signing: signs.key,
 			count: new Set(feeds.values()).size,
 			...(!server && { away: true }),
 		});
@@ -106,10 +120,16 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 	};
 
 	const keys = makeKeys({ hasKey: (key) => hashOf(key) === on?.hash }, refuse);
-	const inFront = inTurn([checkHost, within, keys.check, checkOrigin, count, ...steps]);
+	const inFront = inTurn([checkHost, within, keys.check, checkOrigin, count]);
+	const behind = inTurn(steps);
 	const open = (address: string, port: number) =>
 		serve(
-			(request, response) => inFront(request, response, () => pages?.(request, response)),
+			(request, response) =>
+				inFront(request, response, () =>
+					checkSigned(request, response, on?.signs, (read) =>
+						behind(read, response, () => pages?.(read, response)),
+					),
+				),
 			port,
 			address,
 		);
@@ -126,7 +146,9 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 			return open(address, 0);
 		});
 		const key = randomBytes(24).toString('base64url');
-		on = { address, key, hash: hashOf(key), server, gone: 0 };
+		// As short as is safe, so the code stays easy to scan.
+		const signs = { key: randomBytes(16).toString('base64url'), came: new Set<string>() };
+		on = { address, key, hash: hashOf(key), signs, server, gone: 0 };
 		looking = setInterval(() => turn(look), looksEvery);
 		looking.unref();
 		tell();
@@ -135,7 +157,7 @@ export function openPhones(steps: Middleware[], pages?: RequestListener) {
 	async function turnOff(why?: 'moved') {
 		const was = on;
 		if (!was) return;
-		// Its key opens nothing from here on.
+		// Its keys open and sign nothing from here on.
 		on = undefined;
 		clearInterval(looking);
 		// Each phone is told, so it doesn't take the app for closed.

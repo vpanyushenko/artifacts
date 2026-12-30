@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { Marker, Tooltip } from 'tglow-ui';
 	import type { Standing } from '../live.svelte.ts';
-	import { signs } from './standing.ts';
+	import { signOf } from './standing.ts';
 
 	const { now }: { now: Standing } = $props();
 
-	const sign = $derived(signs[now]);
-	const isLive = $derived(now === 'live');
+	const sign = $derived(signOf(now));
+	const isLive = $derived(now === 'live' && !sign.hint);
 </script>
 
 <Tooltip label={sign.hint ?? ''} placement="bottom" class="shrink-0 leading-normal">

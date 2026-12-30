@@ -1,6 +1,7 @@
 import { untrack } from 'svelte';
 import { saysAny } from '../core/comment.ts';
 import type { Unsent as One, UnsentNow } from '../core/types.ts';
+import { signing } from '../signing.svelte.ts';
 
 /** Typing is sent on this often, in milliseconds. */
 const sendsEvery = 300;
@@ -48,6 +49,8 @@ export class Unsent {
 		});
 		$effect(() => {
 			if (!this.#isLive() || !this.#heard) return;
+			// A phone that can only look shows it all the same, and it goes once that can send.
+			void signing.can;
 			untrack(() => {
 				attempt(this.#pickUp);
 				this.#send();
@@ -123,19 +126,20 @@ export class Unsent {
 	#send() {
 		clearTimeout(this.#timer);
 		this.#timer = undefined;
-		if (!this.#isLive()) return;
+		if (!this.#isLive() || !signing.can) return;
 		for (const [place, mine] of Object.entries(this.#mine)) this.#put(place, mine);
 	}
 
 	async #put(place: string, mine: Mine) {
 		const body = JSON.stringify({ of: mine.of, unsent: mine.one });
-		const answer = await fetch('/unsent', {
+		const change = {
 			method: 'PUT',
 			headers: { 'content-type': 'application/json' },
 			body,
 			// It goes on once the window is closed. A browser takes only so much of those.
 			keepalive: body.length < 30_000,
-		}).catch(() => undefined);
+		};
+		const answer = await signing.fetch('/unsent', change).catch(() => undefined);
 		if (this.#mine[place] !== mine) return;
 		if (!answer?.ok) {
 			// Not now: it's sent again as more is typed, or once the feed is back.

@@ -7,7 +7,7 @@
 	import Reach from './Reach.svelte';
 	import { newsOf } from './shown.ts';
 	import { sight } from './sight.svelte.ts';
-	import { signs } from './standing.ts';
+	import { signOf } from './standing.ts';
 	import ToolsButton, { edge } from './ToolsButton.svelte';
 	import ToolsPanel from './ToolsPanel.svelte';
 
@@ -89,7 +89,7 @@
 		top = undefined;
 	});
 
-	const sign = $derived(signs[standing]);
+	const sign = $derived(signOf(standing));
 	const isOn = $derived(commenting && !drafting);
 	const says = $derived(
 		[
