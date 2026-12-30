@@ -34,6 +34,8 @@ type Change = {
 class Signing {
 	readonly #isNeeded = typeof location !== 'undefined' && location.hostname !== '127.0.0.1';
 	#key = $state.raw<string>();
+	/** Whether the browser had no room to keep it. What's kept there isn't this one then. */
+	#isOnlyHere = false;
 
 	constructor() {
 		if (!this.#isNeeded) return;
@@ -49,6 +51,7 @@ class Signing {
 	}
 
 	#look = () => {
+		if (this.#isOnlyHere) return;
 		try {
 			this.#key = localStorage.getItem(inBrowser) ?? undefined;
 		} catch {
@@ -64,13 +67,18 @@ class Signing {
 		this.#key = key;
 		try {
 			localStorage.setItem(inBrowser, key);
-		} catch {}
+		} catch {
+			this.#isOnlyHere = true;
+		}
 	}
 
 	/** Phones were turned off, or `key` is from before they were. */
 	forget(key = this.#key) {
 		if (!key) return;
-		if (this.#key === key) this.#key = undefined;
+		if (this.#key === key) {
+			this.#key = undefined;
+			this.#isOnlyHere = false;
+		}
 		try {
 			// Another tab can have a newer one there by now.
 			if (localStorage.getItem(inBrowser) === key) localStorage.removeItem(inBrowser);

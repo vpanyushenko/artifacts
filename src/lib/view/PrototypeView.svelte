@@ -185,6 +185,8 @@
 
 	/** How wide the widest label in the switch between versions is, as it's drawn. */
 	let widest = $state(0);
+	/** How wide what's at the tools' end is, which can say more than that it's live. */
+	let endWidth = $state(0);
 
 	/**
 	 * Whether the tools take two rows, and whether the versions stand side by side, `each` as wide, or one
@@ -209,7 +211,8 @@
 		const all = versions.length * full + 8;
 		const isList = several && (versions.length > 3 || all > width - under);
 		const its = several ? (isList ? widest + 93 : all) : 48;
-		const ends = alone ? (end ? 160 : 0) : 76;
+		// Room for “Live with the app” from the start, so nothing moves as that comes.
+		const ends = alone ? (end ? Math.max(160, endWidth + 21) : 0) : 76;
 		const spare = width - row - ends - its;
 		const two = spare < 0;
 		const first = two ? width - button - state - ends - 20 : spare;
@@ -406,7 +409,9 @@
 				</p>
 			{/if}
 			<AllComments {...all} />
-			{@render end?.()}
+			{#if end}
+				<div class="flex shrink-0" bind:offsetWidth={endWidth}>{@render end()}</div>
+			{/if}
 		</div>
 	</div>
 {/snippet}
