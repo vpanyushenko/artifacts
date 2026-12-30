@@ -1,30 +1,33 @@
-// Where an agent works: the prototype's `draft` folder, and nowhere else. Its page there is
-// index.html, which starts as the step it's to change. Each new version it makes is a page by its
-// letter, as C.html, and so is each other version it's to change, which starts as that one's newest
-// step. An agent can leave a link in place of a file or of the folder itself, so nothing here is
-// written through one.
-import { randomBytes } from 'node:crypto';
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
+// Where an agent works: the prototype's draft folder, and nowhere else. Its page there is index.html,
+// which starts as the step it's to change. Each new version it makes is a page by its letter, as
+// C.html, and so is each other version it's to change, which starts as that one's newest step.
+//
+// An agent, or a command it left running, can put a link in place of any file or folder there at any
+// moment, after it was looked at too. So nothing is written in a draft while it's there: it's made or
+// changed as a part, right in the prototype's folder, where no agent can write, and put there whole.
+// That's done in one go, with nothing awaited, so the draft is never found missing here.
+import { lstatSync, mkdirSync, renameSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { readAnswers, readDraft, readOwn, readStep, writeOwn } from './folder.ts';
+import {
+	draftFor,
+	draftNow,
+	draftNowFile,
+	drop,
+	dropDrafts,
+	own,
+	partIn,
+	readAnswers,
+	readDraft,
+	readInDraft,
+	readStep,
+} from './folder.ts';
 import { isLetter } from './letters.ts';
 import { readIs } from './notes.ts';
 import type { At } from './types.ts';
 
 /** What versions it makes and changes, as its agent wrote that. */
 const planFile = 'versions.json';
-
-/** Writes the file whole or not at all, in place of whatever has its name. */
-export async function writeWhole(folder: string, path: string, text: string) {
-	const part = join(folder, `.${randomBytes(6).toString('hex')}.part`);
-	try {
-		await writeFile(part, text, { flag: 'wx' });
-		await rename(part, join(folder, path));
-	} catch (error) {
-		await rm(part, { force: true });
-		throw error;
-	}
-}
 
 const longest = 40;
 
@@ -58,28 +61,103 @@ export async function makeFolder(root: string, ask: string): Promise<string> {
 	}
 }
 
+const codeOf = (error: unknown) => (error as NodeJS.ErrnoException).code ?? '';
+
+/** Moves what's at `from`, and says whether there was anything. A link moves itself, not what it leads to. */
+function move(from: string, to: string): boolean {
+	try {
+		renameSync(from, to);
+		return true;
+	} catch (error) {
+		if (codeOf(error) === 'ENOENT') return false;
+		throw error;
+	}
+}
+
+/** How often a draft is put in its place when a command keeps making another one there. */
+const most = 200;
+
+/** Puts the folder `made` in the draft's place. What was there by now is at a `part` of its own then. */
+function place(made: string, draft: string, part: () => string) {
+	for (let time = 1; ; time++) {
+		move(draft, part());
+		try {
+			return renameSync(made, draft);
+		} catch (error) {
+			const isMadeAgain = ['ENOTEMPTY', 'EEXIST', 'ENOTDIR'].includes(codeOf(error));
+			if (!isMadeAgain || time === most) throw error;
+		}
+	}
+}
+
+/** Gives `does` new parts in the prototype's `folder`, and takes out those still there once it's over. */
+async function withParts(folder: string, does: (part: () => string) => Promise<void>) {
+	const parts: string[] = [];
+	const part = () => {
+		const one = partIn(folder);
+		parts.push(one);
+		return one;
+	};
+	try {
+		await does(part);
+	} finally {
+		for (const one of parts) await drop(one);
+	}
+}
+
 /**
  * Readies the draft: the step `on` as its page, or no page before there's one, and the steps in
  * `others` to read, in a folder of their own. What an earlier turn left there is gone, its links
- * included. Gives the folder's path.
+ * included. Gives the folder's path, which is a new one each time for an agent that `runsCommands`.
  */
 export async function openDraft(
 	root: string,
 	id: string,
+	runsCommands: boolean,
 	on?: At,
 	others: At[] = [],
 ): Promise<string> {
-	const folder = join(root, id, 'draft');
-	await rm(folder, { recursive: true, force: true });
-	await mkdir(folder);
-	const page = on && (await readStep(root, id, on));
-	if (page) await writeWhole(folder, 'index.html', page);
-	if (others.length) await mkdir(join(folder, 'others'));
-	for (const other of others) {
-		const its = await readStep(root, id, other);
-		if (its) await writeWhole(folder, `others/${other.version}.html`, its);
-	}
-	return folder;
+	const folder = join(root, id);
+	const draft = draftFor(runsCommands);
+	await withParts(folder, async (part) => {
+		const made = part();
+		await mkdir(made);
+		const page = on && (await readStep(root, id, on));
+		if (page) await writeFile(join(made, 'index.html'), page);
+		if (others.length) await mkdir(join(made, 'others'));
+		for (const other of others) {
+			const its = await readStep(root, id, other);
+			if (its) await writeFile(join(made, 'others', `${other.version}.html`), its);
+		}
+		const now = part();
+		await writeFile(now, draft, { flag: 'wx' });
+		place(made, join(folder, draft), part);
+		renameSync(now, join(folder, draftNowFile));
+	});
+	await dropDrafts(folder, draft);
+	return join(folder, draft);
+}
+
+/** Writes a file in the draft, for whatever has its name there. The rest of the draft stays. */
+async function putInDraft(root: string, id: string, name: string, text: string) {
+	if (!(await own(root, id))?.isDirectory()) return;
+	const folder = join(root, id);
+	const draft = join(folder, await draftNow(root, id));
+	await withParts(folder, async (part) => {
+		const file = part();
+		await writeFile(file, text, { flag: 'wx' });
+		let taken = part();
+		if (!move(draft, taken) || !lstatSync(taken).isDirectory()) {
+			taken = part();
+			mkdirSync(taken);
+		}
+		try {
+			move(join(taken, name), part());
+			renameSync(file, join(taken, name));
+		} finally {
+			place(taken, draft, part);
+		}
+	});
 }
 
 /** What an agent finished in its draft: a page, and what it wrote then of the comments it was sent. */
@@ -102,10 +180,10 @@ export async function keepFinished(
 	{ page, answers }: Finished,
 	letter?: string,
 ) {
-	await writeOwn(root, [id, 'draft', letter ? `${letter}.html` : 'index.html'], page);
+	await putInDraft(root, id, letter ? `${letter}.html` : 'index.html', page);
 	// Answers written since are of a page that's gone now.
 	if (answers === (await readAnswers(root, id))) return;
-	await writeOwn(root, [id, 'draft', 'answers.json'], answers ?? '[]');
+	await putInDraft(root, id, 'answers.json', answers ?? '[]');
 }
 
 /**
@@ -114,7 +192,7 @@ export async function keepFinished(
  */
 export async function draftStep(root: string, id: string, at: At) {
 	const page = await readStep(root, id, at);
-	if (page) await writeOwn(root, [id, 'draft', `${at.version}.html`], page);
+	if (page) await putInDraft(root, id, `${at.version}.html`, page);
 }
 
 /**
@@ -130,7 +208,7 @@ export type Planned = { letter: string; is?: string; changes?: boolean };
 export async function readPlan(root: string, id: string, used: string[]): Promise<Planned[]> {
 	let all: unknown;
 	try {
-		all = JSON.parse((await readOwn(root, id, 'draft', planFile)) ?? '[]');
+		all = JSON.parse((await readInDraft(root, id, planFile)) ?? '[]');
 	} catch {
 		return [];
 	}

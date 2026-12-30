@@ -1,7 +1,6 @@
-import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { type Agent, type AgentEvent, inBase64 } from './agent.ts';
-import { findTool, type Line, runTool } from './tool.ts';
+import { environment, findTool, type Line, runTool, usual } from './tool.ts';
 import type { Doing, Problem } from './types.ts';
 
 // Codex runs commands, each in the sandbox macOS enforces. This one lets them write in the folder it
@@ -29,9 +28,40 @@ const outside = [
 	'skill_mcp_dependency_install',
 ];
 
-// With a key or a token of another project's around, it could work on that one's bill, not as the
-// person signed in.
-const without = ['OPENAI_API_KEY', 'CODEX_API_KEY', 'CODEX_ACCESS_TOKEN'];
+// What Codex needs to run and to sign in. Started from a terminal, the app can have the tokens of all
+// the person's work around. It gets none of those, nor a key it would take by itself, which could be
+// another project's, on that one's bill.
+const needs = [
+	...['HOME', 'PATH', 'SHELL', 'USER', 'LOGNAME', 'TMPDIR', 'TERM', 'TZ'],
+	...['LANG', 'LC_ALL', 'LC_CTYPE', 'LC_MESSAGES'],
+	...['CODEX_HOME', 'CODEX_SQLITE_HOME'],
+	// The way out of a company's network. These can be in small letters.
+	...['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY'],
+	...['CODEX_CA_CERTIFICATE', 'SSL_CERT_FILE', 'SSL_CERT_DIR'],
+	// Where a version manager keeps the Node that Codex starts on.
+	...['VOLTA_HOME', 'ASDF_DIR', 'ASDF_DATA_DIR', 'MISE_DATA_DIR'],
+	...['XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_STATE_HOME'],
+];
+
+/** What Codex signs in to Amazon's and Google's clouds with, for when the person's model is there. */
+const amazon = [
+	...['AWS_BEARER_TOKEN_BEDROCK', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'],
+	...['AWS_SESSION_TOKEN', 'AWS_PROFILE', 'AWS_REGION', 'AWS_DEFAULT_REGION'],
+	...['AWS_CONFIG_FILE', 'AWS_SHARED_CREDENTIALS_FILE'],
+];
+const google = ['GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION', 'GOOGLE_APPLICATION_CREDENTIALS'];
+
+/** What Codex's commands get of that: what a shell needs, and no key. */
+const shell = ['HOME', 'PATH', 'SHELL', 'USER', 'LOGNAME', 'LANG', 'LC_ALL', 'LC_CTYPE'];
+
+/** `keys` are the names that `keysFor` gives. */
+function envFor(path: string, keys: string[]) {
+	const passes = (name: string) => needs.includes(name.toUpperCase()) || keys.includes(name);
+	const env = environment(path, passes);
+	// Its commands don't read the person's shell files, which would say where their tools are.
+	env.PATH = [env.PATH, ...usual()].join(delimiter);
+	return env;
+}
 
 const missing: Problem = {
 	says: "Codex isn't installed on this Mac.",
@@ -48,6 +78,7 @@ const cut: Problem = { says: 'Codex ended before it finished.' };
 function open(
 	path: string,
 	cwd: string | undefined,
+	keys: string[],
 	told: (line: Line) => void,
 	gone: (says: string) => void,
 ) {
@@ -57,7 +88,7 @@ function open(
 		path,
 		args: ['app-server'],
 		cwd,
-		without,
+		env: envFor(path, keys),
 		onLine(line) {
 			if (line.method && line.id !== undefined) {
 				// It asks the person for something. Nobody is there to say yes.
@@ -97,12 +128,30 @@ function open(
 
 type Server = ReturnType<typeof open>;
 
+/** The keys the last turn began with, which the next one most likely needs too. */
+let known: string[] = [];
+
+/**
+ * The names of what the person's own settings have their model signed in to with, those there are. The
+ * settings are read without the folder: what an agent left there could name any other secret.
+ */
+async function keysFor(server: Server): Promise<string[]> {
+	const { config } = await server.ask('config/read', {});
+	const id = String(config?.model_provider);
+	const provider = Object(config?.model_providers?.[id]);
+	const names = [provider.env_key, ...Object.values(Object(provider.env_http_headers))];
+	if (provider.aws || id.startsWith('amazon-bedrock')) names.push(...amazon);
+	if (id === 'gcp') names.push(...google);
+	return names.filter((name) => typeof name === 'string' && process.env[name]);
+}
+
 /** What a conversation is set to. It can write nothing until a turn opens the folder with `sandbox`. */
 async function settingFor(server: Server, folder: string, guide: string) {
 	const { config } = await server.ask('config/read', { cwd: folder });
 	const servers = Object.keys(config?.mcp_servers ?? {});
-	const scratch = join(folder, '.tmp');
-	await mkdir(scratch, { recursive: true });
+	// A shell needs a temporary folder it can write in, if only for a `<<EOF`. And zsh always reads one
+	// of the person's files, unless it's told to look for it elsewhere.
+	const set = { TMPDIR: folder, TMPPREFIX: join(folder, '.zsh'), ZDOTDIR: folder };
 	return {
 		cwd: folder,
 		approvalPolicy: 'never',
@@ -110,10 +159,17 @@ async function settingFor(server: Server, folder: string, guide: string) {
 		developerInstructions: guide,
 		config: {
 			web_search: 'disabled',
-			features: Object.fromEntries(outside.map((feature) => [feature, false])),
+			features: Object.fromEntries([...outside, 'shell_snapshot'].map((name) => [name, false])),
 			mcp_servers: Object.fromEntries(servers.map((name) => [name, { enabled: false }])),
-			// A shell needs a temporary folder it can write in, if only for a `<<EOF`.
-			shell_environment_policy: { set: { TMPDIR: scratch, TMPPREFIX: join(scratch, 'zsh') } },
+			// A token is often set in the person's shell files. A login shell would read those, and so does
+			// the snapshot Codex takes of one.
+			allow_login_shell: false,
+			// `include_only` comes last, so it holds for what the person's own settings `set` as well.
+			shell_environment_policy: {
+				inherit: 'core',
+				set,
+				include_only: [...shell, ...Object.keys(set)],
+			},
 		},
 	};
 }
@@ -147,6 +203,7 @@ function problemIn(error: Line, limits: Line): Problem {
 
 export const codex: Agent = {
 	id: 'codex',
+	runsCommands: true,
 	host: 'chatgpt.com',
 
 	async problem() {
@@ -155,6 +212,7 @@ export const codex: Agent = {
 		const server = open(
 			path,
 			undefined,
+			[],
 			() => {},
 			() => {},
 		);
@@ -215,12 +273,26 @@ export const codex: Agent = {
 				else end({ type: 'end', how: 'failed', problem: problemIn(error, limits) });
 			}
 
-			const mine = open(path, folder, told, (says) =>
-				end({ type: 'end', how: 'failed', problem: { says } }),
-			);
-			server = mine;
+			const openWith = async (keys: string[]) => {
+				const one: Server = open(path, folder, keys, told, (says) => {
+					if (one === server) end({ type: 'end', how: 'failed', problem: { says } });
+				});
+				server = one;
+				await one.begin();
+				return one;
+			};
 			try {
-				await mine.begin();
+				const had = known;
+				let mine = await openWith(had);
+				const keys = await keysFor(mine);
+				if (stopping) return end({ type: 'end', how: 'stopped' });
+				if (keys.join() !== had.join()) {
+					// It has what it was started with, so it's started again.
+					known = keys;
+					const next = openWith(keys);
+					mine.stop();
+					mine = await next;
+				}
 				const setting = await settingFor(mine, folder, guide);
 				if (session) {
 					try {

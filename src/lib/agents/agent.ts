@@ -38,6 +38,8 @@ export type Session = {
 
 export type Agent = {
 	id: AgentId;
+	/** Whether its tool runs commands, which can go on after it's done. */
+	runsCommands: boolean;
 	/** Where its tool goes. A Mac that can't find that has no internet. */
 	host: string;
 	/** Why it can't be asked now, or nothing when it can. */
