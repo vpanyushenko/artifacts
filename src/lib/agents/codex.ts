@@ -282,9 +282,10 @@ export const codex: Agent = {
 				return one;
 			};
 			try {
-				let mine = await openWith(known);
+				const had = known;
+				let mine = await openWith(had);
 				const keys = await keysFor(mine);
-				if (keys.join() !== known.join()) {
+				if (keys.join() !== had.join()) {
 					// It has what it was started with, so it's started again.
 					known = keys;
 					const next = openWith(keys);
