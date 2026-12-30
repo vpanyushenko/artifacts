@@ -166,7 +166,7 @@ Beside `prototypes`, `step-pictures` has a picture of each step for its history,
 
 To keep everything the app holds in another folder: `ARTIFACTS_DATA=~/elsewhere bun run app`. Two apps with a folder each run beside each other.
 
-An agent works in a prototype's `draft` folder, and can write nowhere else. Codex, which runs commands, has `draft-commands` in its place, so one it left running never reaches the folder Claude Code works in. The app makes a draft beside it and puts it there whole. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
+An agent works in a prototype's `draft` folder, and can write nowhere else. Codex, which runs commands, gets a new folder for each message, as `draft-3f9c…`, so a command it left running never reaches what's made after that message. `draft-now` says which folder it is. The app makes a draft beside it and puts it there whole. Its page there starts as the step you have open, with the other versions beside it to read. When you name several, it says which in the draft's own `versions.json`, and is given each one's page in turn. When it's done, a page that changed is saved as that version's next step, and a new version as its first. Nothing there before is changed.
 
 A prototype is sealed in its frame: it can't reach the app around it, your files or the network. The app's server answers this Mac alone, and only through a link that holds its key. Phones have one of their own, [when you ask for it](#on-your-phone).
 

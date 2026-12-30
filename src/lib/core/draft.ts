@@ -12,7 +12,9 @@ import { join } from 'node:path';
 import {
 	draftFor,
 	draftNow,
+	draftNowFile,
 	drop,
+	dropDrafts,
 	own,
 	partIn,
 	readAnswers,
@@ -106,7 +108,7 @@ async function withParts(folder: string, does: (part: () => string) => Promise<v
 /**
  * Readies the draft: the step `on` as its page, or no page before there's one, and the steps in
  * `others` to read, in a folder of their own. What an earlier turn left there is gone, its links
- * included. Gives the folder's path, which is another one for an agent that `runsCommands`.
+ * included. Gives the folder's path, which is a new one each time for an agent that `runsCommands`.
  */
 export async function openDraft(
 	root: string,
@@ -127,9 +129,12 @@ export async function openDraft(
 			const its = await readStep(root, id, other);
 			if (its) await writeFile(join(made, 'others', `${other.version}.html`), its);
 		}
-		move(join(folder, draftFor(!runsCommands)), part());
+		const now = part();
+		await writeFile(now, draft, { flag: 'wx' });
 		place(made, join(folder, draft), part);
+		renameSync(now, join(folder, draftNowFile));
 	});
+	await dropDrafts(folder, draft);
 	return join(folder, draft);
 }
 

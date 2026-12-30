@@ -78,12 +78,14 @@ export const drop = (path: string) =>
 		console.warn(`Could not take out ${path}:`, error),
 	);
 
-/** Takes out the parts left as the app was killed. Only before anything is written in `root`. */
-export async function dropParts(root: string) {
+/** Takes out what was left as the app was killed. Only before anything is written in `root`. */
+export async function dropLeft(root: string) {
 	for (const entry of await unlessGone(readdir(root, { withFileTypes: true }), [])) {
 		if (!entry.isDirectory()) continue;
-		const names = await unlessGone(readdir(join(root, entry.name)), []);
-		for (const name of names) if (partName.test(name)) await drop(join(root, entry.name, name));
+		const folder = join(root, entry.name);
+		const names = await unlessGone(readdir(folder), []);
+		for (const name of names) if (partName.test(name)) await drop(join(folder, name));
+		await dropDrafts(folder, await draftNow(root, entry.name));
 	}
 }
 
@@ -123,15 +125,38 @@ export const readStep = (root: string, id: string, { version, step }: At) =>
 export const writeStep = (root: string, id: string, { version, step }: At, page: string) =>
 	writeOwn(root, [id, ...pagesOf(version), `${step}.html`], page);
 
-/**
- * The draft's folder. An agent that runs commands has one of its own: a command it left running can
- * still write there after its turn, and no sandbox holds the agent that's at work in the other.
- */
-export const draftFor = (runsCommands: boolean) => (runsCommands ? 'draft-commands' : 'draft');
+const plainDraft = 'draft';
+const draftName = /^draft-[0-9a-f]{24}$/;
 
-/** The folder of the draft there is now. No command can make a `draft`, so one that's there is it. */
-export const draftNow = async (root: string, id: string) =>
-	draftFor((await own(root, id, draftFor(false))) === undefined);
+/** Has the name of the draft's folder. It's in the prototype's own folder, where no agent can write. */
+export const draftNowFile = 'draft-now';
+
+/**
+ * A name for the draft's folder. An agent that runs commands gets a new one for each message: a
+ * command it left running can write in the folder of that name, and make it again, for as long as it
+ * goes on.
+ */
+export const draftFor = (runsCommands: boolean) =>
+	runsCommands ? `${plainDraft}-${randomBytes(12).toString('hex')}` : plainDraft;
+
+/** The name of the draft's folder now. */
+export async function draftNow(root: string, id: string): Promise<string> {
+	const name = await readOwn(root, id, draftNowFile);
+	return name && draftName.test(name) ? name : plainDraft;
+}
+
+/**
+ * Takes out every draft in the prototype's `folder` but the one named `now`. Each is moved first: where
+ * it is, a command could put a link in place of a folder in it as it's gone through.
+ */
+export async function dropDrafts(folder: string, now: string) {
+	for (const name of await unlessGone(readdir(folder), [])) {
+		if (name === now || (name !== plainDraft && !draftName.test(name))) continue;
+		const part = partIn(folder);
+		await rename(join(folder, name), part).catch(() => undefined);
+		await drop(part);
+	}
+}
 
 /** A file of the draft's, or nothing when there's none. */
 export const readInDraft = async (root: string, id: string, name: string) =>
