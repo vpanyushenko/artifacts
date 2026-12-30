@@ -32,6 +32,7 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.12",
 		"@lucide/svelte": "0.562.0",
+		"@noble/hashes": "^2.5.1",
 		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-node": "^6.0.8",
 		"@sveltejs/kit": "^3.7.0",

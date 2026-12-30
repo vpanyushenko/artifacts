@@ -30,7 +30,8 @@ async function zoomIn(page: Page) {
 
 /** As if phones were let in: really doing it would show in the others, with a code of its own each time. */
 async function letPhonesIn(page: Page) {
-	const now = { is: 'on', origin: 'http://192.168.1.23:54455', key: 'k'.repeat(32), count: 0 };
+	const keys = { key: 'k'.repeat(32), signing: 's'.repeat(22) };
+	const now = { is: 'on', origin: 'http://192.168.1.23:54455', ...keys, count: 0 };
 	await page.route('**/phones', (route) =>
 		route.fulfill({
 			contentType: 'text/event-stream',

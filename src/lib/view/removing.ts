@@ -1,10 +1,12 @@
+import { signing } from '../signing.svelte.ts';
 import { say } from './say.ts';
 
 /** Takes a version off its prototype, or brings it back. Gives why not, when it couldn't be. */
 async function setRemoved(prototype: string, version: string, removed: boolean) {
 	const failed = 'Check that artifacts is open, then try again.';
 	try {
-		const answer = await fetch(`/prototypes/${encodeURIComponent(prototype)}/versions/${version}`, {
+		const address = `/prototypes/${encodeURIComponent(prototype)}/versions/${version}`;
+		const answer = await signing.fetch(address, {
 			method: 'PATCH',
 			headers: { 'content-type': 'application/json' },
 			body: JSON.stringify({ removed }),

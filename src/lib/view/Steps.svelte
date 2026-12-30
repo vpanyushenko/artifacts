@@ -38,8 +38,10 @@
 		scrolled: () => Scrolls;
 		/** Whether a page is here, so it opens with the app closed too. */
 		has: (page: string) => boolean;
-		/** Why nothing else can be opened or removed now: the app is closed. */
+		/** Why nothing else can be opened now: the app is closed. */
 		off?: string;
+		/** Why its version can't be removed now. */
+		stays?: string;
 		/** Whether it has its own way out, where the button that opened it is out of sight. */
 		closes?: boolean;
 		onversion: (to: Opened) => void;
@@ -59,6 +61,7 @@
 		scrolled,
 		has,
 		off,
+		stays,
 		closes = false,
 		onversion,
 		onleave,
@@ -395,7 +398,7 @@
 		});
 	}
 	const whyKept = $derived(
-		off ?? (prototype.on === letter ? 'An agent is changing it' : undefined),
+		stays ?? (prototype.on === letter ? 'An agent is changing it' : undefined),
 	);
 	const ring = $derived(stand(0, timeline.out, room));
 	/** Whether that has room for its words beside the pages behind. */

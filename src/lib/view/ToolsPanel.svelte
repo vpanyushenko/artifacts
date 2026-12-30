@@ -16,7 +16,7 @@
 	import Picker from './Picker.svelte';
 	import ReachMenu from './ReachMenu.svelte';
 	import { newsOf, optionsOf, othersOff, rowsOf, type Shown } from './shown.ts';
-	import { signs } from './standing.ts';
+	import { signOf } from './standing.ts';
 
 	type Props = {
 		prototype: Prototype;
@@ -66,7 +66,7 @@
 		onclose,
 	}: Props = $props();
 
-	const sign = $derived(signs[standing]);
+	const sign = $derived(signOf(standing));
 	const open = $derived(all.find((one) => one.letter === letter));
 	const news = $derived(newsOf(all));
 	const others = $derived(othersOff(off, letter));

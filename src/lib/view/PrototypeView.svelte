@@ -69,7 +69,8 @@
 	const closed = $derived(feed.now === 'closed' || feed.now === 'refused');
 
 	const comments = $derived(feed.commentsOn(id));
-	const later = $derived(comments.off);
+	/** Why what isn't here yet can't be opened now. A phone that can only look opens it all the same. */
+	const later = $derived(closed ? comments.off : undefined);
 	/** How those that aren't sent yet stand, on all of its versions: they go by themselves. */
 	const going = $derived(feed.going.of(id));
 	async function change(done: Promise<boolean>) {
@@ -451,6 +452,7 @@
 						scrolled={() => stage?.scrolled() ?? []}
 						has={(page) => stage?.has(page) ?? false}
 						off={later}
+						stays={comments.off}
 						closes={narrow.current}
 						onversion={(to) => {
 							// What's being written is on the step it was begun on, and is kept there.
@@ -514,7 +516,7 @@
 						noticeEnd = end;
 					},
 				})}
-				{#if going?.is === 'new' && !closed && !markup?.isWriting()}
+				{#if going?.is === 'new' && !comments.closed && !markup?.isWriting()}
 					<FirstTime {...place} to={going.to} ontold={() => change(feed.going.told())} />
 				{:else if unsent && unsent !== shut}
 					<Trouble
