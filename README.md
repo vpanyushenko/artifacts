@@ -118,7 +118,7 @@ What you're still writing is kept too, a comment as much as a message to the age
 
 Press **Open on a phone**, the code beside “Open in your browser”, and scan it with your phone's or iPad's camera. The prototype fills the phone's screen, with one round button over it. Tap a part, or draw on it, and write in the sheet that comes up. What you do there shows in the app at once.
 
-The button has the open version's letter, and is blue while **Comment** is on. Tap it for the versions, the steps of the one that's open, Comment and the list of comments. The arrows go a step back or forward, and the line between them opens **History**, whose × goes back to the step that was open. Drag the button out of your way, to either side, or past the edge to tuck it away: a tap on what's left brings it back. Hold it for places to put it. It stays there the next time. A blue dot says that another version has a new step, and an amber one that the Mac can't be reached. A narrow window has the same button.
+The button has the open version's letter, and is blue while **Comment** is on. Tap it for the versions, the steps of the one that's open, Comment and the list of comments. The arrows go a step back or forward, and the line between them opens **History**, whose × goes back to the step that was open. Drag the button out of your way, to either side, or past the edge to tuck it away: a tap on what's left brings it back. Hold it for places to put it. It stays there the next time. A blue dot says that another version has a new step, and an amber one that the Mac can't be reached, or that the code is to be scanned again. A narrow window has the same button.
 
 - With **Comment** off, scroll and pinch as in any page. With it on, two fingers scroll. Zoom in with it off first, and what you mark then is on the part you see.
 - An iPad has the browser's layout, and an Apple Pencil draws as a finger does.
@@ -127,7 +127,11 @@ Only then does the app listen on your Wi-Fi, at this Mac's address there. The bu
 
 **If nothing opens on the phone:** put it on the Mac's Wi-Fi, and not on a guest one, which often keeps devices apart. If the Mac's firewall is on, let `bun` in, in System Settings › Network › Firewall.
 
-While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them, which goes to your agent, and nothing else: not your files, nor the chat, but for the lines a prototype's history has of it. It's plain `http`, as nobody gives a certificate for an address at home, so **on a Wi-Fi you share with strangers, others could read along**.
+While it's on, whoever scans the code on your Wi-Fi can see your prototypes, comment on them, which goes to your agent, and nothing else: not your files, nor the chat, but for the lines a prototype's history has of it.
+
+Only a phone that scanned the code can comment. It signs all it changes with a key that's in the code alone and never goes over the Wi-Fi, so nobody who listens there can comment as you, or send again what you sent. A phone that has lost that key, as when its browser's storage was cleared, still shows the prototype, and says to scan the code again where you'd comment.
+
+**Use it on a Wi-Fi whose people you trust.** It's plain `http`, as nobody gives a certificate for an address at home. So on a Wi-Fi you share with strangers, others can read along: your prototypes, your comments, and what you write as you write it. And someone who can change what's sent there, not only listen, could still get in and comment as you.
 
 ## Where prototypes are
 
