@@ -87,22 +87,11 @@ export async function dropParts(root: string) {
 	}
 }
 
-/** Makes a file's part in the prototype's `folder`, and gives its path. None is left when that fails. */
-export async function writePart(folder: string, data: string | Uint8Array) {
+/** Writes a file in the prototype's `folder`, whole or not at all, in place of whatever has its name. */
+export async function writeWhole(folder: string, path: string, data: string | Uint8Array) {
 	const part = partIn(folder);
 	try {
 		await writeFile(part, data, { flag: 'wx' });
-		return part;
-	} catch (error) {
-		await drop(part);
-		throw error;
-	}
-}
-
-/** Writes a file in the prototype's `folder`, whole or not at all, in place of whatever has its name. */
-export async function writeWhole(folder: string, path: string, data: string | Uint8Array) {
-	const part = await writePart(folder, data);
-	try {
 		await rename(part, join(folder, path));
 	} catch (error) {
 		await drop(part);

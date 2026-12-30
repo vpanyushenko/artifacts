@@ -5,18 +5,20 @@
 // An agent, or a command it left running, can put a link in place of any file or folder there at any
 // moment, after it was looked at too. So nothing is written in a draft while it's there: it's made or
 // changed as a part, right in the prototype's folder, where no agent can write, and put there whole.
-import { lstat, mkdir, rename, writeFile } from 'node:fs/promises';
+// That's done in one go, with nothing awaited, so the draft is never found missing here.
+import { lstatSync, mkdirSync, renameSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
 	draftFor,
 	draftNow,
 	drop,
+	own,
 	partIn,
 	readAnswers,
 	readDraft,
 	readInDraft,
 	readStep,
-	writePart,
 } from './folder.ts';
 import { isLetter } from './letters.ts';
 import { readIs } from './notes.ts';
@@ -59,38 +61,45 @@ export async function makeFolder(root: string, ask: string): Promise<string> {
 
 const codeOf = (error: unknown) => (error as NodeJS.ErrnoException).code ?? '';
 
-/**
- * Takes the draft out of its place, whatever it is by now, and gives where it is, or nothing when
- * there's none. No command can change what's in it there. A link is taken itself, not what it leads to.
- */
-async function take(folder: string, draft: string): Promise<string | undefined> {
-	const taken = partIn(folder);
+/** Moves what's at `from`, and says whether there was anything. A link moves itself, not what it leads to. */
+function move(from: string, to: string): boolean {
 	try {
-		await rename(join(folder, draft), taken);
-		return taken;
+		renameSync(from, to);
+		return true;
 	} catch (error) {
-		if (codeOf(error) !== 'ENOENT') throw error;
+		if (codeOf(error) === 'ENOENT') return false;
+		throw error;
 	}
 }
 
 /** How often a draft is put in its place when a command keeps making another one there. */
-const most = 50;
+const most = 200;
 
-/** Puts the folder `part` in the draft's place, for whatever is there by now. It's gone when that fails. */
-async function place(folder: string, part: string, draft: string) {
+/** Puts the folder `made` in the draft's place. What was there by now is at a `part` of its own then. */
+function place(made: string, draft: string, part: () => string) {
 	for (let time = 1; ; time++) {
-		const old = await take(folder, draft);
+		move(draft, part());
 		try {
-			return await rename(part, join(folder, draft));
+			return renameSync(made, draft);
 		} catch (error) {
 			const isMadeAgain = ['ENOTEMPTY', 'EEXIST', 'ENOTDIR'].includes(codeOf(error));
-			if (!isMadeAgain || time === most) {
-				await drop(part);
-				throw error;
-			}
-		} finally {
-			if (old) await drop(old);
+			if (!isMadeAgain || time === most) throw error;
 		}
+	}
+}
+
+/** Gives `does` new parts in the prototype's `folder`, and takes out those still there once it's over. */
+async function withParts(folder: string, does: (part: () => string) => Promise<void>) {
+	const parts: string[] = [];
+	const part = () => {
+		const one = partIn(folder);
+		parts.push(one);
+		return one;
+	};
+	try {
+		await does(part);
+	} finally {
+		for (const one of parts) await drop(one);
 	}
 }
 
@@ -108,52 +117,42 @@ export async function openDraft(
 ): Promise<string> {
 	const folder = join(root, id);
 	const draft = draftFor(runsCommands);
-	const part = partIn(folder);
-	try {
-		await mkdir(part);
+	await withParts(folder, async (part) => {
+		const made = part();
+		await mkdir(made);
 		const page = on && (await readStep(root, id, on));
-		if (page) await writeFile(join(part, 'index.html'), page);
-		if (others.length) await mkdir(join(part, 'others'));
+		if (page) await writeFile(join(made, 'index.html'), page);
+		if (others.length) await mkdir(join(made, 'others'));
 		for (const other of others) {
 			const its = await readStep(root, id, other);
-			if (its) await writeFile(join(part, 'others', `${other.version}.html`), its);
+			if (its) await writeFile(join(made, 'others', `${other.version}.html`), its);
 		}
-		const last = await take(folder, draftFor(!runsCommands));
-		if (last) await drop(last);
-		await place(folder, part, draft);
-	} catch (error) {
-		await drop(part);
-		throw error;
-	}
+		move(join(folder, draftFor(!runsCommands)), part());
+		place(made, join(folder, draft), part);
+	});
 	return join(folder, draft);
 }
 
 /** Writes a file in the draft, for whatever has its name there. The rest of the draft stays. */
 async function putInDraft(root: string, id: string, name: string, text: string) {
+	if (!(await own(root, id))?.isDirectory()) return;
 	const folder = join(root, id);
-	const draft = await draftNow(root, id);
-	const file = await writePart(folder, text);
-	try {
-		let taken = await take(folder, draft);
-		if (taken && !(await lstat(taken)).isDirectory()) {
-			await drop(taken);
-			taken = undefined;
-		}
-		if (!taken) {
-			taken = partIn(folder);
-			await mkdir(taken);
+	const draft = join(folder, await draftNow(root, id));
+	await withParts(folder, async (part) => {
+		const file = part();
+		await writeFile(file, text, { flag: 'wx' });
+		let taken = part();
+		if (!move(draft, taken) || !lstatSync(taken).isDirectory()) {
+			taken = part();
+			mkdirSync(taken);
 		}
 		try {
-			// Nothing takes the place of a folder that isn't empty.
-			await drop(join(taken, name));
-			await rename(file, join(taken, name));
+			move(join(taken, name), part());
+			renameSync(file, join(taken, name));
 		} finally {
-			await place(folder, taken, draft);
+			place(taken, draft, part);
 		}
-	} catch (error) {
-		await drop(file);
-		throw error;
-	}
+	});
 }
 
 /** What an agent finished in its draft: a page, and what it wrote then of the comments it was sent. */
