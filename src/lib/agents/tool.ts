@@ -6,7 +6,7 @@ import { delimiter, dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 /** Where the tools' own installers put them, for when the app wasn't started from a terminal. */
-const usual = () => [
+export const usual = () => [
 	join(homedir(), '.local/bin'),
 	join(homedir(), '.bun/bin'),
 	'/opt/homebrew/bin',
@@ -47,10 +47,9 @@ process.on('exit', () => {
 	for (const child of running) child.kill('SIGKILL');
 });
 
-/** This process's environment, less the names in `without`. */
-function environment(path: string, without: string[] = []): NodeJS.ProcessEnv {
-	const env = { ...process.env };
-	for (const name of without) delete env[name];
+/** What the tool at `path` gets of this process's environment: each name that `passes`. */
+export function environment(path: string, passes: (name: string) => boolean): NodeJS.ProcessEnv {
+	const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => passes(name)));
 	// A tool installed through npm is a script that looks for the Node beside it.
 	env.PATH = [dirname(path), env.PATH].filter(Boolean).join(delimiter);
 	return env;
@@ -68,15 +67,13 @@ type Run = {
 	path: string;
 	args: string[];
 	cwd?: string;
-	/** Names to leave out of its environment. */
-	without?: string[];
+	env: NodeJS.ProcessEnv;
 	onLine: (line: Line) => void;
 	/** Once, when it's gone: the last of what it said was wrong. */
 	onEnd: (wrong: string) => void;
 };
 
-export function runTool({ path, args, cwd, without, onLine, onEnd }: Run): Tool {
-	const env = environment(path, without);
+export function runTool({ path, args, cwd, env, onLine, onEnd }: Run): Tool {
 	const child = spawn(path, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] });
 	running.add(child);
 	let wrong = '';
@@ -112,10 +109,10 @@ export function runTool({ path, args, cwd, without, onLine, onEnd }: Run): Tool 
 }
 
 /** Runs a tool that gives one answer and ends. `ok` is whether it ended well. */
-export const askTool = (path: string, args: string[], without?: string[]) =>
+export const askTool = (path: string, args: string[], env: NodeJS.ProcessEnv) =>
 	new Promise<{ ok: boolean; answer?: Line }>((resolve) => {
 		const child = spawn(path, args, {
-			env: environment(path, without),
+			env,
 			stdio: ['ignore', 'pipe', 'ignore'],
 			timeout: 15_000,
 		});

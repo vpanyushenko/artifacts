@@ -1,5 +1,5 @@
 import { type Agent, type AgentEvent, inBase64 } from './agent.ts';
-import { askTool, findTool, type Line, runTool, type Tool } from './tool.ts';
+import { askTool, environment, findTool, type Line, runTool, type Tool } from './tool.ts';
 import type { Doing, Problem } from './types.ts';
 
 // `--restricted` leaves out every tool that runs a command, and keeps the file tools to the folder
@@ -25,6 +25,7 @@ const without = [
 	'CLAUDE_CODE_ENTRYPOINT',
 	'CLAUDE_CODE_SESSION_ID',
 ];
+const envFor = (path: string) => environment(path, (name) => !without.includes(name));
 
 const missing: Problem = {
 	says: "Claude Code isn't installed on this Mac.",
@@ -56,13 +57,14 @@ function problemIn(result: Line, error: unknown, resets: unknown): Problem {
 
 export const claude: Agent = {
 	id: 'claude',
+	runsCommands: false,
 	host: 'api.anthropic.com',
 
 	async problem() {
 		const path = findTool('claude');
 		if (!path) return missing;
 		// Only whether it's signed in is read of this. As whom isn't the app's to know.
-		const { ok, answer } = await askTool(path, ['auth', 'status', '--json'], without);
+		const { ok, answer } = await askTool(path, ['auth', 'status', '--json'], envFor(path));
 		if (ok) return;
 		// Signed out, it says so. Too old, too slow or crashed, it says nothing of the kind.
 		return answer?.loggedIn === false ? signedOut : silent;
@@ -107,7 +109,7 @@ export const claude: Agent = {
 				path,
 				args,
 				cwd: folder,
-				without,
+				env: envFor(path),
 				onLine(line) {
 					if (over) return;
 					if (line.type === 'system' && line.subtype === 'init') {
