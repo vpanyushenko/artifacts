@@ -75,7 +75,7 @@ Each can write in its prototype's folder alone. Reading differs: **Codex can rea
 What keeps each to that:
 
 - **Claude Code** gets its file tools alone, in its restricted mode: no commands, and none of your own settings, hooks or MCP servers.
-- **Codex** runs commands in the sandbox macOS enforces, which limits what they write, not what they read, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there. Of the environment you start the app in, Codex gets what it needs to run and sign in, with the key your own Codex settings name for your model. Its commands get what a shell needs: no key, and nothing your shell files set.
+- **Codex** runs commands in the sandbox macOS enforces, which limits what they write, not what they read, with no network and no shared temporary folder. Your MCP servers, hooks, plugins and apps are off there. Of the environment you start the app in, Codex gets what it needs to run and sign in, with the key your own Codex settings name for your model. Its commands get what a shell needs: no key, and nothing your shell files set. A program an agent runs may still learn what was set in the terminal you started the app from, so **start it from one with no passwords or keys set**.
 
 What would need your permission is refused, not asked.
 
