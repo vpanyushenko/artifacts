@@ -410,7 +410,9 @@
 			{/if}
 			<AllComments {...all} />
 			{#if end}
-				<div class="flex shrink-0" bind:offsetWidth={endWidth}>{@render end()}</div>
+				<div class="flex shrink-0 items-center gap-0.5" bind:offsetWidth={endWidth}>
+					{@render end()}
+				</div>
 			{/if}
 		</div>
 	</div>
