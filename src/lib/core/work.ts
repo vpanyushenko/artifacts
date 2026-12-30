@@ -63,10 +63,11 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 
 	const does = {
 		/**
-		 * Opens a prototype's draft for the agent `by` to work in, for the message `of`: from the step
-		 * `asked`, or from the first version's newest without one. Nothing, when that version was removed.
+		 * Opens a prototype's draft for the agent `by` to work in, which `runsCommands` or doesn't, for the
+		 * message `of`: from the step `asked`, or from the first version's newest without one. Nothing,
+		 * when that version was removed.
 		 */
-		async work(id: string, by: string, of: string, asked?: At) {
+		async work(id: string, by: string, runsCommands: boolean, of: string, asked?: At) {
 			await refresh();
 			const all = versionsOf(id);
 			const on = asked ?? newest(id);
@@ -87,7 +88,7 @@ export function keepWork({ root, keyOf, versionsOf, lettersOf, newest, refresh }
 				// Before there's any, its page is the first, and new ones come after that.
 				next: nextLetters(used.length ? used : [firstLetter], mostAtOnce),
 			};
-			const folder = await openDraft(root, id, on, others);
+			const folder = await openDraft(root, id, runsCommands, on, others);
 			working.set(id, { on, changing: on?.version, by, of });
 			had.set(id, { there: all.map(({ letter }) => letter), used });
 			came.delete(id);

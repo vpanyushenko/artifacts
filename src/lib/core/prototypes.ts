@@ -6,7 +6,15 @@ import { olderOf } from './comment.ts';
 import { keepComments } from './comments.ts';
 import { makeFolder } from './draft.ts';
 import { type Draw, keepDrawings } from './drawing.ts';
-import { type Folder, readDraft, readFolders, readPicture, readStep, writeNote } from './folder.ts';
+import {
+	dropLeft,
+	type Folder,
+	readDraft,
+	readFolders,
+	readPicture,
+	readStep,
+	writeNote,
+} from './folder.ts';
 import type { At, Comment, Prototype } from './types.ts';
 import { keepUnsent, unsentFile } from './unsent.ts';
 import { keepWork } from './work.ts';
@@ -35,6 +43,7 @@ export async function openPrototypes(
 	{ draw, secret = randomBytes(24).toString('base64url') }: { draw?: Draw; secret?: string } = {},
 ) {
 	await begin(root, samples);
+	await dropLeft(root);
 
 	// Each prototype's pages have a key of their own. A page can read its own address, so the key it
 	// finds there opens its own versions and nothing else.

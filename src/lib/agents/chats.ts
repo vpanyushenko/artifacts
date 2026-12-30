@@ -5,8 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { lastOf } from '../core/comment.ts';
-import { writeWhole } from '../core/draft.ts';
-import { readOwn } from '../core/folder.ts';
+import { readOwn, writeWhole } from '../core/folder.ts';
 import { firstLetter } from '../core/letters.ts';
 import { mostPictures, type Prototypes } from '../core/prototypes.ts';
 import type { At } from '../core/types.ts';
@@ -267,7 +266,9 @@ export function openChats(prototypes: Prototypes, look?: Look) {
 		/** Whether what it was asked is answered, and its comments with it, whatever comes after. */
 		let isAnswered = false;
 		try {
-			const opened = await prototypes.work(id, names[turn.agent], turn.id, turn.on);
+			const { runsCommands } = agents[turn.agent];
+			const by = names[turn.agent];
+			const opened = await prototypes.work(id, by, runsCommands, turn.id, turn.on);
 			if (!opened) {
 				// Its version was removed just as it began. Stopped then too, comments alone are the person's to
 				// send again, as those of what waited are.
