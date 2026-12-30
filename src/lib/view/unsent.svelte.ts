@@ -49,6 +49,8 @@ export class Unsent {
 		});
 		$effect(() => {
 			if (!this.#isLive() || !this.#heard) return;
+			// A phone that can only look shows it all the same, and it goes once that can send.
+			void signing.can;
 			untrack(() => {
 				attempt(this.#pickUp);
 				this.#send();
@@ -124,7 +126,7 @@ export class Unsent {
 	#send() {
 		clearTimeout(this.#timer);
 		this.#timer = undefined;
-		if (!this.#isLive()) return;
+		if (!this.#isLive() || !signing.can) return;
 		for (const [place, mine] of Object.entries(this.#mine)) this.#put(place, mine);
 	}
 

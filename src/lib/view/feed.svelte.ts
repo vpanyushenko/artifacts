@@ -19,10 +19,9 @@ export class Feed {
 
 	/** `remembers` is where this window keeps which comment it has open, to open it again. */
 	constructor(remembers: () => Storage) {
-		// A phone that can only look sends nothing. What's written there is kept as with the app closed.
-		const sends = () => this.now === 'live' && signing.can;
-		this.unsent = new Unsent(sends, remembers);
-		this.going = new Goings(sends);
+		this.unsent = new Unsent(() => this.now === 'live', remembers);
+		// A phone that can only look holds nothing back.
+		this.going = new Goings(() => this.now === 'live' && signing.can);
 		$effect(() => {
 			if (this.now === 'refused') untrack(() => signing.forget());
 		});
